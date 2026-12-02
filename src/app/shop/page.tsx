@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getProducts } from "@/lib/commerce";
-import { ProductGrid } from "@/components/product-card";
-import { CategoryTabs, type Tab } from "@/components/category-tabs";
+import { toCard } from "@/lib/card";
+import { ShopBrowser, type Group } from "@/components/shop-browser";
 
 export const metadata: Metadata = {
   title: "Shop",
@@ -18,21 +18,15 @@ const GROUPS: { id: string; label: string; types: string[] }[] = [
 export default async function ShopPage() {
   const products = await getProducts();
   const known = new Set(GROUPS.flatMap((g) => g.types));
-  const groups = GROUPS.map((g) => ({ ...g, items: products.filter((p) => g.types.includes(p.type)) })).filter((g) => g.items.length);
+  const groups: Group[] = GROUPS.map((g) => ({ id: g.id, label: g.label, cards: products.filter((p) => g.types.includes(p.type)).map(toCard) })).filter((g) => g.cards.length);
   // Any product type added later via the dashboard still appears under "All".
   const other = products.filter((p) => !known.has(p.type));
-  if (other.length) groups.push({ id: "other", label: "More", types: [], items: other });
-
-  const tabs: Tab[] = [{ id: "all", label: "All", count: products.length }, ...groups.map((g) => ({ id: g.id, label: g.label, count: g.items.length }))];
-  const panels = {
-    all: <ProductGrid products={products} />,
-    ...Object.fromEntries(groups.map((g) => [g.id, <ProductGrid key={g.id} products={g.items} />])),
-  };
+  if (other.length) groups.push({ id: "other", label: "More", cards: other.map(toCard) });
 
   return (
     <div className="wrap top-pad pb-8">
       <h1 className="t-display mb-8 md:mb-12">Shop</h1>
-      <CategoryTabs tabs={tabs} panels={panels} />
+      <ShopBrowser groups={groups} />
     </div>
   );
 }

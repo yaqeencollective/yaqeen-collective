@@ -1,23 +1,24 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Inter, Cormorant_Garamond } from "next/font/google";
+import { Carlito, Cormorant_Garamond } from "next/font/google";
 import { Nav } from "@/components/nav";
-import { Logo } from "@/components/logo";
+import { BrandLockup } from "@/components/logo";
 import { BagProvider } from "@/context/bag-context";
 import { BagDrawer } from "@/components/bag-drawer";
 import { getProducts } from "@/lib/commerce";
 import { getConfig } from "@/lib/content";
-import { priceLabel } from "@/components/product-card";
+import { priceLabel } from "@/lib/card";
 import type { SearchEntry } from "@/lib/search";
 import site from "../../data/site.json";
 import "./globals.css";
 
 /**
- * Inter with its optical-size axis: the Display cut engages automatically at large sizes
- * (tighter spacing, finer details) — the same idea as SF Pro Display / Text.
+ * Carlito (SIL OFL, self-hosted at build by next/font) — the open-licence, metric-identical twin of Calibri.
+ * The brand asked for Calibri; Calibri itself is Microsoft-licensed and cannot be served as a web font, so devices
+ * that have it installed get the real thing (see --font-sans) and everyone else gets Carlito, which looks the same.
  */
-const inter = Inter({ subsets: ["latin"], axes: ["opsz"], variable: "--font-inter", display: "swap" });
+const sans = Carlito({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-sans-face", display: "swap" });
 /** Italic accent — hadith and scripture only. */
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -61,7 +62,7 @@ function FooterCol({ title, links }: { title: string; links: { label: string; hr
       <ul className="mt-4 space-y-2.5">
         {links.map((l) => (
           <li key={l.href}>
-            <Link href={l.href} className="text-[14px] text-silver transition-colors duration-300 hover:text-white">
+            <Link href={l.href} className="text-[16px] text-silver transition-colors duration-300 hover:text-white">
               {l.label}
             </Link>
           </li>
@@ -96,7 +97,7 @@ async function AnnouncementSpacer() {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-GB" className={`${inter.variable} ${cormorant.variable}`}>
+    <html lang="en-GB" className={`${sans.variable} ${cormorant.variable}`}>
       <body className="min-h-dvh bg-black font-sans text-white">
         <a
           href="#main"
@@ -116,8 +117,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <div className="wrap pb-10 pt-16 md:pt-20">
               <div className="grid gap-12 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
                 <div>
-                  <Logo lockup className="h-14 w-auto text-white" />
-                  <p className="mt-6 max-w-xs text-[14px] leading-relaxed text-silver">{site.brand.tagline}</p>
+                  <BrandLockup />
+                  <p className="mt-6 max-w-xs text-[16px] leading-relaxed text-silver">{site.brand.tagline}</p>
                 </div>
                 <FooterCol
                   title="Shop"
@@ -132,14 +133,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <FooterCol title="Help" links={HELP} />
                 <div>
                   <p className="t-label !text-white">Support</p>
-                  <a href={`mailto:${site.brand.supportEmail}`} className="mt-4 block text-[14px] text-silver transition-colors hover:text-white">
+                  <a href={`mailto:${site.brand.supportEmail}`} className="mt-4 block text-[16px] text-silver transition-colors hover:text-white">
                     {site.brand.supportEmail}
                   </a>
-                  <p className="mt-2.5 max-w-[16rem] text-[13px] leading-relaxed text-ash">{site.brand.supportHours}</p>
+                  <p className="mt-2.5 max-w-[16rem] text-[15px] leading-relaxed text-ash">{site.brand.supportHours}</p>
                 </div>
               </div>
 
-              <div className="mt-16 flex flex-col gap-2 border-t border-line pt-6 text-[12px] text-ash sm:flex-row sm:justify-between">
+              <div className="mt-16 flex flex-col gap-2 border-t border-line pt-6 text-[14px] text-ash sm:flex-row sm:justify-between">
                 <p>© Yaqeen Collective</p>
                 <p>Secure payments by Stripe</p>
               </div>

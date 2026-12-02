@@ -64,7 +64,7 @@ export default async function ContentPageView({ params }: PageProps<"/pages/[slu
           <dl className="mt-20 grid gap-10 border-t border-line pt-10 md:grid-cols-3">
             {VALUES.map((v) => (
               <div key={v.n}>
-                <dt className="text-[15px] font-medium text-white">{v.t}</dt>
+                <dt className="text-[17px] font-medium text-white">{v.t}</dt>
                 <dd className="t-body mt-2 max-w-xs">{v.d}</dd>
               </div>
             ))}
@@ -97,7 +97,7 @@ export default async function ContentPageView({ params }: PageProps<"/pages/[slu
         <div className="mt-12 max-w-3xl divide-y divide-line border-y border-line">
           {site.faq.map((f) => (
             <details key={f.q} className="group py-6">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-[18px] font-medium tracking-[-0.02em] [&::-webkit-details-marker]:hidden">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-[20px] font-medium tracking-[-0.02em] [&::-webkit-details-marker]:hidden">
                 {f.q}
                 <IconPlus size={20} className="shrink-0 text-silver transition-transform duration-300 ease-[var(--ease-ios)] group-open:rotate-45" />
               </summary>

@@ -40,6 +40,10 @@ Phase 2 brief: the v2 redesign "still does not achieve the visual sophistication
 
 ---
 
+## v4 (Dec 2026) — world-class upgrade
+Done: Calibri/Carlito type system + fluid scale; Arabic-mark-only branding; hero = owner's video (lossless desktop remux + mobile crop); Radix dialogs, Embla rails/gallery + zoom viewer, sheet drag, route fade; ShopBrowser sort/filter; colour swatches; brand section; collections index; SEO icons/OG image. QA: tsc, eslint, vitest (47), `next build` green; Playwright sweep at 375/390/430/768/1024/1440/1920 (no horizontal overflow, no console errors); axe-core 0 violations on 10 page/device pairs; flows verified (sort, tabs, swatch, bag, Esc, zoom, search).
+Not done / limits: Lighthouse and Vercel preview couldn't be run from the sandbox (proxy-blocked) — LCP/CLS/INP targets are **unmeasured**; product photos still carry baked gold frames (owner to replace); Supabase adapter still untested live; Carlito used instead of true Calibri (licence).
+
 ## Needs owner action (nothing here was done without you)
 
 | Task | Notes |

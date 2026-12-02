@@ -64,11 +64,14 @@ export type CollectionsSection = Base & {
   heading?: string;
   items: { handle: string; title: string; blurb?: string; media?: string }[];
 };
+/** Large calligraphic mark on pure black with a short statement — the brand moment. */
+export type BrandSection = Base & { type: "brand"; text?: string; eyebrow?: string; cta?: Cta };
 export type ValuesSection = Base & { type: "values"; items: { title: string; text: string }[] };
 export type ClosingSection = Base & { type: "closing"; heading: string; cta?: Cta };
 
 export type Section =
   | HeroSection
+  | BrandSection
   | StatementSection
   | FeatureSection
   | ProductsSection

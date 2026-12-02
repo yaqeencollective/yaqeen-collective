@@ -11,7 +11,7 @@ Read this file in full before writing any code. It captures every architectural 
 | Framework | Next.js 16.4.6 (App Router, Turbopack) |
 | Language | TypeScript 5, strict mode |
 | Styling | Tailwind CSS 4 (`@theme` block, CSS variable injection) |
-| Font | Inter with optical-size axis (`--font-inter`) · Cormorant Garamond italic (`--font-cormorant`, hadith only) |
+| Font | **Calibri**, served as **Carlito** (OFL metric-twin, `--font-sans-face`; real Calibri used first where installed) · Cormorant Garamond italic (`--font-cormorant`, hadith only) |
 | Commerce (current) | Local adapter — `data/catalogue.json` (`COMMERCE_PROVIDER=local`) |
 | Commerce (ready, untested live) | Supabase adapter `adapters/supabase.ts` (`COMMERCE_PROVIDER=supabase`) + `scripts/seed-supabase.mjs` |
 | Auth / DB | Supabase (`@supabase/supabase-js ^2`) |
@@ -22,7 +22,7 @@ Read this file in full before writing any code. It captures every architectural 
 
 ---
 
-## Design system — v3 "Monochrome editorial" (redesign, branch `claude/youthful-edison-vkgmg0`)
+## Design system — v4 "Monochrome editorial" (v3 → v4: Calibri/Carlito, Arabic mark only, Radix/Embla interactions) (redesign, branch `claude/youthful-edison-vkgmg0`)
 
 `main` still holds the preserved light v1 design; v3 lives on the redesign branch until approved. (v2 "Obsidian" — cards, mihrab arch, floating dock — was superseded after the owner asked for Apple / Revolut / Square / KIC-level restraint.)
 
@@ -36,7 +36,8 @@ Read this file in full before writing any code. It captures every architectural 
 `ink #000` page · `obsidian #0a0a0a` sheets/placeholders · `snow #fff` type · `silver` white/64% secondary · `ash` white/56% tertiary (AA on black) · `line` white/12% · `gold #c5ac80`.
 
 ### Typography
-- **Inter with the optical-size axis** (`axes: ["opsz"]` in `layout.tsx`, `font-optical-sizing: auto`): the Display cut engages automatically at large sizes. Weight **500**, tight negative tracking, short leading.
+- **Calibri (owner decision, Dec 2026).** Calibri is Microsoft-licensed and can't be web-served, so `--font-sans` = `Calibri, Carlito, …`: devices with Calibri use it, everyone else gets **Carlito** (SIL OFL, metric-compatible, self-hosted by `next/font`). Only weights 400/700 exist, so `--font-weight-medium` is mapped to 400; hierarchy comes from size/colour, not weight. Calibri sets small: the `.t-*` scale and every `text-[Npx]` are ~12% larger than in v3 (body 17–19, nav 16–17, hero 52–120). Tracking is only mildly negative. (Instrument Sans / Inter were rendered and compared in v4 research; replaced at the owner's request.)
+- **Logo = the Arabic calligraphic mark alone.** No Latin "YAQEEN" wordmark beside it, no invented tagline copy. `Mark`/`BrandLockup` in `components/logo.tsx` colour `/brand/mark.svg` through a CSS mask (vector-sharp, no JS). The old outlined wordmark `Logo` is retained but unused.
 - Scale utilities (don't hand-roll sizes): `.t-hero` (clamp 3.4–11rem, −0.055em, lh .9) · `.t-display` (2.5–6rem, −0.045em) · `.t-title` · `.t-sub` · `.t-lead` (secondary colour) · `.t-body` · `.t-small` · `.t-label` (13px sentence-case label — replaces uppercase gold "kickers").
 - **Cormorant Garamond italic ONLY for hadith/scripture.** No Noto Kufi, no other serif.
 - Logo = SVG outlined wordmark (`components/logo.tsx`, `lockup` adds COLLECTIVE). Icons = one 1.5px line set (`ui/icons.tsx`).
@@ -169,3 +170,11 @@ import type { BagItem } from "@/context/bag-context";
 - Do not commit `.env.local` or any file containing real keys.
 - Do not hard-code review content (ratings/text) — only `site.json` aggregate stats.
 - Do not declare success because code compiles — verify in the browser.
+
+
+## v4 additions (this branch)
+- **Interactions:** `@radix-ui/react-dialog` for menu/search/bag/zoom viewer (focus trap, scroll lock, Esc); `embla-carousel-react` for product rails + the swipe gallery; bag sheet has pointer-drag-to-dismiss (Vaul pattern re-implemented — Vaul rejected: unmaintained since Dec 2024). Motion library skipped (CSS keyframes suffice). Route fade = `app/template.tsx`.
+- **Shop/collections:** `ShopBrowser` (client) — category tabs, in-stock toggle, native sort select over serialised `CardProduct`s (`lib/card.ts`, tested).
+- **Product page:** colour swatches link sibling products of the same design (kufis by subtitle, thobes by leading colour word); "Only N left" appears only when the catalogue tracks stock ≤5; rating line uses `site.json` aggregates only; pinned buy bar shows only after the main CTA scrolls *above* the viewport.
+- **Homepage:** hero (lossless remux of the owner's video: `public/media/hero/*`, mobile 608×1080 crop focal x≈85%) → `brand` section (large metallic Arabic mark, optional text/CTA) → thobe feature → shemagh rail → collections **index** (editorial rows with counts) → story → values → closing.
+- Local assets: `public/brand/mark.{svg,png,webp}`, `src/app/{icon,apple-icon,opengraph-image}.png`, `favicon.ico`.

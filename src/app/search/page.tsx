@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { getProducts } from "@/lib/commerce";
 import { ProductGrid } from "@/components/product-card";
 import { searchProducts } from "@/lib/search";
-import { priceLabel } from "@/components/product-card";
+import { priceLabel } from "@/lib/card";
 import { IconSearch } from "@/components/ui/icons";
 
 export const metadata: Metadata = { title: "Search", robots: { index: false } };
@@ -42,7 +42,7 @@ async function Results({ searchParams }: { searchParams: Promise<{ q?: string }>
         ) : found.length === 0 ? (
           <div>
             <p className="t-lead">No results for &ldquo;{query}&rdquo;.</p>
-            <Link href="/shop" className="link mt-6 text-[17px]">Browse the shop</Link>
+            <Link href="/shop" className="link mt-6 text-[19px]">Browse the shop</Link>
           </div>
         ) : (
           <>

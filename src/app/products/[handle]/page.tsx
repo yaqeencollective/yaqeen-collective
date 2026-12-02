@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProduct, getProducts } from "@/lib/commerce";
-import { PurchasePanel } from "@/components/purchase-panel";
+import { PurchasePanel, type Colour } from "@/components/purchase-panel";
 import { ProductGallery } from "@/components/product-gallery";
 import { Accordion } from "@/components/accordion";
 import { ProductRail } from "@/components/product-card";
@@ -24,12 +24,23 @@ export async function generateMetadata({ params }: PageProps<"/products/[handle]
   };
 }
 
-const row = "flex items-center justify-between gap-6 border-b border-line py-3 text-[14px] last:border-0";
+/** Colour families: designs sold as separate products (kufis by subtitle, thobes by leading colour word). */
+const HEX: Record<string, string> = { white: "#f4f1ea", black: "#0b0b0b", grey: "#8b8d8f", gray: "#8b8d8f", "royal black": "#0b0b0b", "pristine white": "#f4f1ea", "royal navy": "#1b2a4a", "cream gold": "#d9c79a", "deep emerald": "#0f5b4a" };
+const LEAD = /^(white|black|grey|gray)\s+/i;
+const familyOf = (p: { title: string; type: string }) => `${p.type}|${p.title.replace(LEAD, "").toLowerCase()}`;
+const labelOf = (p: { title: string; subtitle?: string }) => (LEAD.test(p.title) ? p.title.match(LEAD)![1] : p.subtitle ?? "");
+
+const row = "flex items-center justify-between gap-6 border-b border-line py-3 text-[16px] last:border-0";
 
 export default async function ProductPage({ params }: PageProps<"/products/[handle]">) {
   const { handle } = await params;
   const [product, all] = await Promise.all([getProduct(handle), getProducts()]);
   if (!product) notFound();
+
+  const fam = all.filter((p) => familyOf(p) === familyOf(product) && (p.type === "Kufi" || p.type === "Thobe"));
+  const colours: Colour[] = fam
+    .map((p) => ({ handle: p.handle, label: labelOf(p), hex: HEX[labelOf(p).toLowerCase()] ?? "", active: p.handle === product.handle }))
+    .filter((c) => c.hex);
 
   const sizeGuide = product.sizeGuideRows ?? null;
 
@@ -64,7 +75,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
           {product.highlights.length > 0 && (
             <ul className="space-y-2.5">
               {product.highlights.map((h) => (
-                <li key={h} className="flex gap-3 text-[15px] text-white">
+                <li key={h} className="flex gap-3 text-[17px] text-white">
                   <span className="mt-[10px] h-px w-3 shrink-0 bg-white/40" />
                   {h}
                 </li>
@@ -99,7 +110,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
             title: "Size guide",
             content: (
               <div>
-                <div className={`${row} text-[12px] text-ash`}>
+                <div className={`${row} text-[14px] text-ash`}>
                   <span>Your height</span>
                   <span>Size</span>
                 </div>
@@ -136,16 +147,21 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
         <ProductGallery images={product.images} title={product.title} />
 
         <div className="px-[var(--pad)] py-10 lg:sticky lg:top-[var(--bar-h)] lg:px-14 lg:py-20 xl:px-24">
-          <nav aria-label="Breadcrumb" className="mb-6 hidden items-center gap-2 text-[13px] text-ash lg:flex">
+          <nav aria-label="Breadcrumb" className="mb-6 hidden items-center gap-2 text-[15px] text-ash lg:flex">
             <Link href="/shop" className="transition-colors hover:text-white">Shop</Link>
             <span aria-hidden>/</span>
             <span className="text-silver">{product.type}</span>
           </nav>
           <h1 className="t-title text-white">{product.title}</h1>
-          {product.subtitle && <p className="mt-2 text-[17px] text-silver">{product.subtitle}</p>}
+          {product.subtitle && <p className="mt-2 text-[19px] text-silver">{product.subtitle}</p>}
+          <p className="t-small mt-3 flex items-center gap-1.5">
+            <span className="text-gold" aria-hidden>★</span>
+            <span className="tabular text-white">{site.reviews.average}</span>
+            <span>· {site.reviews.count} verified store reviews</span>
+          </p>
 
           <div className="mt-6">
-            <PurchasePanel product={product} />
+            <PurchasePanel product={product} colours={colours} />
           </div>
 
           <p className="t-body mt-10 max-w-lg">{product.summary}</p>
@@ -159,7 +175,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
               <blockquote className="font-serif text-[1.5rem] italic leading-snug text-white">
                 &ldquo;{product.hadith.text}&rdquo;
               </blockquote>
-              <figcaption className="mt-3 text-[13px] text-silver">{product.hadith.source}</figcaption>
+              <figcaption className="mt-3 text-[15px] text-silver">{product.hadith.source}</figcaption>
             </figure>
           )}
         </div>

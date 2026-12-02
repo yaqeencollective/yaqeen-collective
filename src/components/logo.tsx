@@ -17,3 +17,18 @@ export function Logo({ className = "", lockup = false, title = "Yaqeen Collectiv
     </svg>
   );
 }
+
+/** The calligraphic Yaqeen mark. A CSS mask over /brand/mark.svg, so it is vector-sharp at any size,
+ *  costs no JavaScript, and takes its colour from CSS (flat champagne by default, `metal` for large use). */
+export function Mark({ className = "", metal = false }: { className?: string; metal?: boolean }) {
+  return <span aria-hidden="true" className={`mask-mark ${metal ? "mask-mark--metal" : ""} ${className}`} />;
+}
+
+/** The brand lockup is the calligraphic mark alone — no Latin wordmark beside it. */
+export function BrandLockup({ className = "", label = "Yaqeen Collective" }: { className?: string; label?: string }) {
+  return (
+    <span role="img" aria-label={label} className={`inline-flex items-center ${className}`}>
+      <Mark metal className="h-[46px] md:h-[56px]" />
+    </span>
+  );
+}

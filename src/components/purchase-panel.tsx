@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useBag } from "@/context/bag-context";
 import { formatMoney } from "@/lib/format";
@@ -9,7 +10,9 @@ import { IconCheck } from "./ui/icons";
 
 const isDefault = (t: string) => t === "Default" || t === "Default Title";
 
-export function PurchasePanel({ product }: { product: Product }) {
+export type Colour = { handle: string; label: string; hex: string; active?: boolean };
+
+export function PurchasePanel({ product, colours = [] }: { product: Product; colours?: Colour[] }) {
   const { dispatch } = useBag();
   const first = product.variants.find((v) => v.availableForSale) ?? product.variants[0];
   const [selected, setSelected] = useState<Record<string, string>>(first.selectedOptions);
@@ -22,12 +25,14 @@ export function PurchasePanel({ product }: { product: Product }) {
     [product.variants, selected],
   );
   const canBuy = Boolean(variant?.availableForSale);
+  // Only ever shown when the catalogue genuinely tracks stock and it is low — never invented.
+  const low = variant && typeof variant.inventory === "number" && variant.inventory > 0 && variant.inventory <= 5 ? variant.inventory : null;
 
-  // Sticky buy bar (mobile) appears once the main button scrolls out of view.
+  // Sticky buy bar (mobile) appears once the main button has scrolled up out of view (not while it is still below the fold).
   useEffect(() => {
     const el = cta.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(([e]) => setBarVisible(!e.isIntersecting), { threshold: 0 });
+    const io = new IntersectionObserver(([e]) => setBarVisible(!e.isIntersecting && e.boundingClientRect.top < 0), { threshold: 0 });
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -60,10 +65,36 @@ export function PurchasePanel({ product }: { product: Product }) {
         {variant?.compareAtPrice && <s className="tabular text-base text-ash">{formatMoney(variant.compareAtPrice)}</s>}
       </div>
 
+      {/* Colour — sibling products of the same design */}
+      {colours.length > 1 && (
+        <div className="mt-8">
+          <p className="mb-3 flex justify-between text-[16px]">
+            <span className="font-medium text-white">Colour</span>
+            <span className="text-silver">{colours.find((c) => c.active)?.label}</span>
+          </p>
+          <ul className="flex flex-wrap gap-3">
+            {colours.map((c) => (
+              <li key={c.handle}>
+                <Link
+                  href={`/products/${c.handle}`}
+                  replace
+                  scroll={false}
+                  aria-label={c.label}
+                  aria-current={c.active ? "true" : undefined}
+                  className={`press block h-11 w-11 rounded-full border p-[3px] transition-colors ${c.active ? "border-white" : "border-line-strong hover:border-white/70"}`}
+                >
+                  <span className="block h-full w-full rounded-full border border-white/15" style={{ background: c.hex }} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {/* Options */}
       {product.options.map((option) => (
         <fieldset key={option.name} className="mt-8">
-          <legend className="mb-3 flex w-full items-baseline justify-between text-[14px]">
+          <legend className="mb-3 flex w-full items-baseline justify-between text-[16px]">
             <span className="font-medium text-white">{option.name}</span>
             <span className="text-silver">{selected[option.name]}</span>
           </legend>
@@ -79,7 +110,7 @@ export function PurchasePanel({ product }: { product: Product }) {
                   type="button"
                   aria-pressed={active}
                   onClick={() => setSelected((s) => ({ ...s, [option.name]: value }))}
-                  className={`min-w-[3.5rem] rounded-full border px-5 py-2.5 text-[14px] font-medium transition-[background-color,color,border-color] duration-300 ease-[var(--ease-ios)] ${
+                  className={`min-w-[3.5rem] rounded-full border px-5 py-2.5 text-[16px] font-medium transition-[background-color,color,border-color] duration-300 ease-[var(--ease-ios)] ${
                     active ? "border-white bg-white text-black" : "border-line-strong text-white hover:border-white"
                   } ${soldOut && !active ? "!text-ash line-through decoration-ash/60" : ""}`}
                 >
@@ -91,6 +122,8 @@ export function PurchasePanel({ product }: { product: Product }) {
           </div>
         </fieldset>
       ))}
+
+      {low && <p className="mt-6 text-[16px] text-white" role="status">Only {low} left in this size</p>}
 
       {/* CTA */}
       <button ref={cta} type="button" onClick={add} disabled={!canBuy} className={btn("primary", "lg", "mt-8 w-full")}>
@@ -107,8 +140,8 @@ export function PurchasePanel({ product }: { product: Product }) {
       >
         <div className="safe-bottom flex items-center gap-4 px-[var(--pad)] pt-3 pb-3">
           <div className="min-w-0 flex-1">
-            <p className="tabular text-[16px] font-medium leading-tight text-white">{variant ? formatMoney(variant.price) : "—"}</p>
-            <p className="truncate text-[12.5px] text-silver">{selectionText || product.title}</p>
+            <p className="tabular text-[18px] font-medium leading-tight text-white">{variant ? formatMoney(variant.price) : "—"}</p>
+            <p className="truncate text-[14.5px] text-silver">{selectionText || product.title}</p>
           </div>
           <button type="button" tabIndex={barVisible ? 0 : -1} onClick={add} disabled={!canBuy} className={btn("primary", "md", "px-7")}>
             {added && <IconCheck size={17} />}

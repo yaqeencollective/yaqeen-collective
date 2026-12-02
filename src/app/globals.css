@@ -1,37 +1,60 @@
 @import "tailwindcss";
 
 /* ─────────────────────────────────────────────────────────────────────────────
-   Yaqeen Collective — design tokens (v3)
-   Pure black · crisp white type · hairlines instead of cards · gold as a whisper
+   Yaqeen Collective — design tokens (v4)
+   Pure black · crisp white type · hairlines, not cards · champagne gold as a whisper
+   Typeface: Calibri — served as Carlito (OFL metric-twin, self-hosted via next/font)
    ───────────────────────────────────────────────────────────────────────────── */
 @theme {
-  --color-ink: #000000;          /* page canvas */
-  --color-obsidian: #0a0a0a;     /* sheets, placeholders */
-  --color-charcoal: #111111;     /* inputs, hover */
-  --color-raised: #1a1a1a;
-  --color-snow: #ffffff;         /* primary type */
-  --color-silver: rgba(255, 255, 255, 0.64);   /* secondary type */
-  --color-ash: rgba(255, 255, 255, 0.56);      /* tertiary type */
-  --color-gold: #c5ac80;         /* champagne — progress, ticks, focus, selection. Never a fill. */
+  /* colour */
+  --color-ink: #000000;
+  --color-obsidian: #0a0a0a;     /* placeholders, sheets */
+  --color-charcoal: #141414;     /* inputs, hover surfaces */
+  --color-raised: #1c1c1c;
+  --color-snow: #ffffff;
+  --color-silver: rgba(255, 255, 255, 0.66);
+  --color-ash: rgba(255, 255, 255, 0.56);
+  --color-gold: #c5ac80;
   --color-line: rgba(255, 255, 255, 0.12);
   --color-line-strong: rgba(255, 255, 255, 0.28);
 
-  --font-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  /* type */
+  --font-weight-medium: 400;
+  --font-weight-semibold: 700;
+  --font-sans: Calibri, var(--font-sans-face), Carlito, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
 
+  /* motion */
   --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --duration-fast: 160ms;
+  --duration-base: 320ms;
+  --duration-slow: 640ms;
+
+  /* radii: square photography, pill controls, one soft radius for sheets & inputs */
+  --radius-sheet: 22px;
+  --radius-field: 14px;
 }
 
 :root {
   color-scheme: dark;
-  --bar-h: 56px;        /* header height */
-  --ann-h: 0px;         /* announcement strip height (set on <body> when enabled) */
-  --pad: 20px;          /* page gutter */
+  --bar-h: 60px;        /* header */
+  --ann-h: 0px;         /* announcement strip (set from config) */
+  --pad: 20px;          /* gutter */
   --max: 1440px;
+
+  /* Fluid type — clamp(min, intercept + slope·vw, max). Checked at 390 / 768 / 1440 / 1920. */
+  --fs-hero:    clamp(3.25rem, 1.6rem + 6.6vw, 7.5rem);      /* 52 → 120 */
+  --fs-display: clamp(2.125rem, 1.1rem + 3.6vw, 4.5rem);     /* 34 → 72  */
+  --fs-title:   clamp(2rem, 1.3rem + 2.4vw, 3.25rem);        /* 32 → 52  */
+  --fs-sub:     clamp(1.375rem, 1.1rem + 1.1vw, 2rem);       /* 22 → 32  */
+  --fs-lead:    clamp(1.1875rem, 1.05rem + 0.55vw, 1.5rem);  /* 19 → 24  */
+  --fs-body:    clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem);   /* 17 → 19  */
+  --fs-nav:     clamp(1rem, 0.95rem + 0.12vw, 1.0625rem);    /* 16 → 17  */
 }
 @media (min-width: 768px) {
-  :root { --bar-h: 64px; --pad: 40px; }
+  :root { --bar-h: 68px; --pad: 40px; }
 }
 @media (min-width: 1280px) {
   :root { --pad: 56px; }
@@ -46,104 +69,126 @@ html {
   -webkit-tap-highlight-color: transparent;
   scroll-behavior: smooth;
   overflow-x: clip;
+  scroll-padding-top: calc(var(--bar-h) + 16px);
 }
 
 body {
   background: #000;
   overflow-x: clip;
-  font-optical-sizing: auto;
-  font-feature-settings: "calt" 1, "kern" 1, "ss03" 1;
-  letter-spacing: -0.011em;
+  font-size: var(--fs-body);
+  font-feature-settings: "kern" 1, "calt" 1;
+  letter-spacing: 0;
   line-height: 1.5;
+  font-size-adjust: none;
 }
 
-::selection {
-  background: var(--color-gold);
-  color: #000;
-}
+::selection { background: var(--color-gold); color: #000; }
 
-:focus-visible {
-  outline: 2px solid var(--color-gold);
-  outline-offset: 3px;
-}
+/* Keyboard focus is always visible (gold, offset); mouse/touch focus is quiet. */
+:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 3px; }
+:focus:not(:focus-visible) { outline: none; }
 
-/* ── Type ──────────────────────────────────────────────────────────────────────
-   Inter's optical-size axis switches to the Display cut automatically at large
-   sizes. Weight 500 + tight tracking + short leading = the Apple / Revolut feel. */
-.t-hero    { font-size: clamp(3.4rem, 12.5vw, 11rem);  font-weight: 500; letter-spacing: -0.055em; line-height: 0.9;  text-wrap: balance; }
-.t-display { font-size: clamp(2.5rem, 6.4vw, 6rem);    font-weight: 500; letter-spacing: -0.045em; line-height: 0.98; text-wrap: balance; }
-.t-title   { font-size: clamp(1.75rem, 3.2vw, 3rem);   font-weight: 500; letter-spacing: -0.035em; line-height: 1.04; text-wrap: balance; }
-.t-sub     { font-size: clamp(1.25rem, 1.9vw, 1.75rem); font-weight: 500; letter-spacing: -0.025em; line-height: 1.15; text-wrap: balance; }
-.t-lead    { font-size: clamp(1.125rem, 1.5vw, 1.375rem); font-weight: 400; letter-spacing: -0.018em; line-height: 1.38; text-wrap: pretty; color: var(--color-silver); }
-.t-body    { font-size: 1rem; line-height: 1.55; color: var(--color-silver); text-wrap: pretty; }
-.t-small   { font-size: 0.8125rem; line-height: 1.4; color: var(--color-silver); }
-.t-label   { font-size: 0.8125rem; font-weight: 500; letter-spacing: -0.005em; color: var(--color-silver); }
+/* ── Type scale ──────────────────────────────────────────────────────────────── */
+.t-hero    { font-size: var(--fs-hero);    font-weight: 400; letter-spacing: -0.028em; line-height: 0.98; text-wrap: balance; }
+.t-display { font-size: var(--fs-display); font-weight: 400; letter-spacing: -0.024em; line-height: 1.04; text-wrap: balance; }
+.t-title   { font-size: var(--fs-title);   font-weight: 400; letter-spacing: -0.02em;  line-height: 1.08; text-wrap: balance; }
+.t-sub     { font-size: var(--fs-sub);     font-weight: 400; letter-spacing: -0.012em; line-height: 1.18; text-wrap: balance; }
+.t-lead    { font-size: var(--fs-lead);    font-weight: 400; letter-spacing: -0.004em; line-height: 1.4;  text-wrap: pretty; color: var(--color-silver); }
+.t-body    { font-size: var(--fs-body);    line-height: 1.6; color: var(--color-silver); text-wrap: pretty; }
+.t-small   { font-size: 0.9375rem; line-height: 1.45; color: var(--color-silver); }
+.t-label   { font-size: 0.9375rem; font-weight: 400; letter-spacing: 0; color: var(--color-silver); }
+.t-nav     { font-size: var(--fs-nav); font-weight: 400; letter-spacing: 0; }
 .pretty { text-wrap: pretty; }
 .balance { text-wrap: balance; }
+.tabular { font-variant-numeric: tabular-nums; }
 
-@layer components {
-/* Hairline link with arrow, Apple-style */
-.link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35em;
-  font-weight: 500;
-  color: var(--color-snow);
-  transition: opacity 0.3s var(--ease-ios);
-}
-.link:hover { opacity: 0.6; }
-}
-
-/* ── Layout helpers ────────────────────────────────────────────────────────── */
+/* ── Layout ──────────────────────────────────────────────────────────────────── */
 .wrap { width: 100%; max-width: var(--max); margin-inline: auto; padding-inline: var(--pad); }
-.bleed { margin-inline: calc(var(--pad) * -1); }
-.top-pad { padding-top: calc(var(--bar-h) + var(--ann-h) + 48px); }
+.top-pad { padding-top: calc(var(--bar-h) + var(--ann-h) + clamp(2rem, 5vw, 4rem)); }
 .section-y { padding-block: clamp(5rem, 11vw, 10rem); }
 
-/* ── Surfaces ──────────────────────────────────────────────────────────────── */
-.glass {
-  background: rgba(20, 20, 20, 0.56);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  backdrop-filter: blur(24px) saturate(180%);
-}
-.hairline { box-shadow: inset 0 0 0 1px var(--color-line); }
+@layer components {
+  .link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    font-weight: 500;
+    color: var(--color-snow);
+    transition: opacity var(--duration-base) var(--ease-ios);
+  }
+  .link:hover { opacity: 0.6; }
 
-/* ── Utilities ─────────────────────────────────────────────────────────────── */
+  /* Press feedback for anything tappable that isn't a .btn */
+  .press { transition: transform var(--duration-fast) var(--ease-ios), opacity var(--duration-fast); }
+  .press:active { transform: scale(0.96); opacity: 0.85; }
+
+  /* Colour a vector asset from CSS (logo mark) without inlining its path in JS */
+  .mask-mark {
+    display: block;
+    aspect-ratio: 345 / 545;
+    -webkit-mask: url(/brand/mark.svg) center / contain no-repeat;
+    mask: url(/brand/mark.svg) center / contain no-repeat;
+    background: var(--color-gold);
+  }
+  .mask-mark--metal {
+    background: linear-gradient(168deg, #f3e3bd 0%, #d6b97d 34%, #b8975a 62%, #d9bf88 100%);
+  }
+}
+
+.glass {
+  background: rgba(18, 18, 18, 0.6);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+}
+
 .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .safe-bottom { padding-bottom: max(env(safe-area-inset-bottom), 0px); }
-.tabular { font-variant-numeric: tabular-nums; }
 
-/* ── Motion — one gentle entrance, nothing else moves on its own ─────────── */
-@keyframes sheet-up {
-  from { transform: translate3d(0, 100%, 0); }
-  to { transform: translate3d(0, 0, 0); }
-}
-@keyframes rise {
-  from { opacity: 0; transform: translate3d(0, 20px, 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
-}
+/* ── Motion ──────────────────────────────────────────────────────────────────── */
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes pop {
-  0% { transform: scale(0.7); opacity: 0; }
-  100% { transform: scale(1); opacity: 1; }
+@keyframes rise { from { opacity: 0; transform: translate3d(0, 18px, 0); } to { opacity: 1; transform: none; } }
+@keyframes pop { 0% { transform: scale(0.7); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes shimmer { 0% { background-position: 150% 0; } 100% { background-position: -50% 0; } }
+@keyframes sheet-in-y { from { transform: translate3d(0, 100%, 0); } to { transform: none; } }
+@keyframes sheet-in-x { from { transform: translate3d(100%, 0, 0); } to { transform: none; } }
+@keyframes overlay-in { from { opacity: 0; } to { opacity: 1; } }
+
+.animate-rise { animation: rise 0.9s var(--ease-out-expo) both; }
+.animate-fade { animation: fade-in 0.5s var(--ease-ios) both; }
+.animate-pop { animation: pop 0.3s var(--ease-ios) both; }
+
+/* Route entrance (app/template.tsx) — short, so navigation feels instant */
+.route-in { animation: fade-in 0.35s var(--ease-ios) both; }
+
+.skeleton {
+  background: linear-gradient(100deg, #0d0d0d 30%, #181818 50%, #0d0d0d 70%) 0 0 / 300% 100%;
+  animation: shimmer 1.6s linear infinite;
 }
-.animate-rise { animation: rise 1s var(--ease-out-expo) both; }
-.animate-fade { animation: fade-in 0.6s var(--ease-ios) both; }
-.animate-pop { animation: pop 0.35s var(--ease-ios) both; }
 
 .reveal {
   opacity: 0;
-  transform: translate3d(0, 20px, 0);
-  transition: opacity 0.9s var(--ease-out-expo), transform 0.9s var(--ease-out-expo);
+  transform: translate3d(0, 16px, 0);
+  transition: opacity 0.8s var(--ease-out-expo), transform 0.8s var(--ease-out-expo);
   transition-delay: var(--d, 0ms);
 }
 .reveal[data-in="true"] { opacity: 1; transform: none; }
 
-/* Image hover: the slowest, subtlest zoom */
-.zoom { transition: transform 1.4s var(--ease-out-expo); }
-.group:hover .zoom { transform: scale(1.03); }
+.zoom { transition: transform 1.2s var(--ease-out-expo); }
+.group:hover .zoom { transform: scale(1.025); }
 @media (hover: none) { .group:hover .zoom { transform: none; } }
+
+/* Radix dialog states (drawers, search, menu) */
+[data-state="open"].dlg-overlay { animation: overlay-in 0.35s var(--ease-ios) both; }
+[data-state="closed"].dlg-overlay { animation: overlay-in 0.25s var(--ease-ios) reverse both; }
+[data-state="open"].dlg-sheet { animation: sheet-in-y 0.55s var(--ease-ios) both; }
+[data-state="closed"].dlg-sheet { animation: sheet-in-y 0.35s var(--ease-ios) reverse both; }
+@media (min-width: 768px) {
+  [data-state="open"].dlg-sheet { animation-name: sheet-in-x; }
+  [data-state="closed"].dlg-sheet { animation-name: sheet-in-x; }
+}
+[data-state="open"].dlg-fade { animation: fade-in 0.3s var(--ease-ios) both; }
+[data-state="closed"].dlg-fade { animation: fade-in 0.2s var(--ease-ios) reverse both; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

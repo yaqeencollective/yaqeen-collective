@@ -1,21 +1,24 @@
 {
   "_meta": {
     "note": "Local defaults for everything editable on the storefront. When COMMERCE_PROVIDER=supabase these are overridden by rows in the site_content table: 'media.<slot>' (asset JSON) and 'config.<key>' (home.sections, announcement, nav). Slots with no asset render an understated dark placeholder. See src/lib/content/types.ts and docs/MEDIA.md.",
-    "mediaHost": "Media hosted on the Shopify CDN must be re-uploaded to Supabase Storage (bucket 'site-media') before Shopify is cancelled."
+    "mediaHost": "Hero video + posters ship in /public/media/hero (desktop is a lossless remux of the supplied master). Product photos still on the Shopify CDN must be re-uploaded to Supabase Storage (bucket 'site-media') before Shopify is cancelled."
   },
   "media": {
     "home.hero": {
       "kind": "video",
-      "url": "https://yaqeencollective.com/cdn/shop/videos/c/vp/1165ff3e7e734b29a2033b8bbd5f86be/1165ff3e7e734b29a2033b8bbd5f86be.HD-1080p-3.3Mbps-82723672.mp4",
+      "url": "/media/hero/hero-desktop.mp4",
+      "mobileUrl": "/media/hero/hero-mobile.mp4",
+      "poster": "/media/hero/hero-poster.jpg",
+      "mobilePoster": "/media/hero/hero-poster-mobile.jpg",
       "focal": {
         "x": 50,
-        "y": 40
+        "y": 45
       },
       "mobileFocal": {
         "x": 50,
-        "y": 35
+        "y": 40
       },
-      "alt": "A walk through a garden in a white thobe and shemagh"
+      "alt": "Yaqeen Collective brand film"
     }
   },
   "config": {
@@ -55,7 +58,7 @@
         "media": "home.hero",
         "heading": "Worn with Yaqeen.",
         "sub": "Designed with intention. Worn with purpose.",
-        "overlay": 28,
+        "overlay": 18,
         "align": "left",
         "ctas": [
           {
@@ -71,9 +74,12 @@
         ]
       },
       {
-        "id": "statement",
-        "type": "statement",
-        "text": "Considered essentials for the modern Muslim. Made to be worn, gifted and lived in."
+        "id": "brand",
+        "type": "brand",
+        "cta": {
+          "label": "Our story",
+          "href": "/pages/about"
+        }
       },
       {
         "id": "thobe",

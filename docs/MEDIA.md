@@ -63,3 +63,7 @@ Images are delivered through `next/image` (AVIF/WebP, responsive widths, quality
 ## Logo & icons
 
 The wordmark is an SVG path component (`src/components/logo.tsx`, outlined from Inter Display — no webfont dependency, `currentColor`); the icon set is `src/components/ui/icons.tsx` (one 1.5px line style, 24px grid). Both are vector and recolour with CSS.
+
+
+## Shipped hero files (v4)
+`public/media/hero/`: `hero-desktop.mp4` is a **lossless stream-copy (remux)** of the supplied 1920×1080 master — no re-encode, so quality is identical; `hero-mobile.mp4` is a 608×1080 portrait crop (focal x≈85%) at CRF 21; `hero-poster*.jpg` are first-frame stills. Re-crop with: `ffmpeg -i master.mp4 -an -vf "crop=608:1080:(in_w-608)*0.85:0,format=yuv420p" -c:v libx264 -preset slow -crf 21 -movflags +faststart hero-mobile.mp4`. Brand mark: `public/brand/mark.svg` (traced vector of the supplied calligraphy).
