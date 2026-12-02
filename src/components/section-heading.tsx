@@ -8,17 +8,17 @@ interface SectionHeadingProps {
 
 export function SectionHeading({ kicker, heading, cta }: SectionHeadingProps) {
   return (
-    <div className="mb-10 flex items-end justify-between">
+    <div className="mb-10 flex items-end justify-between gap-4">
       <div>
         {kicker && (
-          <p className="mb-1.5 text-xs uppercase tracking-widest text-stone">{kicker}</p>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-zinc-400">{kicker}</p>
         )}
-        <h2 className="font-serif text-3xl sm:text-4xl">{heading}</h2>
+        <h2 className="text-3xl font-bold tracking-tight text-zinc-900">{heading}</h2>
       </div>
       {cta && (
         <Link
           href={cta.href}
-          className="text-sm text-stone underline underline-offset-4 transition-colors hover:text-charcoal"
+          className="shrink-0 text-sm font-medium text-zinc-500 transition-colors hover:text-gold"
         >
           {cta.label}
         </Link>

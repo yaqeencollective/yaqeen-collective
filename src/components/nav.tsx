@@ -1,118 +1,165 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
+import { useBag } from "@/context/bag-context";
 import site from "../../data/site.json";
+
+type NavItem = { label: string; href: string; children?: { label: string; href: string }[] };
 
 function BagIcon() {
   return (
-    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <path
-        d="M6.5 8.5V7a3.5 3.5 0 017 0v1.5"
-        stroke="currentColor"
-        strokeWidth="1.2"
-        strokeLinecap="round"
-      />
-      <rect
-        x="3"
-        y="8.5"
-        width="14"
-        height="9"
-        rx="1.5"
-        stroke="currentColor"
-        strokeWidth="1.2"
-      />
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
+      <line x1="3" y1="6" x2="21" y2="6" />
+      <path d="M16 10a4 4 0 01-8 0" />
+    </svg>
+  );
+}
+
+function ChevronRight() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M9 18l6-6-6-6" />
     </svg>
   );
 }
 
 export function Nav() {
-  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { state, dispatch } = useBag();
+  const itemCount = state.items.reduce((n, i) => n + i.quantity, 0);
+  const dark = !scrolled && !menuOpen;
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 10);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [menuOpen]);
+
+  const navItems = site.navigation as NavItem[];
 
   return (
-    <>
-      {/* Announcement bar — gold bg, black text */}
-      <div className="bg-gold py-3 text-center text-xs font-medium tracking-widest uppercase text-ink">
-        Free UK delivery on orders over £{site.shipping.freeThresholdGBP}
+    <header
+      className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
+        scrolled || menuOpen
+          ? "bg-white/92 backdrop-blur-md border-b border-zinc-200/60 shadow-sm"
+          : "bg-transparent"
+      }`}
+    >
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-6 lg:px-10">
+        {/* Logo */}
+        <Link
+          href="/"
+          className={`shrink-0 text-lg font-bold tracking-tight transition-colors ${dark ? "text-white" : "text-zinc-900"}`}
+        >
+          {site.brand.name}
+        </Link>
+
+        {/* Desktop nav links */}
+        <nav className="hidden lg:flex items-center gap-7" aria-label="Main navigation">
+          {navItems.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`text-sm font-medium transition-colors hover:text-gold ${
+                dark ? "text-white/85" : "text-zinc-600 hover:text-zinc-900"
+              }`}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+
+        {/* Right actions */}
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => dispatch({ type: "OPEN" })}
+            aria-label={`Bag${itemCount > 0 ? `, ${itemCount} item${itemCount !== 1 ? "s" : ""}` : ""}`}
+            className={`relative p-2 transition-colors ${
+              dark ? "text-white hover:text-white/70" : "text-zinc-900 hover:text-zinc-600"
+            }`}
+          >
+            <BagIcon />
+            {itemCount > 0 && (
+              <span className="absolute right-0.5 top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-black text-[9px] font-bold leading-none text-white">
+                {itemCount > 9 ? "9+" : itemCount}
+              </span>
+            )}
+          </button>
+
+          {/* Mobile hamburger */}
+          <button
+            onClick={() => setMenuOpen((o) => !o)}
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            className={`flex h-9 w-9 flex-col items-center justify-center gap-[5px] lg:hidden ${
+              dark ? "text-white" : "text-zinc-900"
+            }`}
+          >
+            <span
+              className={`h-0.5 w-5 rounded-full bg-current transition-all duration-200 origin-center ${
+                menuOpen ? "translate-y-[7px] rotate-45" : ""
+              }`}
+            />
+            <span
+              className={`h-0.5 w-5 rounded-full bg-current transition-all duration-200 ${
+                menuOpen ? "opacity-0 scale-x-0" : ""
+              }`}
+            />
+            <span
+              className={`h-0.5 w-5 rounded-full bg-current transition-all duration-200 origin-center ${
+                menuOpen ? "-translate-y-[7px] -rotate-45" : ""
+              }`}
+            />
+          </button>
+        </div>
       </div>
 
-      <header className="sticky top-0 z-40 bg-ivory/96 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-7xl items-center px-6 py-5 lg:px-10">
-          {/* Logo */}
-          <Link
-            href="/"
-            className="font-serif text-2xl font-semibold tracking-tight"
-            onClick={() => setOpen(false)}
-          >
-            Yaqeen Collective
-          </Link>
-
-          {/* Desktop nav — centered */}
-          <nav aria-label="Main" className="hidden flex-1 justify-center md:flex">
-            <ul className="flex gap-10 text-sm font-light tracking-wide">
-              {site.navigation.map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className="text-charcoal/70 transition-colors duration-150 hover:text-gold"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          {/* Right side */}
-          <div className="ml-auto flex items-center gap-6">
-            <Link
-              href="/cart"
-              aria-label="Your bag"
-              className="transition-colors duration-150 hover:text-gold"
-            >
-              <BagIcon />
-            </Link>
-            <button
-              className="relative h-5 w-6 shrink-0 md:hidden"
-              onClick={() => setOpen(!open)}
-              aria-expanded={open}
-              aria-label={open ? "Close menu" : "Open menu"}
-            >
-              <span
-                className={`absolute left-0 top-0.5 h-px w-full bg-charcoal transition-all duration-200 origin-center ${open ? "translate-y-2 rotate-45" : ""}`}
-              />
-              <span
-                className={`absolute left-0 top-2 h-px w-full bg-charcoal transition-opacity duration-200 ${open ? "opacity-0" : ""}`}
-              />
-              <span
-                className={`absolute left-0 top-3.5 h-px w-full bg-charcoal transition-all duration-200 origin-center ${open ? "-translate-y-1.5 -rotate-45" : ""}`}
-              />
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile menu */}
-        {open && (
-          <nav
-            aria-label="Mobile navigation"
-            className="bg-ivory md:hidden"
-          >
-            <ul className="divide-y divide-sand/30 px-6">
-              {site.navigation.map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className="block py-4 text-sm font-light tracking-wide hover:text-gold transition-colors"
-                    onClick={() => setOpen(false)}
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
-      </header>
-    </>
+      {/* Mobile menu */}
+      <div
+        className={`lg:hidden overflow-hidden transition-all duration-300 ease-in-out ${
+          menuOpen ? "max-h-[80vh] opacity-100" : "max-h-0 opacity-0"
+        }`}
+      >
+        <nav className="border-t border-zinc-100 bg-white px-6 pb-8 pt-4">
+          <ul className="divide-y divide-zinc-100">
+            {navItems.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center justify-between py-4 text-base font-medium text-zinc-900 hover:text-gold transition-colors"
+                >
+                  {item.label}
+                  <ChevronRight />
+                </Link>
+                {item.children && (
+                  <ul className="mb-3 -mt-1 space-y-1 pl-4">
+                    {item.children.map((child) => (
+                      <li key={child.href}>
+                        <Link
+                          href={child.href}
+                          onClick={() => setMenuOpen(false)}
+                          className="block py-2 text-sm text-zinc-500 hover:text-gold transition-colors"
+                        >
+                          {child.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </header>
   );
 }

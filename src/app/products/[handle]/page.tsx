@@ -41,133 +41,146 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
       "@type": "Offer",
       price: v.price.amount,
       priceCurrency: v.price.currencyCode,
-      availability: v.availableForSale ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      availability: v.availableForSale
+        ? "https://schema.org/InStock"
+        : "https://schema.org/OutOfStock",
     })),
   };
 
   return (
-    <div className="mx-auto grid max-w-7xl gap-10 px-6 pt-12 md:grid-cols-2 md:gap-16 lg:px-10 lg:pt-16">
+    <div className="mx-auto max-w-7xl px-6 pt-10 pb-24 md:pt-14 lg:px-10">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
 
-      {/* Images — left column */}
-      <div className="space-y-3">
-        {product.images.map((img, i) => (
-          <div key={img.url} className="relative aspect-[4/5] overflow-hidden bg-cream">
-            <Image
-              src={img.url}
-              alt={img.alt}
-              fill
-              priority={i === 0}
-              sizes="(min-width: 768px) 50vw, 100vw"
-              className="object-cover"
-            />
-          </div>
-        ))}
-      </div>
-
-      {/* Details — right column, sticky */}
-      <div className="md:sticky md:top-8 md:self-start">
-        <p className="text-xs font-light uppercase tracking-[0.2em] text-stone">{product.type}</p>
-
-        {/* Product name — large Cormorant */}
-        <h1 className="mt-3 font-serif text-5xl font-semibold leading-tight sm:text-6xl">
-          {product.title}
-        </h1>
-        {product.subtitle && (
-          <p className="mt-3 text-lg font-light text-stone">{product.subtitle}</p>
-        )}
-
-        <p className="mt-7 font-light leading-relaxed text-charcoal/80">{product.summary}</p>
-
-        {/* Add to cart — includes price (shown gold) + size pills + black button */}
-        <AddToCart product={product} />
-
-        {/* Shipping note */}
-        <p className="mt-3 text-xs font-light text-stone">
-          {site.shipping.ukStandard} UK delivery · 14-day returns
-        </p>
-
-        {/* Accordions */}
-        <div className="mt-12 space-y-0">
-          <details className="group border-t border-sand/50 py-5" open>
-            <summary className="cursor-pointer list-none text-sm font-medium uppercase tracking-widest">
-              Details
-            </summary>
-            <p className="mt-4 text-sm font-light leading-relaxed text-stone">{product.body}</p>
-            {product.highlights.length > 0 && (
-              <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm font-light text-stone">
-                {product.highlights.map((h) => (
-                  <li key={h}>{h}</li>
-                ))}
-              </ul>
-            )}
-          </details>
-
-          {Object.keys(product.specs).length > 0 && (
-            <details className="border-t border-sand/50 py-5">
-              <summary className="cursor-pointer list-none text-sm font-medium uppercase tracking-widest">
-                Specifications
-              </summary>
-              <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-8 gap-y-2 text-sm">
-                {Object.entries(product.specs).map(([k, v]) => (
-                  <div key={k} className="contents">
-                    <dt className="font-light text-stone">{k}</dt>
-                    <dd className="font-light">{v}</dd>
-                  </div>
-                ))}
-              </dl>
-            </details>
+      <div className="md:grid md:grid-cols-2 md:gap-16 lg:gap-24">
+        {/* Images */}
+        <div className="space-y-3">
+          {product.images.map((img, i) => (
+            <div key={img.url} className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-zinc-100">
+              <Image
+                src={img.url}
+                alt={img.alt}
+                fill
+                priority={i === 0}
+                sizes="(min-width: 768px) 50vw, 100vw"
+                className="object-cover"
+              />
+            </div>
+          ))}
+          {product.images.length === 0 && (
+            <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-zinc-100 flex items-end p-6">
+              <span className="text-sm text-zinc-400">{product.title}</span>
+            </div>
           )}
-
-          {sizeGuide && (
-            <details className="border-t border-sand/50 py-5">
-              <summary className="cursor-pointer list-none text-sm font-medium uppercase tracking-widest">
-                Size guide
-              </summary>
-              <table className="mt-4 w-full text-left text-sm">
-                <thead>
-                  <tr className="text-stone">
-                    <th className="pb-2 font-light">Your height</th>
-                    <th className="pb-2 font-light">Size</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {sizeGuide.map((r) => (
-                    <tr key={r.size} className="border-t border-sand/30">
-                      <td className="py-2 font-light">{r.height}</td>
-                      <td className="font-light">{r.size}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </details>
-          )}
-
-          <details className="border-t border-sand/50 py-5">
-            <summary className="cursor-pointer list-none text-sm font-medium uppercase tracking-widest">
-              Delivery &amp; returns
-            </summary>
-            <p className="mt-4 text-sm font-light text-stone">
-              UK Standard {site.shipping.ukStandard}. Free UK delivery over £
-              {site.shipping.freeThresholdGBP}. Returns accepted within 14 days on unused, unworn
-              items in original packaging.
-            </p>
-          </details>
         </div>
 
-        {product.hadith && (
-          <figure className="mt-12 border-l-2 border-gold pl-6">
-            <blockquote className="font-serif text-xl font-light leading-relaxed italic">
-              "{product.hadith.text}"
-            </blockquote>
-            <figcaption className="mt-3 text-sm font-light text-stone">{product.hadith.source}</figcaption>
-          </figure>
-        )}
+        {/* Product info — sticky on desktop */}
+        <div className="mt-10 md:mt-0 md:sticky md:top-24 md:self-start">
+          <p className="text-xs font-semibold uppercase tracking-widest text-zinc-400">{product.type}</p>
 
-        <p className="mt-12 font-serif text-xl font-light">{site.brand.tagline}</p>
+          <h1 className="mt-3 text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
+            {product.title}
+          </h1>
+          {product.subtitle && (
+            <p className="mt-3 text-base font-light text-zinc-500">{product.subtitle}</p>
+          )}
+
+          <p className="mt-7 font-light leading-relaxed text-zinc-600">{product.summary}</p>
+
+          <AddToCart product={product} />
+
+          {/* Delivery note */}
+          <p className="mt-3 text-xs text-zinc-400">
+            {site.shipping.ukStandard} UK delivery · 14-day returns
+          </p>
+
+          {/* Accordions */}
+          <div className="mt-10 space-y-0 border-t border-zinc-100">
+            <details className="group py-5 border-b border-zinc-100" open>
+              <summary className="cursor-pointer list-none flex items-center justify-between text-sm font-semibold uppercase tracking-widest">
+                Details
+                <span className="text-zinc-400 transition-transform group-open:rotate-180">▾</span>
+              </summary>
+              <div className="mt-4 space-y-3">
+                <p className="text-sm font-light leading-relaxed text-zinc-500">{product.body}</p>
+                {product.highlights.length > 0 && (
+                  <ul className="list-disc space-y-1.5 pl-5 text-sm font-light text-zinc-500">
+                    {product.highlights.map((h) => (
+                      <li key={h}>{h}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </details>
+
+            {Object.keys(product.specs).length > 0 && (
+              <details className="group py-5 border-b border-zinc-100">
+                <summary className="cursor-pointer list-none flex items-center justify-between text-sm font-semibold uppercase tracking-widest">
+                  Specifications
+                  <span className="text-zinc-400 transition-transform group-open:rotate-180">▾</span>
+                </summary>
+                <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-8 gap-y-2 text-sm">
+                  {Object.entries(product.specs).map(([k, v]) => (
+                    <div key={k} className="contents">
+                      <dt className="font-light text-zinc-400">{k}</dt>
+                      <dd className="font-light text-zinc-700">{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </details>
+            )}
+
+            {sizeGuide && (
+              <details className="group py-5 border-b border-zinc-100">
+                <summary className="cursor-pointer list-none flex items-center justify-between text-sm font-semibold uppercase tracking-widest">
+                  Size guide
+                  <span className="text-zinc-400 transition-transform group-open:rotate-180">▾</span>
+                </summary>
+                <table className="mt-4 w-full text-left text-sm">
+                  <thead>
+                    <tr>
+                      <th className="pb-2 font-semibold text-zinc-400 text-xs uppercase tracking-wider">Height</th>
+                      <th className="pb-2 font-semibold text-zinc-400 text-xs uppercase tracking-wider">Size</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-zinc-100">
+                    {sizeGuide.map((r) => (
+                      <tr key={r.size}>
+                        <td className="py-2.5 font-light text-zinc-600">{r.height}</td>
+                        <td className="font-light text-zinc-900">{r.size}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </details>
+            )}
+
+            <details className="group py-5 border-b border-zinc-100">
+              <summary className="cursor-pointer list-none flex items-center justify-between text-sm font-semibold uppercase tracking-widest">
+                Delivery &amp; returns
+                <span className="text-zinc-400 transition-transform group-open:rotate-180">▾</span>
+              </summary>
+              <p className="mt-4 text-sm font-light leading-relaxed text-zinc-500">
+                UK Standard {site.shipping.ukStandard}. Free UK delivery on orders over £
+                {site.shipping.freeThresholdGBP}. Returns accepted within 14 days on unused, unworn
+                items in original packaging.
+              </p>
+            </details>
+          </div>
+
+          {product.hadith && (
+            <figure className="mt-10 rounded-2xl bg-zinc-50 p-6">
+              <blockquote className="font-serif text-lg font-light italic leading-relaxed text-zinc-700">
+                &ldquo;{product.hadith.text}&rdquo;
+              </blockquote>
+              <figcaption className="mt-3 text-xs font-medium text-zinc-400">{product.hadith.source}</figcaption>
+            </figure>
+          )}
+
+          <p className="mt-10 font-serif text-xl font-light italic text-gold/80">{site.brand.tagline}</p>
+        </div>
       </div>
     </div>
   );

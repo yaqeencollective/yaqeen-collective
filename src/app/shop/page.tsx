@@ -11,7 +11,7 @@ export default async function ShopPage() {
   const products = await getProducts();
   return (
     <div className="mx-auto max-w-6xl px-5 pt-14">
-      <h1 className="mb-10 font-serif text-4xl">Shop all</h1>
+      <h1 className="mb-10 text-4xl font-bold tracking-tight">Shop all</h1>
       <ProductGrid products={products} />
     </div>
   );

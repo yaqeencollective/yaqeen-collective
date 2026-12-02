@@ -1,22 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Cormorant_Garamond, DM_Sans } from "next/font/google";
+import { Inter, Cormorant_Garamond } from "next/font/google";
 import { Nav } from "@/components/nav";
+import { BagProvider } from "@/context/bag-context";
+import { BagDrawer } from "@/components/bag-drawer";
 import site from "../../data/site.json";
 import "./globals.css";
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
   weight: ["300", "400", "500", "600", "700"],
   style: ["normal", "italic"],
   variable: "--font-cormorant",
-  display: "swap",
-});
-
-const dmSans = DM_Sans({
-  subsets: ["latin"],
-  weight: ["300", "400", "500"],
-  variable: "--font-dm-sans",
   display: "swap",
 });
 
@@ -35,73 +36,68 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-GB" className={`h-full ${cormorant.variable} ${dmSans.variable}`}>
-      <body className="flex min-h-full flex-col font-sans">
+    <html lang="en-GB" className={`h-full ${inter.variable} ${cormorant.variable}`}>
+      <body className="flex min-h-full flex-col font-sans pt-16">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-ivory focus:px-3 focus:py-2 focus:text-sm"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:shadow-lg"
         >
           Skip to content
         </a>
-        <Nav />
-        <main id="main" className="flex-1">{children}</main>
-        <footer className="mt-24 bg-ink text-ivory/70">
-          <div className="mx-auto grid max-w-7xl gap-12 px-6 py-20 text-sm sm:grid-cols-3 lg:px-10">
-            <div>
-              <p className="font-serif text-3xl font-light text-ivory">{site.brand.tagline}</p>
-              <p className="mt-5 max-w-xs font-light leading-relaxed text-ivory/50">
-                {site.brand.about[0]}
-              </p>
+        <BagProvider>
+          <Nav />
+          <BagDrawer />
+          <main id="main" className="flex-1">
+            {children}
+          </main>
+          <footer className="mt-24 bg-zinc-900 text-white/70">
+            <div className="mx-auto grid max-w-7xl gap-10 px-6 py-16 text-sm sm:grid-cols-2 lg:grid-cols-4 lg:px-10">
+              <div className="sm:col-span-2 lg:col-span-1">
+                <p className="text-xl font-bold tracking-tight text-white">{site.brand.name}</p>
+                <p className="mt-1 font-serif text-lg font-light italic text-gold/80">{site.brand.tagline}</p>
+                <p className="mt-4 max-w-xs text-sm font-light leading-relaxed text-white/50">
+                  {site.brand.about[0]}
+                </p>
+              </div>
+              <div>
+                <p className="mb-4 text-xs font-semibold uppercase tracking-widest text-white/30">Shop</p>
+                <ul className="space-y-2.5">
+                  {site.navigation.slice(0, 4).map((item) => (
+                    <li key={item.href}>
+                      <Link href={item.href} className="text-white/60 transition-colors hover:text-gold">
+                        {item.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <p className="mb-4 text-xs font-semibold uppercase tracking-widest text-white/30">Company</p>
+                <ul className="space-y-2.5">
+                  <li><Link href="/pages/about" className="text-white/60 transition-colors hover:text-gold">About us</Link></li>
+                  <li><Link href="/pages/faq" className="text-white/60 transition-colors hover:text-gold">FAQ</Link></li>
+                  <li><Link href="/pages/shipping" className="text-white/60 transition-colors hover:text-gold">Shipping</Link></li>
+                  <li><Link href="/pages/returns" className="text-white/60 transition-colors hover:text-gold">Returns</Link></li>
+                </ul>
+              </div>
+              <div>
+                <p className="mb-4 text-xs font-semibold uppercase tracking-widest text-white/30">Support</p>
+                <a
+                  href={`mailto:${site.brand.supportEmail}`}
+                  className="text-white/60 transition-colors hover:text-gold"
+                >
+                  {site.brand.supportEmail}
+                </a>
+                <p className="mt-3 text-xs font-light leading-relaxed text-white/30">
+                  {site.brand.supportHours}
+                </p>
+              </div>
             </div>
-            <div>
-              <p className="mb-5 text-xs font-light uppercase tracking-widest text-ivory/30">
-                Navigate
-              </p>
-              <ul className="space-y-3 font-light">
-                <li>
-                  <Link href="/pages/about" className="text-gold/80 transition-colors hover:text-gold">
-                    About
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/pages/faq" className="text-gold/80 transition-colors hover:text-gold">
-                    FAQ
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/pages/shipping" className="text-gold/80 transition-colors hover:text-gold">
-                    Shipping
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/pages/returns" className="text-gold/80 transition-colors hover:text-gold">
-                    Returns &amp; refunds
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/pages/contact" className="text-gold/80 transition-colors hover:text-gold">
-                    Contact
-                  </Link>
-                </li>
-              </ul>
+            <div className="border-t border-white/5 px-6 py-6 text-center text-xs text-white/25">
+              © 2025 Yaqeen Collective. All rights reserved.
             </div>
-            <div>
-              <p className="mb-5 text-xs font-light uppercase tracking-widest text-ivory/30">
-                Support
-              </p>
-              <a
-                className="text-gold/80 transition-colors hover:text-gold"
-                href={`mailto:${site.brand.supportEmail}`}
-              >
-                {site.brand.supportEmail}
-              </a>
-              <p className="mt-3 font-light text-ivory/40">{site.brand.supportHours}</p>
-            </div>
-          </div>
-          <p className="border-t border-ivory/5 py-6 text-center text-xs font-light text-ivory/30">
-            © {new Date().getFullYear()} Yaqeen Collective
-          </p>
-        </footer>
+          </footer>
+        </BagProvider>
       </body>
     </html>
   );

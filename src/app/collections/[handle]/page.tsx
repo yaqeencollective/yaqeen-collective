@@ -22,21 +22,27 @@ export default async function CollectionPage({ params }: PageProps<"/collections
   if (!data) notFound();
 
   return (
-    <div className="mx-auto max-w-7xl px-6 pt-16 pb-24 lg:px-10">
-      {/* Large Cormorant heading */}
-      <h1 className="font-serif text-5xl font-semibold leading-tight sm:text-6xl lg:text-7xl">
-        {data.collection.title}
-      </h1>
-      {data.collection.description && (
-        <p className="mt-5 max-w-xl font-light text-stone">{data.collection.description}</p>
-      )}
-      <div className="mt-14">
-        {data.products.length ? (
-          <ProductGrid products={data.products} />
-        ) : (
-          <p className="font-light text-stone">Nothing here yet.</p>
+    <div className="mx-auto max-w-7xl px-6 pb-28 pt-14 lg:px-10">
+      <div className="mb-14">
+        <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-zinc-400">Collection</p>
+        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
+          {data.collection.title}
+        </h1>
+        {data.collection.description && (
+          <p className="mt-5 max-w-xl text-base font-light leading-relaxed text-zinc-500">
+            {data.collection.description}
+          </p>
         )}
       </div>
+
+      {data.products.length ? (
+        <>
+          <p className="mb-8 text-sm text-zinc-400">{data.products.length} products</p>
+          <ProductGrid products={data.products} />
+        </>
+      ) : (
+        <p className="text-zinc-400">Nothing here yet — check back soon.</p>
+      )}
     </div>
   );
 }
