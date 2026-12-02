@@ -11,7 +11,7 @@ Read this file in full before writing any code. It captures every architectural 
 | Framework | Next.js 16.4.6 (App Router, Turbopack) |
 | Language | TypeScript 5, strict mode |
 | Styling | Tailwind CSS 4 (`@theme` block, CSS variable injection) |
-| Font | Inter (`--font-inter`) · Cormorant Garamond italic (`--font-cormorant`, hadith only) · Noto Kufi Arabic (`--font-kufi`, decorative) |
+| Font | Inter with optical-size axis (`--font-inter`) · Cormorant Garamond italic (`--font-cormorant`, hadith only) |
 | Commerce (current) | Local adapter — `data/catalogue.json` (`COMMERCE_PROVIDER=local`) |
 | Commerce (ready, untested live) | Supabase adapter `adapters/supabase.ts` (`COMMERCE_PROVIDER=supabase`) + `scripts/seed-supabase.mjs` |
 | Auth / DB | Supabase (`@supabase/supabase-js ^2`) |
@@ -22,36 +22,39 @@ Read this file in full before writing any code. It captures every architectural 
 
 ---
 
-## Design system — v2 "Obsidian" (redesign, branch `claude/youthful-edison-vkgmg0`)
+## Design system — v3 "Monochrome editorial" (redesign, branch `claude/youthful-edison-vkgmg0`)
 
-`main` still holds the preserved light v1 design; v2 lives on the redesign branch until approved.
+`main` still holds the preserved light v1 design; v3 lives on the redesign branch until approved. (v2 "Obsidian" — cards, mihrab arch, floating dock — was superseded after the owner asked for Apple / Revolut / Square / KIC-level restraint.)
 
-### Palette (tokens in `globals.css` `@theme`)
-```
-ink #000 (page) · obsidian #080808 · charcoal #141414 (cards/sheets) · raised #1c1c1c · lift #262626
-snow #f5f5f5 (type) · silver #a1a1a1 (secondary) · ash #6b6b6b (tertiary)
-gold #c5ac80 (champagne — accent ONLY: kickers, progress, selected states, badges)
-line rgba(255,255,255,.08)
-```
-Primary buttons are **snow-white pills with black text** (`btn()` in `components/ui/button.ts`); gold is never a large fill except the "Added" confirmation and order-confirmed tick.
+### Principles
+- Pure black page, crisp white type. **Gold `#c5ac80` is a whisper**: focus ring, text selection, free-delivery progress line, the "Added" tick. Never a fill, never an eyebrow colour.
+- **No cards.** Sections are seamless full-width bands separated by space and 1px hairlines (`border-line`). Photography runs edge to edge with **square corners**; only buttons/chips are pills (`rounded-full`).
+- No decoration: no mihrab arch, lattice, Arabic glyph watermarks, glass-morphism cards, glow blobs, scroll-lit text. Placeholders are plain dark surfaces (`ui/placeholder.tsx`) with no text.
+- Simplicity, consistency, precision. One primary action per screen (white pill, black text — `btn()` in `components/ui/button.ts`); secondary = hairline outline pill.
+
+### Palette (`globals.css` `@theme`)
+`ink #000` page · `obsidian #0a0a0a` sheets/placeholders · `snow #fff` type · `silver` white/64% secondary · `ash` white/56% tertiary (AA on black) · `line` white/12% · `gold #c5ac80`.
 
 ### Typography
-- **Inter** for everything (`.display` huge/tight for hero, `.headline` for sections, `.kicker` gold caps label).
-- **Cormorant Garamond italic** ONLY for hadith/scripture. **Noto Kufi Arabic** only for the decorative يقين glyph (footer, 404, statement kicker).
-- No serif on product names, prices or headings.
+- **Inter with the optical-size axis** (`axes: ["opsz"]` in `layout.tsx`, `font-optical-sizing: auto`): the Display cut engages automatically at large sizes. Weight **500**, tight negative tracking, short leading.
+- Scale utilities (don't hand-roll sizes): `.t-hero` (clamp 3.4–11rem, −0.055em, lh .9) · `.t-display` (2.5–6rem, −0.045em) · `.t-title` · `.t-sub` · `.t-lead` (secondary colour) · `.t-body` · `.t-small` · `.t-label` (13px sentence-case label — replaces uppercase gold "kickers").
+- **Cormorant Garamond italic ONLY for hadith/scripture.** No Noto Kufi, no other serif.
+- Logo = SVG outlined wordmark (`components/logo.tsx`, `lockup` adds COLLECTIVE). Icons = one 1.5px line set (`ui/icons.tsx`).
 
-### Shapes & motion
-- Cards `rounded-[28px]`–`rounded-[2.75rem]`, buttons/chips `rounded-full`, hairline `ring-hair` instead of shadows. Glass = `.glass` (blur + 84% charcoal).
-- iOS-style easing `--ease-ios`, `--ease-out-expo`. Scroll reveal (`<Reveal>`), Apple-style word reveal (`<TextReveal>`), sheet-up bag, snap rails. All respect `prefers-reduced-motion`.
+### Layout tokens
+`--bar-h` header height (56/64px) · `--ann-h` announcement height (set from config in `layout.tsx`) · `--pad` gutter (20/40/56px) · `.wrap` max 1440 + gutter · `.top-pad` clears the fixed header · `.section-y` vertical rhythm. Custom utilities that set `display` must live in `@layer components` (otherwise they beat Tailwind's `hidden`).
 
-### Navigation model (mobile-first, "native app")
-- Desktop: slim top bar (wordmark, links, Bag pill), glass on scroll. Pages start with their own top padding (hero extends behind the bar).
-- Mobile: top bar + round menu button → full-screen menu; **floating tab dock** (`dock.tsx`: Home · Shop · Story · Bag). Dock is hidden on `/products/*` and `/cart`, where the sticky **buy bar** (`purchase-panel.tsx`) takes over.
-- Bag = bottom sheet on mobile, floating right panel on desktop. Adding to bag opens it.
+### Navigation (decision: the floating mobile dock was REMOVED)
+The v2 floating tab dock duplicated the header, covered content, collided with the product buy bar, and none of the benchmark sites use one on the web. Now: one fixed bar on every width — wordmark · (desktop) centred links · search · bag · (below `lg`) menu → full-screen menu. Announcement strip collapses on scroll. Header is transparent over the home hero only; solid black elsewhere. Bag = bottom sheet (mobile) / right panel (desktop). Product pages use a pinned bottom buy bar on phones (appears when the main CTA scrolls away).
 
-### Placeholders & replaceable media
-- Every photo/video is a **media slot** (`src/lib/content/slots.ts`). Empty slot → `<Placeholder>` (lit mihrab arch + faint lattice, deliberately text-free). `<Media slot=…>` renders the founder asset; `<SmartImage>` falls back to the placeholder if any image fails to load.
-- Text/media overrides: `data/content.json` locally; Supabase `site_content` rows (`text.<key>`, `media.<slot>`) when `COMMERCE_PROVIDER=supabase`.
+### Search
+`lib/search.ts` (pure, tested) powers the instant overlay (`components/search-overlay.tsx`, index built in `layout.tsx`) and the no-JS-friendly `/search?q=` page (`searchParams` read inside `<Suspense>`).
+
+### Configurable content (no code edits)
+Everything on the homepage is **data**: `data/content.json` locally, Supabase `site_content` rows when live (`media.<slot>`, `config.home.sections`, `config.announcement`, `config.nav`). The homepage (`app/page.tsx`) just renders `config.sections` via `components/sections/index.tsx` (types: hero, statement, feature, products, collections, values, closing). Types in `lib/content/types.ts`, validation in `lib/content/sections.ts`, slot registry in `lib/content/slots.ts`. Full reference + video pipeline: **`docs/MEDIA.md`**. To add a section type: extend the `Section` union, `SECTION_TYPES`/`normalizeSections`, and `SectionView`.
+
+### Hero video
+`components/ui/hero-video.tsx` (client): poster first, muted/loop/inline autoplay, separate desktop/phone sources (`<source media>`), optional WebM, per-device focal point, poster-only for reduced-motion / Data Saver / ≤3G, pause button. Renditions come from `scripts/encode-hero.sh` (4K master → 1080p + portrait + posters).
 
 ## Cart architecture (no Shopify)
 
@@ -118,16 +121,17 @@ NEXT_PUBLIC_SITE_URL=https://yaqeencollective.com
 ## Key files
 
 ```
-src/app/            layout (fonts, nav, dock, bag, footer) · page (home) · shop · collections/[handle]
-                    products/[handle] · cart · checkout/success · pages/[slug] · api/checkout
-src/components/     nav · dock · bag-drawer · bag-line · bag-summary · product-card (Card/Grid/Rail)
-                    quick-add · purchase-panel (options + sticky buy bar) · product-gallery · product-tabs
-                    category-tabs (shop filter) · wordmark · ui/{button,icons,reveal,text-reveal,placeholder,smart-image,media}
+src/app/            layout (font, header, bag, footer) · page (home = config.sections) · shop · collections/[handle]
+                    products/[handle] · search · cart · checkout/success · pages/[slug] · api/checkout
+src/components/     nav · search-overlay · logo · bag-drawer · bag-line · bag-summary · product-card (Card/Grid/Rail)
+                    quick-add · purchase-panel (options + pinned buy bar) · product-gallery · accordion · category-tabs
+                    sections/index (homepage section renderer) · ui/{button,icons,reveal,placeholder,smart-image,media,hero-video}
 src/context/        bag-context (external store)
-src/lib/            commerce/{index,types,checkout,adapters/{local,supabase}} · content/{index,slots}
-                    supabase/{client,server} · stripe · use-checkout · format
-data/               catalogue.json (products) · content.json (editable text + media slots) · site.json (brand, policies, shipping, review aggregates)
-supabase/migrations 001, 002      scripts/seed-supabase.mjs      tests/ (vitest: catalogue, checkout, supabase mapping, bag)
+src/lib/            commerce/{index,types,checkout,adapters/{local,supabase}} · content/{index,types,sections,slots}
+                    search · supabase/{client,server} · stripe · use-checkout · format
+data/               catalogue.json (products) · content.json (media, sections, announcement, nav) · site.json (brand, policies, shipping, review aggregates)
+docs/               SETUP.md · MEDIA.md      scripts/  seed-supabase.mjs · encode-hero.sh
+supabase/migrations 001, 002      tests/ (vitest: catalogue, checkout, supabase mapping + content merge, bag, search, sections)
 ```
 
 ## Next.js 16 patterns (critical — deviating causes build errors)
@@ -154,11 +158,13 @@ import type { BagItem } from "@/context/bag-context";
 
 - Do not add Shopify back. It is fully removed (adapter, cart actions, cart cookie deleted). Product photos/hero video still use Shopify-CDN URLs until re-uploaded to Supabase Storage.
 - Do not trust prices/availability from the client. Do not hydrate the bag in an effect (see Cart).
-- Do not put "upload here" text in public placeholders; they must read as design.
-- Do not use large gold fills; gold is an accent.
+- Do not put "upload here" text in public placeholders; they must read as quiet negative space.
+- Do not reintroduce cards, rounded photo tiles, glass panels, the mihrab/lattice/Arabic-glyph decorations, the floating dock, or gold fills/eyebrows. Gold is a whisper.
+- Do not hard-code homepage copy, imagery or ordering in components — put it in `content.json` sections/media (dashboard-compatible).
+- Do not serve a raw 4K file as the hero; encode renditions (`scripts/encode-hero.sh`).
 - Do not read `searchParams`/`cookies()` outside `<Suspense>` (Cache Components build error — see `checkout/success/page.tsx`).
 - Do not use `useActionState` for cart operations.
-- Do not use serif (Cormorant) outside hadith/scripture.
+- Do not use serif (Cormorant) outside hadith/scripture, and do not set heading sizes by hand — use the `.t-*` scale.
 - Do not use `new Date()` in server components (causes prerender warning). Use static values or client components.
 - Do not commit `.env.local` or any file containing real keys.
 - Do not hard-code review content (ratings/text) — only `site.json` aggregate stats.

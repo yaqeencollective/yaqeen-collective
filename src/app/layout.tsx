@@ -1,16 +1,23 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Inter, Cormorant_Garamond, Noto_Kufi_Arabic } from "next/font/google";
+import { Inter, Cormorant_Garamond } from "next/font/google";
 import { Nav } from "@/components/nav";
-import { Dock } from "@/components/dock";
-import { Wordmark } from "@/components/wordmark";
+import { Logo } from "@/components/logo";
 import { BagProvider } from "@/context/bag-context";
 import { BagDrawer } from "@/components/bag-drawer";
+import { getProducts } from "@/lib/commerce";
+import { getConfig } from "@/lib/content";
+import { priceLabel } from "@/components/product-card";
+import type { SearchEntry } from "@/lib/search";
 import site from "../../data/site.json";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+/**
+ * Inter with its optical-size axis: the Display cut engages automatically at large sizes
+ * (tighter spacing, finer details) — the same idea as SF Pro Display / Text.
+ */
+const inter = Inter({ subsets: ["latin"], axes: ["opsz"], variable: "--font-inter", display: "swap" });
 /** Italic accent — hadith and scripture only. */
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -19,7 +26,6 @@ const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
   display: "swap",
 });
-const kufi = Noto_Kufi_Arabic({ subsets: ["arabic"], weight: ["600"], variable: "--font-kufi", display: "swap" });
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://yaqeencollective.com";
 
@@ -40,12 +46,6 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-const SHOP = [
-  { label: "Shemaghs", href: "/collections/signature-shemaghs" },
-  { label: "Thobes", href: "/collections/saudi-thobes" },
-  { label: "Kufis", href: "/collections/kufis" },
-  { label: "Prayer Essentials", href: "/collections/prayer-essentials" },
-];
 const HELP = [
   { label: "Our story", href: "/pages/about" },
   { label: "FAQ", href: "/pages/faq" },
@@ -57,11 +57,11 @@ const HELP = [
 function FooterCol({ title, links }: { title: string; links: { label: string; href: string }[] }) {
   return (
     <div>
-      <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ash">{title}</p>
-      <ul className="mt-5 space-y-3">
+      <p className="t-label !text-white">{title}</p>
+      <ul className="mt-4 space-y-2.5">
         {links.map((l) => (
           <li key={l.href}>
-            <Link href={l.href} className="text-[15px] text-silver transition-colors duration-300 hover:text-snow">
+            <Link href={l.href} className="text-[14px] text-silver transition-colors duration-300 hover:text-white">
               {l.label}
             </Link>
           </li>
@@ -71,50 +71,76 @@ function FooterCol({ title, links }: { title: string; links: { label: string; hr
   );
 }
 
+/** Reads the (cached) content config + catalogue once, so the header can render announcement, nav and search. */
+async function Chrome() {
+  const [config, products] = await Promise.all([getConfig(), getProducts()]);
+  const entries: SearchEntry[] = products.map((p) => ({
+    handle: p.handle,
+    title: p.title,
+    subtitle: p.subtitle,
+    type: p.type,
+    tags: p.tags ?? [],
+    summary: p.summary,
+    image: p.images[0]?.url,
+    price: priceLabel(p),
+    available: p.availableForSale,
+  }));
+  return <Nav links={config.nav.links} announcement={config.announcement} entries={entries} />;
+}
+
+async function AnnouncementSpacer() {
+  const { announcement } = await getConfig();
+  const on = announcement.enabled && announcement.text.trim() !== "";
+  return <style>{`:root{--ann-h:${on ? "2.25rem" : "0px"}}`}</style>;
+}
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-GB" className={`${inter.variable} ${cormorant.variable} ${kufi.variable}`}>
-      <body className="min-h-dvh bg-black font-sans text-snow">
+    <html lang="en-GB" className={`${inter.variable} ${cormorant.variable}`}>
+      <body className="min-h-dvh bg-black font-sans text-white">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-snow focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-black"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-black"
         >
           Skip to content
         </a>
         <BagProvider>
           <Suspense>
-            <Nav />
-            <Dock />
+            <AnnouncementSpacer />
+            <Chrome />
           </Suspense>
           <BagDrawer />
           <main id="main">{children}</main>
 
-          <footer className="relative mt-32 overflow-hidden border-t border-line bg-obsidian">
-            <div aria-hidden className="lattice pointer-events-none absolute inset-0 opacity-[0.05] [mask-image:radial-gradient(60%_80%_at_50%_0%,#000,transparent)]" />
-            <div className="relative mx-auto max-w-[1400px] px-5 pb-10 pt-20 lg:px-10">
-              <div className="grid gap-14 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+          <footer className="border-t border-line">
+            <div className="wrap pb-10 pt-16 md:pt-20">
+              <div className="grid gap-12 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
                 <div>
-                  <Wordmark />
-                  <p className="headline mt-8 max-w-sm text-[1.6rem] text-snow">{site.brand.tagline}</p>
-                  <p className="mt-4 max-w-xs text-sm leading-relaxed text-silver">{site.brand.about[0]}</p>
+                  <Logo lockup className="h-14 w-auto text-white" />
+                  <p className="mt-6 max-w-xs text-[14px] leading-relaxed text-silver">{site.brand.tagline}</p>
                 </div>
-                <FooterCol title="Shop" links={[{ label: "Shop all", href: "/shop" }, ...SHOP]} />
+                <FooterCol
+                  title="Shop"
+                  links={[
+                    { label: "Shop all", href: "/shop" },
+                    { label: "Shemaghs", href: "/collections/signature-shemaghs" },
+                    { label: "Thobes", href: "/collections/saudi-thobes" },
+                    { label: "Kufis", href: "/collections/kufis" },
+                    { label: "Prayer essentials", href: "/collections/prayer-essentials" },
+                  ]}
+                />
                 <FooterCol title="Help" links={HELP} />
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ash">Support</p>
-                  <a href={`mailto:${site.brand.supportEmail}`} className="mt-5 block text-[15px] text-gold">
+                  <p className="t-label !text-white">Support</p>
+                  <a href={`mailto:${site.brand.supportEmail}`} className="mt-4 block text-[14px] text-silver transition-colors hover:text-white">
                     {site.brand.supportEmail}
                   </a>
-                  <p className="mt-3 max-w-[16rem] text-[13px] leading-relaxed text-ash">{site.brand.supportHours}</p>
+                  <p className="mt-2.5 max-w-[16rem] text-[13px] leading-relaxed text-ash">{site.brand.supportHours}</p>
                 </div>
               </div>
 
-              <p aria-hidden className="font-arabic mt-20 select-none text-center text-[clamp(6rem,24vw,18rem)] font-semibold leading-[0.8] text-white/[0.035]">
-                يقين
-              </p>
-
-              <div className="mt-10 flex flex-col gap-3 border-t border-line pt-6 pb-28 text-xs text-ash sm:flex-row sm:justify-between lg:pb-0">
-                <p>© Yaqeen Collective. All rights reserved.</p>
+              <div className="mt-16 flex flex-col gap-2 border-t border-line pt-6 text-[12px] text-ash sm:flex-row sm:justify-between">
+                <p>© Yaqeen Collective</p>
                 <p>Secure payments by Stripe</p>
               </div>
             </div>

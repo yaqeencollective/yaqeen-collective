@@ -1,21 +1,176 @@
 {
   "_meta": {
-    "note": "Local defaults for editable site content. When COMMERCE_PROVIDER=supabase these are overridden by rows in the site_content table (keys 'text.<key>' and 'media.<slot>'). Media slots with no URL render a tasteful branded placeholder.",
-    "mediaHost": "Media currently hosted on the Shopify CDN must be re-uploaded to Supabase Storage before Shopify is cancelled."
-  },
-  "text": {
-    "home.hero.kicker": "British Muslim lifestyle",
-    "home.hero.heading": "Worn with Yaqeen.",
-    "home.hero.sub": "Designed with intention. Worn with purpose.",
-    "home.statement": "Considered essentials for the modern Muslim. Made to be worn, gifted and lived in.",
-    "home.story.kicker": "Our purpose",
-    "home.story.heading": "Chosen around quality, modesty and purpose.",
-    "home.cta.heading": "Worn with Yaqeen."
+    "note": "Local defaults for everything editable on the storefront. When COMMERCE_PROVIDER=supabase these are overridden by rows in the site_content table: 'media.<slot>' (asset JSON) and 'config.<key>' (home.sections, announcement, nav). Slots with no asset render an understated dark placeholder. See src/lib/content/types.ts and docs/MEDIA.md.",
+    "mediaHost": "Media hosted on the Shopify CDN must be re-uploaded to Supabase Storage (bucket 'site-media') before Shopify is cancelled."
   },
   "media": {
-    "home.hero.video": {
+    "home.hero": {
       "kind": "video",
-      "url": "https://yaqeencollective.com/cdn/shop/videos/c/vp/1165ff3e7e734b29a2033b8bbd5f86be/1165ff3e7e734b29a2033b8bbd5f86be.HD-1080p-3.3Mbps-82723672.mp4"
+      "url": "https://yaqeencollective.com/cdn/shop/videos/c/vp/1165ff3e7e734b29a2033b8bbd5f86be/1165ff3e7e734b29a2033b8bbd5f86be.HD-1080p-3.3Mbps-82723672.mp4",
+      "focal": {
+        "x": 50,
+        "y": 40
+      },
+      "mobileFocal": {
+        "x": 50,
+        "y": 35
+      },
+      "alt": "A walk through a garden in a white thobe and shemagh"
     }
+  },
+  "config": {
+    "announcement": {
+      "enabled": true,
+      "text": "Free UK delivery on orders over £40",
+      "href": "/pages/shipping"
+    },
+    "nav": {
+      "links": [
+        {
+          "label": "Shop",
+          "href": "/shop"
+        },
+        {
+          "label": "Shemaghs",
+          "href": "/collections/signature-shemaghs"
+        },
+        {
+          "label": "Thobes",
+          "href": "/collections/saudi-thobes"
+        },
+        {
+          "label": "Kufis",
+          "href": "/collections/kufis"
+        },
+        {
+          "label": "Our story",
+          "href": "/pages/about"
+        }
+      ]
+    },
+    "sections": [
+      {
+        "id": "hero",
+        "type": "hero",
+        "media": "home.hero",
+        "heading": "Worn with Yaqeen.",
+        "sub": "Designed with intention. Worn with purpose.",
+        "overlay": 28,
+        "align": "left",
+        "ctas": [
+          {
+            "label": "Shop the collection",
+            "href": "/shop",
+            "style": "primary"
+          },
+          {
+            "label": "Our story",
+            "href": "/pages/about",
+            "style": "outline"
+          }
+        ]
+      },
+      {
+        "id": "statement",
+        "type": "statement",
+        "text": "Considered essentials for the modern Muslim. Made to be worn, gifted and lived in."
+      },
+      {
+        "id": "thobe",
+        "type": "feature",
+        "layout": "split",
+        "media": "home.feature.thobe",
+        "product": "white-saudi-thobe-ad-daffa",
+        "eyebrow": "Thobes",
+        "heading": "The Saudi thobe.",
+        "cta": {
+          "label": "Choose your size",
+          "href": "/products/white-saudi-thobe-ad-daffa"
+        }
+      },
+      {
+        "id": "shemaghs",
+        "type": "products",
+        "eyebrow": "Shemaghs",
+        "heading": "Woven for Jumu'ah, Eid and every day.",
+        "collection": "signature-shemaghs",
+        "cta": {
+          "label": "Shop shemaghs",
+          "href": "/collections/signature-shemaghs"
+        }
+      },
+      {
+        "id": "collections",
+        "type": "collections",
+        "heading": "Shop by category",
+        "items": [
+          {
+            "handle": "signature-shemaghs",
+            "title": "Shemaghs",
+            "blurb": "Signature & lightweight",
+            "media": "home.collection.signature-shemaghs"
+          },
+          {
+            "handle": "saudi-thobes",
+            "title": "Thobes",
+            "blurb": "Classic Saudi fit",
+            "media": "home.collection.saudi-thobes"
+          },
+          {
+            "handle": "kufis",
+            "title": "Kufis",
+            "blurb": "Masri banded",
+            "media": "home.collection.kufis"
+          },
+          {
+            "handle": "prayer-essentials",
+            "title": "Prayer essentials",
+            "blurb": "Salah, wherever you are",
+            "media": "home.collection.prayer-essentials"
+          }
+        ]
+      },
+      {
+        "id": "story",
+        "type": "statement",
+        "eyebrow": "Our purpose",
+        "text": "Chosen around quality, modesty and purpose.",
+        "cta": {
+          "label": "Read our story",
+          "href": "/pages/about"
+        }
+      },
+      {
+        "id": "values",
+        "type": "values",
+        "items": [
+          {
+            "title": "Free UK delivery",
+            "text": "On orders over £40."
+          },
+          {
+            "title": "14-day returns",
+            "text": "Unworn, in original packaging."
+          },
+          {
+            "title": "Fast dispatch",
+            "text": "1–3 working days on in-stock orders."
+          },
+          {
+            "title": "Secure checkout",
+            "text": "Payments processed by Stripe."
+          }
+        ]
+      },
+      {
+        "id": "closing",
+        "type": "closing",
+        "heading": "Worn with Yaqeen.",
+        "cta": {
+          "label": "Shop now",
+          "href": "/shop"
+        }
+      }
+    ]
   }
 }

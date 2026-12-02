@@ -1,39 +1,39 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import local from "../../../data/content.json";
-import { type MediaKind, type TextKey } from "./slots";
+import { normalizeSections } from "./sections";
+import type { Announcement, MediaAsset, NavConfig, SiteConfig, SiteContent } from "./types";
 
-export type MediaAsset = { url: string; kind: MediaKind; alt?: string };
-export type SiteContent = {
-  text: Record<string, string>;
-  media: Record<string, MediaAsset>;
-};
+export type * from "./types";
 
 const defaults: SiteContent = {
-  text: local.text as Record<string, string>,
-  media: local.media as Record<string, MediaAsset>,
+  media: local.media as unknown as Record<string, MediaAsset>,
+  config: {
+    sections: normalizeSections(local.config.sections),
+    announcement: local.config.announcement as Announcement,
+    nav: local.config.nav as NavConfig,
+  },
 };
 
+const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
+
 /** Pure merge of Supabase `site_content` rows over the local defaults (unit-tested). */
-export function mergeContentRows(
-  rows: { key: string; value: unknown }[],
-  base: SiteContent = defaults,
-): SiteContent {
-  const out: SiteContent = { text: { ...base.text }, media: { ...base.media } };
+export function mergeContentRows(rows: { key: string; value: unknown }[], base: SiteContent = defaults): SiteContent {
+  const config: SiteConfig = { ...base.config };
+  const out: SiteContent = { media: { ...base.media }, config };
   for (const { key, value } of rows) {
-    if (key.startsWith("text.") && typeof value === "string" && value.trim()) {
-      out.text[key.slice(5)] = value;
-    } else if (key.startsWith("media.")) {
+    if (key.startsWith("media.")) {
       const slot = key.slice(6);
-      if (value === null) {
-        delete out.media[slot];
-      } else if (value && typeof value === "object" && typeof (value as MediaAsset).url === "string") {
-        out.media[slot] = value as MediaAsset;
-      }
-    } else if (key === "hero_heading" && typeof value === "string") {
-      out.text["home.hero.heading"] = value; // legacy keys from migration 001
-    } else if (key === "hero_subheading" && typeof value === "string") {
-      out.text["home.hero.sub"] = value;
+      if (value === null) delete out.media[slot];
+      else if (isObj(value) && typeof value.url === "string" && value.url) out.media[slot] = value as unknown as MediaAsset;
+    } else if (key === "config.home.sections") {
+      const s = normalizeSections(value);
+      if (s.length) config.sections = s;
+    } else if (key === "config.announcement" && isObj(value) && typeof value.text === "string") {
+      config.announcement = { enabled: value.enabled !== false, text: value.text, href: typeof value.href === "string" ? value.href : undefined };
+    } else if (key === "config.nav" && isObj(value) && Array.isArray(value.links)) {
+      const links = value.links.filter((l): l is { label: string; href: string } => isObj(l) && typeof l.label === "string" && typeof l.href === "string");
+      if (links.length) config.nav = { links };
     }
   }
   return out;
@@ -55,9 +55,9 @@ export async function getContent(): Promise<SiteContent> {
   return defaults;
 }
 
-export async function getText(key: TextKey): Promise<string> {
-  return (await getContent()).text[key] ?? "";
-}
 export async function getMedia(key: string): Promise<MediaAsset | null> {
   return (await getContent()).media[key] ?? null;
+}
+export async function getConfig(): Promise<SiteConfig> {
+  return (await getContent()).config;
 }

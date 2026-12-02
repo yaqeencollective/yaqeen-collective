@@ -2,43 +2,46 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useBag } from "@/context/bag-context";
-import { Wordmark } from "./wordmark";
-import { IconBack, IconBag, IconClose, IconMenu } from "./ui/icons";
-import site from "../../data/site.json";
+import type { Announcement, NavLink } from "@/lib/content/types";
+import type { SearchEntry } from "@/lib/search";
+import { Logo } from "./logo";
+import { SearchOverlay } from "./search-overlay";
+import { IconBag, IconClose, IconMenu, IconSearch } from "./ui/icons";
 
-const LINKS = [
-  { label: "Shemaghs", href: "/collections/signature-shemaghs" },
-  { label: "Thobes", href: "/collections/saudi-thobes" },
-  { label: "Kufis", href: "/collections/kufis" },
-  { label: "Prayer Essentials", href: "/collections/prayer-essentials" },
-  { label: "Our story", href: "/pages/about" },
-];
-
-const MENU_MAIN = [{ label: "Shop all", href: "/shop" }, ...LINKS];
-const MENU_SECONDARY = [
+const SECONDARY: NavLink[] = [
   { label: "FAQ", href: "/pages/faq" },
   { label: "Shipping", href: "/pages/shipping" },
   { label: "Returns", href: "/pages/returns" },
   { label: "Contact", href: "/pages/contact" },
 ];
 
-export function Nav() {
+const iconBtn =
+  "relative flex h-10 w-10 items-center justify-center rounded-full text-white transition-[background-color,opacity] duration-300 ease-[var(--ease-ios)] hover:bg-white/10 active:opacity-60";
+
+export function Nav({
+  links,
+  announcement,
+  entries,
+}: {
+  links: NavLink[];
+  announcement: Announcement;
+  entries: SearchEntry[];
+}) {
   const pathname = usePathname();
-  const router = useRouter();
   const { state, dispatch } = useBag();
   const [scrolled, setScrolled] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   // the menu is only "open" for the path it was opened on, so navigating closes it without an effect
   const [openAt, setOpenAt] = useState<string | null>(null);
   const menuOpen = openAt === pathname;
-  const setMenuOpen = (open: boolean | ((o: boolean) => boolean)) =>
-    setOpenAt((cur) => ((typeof open === "function" ? open(cur === pathname) : open) ? pathname : null));
   const count = state.items.reduce((n, i) => n + i.quantity, 0);
-  const isProduct = pathname.startsWith("/products/");
+  const showAnn = announcement.enabled && announcement.text.trim() !== "";
+  const overHero = pathname === "/" && !scrolled && !menuOpen;
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -54,113 +57,125 @@ export function Nav() {
     };
   }, [menuOpen]);
 
-  const solid = scrolled || menuOpen;
+  const annEl = showAnn ? (
+    <p className="flex h-9 items-center justify-center border-b border-line bg-obsidian px-4 text-[12.5px] font-medium tracking-[-0.005em] text-white/80">
+      {announcement.href ? (
+        <Link href={announcement.href} className="truncate transition-colors hover:text-white">
+          {announcement.text}
+        </Link>
+      ) : (
+        <span className="truncate">{announcement.text}</span>
+      )}
+    </p>
+  ) : null;
 
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-40 transition-[background-color,backdrop-filter,border-color] duration-500 ease-[var(--ease-ios)] ${
-          solid ? "border-b border-line bg-black/55 backdrop-blur-2xl backdrop-saturate-150" : "border-b border-transparent bg-transparent"
-        }`}
+        className="fixed inset-x-0 top-0 z-40 transition-transform duration-500 ease-[var(--ease-ios)]"
+        style={{ transform: scrolled && showAnn ? "translateY(-2.25rem)" : "none" }}
       >
-        <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-6 px-5 lg:h-[68px] lg:px-10">
-          <div className="flex items-center gap-3">
-            {isProduct && (
-              <button
-                onClick={() => router.back()}
-                aria-label="Back"
-                className="glass flex h-10 w-10 items-center justify-center rounded-full text-snow transition-transform active:scale-90 lg:hidden"
-              >
-                <IconBack size={18} />
-              </button>
-            )}
-            <Link href="/" aria-label="Yaqeen Collective — home" className="py-2">
-              <Wordmark />
+        {annEl}
+        <div
+          className={`transition-[background-color,border-color,backdrop-filter] duration-500 ease-[var(--ease-ios)] ${
+            overHero ? "border-b border-transparent bg-transparent" : "border-b border-line bg-black/90 backdrop-blur-xl backdrop-saturate-150"
+          } ${menuOpen ? "!bg-black" : ""}`}
+        >
+          <div className="wrap grid h-[var(--bar-h)] grid-cols-[1fr_auto] items-center gap-4 lg:grid-cols-[1fr_auto_1fr]">
+            <Link href="/" aria-label="Yaqeen Collective — home" className="justify-self-start py-3 text-white">
+              <Logo className="h-[13px] w-auto md:h-[14px]" />
             </Link>
-          </div>
 
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
-            {LINKS.map((l) => {
-              const active = pathname === l.href;
-              return (
-                <Link
-                  key={l.href}
-                  href={l.href}
-                  className={`rounded-full px-4 py-2 text-[13px] font-medium transition-colors duration-300 ${
-                    active ? "text-snow" : "text-silver hover:text-snow"
-                  }`}
-                >
-                  {l.label}
-                </Link>
-              );
-            })}
-          </nav>
+            <nav className="hidden items-center gap-8 lg:flex" aria-label="Main">
+              {links.map((l) => {
+                const active = pathname === l.href || (l.href !== "/" && pathname.startsWith(l.href + "/"));
+                return (
+                  <Link
+                    key={l.href}
+                    href={l.href}
+                    aria-current={active ? "page" : undefined}
+                    className={`text-[13.5px] font-medium tracking-[-0.005em] transition-colors duration-300 ${active ? "text-white" : "text-white/65 hover:text-white"}`}
+                  >
+                    {l.label}
+                  </Link>
+                );
+              })}
+            </nav>
 
-          <div className="flex items-center gap-2.5">
-            <button
-              onClick={() => dispatch({ type: "OPEN" })}
-              aria-label={`Open bag${count ? `, ${count} item${count === 1 ? "" : "s"}` : ""}`}
-              className="glass relative hidden h-10 items-center gap-2 rounded-full pl-3.5 pr-4 text-[13px] font-medium text-snow transition-transform active:scale-95 lg:flex"
-            >
-              <IconBag size={18} />
-              Bag
-              {count > 0 && (
-                <span key={count} className="animate-pop ml-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-gold px-1 text-[10px] font-bold text-black">
-                  {count}
-                </span>
-              )}
-            </button>
-            <button
-              onClick={() => setMenuOpen((o) => !o)}
-              aria-label={menuOpen ? "Close menu" : "Open menu"}
-              aria-expanded={menuOpen}
-              className="glass flex h-10 w-10 items-center justify-center rounded-full text-snow transition-transform active:scale-90 lg:hidden"
-            >
-              {menuOpen ? <IconClose size={18} /> : <IconMenu size={18} />}
-            </button>
+            <div className="flex items-center justify-self-end gap-0.5 sm:gap-1">
+              <button onClick={() => setSearchOpen(true)} aria-label="Search" className={iconBtn}>
+                <IconSearch size={21} />
+              </button>
+              <button
+                onClick={() => dispatch({ type: "OPEN" })}
+                aria-label={`Open bag${count ? `, ${count} item${count === 1 ? "" : "s"}` : ""}`}
+                className={iconBtn}
+              >
+                <IconBag size={21} />
+                {count > 0 && (
+                  <span key={count} className="animate-pop absolute right-0.5 top-0.5 flex h-[15px] min-w-[15px] items-center justify-center rounded-full bg-white px-[3px] text-[9.5px] font-semibold leading-none text-black">
+                    {count}
+                  </span>
+                )}
+              </button>
+              <button
+                onClick={() => setOpenAt(menuOpen ? null : pathname)}
+                aria-label={menuOpen ? "Close menu" : "Open menu"}
+                aria-expanded={menuOpen}
+                className={`${iconBtn} lg:hidden`}
+              >
+                {menuOpen ? <IconClose size={21} /> : <IconMenu size={21} />}
+              </button>
+            </div>
           </div>
         </div>
       </header>
 
-      {/* Full-screen menu (mobile) */}
+      {/* Full-screen menu (below desktop width) */}
       <div
         aria-hidden={!menuOpen}
-        className={`fixed inset-0 z-[35] flex flex-col bg-black/92 px-6 pb-10 pt-24 backdrop-blur-3xl transition-opacity duration-500 ease-[var(--ease-ios)] lg:hidden ${
-          menuOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
+        inert={!menuOpen}
+        className={`fixed inset-0 z-[39] flex flex-col bg-black pb-10 transition-opacity duration-400 ease-[var(--ease-ios)] lg:hidden ${
+          menuOpen ? "visible opacity-100" : "invisible opacity-0 [transition:opacity_.4s,visibility_0s_.4s]"
         }`}
+        style={{ paddingTop: "calc(var(--bar-h) + 2rem)" }}
       >
-        <nav className="flex flex-1 flex-col justify-center gap-1" aria-label="Menu">
-          {MENU_MAIN.map((l, i) => (
+        <nav className="wrap flex flex-1 flex-col justify-center gap-0.5" aria-label="Menu">
+          {links.map((l, i) => (
             <Link
               key={l.href}
               href={l.href}
-              tabIndex={menuOpen ? 0 : -1}
-              className="headline block py-2 text-[2.4rem] text-snow transition-[opacity,transform] duration-700 ease-[var(--ease-out-expo)]"
+              className="t-display block py-1.5 text-white transition-[opacity,transform] duration-700 ease-[var(--ease-out-expo)]"
               style={{
-                transitionDelay: menuOpen ? `${80 + i * 55}ms` : "0ms",
+                fontSize: "clamp(2.25rem, 10vw, 3.25rem)",
+                transitionDelay: menuOpen ? `${60 + i * 45}ms` : "0ms",
                 opacity: menuOpen ? 1 : 0,
-                transform: menuOpen ? "none" : "translateY(18px)",
+                transform: menuOpen ? "none" : "translateY(14px)",
               }}
             >
               {l.label}
             </Link>
           ))}
         </nav>
-        <div className="border-t border-line pt-6">
-          <ul className="grid grid-cols-2 gap-y-3 text-sm text-silver">
-            {MENU_SECONDARY.map((l) => (
+        <div className="wrap">
+          <ul className="grid grid-cols-2 gap-y-3 border-t border-line pt-6 text-[15px] text-silver">
+            {SECONDARY.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} tabIndex={menuOpen ? 0 : -1} className="hover:text-snow">
+                <Link href={l.href} className="transition-colors hover:text-white">
                   {l.label}
                 </Link>
               </li>
             ))}
           </ul>
-          <a href={`mailto:${site.brand.supportEmail}`} tabIndex={menuOpen ? 0 : -1} className="mt-6 block text-sm text-gold">
-            {site.brand.supportEmail}
-          </a>
         </div>
       </div>
+
+      <SearchOverlay
+        open={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        entries={entries}
+        suggestions={links.filter((l) => l.href.startsWith("/collections") || l.href === "/shop")}
+      />
     </>
   );
 }

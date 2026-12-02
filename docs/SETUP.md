@@ -22,7 +22,7 @@ npm test && npm run typecheck && npm run lint
 ## 3. Media (photos & videos)
 Every replaceable image/video is a *slot* listed in `src/lib/content/slots.ts`. Until a slot has a URL the site shows a branded placeholder.
 - Locally: add `{ "kind": "image" | "video", "url": "…" }` under `media` in `data/content.json`.
-- Live: upload to the `site-media` / `product-images` bucket and write a `site_content` row, key `media.<slot>` (e.g. `media.home.hero.video`), value `{"kind":"video","url":"…"}`. Text overrides use key `text.<key>`.
+- Live: upload to the `site-media` / `product-images` bucket and write a `site_content` row, key `media.<slot>` (e.g. `media.home.hero`), value `{"kind":"video","url":"…","mobileUrl":"…","poster":"…","focal":{"x":50,"y":40}}`. Homepage sections, the announcement strip and the nav live in `config.home.sections`, `config.announcement`, `config.nav` rows. Full reference: `docs/MEDIA.md`.
 - The current hero video and product photos still live on Shopify's CDN. **Re-upload them to Supabase Storage before cancelling Shopify.**
 
 ## 4. Stripe

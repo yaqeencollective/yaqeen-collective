@@ -20,13 +20,13 @@ export function QuickAdd({
   const { dispatch } = useBag();
   const [done, setDone] = useState(false);
   const cls =
-    "flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-[transform,background-color,color] duration-300 ease-[var(--ease-ios)] active:scale-90";
+    "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/25 text-white transition-[transform,background-color,border-color,color] duration-300 ease-[var(--ease-ios)] hover:border-white hover:bg-white hover:text-black active:scale-90";
 
   if (soldOut) return null;
   if (!item) {
     return (
-      <Link href={href} aria-label={`Choose options for ${label}`} className={`${cls} bg-raised text-snow hover:bg-lift`}>
-        <IconArrow size={16} />
+      <Link href={href} aria-label={`Choose options for ${label}`} className={cls}>
+        <IconArrow size={15} />
       </Link>
     );
   }
@@ -39,9 +39,9 @@ export function QuickAdd({
         setDone(true);
         setTimeout(() => setDone(false), 1800);
       }}
-      className={`${cls} ${done ? "bg-gold text-black" : "bg-snow text-black hover:bg-white"}`}
+      className={`${cls} ${done ? "!border-gold !bg-transparent !text-gold" : ""}`}
     >
-      {done ? <IconCheck size={17} /> : <IconPlus size={18} />}
+      {done ? <IconCheck size={16} /> : <IconPlus size={16} />}
     </button>
   );
 }

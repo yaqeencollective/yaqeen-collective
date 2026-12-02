@@ -56,15 +56,15 @@ export function PurchasePanel({ product }: { product: Product }) {
     <div>
       {/* Price */}
       <div className="flex items-baseline gap-3" aria-live="polite">
-        <p className="display tabular text-[2.25rem] text-snow">{variant ? formatMoney(variant.price) : "—"}</p>
-        {variant?.compareAtPrice && <s className="tabular text-lg text-ash">{formatMoney(variant.compareAtPrice)}</s>}
+        <p className="tabular text-[1.5rem] font-medium tracking-[-0.025em] text-white">{variant ? formatMoney(variant.price) : "—"}</p>
+        {variant?.compareAtPrice && <s className="tabular text-base text-ash">{formatMoney(variant.compareAtPrice)}</s>}
       </div>
 
       {/* Options */}
       {product.options.map((option) => (
         <fieldset key={option.name} className="mt-8">
-          <legend className="mb-3 flex w-full items-baseline justify-between text-[13px]">
-            <span className="font-semibold text-snow">{option.name}</span>
+          <legend className="mb-3 flex w-full items-baseline justify-between text-[14px]">
+            <span className="font-medium text-white">{option.name}</span>
             <span className="text-silver">{selected[option.name]}</span>
           </legend>
           <div className="flex flex-wrap gap-2">
@@ -79,11 +79,9 @@ export function PurchasePanel({ product }: { product: Product }) {
                   type="button"
                   aria-pressed={active}
                   onClick={() => setSelected((s) => ({ ...s, [option.name]: value }))}
-                  className={`relative min-w-[3.5rem] rounded-full px-5 py-3 text-sm font-medium transition-[background-color,color,box-shadow,transform] duration-300 ease-[var(--ease-ios)] active:scale-95 ${
-                    active
-                      ? "bg-snow text-black"
-                      : "bg-charcoal text-snow ring-hair hover:bg-raised"
-                  } ${soldOut ? "text-ash line-through decoration-ash/60" : ""}`}
+                  className={`min-w-[3.5rem] rounded-full border px-5 py-2.5 text-[14px] font-medium transition-[background-color,color,border-color] duration-300 ease-[var(--ease-ios)] ${
+                    active ? "border-white bg-white text-black" : "border-line-strong text-white hover:border-white"
+                  } ${soldOut && !active ? "!text-ash line-through decoration-ash/60" : ""}`}
                 >
                   {value}
                   {soldOut && <span className="sr-only"> (sold out)</span>}
@@ -95,31 +93,24 @@ export function PurchasePanel({ product }: { product: Product }) {
       ))}
 
       {/* CTA */}
-      <button
-        ref={cta}
-        type="button"
-        onClick={add}
-        disabled={!canBuy}
-        className={btn(added ? "gold" : "primary", "lg", "mt-9 w-full")}
-      >
-        {added && <IconCheck size={18} />}
+      <button ref={cta} type="button" onClick={add} disabled={!canBuy} className={btn("primary", "lg", "mt-8 w-full")}>
+        {added && <IconCheck size={18} className="text-black" />}
         {label}
       </button>
 
-      {/* Mobile sticky buy bar */}
+      {/* Phone: pinned buy bar once the main button has scrolled away */}
       <div
         aria-hidden={!barVisible}
-        className={`fixed inset-x-3 z-30 lg:hidden transition-[transform,opacity] duration-500 ease-[var(--ease-ios)] ${
-          barVisible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0"
+        className={`fixed inset-x-0 bottom-0 z-30 border-t border-line bg-black/90 backdrop-blur-xl lg:hidden transition-transform duration-500 ease-[var(--ease-ios)] ${
+          barVisible ? "translate-y-0" : "pointer-events-none translate-y-full"
         }`}
-        style={{ bottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
       >
-        <div className="glass flex items-center gap-3 rounded-[28px] p-2 pl-5 shadow-[0_18px_50px_-12px_rgba(0,0,0,0.9)]">
+        <div className="safe-bottom flex items-center gap-4 px-[var(--pad)] pt-3 pb-3">
           <div className="min-w-0 flex-1">
-            <p className="tabular text-[17px] font-semibold leading-tight text-snow">{variant ? formatMoney(variant.price) : "—"}</p>
-            <p className="truncate text-xs text-silver">{selectionText || product.title}</p>
+            <p className="tabular text-[16px] font-medium leading-tight text-white">{variant ? formatMoney(variant.price) : "—"}</p>
+            <p className="truncate text-[12.5px] text-silver">{selectionText || product.title}</p>
           </div>
-          <button type="button" tabIndex={barVisible ? 0 : -1} onClick={add} disabled={!canBuy} className={btn(added ? "gold" : "primary", "md", "h-12 px-7")}>
+          <button type="button" tabIndex={barVisible ? 0 : -1} onClick={add} disabled={!canBuy} className={btn("primary", "md", "px-7")}>
             {added && <IconCheck size={17} />}
             {label}
           </button>

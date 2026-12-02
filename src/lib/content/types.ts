@@ -1,0 +1,93 @@
+/**
+ * Content model for everything the founder can change without touching code.
+ * Shapes are plain JSON so they live equally well in data/content.json and in
+ * Supabase `site_content` rows (`media.<slot>` and `config.<key>`).
+ */
+
+export type MediaKind = "image" | "video";
+export type Focal = { x: number; y: number }; // 0–100, % from left / top
+
+export type MediaAsset = {
+  kind: MediaKind;
+  /** Desktop / default file. For video: the 1080p (or 4K) delivery rendition. */
+  url: string;
+  /** Portrait rendition served on phones (video: ~720×1280, image: 4:5). Falls back to `url`. */
+  mobileUrl?: string;
+  /** Optional VP9/AV1 WebM renditions — smaller at the same quality; browsers pick the first they can play. */
+  webmUrl?: string;
+  mobileWebmUrl?: string;
+  /** Crisp still shown before the video plays, on slow connections and for reduced-motion. */
+  poster?: string;
+  mobilePoster?: string;
+  alt?: string;
+  /** Crop anchor so the subject stays in frame: desktop and mobile separately. */
+  focal?: Focal;
+  mobileFocal?: Focal;
+};
+
+export type Cta = { label: string; href: string; style?: "primary" | "outline" };
+
+type Base = { id: string; enabled?: boolean };
+
+export type HeroSection = Base & {
+  type: "hero";
+  media?: string; // media slot key
+  eyebrow?: string;
+  heading: string;
+  sub?: string;
+  ctas?: Cta[];
+  /** 0–100: strength of the darkening scrim over the media. */
+  overlay?: number;
+  align?: "left" | "center";
+};
+export type StatementSection = Base & { type: "statement"; eyebrow?: string; text: string; cta?: Cta };
+export type FeatureSection = Base & {
+  type: "feature";
+  media?: string; // slot key
+  product?: string; // handle — used for the picture (and price) when the slot is empty
+  eyebrow?: string;
+  heading: string;
+  body?: string;
+  cta?: Cta;
+  layout?: "split" | "split-reverse" | "overlay";
+};
+export type ProductsSection = Base & {
+  type: "products";
+  eyebrow?: string;
+  heading: string;
+  collection: string; // handle
+  cta?: Cta;
+  limit?: number;
+};
+export type CollectionsSection = Base & {
+  type: "collections";
+  heading?: string;
+  items: { handle: string; title: string; blurb?: string; media?: string }[];
+};
+export type ValuesSection = Base & { type: "values"; items: { title: string; text: string }[] };
+export type ClosingSection = Base & { type: "closing"; heading: string; cta?: Cta };
+
+export type Section =
+  | HeroSection
+  | StatementSection
+  | FeatureSection
+  | ProductsSection
+  | CollectionsSection
+  | ValuesSection
+  | ClosingSection;
+export type SectionType = Section["type"];
+
+export type Announcement = { enabled: boolean; text: string; href?: string };
+export type NavLink = { label: string; href: string };
+export type NavConfig = { links: NavLink[] };
+
+export type SiteConfig = {
+  sections: Section[];
+  announcement: Announcement;
+  nav: NavConfig;
+};
+
+export type SiteContent = {
+  media: Record<string, MediaAsset>;
+  config: SiteConfig;
+};

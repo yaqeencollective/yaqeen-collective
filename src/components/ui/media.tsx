@@ -1,10 +1,13 @@
 import { getMedia } from "@/lib/content";
 import { SmartImage } from "./smart-image";
 import { Placeholder } from "./placeholder";
+import { HeroVideo } from "./hero-video";
+
+const pos = (f?: { x: number; y: number }) => (f ? `${f.x}% ${f.y}%` : "50% 50%");
 
 /**
- * Renders the founder-uploaded asset for a media slot (see lib/content/slots.ts),
- * or the branded placeholder. Fills its (relative) parent.
+ * Renders the founder-configured asset for a media slot (see lib/content/slots.ts),
+ * or `fallbackSrc`, or the placeholder. Fills its (relative) parent.
  */
 export async function Media({
   slot,
@@ -12,51 +15,47 @@ export async function Media({
   alt = "",
   sizes = "100vw",
   priority = false,
-  variant = "tile",
   className = "object-cover",
 }: {
-  slot: string;
-  /** Used when the slot is empty (e.g. the collection's first product photo). */
+  slot?: string;
+  /** Used when the slot is empty (e.g. a product photo). */
   fallbackSrc?: string | null;
   alt?: string;
   sizes?: string;
   priority?: boolean;
-  variant?: "hero" | "tile" | "product";
   className?: string;
 }) {
-  const asset = await getMedia(slot);
+  const asset = slot ? await getMedia(slot) : null;
 
   if (asset?.kind === "video") {
-    const poster = (await getMedia(`${slot.replace(/\.video$/, "")}.poster`))?.url;
     return (
-      <>
-        <Placeholder variant="hero" />
-        <video
-          className={`absolute inset-0 h-full w-full ${className}`}
-          src={asset.url}
-          poster={poster}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          aria-hidden="true"
-        />
-      </>
+      <HeroVideo
+        src={asset.url}
+        mobileSrc={asset.mobileUrl}
+        webmSrc={asset.webmUrl}
+        mobileWebmSrc={asset.mobileWebmUrl}
+        poster={asset.poster}
+        mobilePoster={asset.mobilePoster}
+        position={pos(asset.focal)}
+        mobilePosition={pos(asset.mobileFocal ?? asset.focal)}
+        label={asset.alt}
+      />
     );
   }
 
   const src = asset?.url ?? fallbackSrc;
-  if (!src) return <Placeholder variant={variant} />;
+  if (!src) return <Placeholder variant="tile" />;
+  const focal = asset?.focal;
   return (
-    <SmartImage
-      src={src}
-      alt={asset?.alt ?? alt}
-      fill
-      sizes={sizes}
-      priority={priority}
-      fallback={variant === "hero" ? "tile" : variant}
-      className={className}
-    />
+    <>
+      {asset?.mobileUrl ? (
+        <>
+          <SmartImage src={asset.mobileUrl} alt={asset.alt ?? alt} fill sizes="100vw" priority={priority} quality={85} className={`${className} md:hidden`} style={{ objectPosition: pos(asset.mobileFocal ?? focal) }} />
+          <SmartImage src={src} alt={asset.alt ?? alt} fill sizes={sizes} priority={priority} quality={85} className={`${className} hidden md:block`} style={{ objectPosition: pos(focal) }} />
+        </>
+      ) : (
+        <SmartImage src={src} alt={asset?.alt ?? alt} fill sizes={sizes} priority={priority} quality={85} className={className} style={{ objectPosition: pos(focal) }} />
+      )}
+    </>
   );
 }

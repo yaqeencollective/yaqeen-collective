@@ -1,45 +1,42 @@
 # PROGRESS.md — Yaqeen Collective
 
-Last updated: 2026-12-02
+Last updated: 2026-12-02 (phase 2: v3 monochrome editorial)
 Working branch: `claude/youthful-edison-vkgmg0` (premium redesign, **awaiting owner approval**)
 Preserved version: `main` @ `35efa42` (light v1 design) — untouched.
 
 ---
 
-## Redesign v2 "Obsidian" — status: built, verified in browser, awaiting approval
+## Redesign v3 "Monochrome editorial" — status: built, verified in browser, awaiting approval
 
-### What changed
-- **Identity**: pure-black canvas, charcoal surfaces, soft-white Inter typography, champagne-gold accents only. Typographic wordmark. Signature motif = softly lit **mihrab arch + faint 8-point lattice** (used for all placeholders). No serif except hadith.
-- **Navigation**: desktop slim glass bar; mobile top bar + full-screen menu + **floating tab dock** (Home · Shop · Story · Bag); bag is a bottom sheet (mobile) / floating panel (desktop).
-- **Home**: cinematic hero (video slot) → Apple-style scroll-lit statement → thobe spotlight → shemagh snap rail → asymmetric collections bento → proof numbers (from `site.json` aggregates only) → story → closing CTA.
-- **Shop**: sticky pill filters (instant, pre-rendered panels), lead card + grid, one-tap quick add.
-- **Collections**: big title, sibling pills, lead-card grid.
-- **Product**: swipe gallery (mobile) / stacked stage (desktop), pill options, **sticky buy bar**, segmented Overview/Details/Size guide/Delivery, hadith card, "you may also like" rail. Mobile has no dock here; back button instead.
-- **Bag / cart / success / 404 / About / FAQ / policies** all redesigned; bag cleared after successful payment.
+Phase 2 brief: the v2 redesign "still does not achieve the visual sophistication" wanted. Benchmarks studied directly in Chromium (typography, spacing, nav, media, responsive): thekic.org, squareup.com/gb, revolut.com, apple.com/uk. Findings that drove the rebuild: full-bleed edge-to-edge media; huge tight display type at weight 500–600 with ~0.9 line-height and negative tracking; almost no chrome (tiny logo, 3–5 links); single pill CTAs; hairlines/space instead of cards; tiny footers.
 
-### Hardening done on the way
-- **Checkout no longer trusts browser prices** (previously the client sent amounts to Stripe). Server re-prices from the catalogue, rejects unknown/sold-out variants. Tested.
-- **Hydration bug fixed** (React #418 with a saved bag): bag moved to `useSyncExternalStore`.
-- Build error on `/checkout/success` (`searchParams` outside Suspense) fixed.
-- Dead Shopify code removed (adapter, cart actions, cart cookie); docs/README/.env.example updated.
+### What changed (v2 → v3)
+- **Typography**: Inter now uses its **optical-size axis** (Display cut at large sizes), weight 500, tracking −0.045…−0.055em, leading 0.9–1.0, a fixed `.t-*` scale. Serif only for hadith. Noto Kufi removed.
+- **Visual system**: pure black + white type; gold reduced to focus ring / selection / progress line / "Added" tick. **Removed**: mihrab arch, lattice, Arabic glyph watermarks, rounded cards, glass cards, glow blobs, scroll-lit text, bento tiles, stat blocks. Photography is edge-to-edge with square corners; separation by space and hairlines.
+- **Logo & icons**: SVG outlined wordmark (+ lockup) and a consistent 1.5px SVG icon set.
+- **Navigation**: one minimal bar (wordmark · centred links · search · bag · menu). **Floating dock removed** (rationale in CLAUDE.md). Announcement strip (configurable, collapses on scroll). Full-screen mobile menu; bag = bottom sheet / right panel; product pages get a pinned buy bar on phones.
+- **Search (new)**: instant overlay (title/type/tag/summary ranking, plurals, prefixes) + `/search?q=` page. Unit-tested.
+- **Homepage = configurable sections** (hero, statement, feature, products, collections, values, closing) from `data/content.json` / Supabase `config.home.sections`; announcement and nav also config. See `docs/MEDIA.md`.
+- **Cinematic hero**: full-bleed video, poster-first fade-in, muted/loop/inline, separate desktop/phone sources, optional WebM, focal points, overlay strength, text + CTAs from config, reduced-motion / Data Saver / slow-network poster fallback, pause control. `scripts/encode-hero.sh` turns a 4K master into optimised renditions (tested on the current hero).
+- **Shop / collections / product / bag / cart / about / FAQ / policies / success / 404** all restyled to the same system. Product page: edge-to-edge gallery (swipe on phones), sticky purchase column, hairline accordion.
+- Image delivery via `next/image` AVIF/WebP at quality 85–90.
 
-### Dashboard foundation (architecture only — UI not built yet)
-- `supabase/migrations/002_dashboard_foundation.sql`: `admins` allow-list + `is_admin()` (old policy let *any* signed-in user write), stock (`inventory_quantity`), `status`/`kind`/`tags`/`metadata` for gifting boxes / personalised gifts / TikTok Shop, `media_assets`, public `product-images` + `site-media` buckets with admin-only upload.
-- `adapters/supabase.ts` live adapter + `scripts/seed-supabase.mjs` (dry-run verified: 14 products, 27 variants, 6 collections).
-- **Media slots** (`lib/content/slots.ts`, `data/content.json`, `site_content` rows): every photo/video on the site is replaceable without code; empty slots show branded placeholders. The slot registry is what the dashboard's upload tiles will be generated from.
+### Verified (this phase)
+- `next build` clean (39 pages), `tsc`, `eslint`, `vitest` (**45 tests**: +search, +sections, content merge rewritten).
+- Chromium, 1440×900 and iPhone 14 Pro: home (video playing), shop + filters, collection, product (+ pinned buy bar), search overlay and results, menu, bag via quick-add and product page, cart, about, FAQ. No console/page errors, no hydration errors on 11 routes, **no horizontal overflow**.
+- **axe-core (WCAG 2.0/2.1 A+AA + best-practice): 0 violations** on home, shop, collection, product, cart, FAQ, about, search (desktop) and home, product (mobile). Contrast raised (`ash` 42%→56%), heading order and search `h1` fixed.
+- Layout shift 0, FCP ≈ 90–130 ms locally, ~225 KB raw first-load JS. (Local run serves remote images unoptimised because the sandbox can't reach Shopify from Node; Vercel's optimiser handles them in preview.)
+- Real product photographs were reviewed this time (sandbox now reaches the CDN).
 
-### Verified
-- `next build` clean (38 pages), `tsc`, `eslint`, `vitest` (37 tests) all pass.
-- Rendered in Chromium at iPhone 14 Pro and 1440×900: home, shop (+filters), collections, product (+sticky bar, size select), bag add/qty, cart, menu, FAQ, About, 404. No console/page errors, no horizontal overflow.
+### Honest caveats
+- The current hero video is a bright 1080p/15 MB drone clip *with an audio track*, hosted on Shopify. It plays well under the scrim but is not 4K, not portrait, and heavy for phones — **supply the real master and run `scripts/encode-hero.sh`**.
+- The feature/collection/story media slots are empty by design (they fall back to product photos). Product photos have the brand's gold frame baked in, so they read as framed artwork on black.
+- Not verified in a real Safari/iOS device; Lighthouse was not run (axe + manual metrics only).
+- Supabase adapter / migration 002 / Stripe live checkout still unexercised (no credentials) — unchanged from v2.
+- Hero/product media is still on Shopify's CDN → re-upload to Supabase Storage before cancelling Shopify. `next.config.ts` still allows the Shopify hosts for that reason.
 
-### Known limitations / honest caveats
-- **Real product photos were not seen**: the build sandbox cannot reach `cdn.shopify.com`, so all imagery was verified as placeholders. Check photo cropping/contrast on the Vercel preview; white-background photos will sit in dark rounded tiles (intended). If they look wrong, tweak `object-cover`/tile background in `product-card.tsx`.
-- Hero video and product images are still hosted on Shopify's CDN → **re-upload to Supabase Storage before cancelling Shopify**.
-- Supabase adapter and migration 002 are unit-tested (mapping) but **not run against a live project** (no credentials).
-- Stripe checkout not exercised live (no keys); validation + error paths are tested.
-- Fonts load from Google at build time (Inter, Cormorant, Noto Kufi Arabic).
-- The old `Worn With Yaqeen.` capitalisation was normalised to `Worn with Yaqeen.` (sentence case).
-- Copy added by the redesign (all editable): statement line, three About values, section headings. No review text, ratings beyond `site.json` aggregates, or new claims.
+### Dashboard foundation (unchanged architecture, extended content model)
+`media.<slot>` assets now carry `mobileUrl`, `poster`, `webmUrl`, `focal`; section/announcement/nav config rows added. Slot registry: `src/lib/content/slots.ts`.
 
 ---
 

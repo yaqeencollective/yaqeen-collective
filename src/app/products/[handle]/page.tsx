@@ -4,9 +4,8 @@ import { notFound } from "next/navigation";
 import { getProduct, getProducts } from "@/lib/commerce";
 import { PurchasePanel } from "@/components/purchase-panel";
 import { ProductGallery } from "@/components/product-gallery";
-import { ProductTabs } from "@/components/product-tabs";
+import { Accordion } from "@/components/accordion";
 import { ProductRail } from "@/components/product-card";
-import { Reveal } from "@/components/ui/reveal";
 import site from "../../../../data/site.json";
 
 export async function generateStaticParams() {
@@ -25,7 +24,7 @@ export async function generateMetadata({ params }: PageProps<"/products/[handle]
   };
 }
 
-const row = "flex items-center justify-between gap-6 border-b border-line py-3 text-sm last:border-0";
+const row = "flex items-center justify-between gap-6 border-b border-line py-3 text-[14px] last:border-0";
 
 export default async function ProductPage({ params }: PageProps<"/products/[handle]">) {
   const { handle } = await params;
@@ -54,18 +53,19 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
     })),
   };
 
-  const tabs = [
+  const items = [
     {
       id: "overview",
-      label: "Overview",
+      title: "Overview",
+      open: true,
       content: (
         <div className="space-y-5">
-          <p className="pretty text-[15px] leading-relaxed text-silver">{product.body}</p>
+          <p className="t-body">{product.body}</p>
           {product.highlights.length > 0 && (
             <ul className="space-y-2.5">
               {product.highlights.map((h) => (
-                <li key={h} className="flex gap-3 text-[15px] text-snow">
-                  <span className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-gold" />
+                <li key={h} className="flex gap-3 text-[15px] text-white">
+                  <span className="mt-[10px] h-px w-3 shrink-0 bg-white/40" />
                   {h}
                 </li>
               ))}
@@ -78,13 +78,13 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
       ? [
           {
             id: "specs",
-            label: "Details",
+            title: "Details",
             content: (
               <dl>
                 {Object.entries(product.specs).map(([k, v]) => (
                   <div key={k} className={row}>
                     <dt className="text-silver">{k}</dt>
-                    <dd className="text-right text-snow">{v}</dd>
+                    <dd className="text-right text-white">{v}</dd>
                   </div>
                 ))}
               </dl>
@@ -96,17 +96,17 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
       ? [
           {
             id: "size",
-            label: "Size guide",
+            title: "Size guide",
             content: (
               <div>
-                <div className={`${row} text-[11px] font-semibold uppercase tracking-[0.18em] text-ash`}>
+                <div className={`${row} text-[12px] text-ash`}>
                   <span>Your height</span>
                   <span>Size</span>
                 </div>
                 {sizeGuide.map((r) => (
                   <div key={r.size} className={row}>
                     <span className="text-silver">{r.height}</span>
-                    <span className="font-semibold text-snow">{r.size}</span>
+                    <span className="font-medium text-white">{r.size}</span>
                   </div>
                 ))}
               </div>
@@ -116,66 +116,59 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
       : []),
     {
       id: "delivery",
-      label: "Delivery",
+      title: "Delivery",
       content: (
         <div>
-          <div className={row}><span className="text-silver">UK standard</span><span className="text-snow">{site.shipping.ukStandard}</span></div>
-          <div className={row}><span className="text-silver">Free UK delivery</span><span className="text-snow">Over £{site.shipping.freeThresholdGBP}</span></div>
-          <div className={row}><span className="text-silver">Dispatch</span><span className="text-snow">{site.shipping.processing.split(" (")[0]}</span></div>
-          <div className={row}><span className="text-silver">Returns</span><span className="text-snow">14 days, unworn</span></div>
+          <div className={row}><span className="text-silver">UK standard</span><span className="text-white">{site.shipping.ukStandard}</span></div>
+          <div className={row}><span className="text-silver">Free UK delivery</span><span className="text-white">Over £{site.shipping.freeThresholdGBP}</span></div>
+          <div className={row}><span className="text-silver">Dispatch</span><span className="text-white">{site.shipping.processing.split(" (")[0]}</span></div>
+          <div className={row}><span className="text-silver">Returns</span><span className="text-white">14 days, unworn</span></div>
         </div>
       ),
     },
   ];
 
   return (
-    <div className="mx-auto max-w-[1400px] px-3 pb-8 pt-[76px] lg:px-10 lg:pt-28">
+    <div className="pb-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
 
-      <nav aria-label="Breadcrumb" className="mb-5 hidden items-center gap-2 text-[13px] text-ash lg:flex">
-        <Link href="/shop" className="hover:text-snow">Shop</Link>
-        <span>/</span>
-        <span className="text-silver">{product.type}</span>
-      </nav>
-
-      <div className="lg:grid lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-start lg:gap-14 xl:gap-20">
+      <div className="pt-[calc(var(--bar-h)+var(--ann-h))] lg:grid lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-start">
         <ProductGallery images={product.images} title={product.title} />
 
-        <div className="px-2 pt-8 lg:sticky lg:top-24 lg:px-0 lg:pt-0">
-          <p className="kicker">{product.type}</p>
-          <h1 className="display mt-4 text-[clamp(2.4rem,5vw,4rem)]">{product.title}</h1>
-          {product.subtitle && <p className="mt-3 text-lg text-silver">{product.subtitle}</p>}
-          <p className="pretty mt-6 max-w-lg text-[15px] leading-relaxed text-silver">{product.summary}</p>
+        <div className="px-[var(--pad)] py-10 lg:sticky lg:top-[var(--bar-h)] lg:px-14 lg:py-20 xl:px-24">
+          <nav aria-label="Breadcrumb" className="mb-6 hidden items-center gap-2 text-[13px] text-ash lg:flex">
+            <Link href="/shop" className="transition-colors hover:text-white">Shop</Link>
+            <span aria-hidden>/</span>
+            <span className="text-silver">{product.type}</span>
+          </nav>
+          <h1 className="t-title text-white">{product.title}</h1>
+          {product.subtitle && <p className="mt-2 text-[17px] text-silver">{product.subtitle}</p>}
 
-          <div className="mt-8 border-t border-line pt-8">
+          <div className="mt-6">
             <PurchasePanel product={product} />
           </div>
 
+          <p className="t-body mt-10 max-w-lg">{product.summary}</p>
+
           <div className="mt-10">
-            <ProductTabs tabs={tabs} />
+            <Accordion items={items} />
           </div>
 
           {product.hadith && (
-            <figure className="mt-6 rounded-[1.75rem] bg-charcoal p-7 ring-hair">
-              <p className="kicker">From the Sunnah</p>
-              <blockquote className="mt-4 font-serif text-[1.45rem] italic leading-snug text-snow">
+            <figure className="mt-12">
+              <blockquote className="font-serif text-[1.5rem] italic leading-snug text-white">
                 &ldquo;{product.hadith.text}&rdquo;
               </blockquote>
-              <figcaption className="mt-4 text-xs text-silver">{product.hadith.source}</figcaption>
+              <figcaption className="mt-3 text-[13px] text-silver">{product.hadith.source}</figcaption>
             </figure>
           )}
         </div>
       </div>
 
       {related.length > 0 && (
-        <section className="pt-28 lg:pt-36">
-          <Reveal className="mb-8 px-2 lg:px-0">
-            <p className="kicker">Complete the look</p>
-            <h2 className="headline mt-3 text-[clamp(1.8rem,3.6vw,2.75rem)]">You may also like</h2>
-          </Reveal>
-          <div className="px-2 lg:px-0">
-            <ProductRail products={related} />
-          </div>
+        <section className="wrap pt-20 md:pt-28">
+          <h2 className="t-title mb-8 md:mb-10">You may also like</h2>
+          <ProductRail products={related} />
         </section>
       )}
     </div>

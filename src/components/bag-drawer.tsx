@@ -7,7 +7,6 @@ import { useCheckout } from "@/lib/use-checkout";
 import { formatMoney } from "@/lib/format";
 import { BagLine } from "./bag-line";
 import { DeliveryProgress } from "./bag-summary";
-import { Placeholder } from "./ui/placeholder";
 import { btn } from "./ui/button";
 import { IconClose } from "./ui/icons";
 
@@ -40,9 +39,7 @@ export function BagDrawer() {
       <div
         aria-hidden="true"
         onClick={close}
-        className={`fixed inset-0 z-50 bg-black/65 backdrop-blur-sm transition-opacity duration-500 ease-[var(--ease-ios)] ${
-          open ? "opacity-100" : "pointer-events-none opacity-0"
-        }`}
+        className={`fixed inset-0 z-50 bg-black/70 transition-opacity duration-500 ease-[var(--ease-ios)] ${open ? "opacity-100" : "pointer-events-none opacity-0"}`}
       />
       <aside
         role="dialog"
@@ -50,37 +47,33 @@ export function BagDrawer() {
         aria-label="Your bag"
         aria-hidden={!open}
         inert={!open}
-        className={`fixed z-50 flex flex-col overflow-hidden bg-[#0e0e0e] ring-hair shadow-[0_-30px_80px_-20px_rgba(0,0,0,0.9)]
-          inset-x-0 bottom-0 max-h-[90dvh] rounded-t-[32px]
-          md:inset-y-3 md:left-auto md:right-3 md:max-h-none md:w-[440px] md:rounded-[32px]
+        className={`fixed z-50 flex flex-col overflow-hidden bg-[#0a0a0a]
+          inset-x-0 bottom-0 max-h-[88dvh] rounded-t-[20px] border-t border-line
+          md:inset-y-0 md:left-auto md:right-0 md:max-h-none md:w-[460px] md:rounded-none md:border-l md:border-t-0
           ${open
             ? "visible translate-x-0 translate-y-0 transition-transform duration-[600ms] ease-[var(--ease-ios)]"
-            : "invisible translate-y-full transition-[transform,visibility] duration-[600ms] ease-[var(--ease-ios)] [transition-delay:0s,600ms] md:translate-x-[110%] md:translate-y-0"}`}
+            : "invisible translate-y-full transition-[transform,visibility] duration-[600ms] ease-[var(--ease-ios)] [transition-delay:0s,600ms] md:translate-x-full md:translate-y-0"}`}
       >
-        <div className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-white/15 md:hidden" />
-        <div className="flex items-center justify-between px-6 pb-2 pt-4 md:pt-6">
-          <h2 className="headline text-[1.75rem] text-snow">
-            Bag{qty > 0 && <span className="ml-2 align-top text-sm font-medium text-silver">{qty}</span>}
+        <div className="flex items-center justify-between px-6 pb-3 pt-5 md:pt-6">
+          <h2 className="t-sub text-white">
+            Bag{qty > 0 && <span className="tabular ml-2 text-[15px] font-normal text-silver">({qty})</span>}
           </h2>
-          <button ref={closeRef} onClick={close} aria-label="Close bag" className="glass flex h-10 w-10 items-center justify-center rounded-full text-snow transition-transform active:scale-90">
-            <IconClose size={17} />
+          <button ref={closeRef} onClick={close} aria-label="Close bag" className="-mr-2 flex h-10 w-10 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10">
+            <IconClose size={20} />
           </button>
         </div>
 
         {state.items.length === 0 ? (
-          <div className="relative flex flex-1 flex-col items-center justify-center gap-3 px-8 py-16 text-center">
-            <div className="relative mb-3 h-36 w-36 overflow-hidden rounded-[2rem]">
-              <Placeholder variant="tile" />
-            </div>
-            <p className="headline text-xl">Your bag is empty</p>
-            <p className="max-w-[16rem] text-sm text-silver">Pieces chosen for quality, modesty and purpose are waiting.</p>
-            <Link href="/shop" onClick={close} className={btn("primary", "md", "mt-4")}>
+          <div className="flex flex-1 flex-col items-start justify-center gap-4 px-6 py-16">
+            <p className="t-title">Your bag is empty.</p>
+            <p className="t-body max-w-[18rem]">Pieces chosen for quality, modesty and purpose are waiting.</p>
+            <Link href="/shop" onClick={close} className={btn("primary", "md", "mt-2")}>
               Explore the collection
             </Link>
           </div>
         ) : (
           <>
-            <div className="px-6 pt-3">
+            <div className="px-6 pb-2 pt-2">
               <DeliveryProgress subtotal={subtotal} />
             </div>
             <ul className="min-h-0 flex-1 divide-y divide-line overflow-y-auto overscroll-contain px-6">
@@ -88,25 +81,25 @@ export function BagDrawer() {
                 <BagLine key={item.variantId} item={item} dispatch={dispatch} onNavigate={close} />
               ))}
             </ul>
-            <div className="safe-bottom border-t border-line bg-[#0e0e0e] px-6 pb-6 pt-5">
+            <div className="safe-bottom border-t border-line px-6 pb-6 pt-5">
               <div className="flex items-baseline justify-between">
-                <span className="text-sm text-silver">Subtotal</span>
-                <span className="tabular text-xl font-semibold tracking-tight text-snow">
+                <span className="text-[15px] text-silver">Subtotal</span>
+                <span className="tabular text-[1.25rem] font-medium tracking-[-0.02em] text-white">
                   {formatMoney({ amount: subtotal.toFixed(2), currencyCode: currency })}
                 </span>
               </div>
-              <p className="mt-1 text-xs text-ash">Delivery and taxes are calculated at checkout.</p>
+              <p className="mt-1 text-[12.5px] text-ash">Delivery and taxes are calculated at checkout.</p>
               {error && (
-                <p role="alert" className="mt-3 rounded-xl bg-red-500/10 px-3 py-2 text-xs text-red-300">
+                <p role="alert" className="mt-3 text-[13px] text-red-300">
                   {error}
                 </p>
               )}
               <button onClick={checkout} disabled={busy} className={btn("primary", "lg", "mt-4 w-full")}>
                 {busy ? "Preparing secure checkout…" : "Checkout"}
               </button>
-              <div className="mt-3 flex items-center justify-between text-xs text-ash">
+              <div className="mt-4 flex items-center justify-between text-[12.5px] text-ash">
                 <span>Secure payment via Stripe</span>
-                <Link href="/cart" onClick={close} className="text-silver underline-offset-4 hover:text-snow hover:underline">
+                <Link href="/cart" onClick={close} className="text-silver underline-offset-4 hover:text-white hover:underline">
                   View full bag
                 </Link>
               </div>

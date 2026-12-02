@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
     },
   },
   images: {
+    formats: ["image/avif", "image/webp"],
+    qualities: [75, 85, 90],
     remotePatterns: [
       // Supabase Storage — founder-uploaded photos (host comes from the project URL).
       ...(process.env.NEXT_PUBLIC_SUPABASE_URL

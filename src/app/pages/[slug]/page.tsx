@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { btn } from "@/components/ui/button";
-import { Reveal } from "@/components/ui/reveal";
-import { IconChevron } from "@/components/ui/icons";
+import { IconPlus } from "@/components/ui/icons";
 import site from "../../../../data/site.json";
 
 type Section = { h?: string; p: string[] };
@@ -55,26 +54,22 @@ export default async function ContentPageView({ params }: PageProps<"/pages/[slu
   if (!page) notFound();
 
   return (
-    <article className="mx-auto max-w-[1100px] px-5 pb-8 pt-28 lg:px-10 lg:pt-36">
-      <p className="kicker">{page.kicker}</p>
-      <h1 className="display mt-4 text-[clamp(3rem,8vw,6.5rem)]">{page.title}</h1>
+    <article className="wrap top-pad pb-8">
+      <h1 className="t-display max-w-[16ch]">{page.title}</h1>
 
       {slug === "about" && (
         <>
-          <p className="headline mt-14 max-w-[26ch] text-[clamp(1.6rem,3.4vw,2.75rem)] text-snow">{site.brand.about[0]}</p>
-          <p className="mt-8 max-w-xl text-lg leading-relaxed text-silver">{site.brand.about[1]}</p>
-          <div className="mt-20 grid gap-3.5 md:grid-cols-3">
-            {VALUES.map((v, i) => (
-              <Reveal key={v.n} delay={i * 90}>
-                <div className="sheen h-full rounded-[2rem] bg-charcoal p-8 ring-hair">
-                  <p className="tabular text-sm font-semibold text-gold">{v.n}</p>
-                  <h2 className="headline mt-14 text-2xl">{v.t}</h2>
-                  <p className="mt-3 text-[15px] leading-relaxed text-silver">{v.d}</p>
-                </div>
-              </Reveal>
+          <p className="t-sub mt-12 max-w-[34ch] !text-[clamp(1.5rem,3vw,2.5rem)] !leading-[1.15] text-white">{site.brand.about[0]}</p>
+          <p className="t-lead mt-8 max-w-xl">{site.brand.about[1]}</p>
+          <dl className="mt-20 grid gap-10 border-t border-line pt-10 md:grid-cols-3">
+            {VALUES.map((v) => (
+              <div key={v.n}>
+                <dt className="text-[15px] font-medium text-white">{v.t}</dt>
+                <dd className="t-body mt-2 max-w-xs">{v.d}</dd>
+              </div>
             ))}
-          </div>
-          <div className="mt-16 flex flex-wrap gap-3">
+          </dl>
+          <div className="mt-14 flex flex-wrap gap-3">
             <Link href="/shop" className={btn("primary", "lg")}>Shop the collection</Link>
             <Link href="/pages/contact" className={btn("outline", "lg")}>Contact us</Link>
           </div>
@@ -82,14 +77,14 @@ export default async function ContentPageView({ params }: PageProps<"/pages/[slu
       )}
 
       {page.sections.length > 0 && (
-        <div className="mt-14 space-y-3.5">
+        <div className="mt-12 max-w-2xl divide-y divide-line border-y border-line">
           {page.sections.map((s, i) => (
-            <section key={i} className="rounded-[2rem] bg-charcoal p-7 ring-hair sm:p-9">
-              {s.h && <h2 className="headline text-xl">{s.h}</h2>}
-              <div className={`space-y-3 text-[15px] leading-relaxed text-silver ${s.h ? "mt-4" : ""}`}>
+            <section key={i} className="py-8">
+              {s.h && <h2 className="t-sub">{s.h}</h2>}
+              <div className={`t-body space-y-3 ${s.h ? "mt-4" : ""}`}>
                 {s.p.map((t) => (
                   <p key={t}>
-                    {t.includes("@") && !t.includes(" ") ? <a href={`mailto:${t}`} className="text-gold">{t}</a> : t}
+                    {t.includes("@") && !t.includes(" ") ? <a href={`mailto:${t}`} className="text-white underline underline-offset-4">{t}</a> : t}
                   </p>
                 ))}
               </div>
@@ -99,14 +94,14 @@ export default async function ContentPageView({ params }: PageProps<"/pages/[slu
       )}
 
       {page.faq && (
-        <div className="mt-14 divide-y divide-line overflow-hidden rounded-[2rem] bg-charcoal ring-hair">
+        <div className="mt-12 max-w-3xl divide-y divide-line border-y border-line">
           {site.faq.map((f) => (
-            <details key={f.q} className="group px-7 py-6 sm:px-9">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-[17px] font-semibold tracking-tight">
+            <details key={f.q} className="group py-6">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-[18px] font-medium tracking-[-0.02em] [&::-webkit-details-marker]:hidden">
                 {f.q}
-                <IconChevron size={18} className="shrink-0 text-silver transition-transform duration-300 group-open:rotate-90" />
+                <IconPlus size={20} className="shrink-0 text-silver transition-transform duration-300 ease-[var(--ease-ios)] group-open:rotate-45" />
               </summary>
-              <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-silver">{f.a}</p>
+              <p className="t-body mt-3 max-w-2xl">{f.a}</p>
             </details>
           ))}
         </div>

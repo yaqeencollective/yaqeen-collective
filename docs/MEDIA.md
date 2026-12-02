@@ -1,0 +1,65 @@
+# Media & content guide
+
+Everything visual on the storefront is configured as **data**, not code — so the founder dashboard (and, until it exists, a JSON edit or a Supabase row) can change it.
+
+## Where content lives
+
+| What | Local default | Live (Supabase `site_content` row) |
+|---|---|---|
+| Media assets (images / videos) | `data/content.json` → `media["<slot>"]` | key `media.<slot>`, value = asset JSON |
+| Homepage sections (order, copy, buttons, which media) | `config.sections` | key `config.home.sections`, value = JSON array |
+| Announcement strip | `config.announcement` | key `config.announcement` |
+| Header navigation | `config.nav` | key `config.nav` |
+
+Types: `src/lib/content/types.ts`. Slot registry (what the dashboard builds upload tiles from): `src/lib/content/slots.ts`. Invalid rows are ignored (`normalizeSections`), so a bad edit can never break the homepage. Content is cached for a few minutes (`cacheTag("content")` — call `revalidateTag("content")` from the dashboard for instant updates).
+
+### Media asset
+
+```jsonc
+{
+  "kind": "video",                 // "image" | "video"
+  "url": "…/hero-desktop.mp4",     // desktop / default
+  "webmUrl": "…/hero-desktop.webm",// optional, smaller VP9 rendition
+  "mobileUrl": "…/hero-mobile.mp4",// portrait cut for phones
+  "mobileWebmUrl": "…",            // optional
+  "poster": "…/hero-poster.jpg",   // crisp still: shown first, and kept on slow/data-saver/reduced-motion
+  "mobilePoster": "…",
+  "alt": "Description for screen readers (video is otherwise decorative)",
+  "focal": { "x": 50, "y": 40 },        // where the crop anchors on desktop (% from left/top)
+  "mobileFocal": { "x": 50, "y": 35 }   // …and on phones
+}
+```
+
+Images use the same shape (`kind: "image"`, `url`, optional `mobileUrl`, `focal`, `mobileFocal`, `alt`). A slot with no asset shows an understated dark placeholder (or the linked product's photo), so missing media never blocks a layout.
+
+### Homepage sections
+
+`config.sections` is an ordered array. Reorder it, set `"enabled": false`, or edit any field.
+
+| `type` | Fields |
+|---|---|
+| `hero` | `media` (slot), `eyebrow?`, `heading`, `sub?`, `ctas[] {label,href,style: primary\|outline}`, `overlay` (0–100 scrim), `align` (left\|center) |
+| `statement` | `eyebrow?`, `text`, `cta?` |
+| `feature` | `layout` (split \| split-reverse \| overlay), `media?` (slot), `product?` (handle — photo + price fallback), `eyebrow?`, `heading`, `body?`, `cta?` |
+| `products` | `eyebrow?`, `heading`, `collection` (handle), `cta?`, `limit?` |
+| `collections` | `heading?`, `items[] {handle,title,blurb?,media?}` |
+| `values` | `items[] {title,text}` |
+| `closing` | `heading`, `cta?` |
+
+## Video: from 4K master to optimised delivery
+
+Upload the **original 4K master once** (keep it as the archive), then produce the renditions the site serves:
+
+```bash
+scripts/encode-hero.sh master.mov hero-out      # needs ffmpeg
+```
+
+It writes a 1080p desktop MP4 (+ optional WebM), a 720×1280 portrait MP4 for phones, and two near-lossless posters. Upload them to the `site-media` bucket and point the `home.hero` asset at them. Why not serve 4K directly? A 4K file is 4–10× the bytes with no visible gain on a hero that is rarely wider than 1920 CSS px, and it stalls on mobile; the 1080p rendition is encoded at CRF 19 (visually lossless for this kind of footage), so quality is preserved without compression artefacts. For 2×/ultra-wide displays you may add a 2560 rendition and list it first.
+
+Playback behaviour (`src/components/ui/hero-video.tsx`): muted, looped, inline autoplay (`playsInline`); the poster is rendered first and the video fades in when it actually starts; phones get the portrait source via `<source media>`; reduced-motion, Data Saver and ≤3G connections get the poster only; a pause control is provided (WCAG 2.2.2). Keep the video under ~8 MB for phones — the mobile rendition above averages ~3 Mbit/s.
+
+Images are delivered through `next/image` (AVIF/WebP, responsive widths, quality 85–90) — upload one high-quality original and the site serves right-sized versions per device.
+
+## Logo & icons
+
+The wordmark is an SVG path component (`src/components/logo.tsx`, outlined from Inter Display — no webfont dependency, `currentColor`); the icon set is `src/components/ui/icons.tsx` (one 1.5px line style, 24px grid). Both are vector and recolour with CSS.

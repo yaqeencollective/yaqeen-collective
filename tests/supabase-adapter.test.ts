@@ -52,38 +52,53 @@ describe("supabase row → Product mapping", () => {
 });
 
 describe("site content merge", () => {
-  const base = { text: { "home.hero.heading": "Default" }, media: { "home.hero.video": { kind: "video" as const, url: "https://old/v.mp4" } } };
+  const sec = (id: string) => ({ id, type: "closing" as const, heading: "H" });
+  const base = {
+    media: { "home.hero": { kind: "video" as const, url: "https://old/v.mp4" } },
+    config: {
+      sections: [sec("a")],
+      announcement: { enabled: true, text: "Old" },
+      nav: { links: [{ label: "Shop", href: "/shop" }] },
+    },
+  };
 
-  it("overrides text and media from site_content rows", () => {
+  it("overrides media, sections, announcement and nav from site_content rows", () => {
     const out = mergeContentRows(
       [
-        { key: "text.home.hero.heading", value: "New heading" },
-        { key: "media.home.story.image", value: { kind: "image", url: "https://x/y.jpg" } },
-        { key: "media.home.hero.video", value: { kind: "video", url: "https://new/v.mp4" } },
+        { key: "media.home.story", value: { kind: "image", url: "https://x/y.jpg" } },
+        { key: "media.home.hero", value: { kind: "video", url: "https://new/v.mp4", mobileUrl: "https://new/m.mp4" } },
+        { key: "config.home.sections", value: [{ id: "x", type: "statement", text: "Hi" }] },
+        { key: "config.announcement", value: { enabled: false, text: "New" } },
+        { key: "config.nav", value: { links: [{ label: "Kufis", href: "/collections/kufis" }, { nope: 1 }] } },
       ],
       base,
     );
-    expect(out.text["home.hero.heading"]).toBe("New heading");
-    expect(out.media["home.story.image"].url).toBe("https://x/y.jpg");
-    expect(out.media["home.hero.video"].url).toBe("https://new/v.mp4");
+    expect(out.media["home.story"].url).toBe("https://x/y.jpg");
+    expect(out.media["home.hero"].mobileUrl).toBe("https://new/m.mp4");
+    expect(out.config.sections.map((s) => s.id)).toEqual(["x"]);
+    expect(out.config.announcement).toEqual({ enabled: false, text: "New", href: undefined });
+    expect(out.config.nav.links).toEqual([{ label: "Kufis", href: "/collections/kufis" }]);
   });
 
-  it("clears a slot when the value is null, ignores blanks and malformed rows", () => {
+  it("clears a slot when the value is null and ignores malformed rows", () => {
     const out = mergeContentRows(
       [
-        { key: "media.home.hero.video", value: null },
-        { key: "text.home.hero.heading", value: "   " },
-        { key: "media.home.story.image", value: { nope: true } },
+        { key: "media.home.hero", value: null },
+        { key: "media.home.story", value: { nope: true } },
+        { key: "config.home.sections", value: "garbage" },
+        { key: "config.nav", value: { links: [] } },
       ],
       base,
     );
-    expect(out.media["home.hero.video"]).toBeUndefined();
-    expect(out.text["home.hero.heading"]).toBe("Default");
-    expect(out.media["home.story.image"]).toBeUndefined();
+    expect(out.media["home.hero"]).toBeUndefined();
+    expect(out.media["home.story"]).toBeUndefined();
+    expect(out.config.sections.map((s) => s.id)).toEqual(["a"]); // fell back to defaults
+    expect(out.config.nav.links).toHaveLength(1);
   });
 
   it("does not mutate the defaults", () => {
-    mergeContentRows([{ key: "text.home.hero.heading", value: "X" }], base);
-    expect(base.text["home.hero.heading"]).toBe("Default");
+    mergeContentRows([{ key: "media.home.hero", value: null }, { key: "config.announcement", value: { text: "X" } }], base);
+    expect(base.media["home.hero"]).toBeDefined();
+    expect(base.config.announcement.text).toBe("Old");
   });
 });

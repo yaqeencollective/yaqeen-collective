@@ -25,20 +25,14 @@ export default async function ShopPage() {
 
   const tabs: Tab[] = [{ id: "all", label: "All", count: products.length }, ...groups.map((g) => ({ id: g.id, label: g.label, count: g.items.length }))];
   const panels = {
-    all: <ProductGrid products={products} lead />,
-    ...Object.fromEntries(groups.map((g) => [g.id, <ProductGrid key={g.id} products={g.items} lead />])),
+    all: <ProductGrid products={products} />,
+    ...Object.fromEntries(groups.map((g) => [g.id, <ProductGrid key={g.id} products={g.items} />])),
   };
 
   return (
-    <div className="mx-auto max-w-[1400px] px-5 pb-8 pt-28 lg:px-10 lg:pt-36">
-      <p className="kicker">Shop</p>
-      <h1 className="display mt-4 text-[clamp(3rem,8vw,6.5rem)]">The collection.</h1>
-      <p className="mt-5 max-w-md text-base leading-relaxed text-silver sm:text-lg">
-        Thoughtfully selected menswear and everyday Islamic essentials.
-      </p>
-      <div className="mt-12">
-        <CategoryTabs tabs={tabs} panels={panels} />
-      </div>
+    <div className="wrap top-pad pb-8">
+      <h1 className="t-display mb-8 md:mb-12">Shop</h1>
+      <CategoryTabs tabs={tabs} panels={panels} />
     </div>
   );
 }

@@ -5,16 +5,11 @@ import { useState } from "react";
 import { Placeholder } from "./placeholder";
 
 /**
- * next/image that degrades to the branded placeholder if the source is
- * missing or fails to load — a photo can never leave a broken box on the page.
+ * next/image (AVIF/WebP, responsive widths) that degrades to the placeholder if the
+ * source is missing or fails to load — a photo can never leave a broken box on the page.
  */
-export function SmartImage({
-  src,
-  alt,
-  fallback = "product",
-  ...rest
-}: Omit<ImageProps, "src"> & { src?: string | null; fallback?: "tile" | "product" }) {
+export function SmartImage({ src, alt, ...rest }: Omit<ImageProps, "src"> & { src?: string | null }) {
   const [failed, setFailed] = useState(false);
-  if (!src || failed) return <Placeholder variant={fallback} />;
+  if (!src || failed) return <Placeholder variant="tile" />;
   return <Image src={src} alt={alt} onError={() => setFailed(true)} {...rest} />;
 }
