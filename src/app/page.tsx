@@ -147,7 +147,7 @@ export default async function Home() {
       )}
 
       {/* Brand story */}
-      <section className="mx-auto max-w-2xl px-6 py-28 text-center lg:px-10">
+      <section className="mx-auto max-w-2xl px-6 py-16 text-center lg:px-10">
         <p className="mb-6 text-xs font-semibold uppercase tracking-widest text-gold">Our purpose</p>
         <blockquote className="font-serif text-2xl font-light leading-relaxed italic text-zinc-900 sm:text-3xl">
           &ldquo;{site.brand.about[0]}&rdquo;
