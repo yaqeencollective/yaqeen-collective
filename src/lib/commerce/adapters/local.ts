@@ -3,7 +3,7 @@ import type { Collection, CommerceProvider, Money, Product } from "../types";
 
 /**
  * Read-only provider backed by data/catalogue.json (the verified Shopify snapshot).
- * Used for local development, previews and tests. Has no cart or live stock.
+ * Used for local development, previews and tests. Has no live stock.
  */
 
 type RawVariant = (typeof catalogue.products)[number]["variants"][number] & { image?: string };
@@ -54,6 +54,9 @@ export function mapProduct(raw: RawProduct): Product {
     highlights: raw.highlights,
     hadith: raw.hadith,
     sizeGuide: raw.sizeGuide,
+    sizeGuideRows: raw.sizeGuide
+      ? (catalogue.sizeGuides as Record<string, { height: string; size: string }[]>)[raw.sizeGuide]
+      : undefined,
     options,
     variants,
     images,
@@ -99,17 +102,5 @@ export const localProvider: CommerceProvider = {
       .map((h) => products.find((p) => p.handle === h))
       .filter((p): p is Product => Boolean(p));
     return { collection, products: list };
-  },
-  async createCart() {
-    return null;
-  },
-  async getCart() {
-    return null;
-  },
-  async addToCart() {
-    return null;
-  },
-  async updateCartLine() {
-    return null;
   },
 };

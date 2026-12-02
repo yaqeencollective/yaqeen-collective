@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProduct, getProducts } from "@/lib/commerce";
-import { AddToCart } from "@/components/add-to-cart";
-import catalogue from "../../../../data/catalogue.json";
+import { PurchasePanel } from "@/components/purchase-panel";
+import { ProductGallery } from "@/components/product-gallery";
+import { ProductTabs } from "@/components/product-tabs";
+import { ProductRail } from "@/components/product-card";
+import { Reveal } from "@/components/ui/reveal";
 import site from "../../../../data/site.json";
 
 export async function generateStaticParams() {
@@ -22,13 +25,19 @@ export async function generateMetadata({ params }: PageProps<"/products/[handle]
   };
 }
 
+const row = "flex items-center justify-between gap-6 border-b border-line py-3 text-sm last:border-0";
+
 export default async function ProductPage({ params }: PageProps<"/products/[handle]">) {
-  const product = await getProduct((await params).handle);
+  const { handle } = await params;
+  const [product, all] = await Promise.all([getProduct(handle), getProducts()]);
   if (!product) notFound();
 
-  const sizeGuide = product.sizeGuide
-    ? (catalogue.sizeGuides as Record<string, { height: string; size: string }[]>)[product.sizeGuide]
-    : null;
+  const sizeGuide = product.sizeGuideRows ?? null;
+
+  const related = [
+    ...all.filter((p) => p.type === product.type && p.handle !== product.handle),
+    ...all.filter((p) => p.type !== product.type),
+  ].slice(0, 6);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -41,147 +50,134 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
       "@type": "Offer",
       price: v.price.amount,
       priceCurrency: v.price.currencyCode,
-      availability: v.availableForSale
-        ? "https://schema.org/InStock"
-        : "https://schema.org/OutOfStock",
+      availability: v.availableForSale ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
     })),
   };
 
-  return (
-    <div className="mx-auto max-w-7xl px-6 pt-10 pb-24 md:pt-14 lg:px-10">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
-      />
-
-      <div className="md:grid md:grid-cols-2 md:gap-16 lg:gap-24">
-        {/* Images */}
-        <div className="space-y-3">
-          {product.images.map((img, i) => (
-            <div key={img.url} className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-zinc-100">
-              <Image
-                src={img.url}
-                alt={img.alt}
-                fill
-                priority={i === 0}
-                sizes="(min-width: 768px) 50vw, 100vw"
-                className="object-cover"
-              />
-            </div>
-          ))}
-          {product.images.length === 0 && (
-            <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-zinc-100 flex items-end p-6">
-              <span className="text-sm text-zinc-400">{product.title}</span>
-            </div>
+  const tabs = [
+    {
+      id: "overview",
+      label: "Overview",
+      content: (
+        <div className="space-y-5">
+          <p className="pretty text-[15px] leading-relaxed text-silver">{product.body}</p>
+          {product.highlights.length > 0 && (
+            <ul className="space-y-2.5">
+              {product.highlights.map((h) => (
+                <li key={h} className="flex gap-3 text-[15px] text-snow">
+                  <span className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-gold" />
+                  {h}
+                </li>
+              ))}
+            </ul>
           )}
         </div>
-
-        {/* Product info — sticky on desktop */}
-        <div className="mt-10 md:mt-0 md:sticky md:top-24 md:self-start">
-          <p className="text-xs font-semibold uppercase tracking-widest text-zinc-400">{product.type}</p>
-
-          <h1 className="mt-3 text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
-            {product.title}
-          </h1>
-          {product.subtitle && (
-            <p className="mt-3 text-base font-light text-zinc-500">{product.subtitle}</p>
-          )}
-
-          <p className="mt-7 font-light leading-relaxed text-zinc-600">{product.summary}</p>
-
-          <AddToCart product={product} />
-
-          {/* Delivery note */}
-          <p className="mt-3 text-xs text-zinc-400">
-            {site.shipping.ukStandard} UK delivery · 14-day returns
-          </p>
-
-          {/* Accordions */}
-          <div className="mt-10 space-y-0 border-t border-zinc-100">
-            <details className="group py-5 border-b border-zinc-100" open>
-              <summary className="cursor-pointer list-none flex items-center justify-between text-sm font-semibold uppercase tracking-widest">
-                Details
-                <span className="text-zinc-400 transition-transform group-open:rotate-180">▾</span>
-              </summary>
-              <div className="mt-4 space-y-3">
-                <p className="text-sm font-light leading-relaxed text-zinc-500">{product.body}</p>
-                {product.highlights.length > 0 && (
-                  <ul className="list-disc space-y-1.5 pl-5 text-sm font-light text-zinc-500">
-                    {product.highlights.map((h) => (
-                      <li key={h}>{h}</li>
-                    ))}
-                  </ul>
-                )}
+      ),
+    },
+    ...(Object.keys(product.specs).length
+      ? [
+          {
+            id: "specs",
+            label: "Details",
+            content: (
+              <dl>
+                {Object.entries(product.specs).map(([k, v]) => (
+                  <div key={k} className={row}>
+                    <dt className="text-silver">{k}</dt>
+                    <dd className="text-right text-snow">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            ),
+          },
+        ]
+      : []),
+    ...(sizeGuide
+      ? [
+          {
+            id: "size",
+            label: "Size guide",
+            content: (
+              <div>
+                <div className={`${row} text-[11px] font-semibold uppercase tracking-[0.18em] text-ash`}>
+                  <span>Your height</span>
+                  <span>Size</span>
+                </div>
+                {sizeGuide.map((r) => (
+                  <div key={r.size} className={row}>
+                    <span className="text-silver">{r.height}</span>
+                    <span className="font-semibold text-snow">{r.size}</span>
+                  </div>
+                ))}
               </div>
-            </details>
+            ),
+          },
+        ]
+      : []),
+    {
+      id: "delivery",
+      label: "Delivery",
+      content: (
+        <div>
+          <div className={row}><span className="text-silver">UK standard</span><span className="text-snow">{site.shipping.ukStandard}</span></div>
+          <div className={row}><span className="text-silver">Free UK delivery</span><span className="text-snow">Over £{site.shipping.freeThresholdGBP}</span></div>
+          <div className={row}><span className="text-silver">Dispatch</span><span className="text-snow">{site.shipping.processing.split(" (")[0]}</span></div>
+          <div className={row}><span className="text-silver">Returns</span><span className="text-snow">14 days, unworn</span></div>
+        </div>
+      ),
+    },
+  ];
 
-            {Object.keys(product.specs).length > 0 && (
-              <details className="group py-5 border-b border-zinc-100">
-                <summary className="cursor-pointer list-none flex items-center justify-between text-sm font-semibold uppercase tracking-widest">
-                  Specifications
-                  <span className="text-zinc-400 transition-transform group-open:rotate-180">▾</span>
-                </summary>
-                <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-8 gap-y-2 text-sm">
-                  {Object.entries(product.specs).map(([k, v]) => (
-                    <div key={k} className="contents">
-                      <dt className="font-light text-zinc-400">{k}</dt>
-                      <dd className="font-light text-zinc-700">{v}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </details>
-            )}
+  return (
+    <div className="mx-auto max-w-[1400px] px-3 pb-8 pt-[76px] lg:px-10 lg:pt-28">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
 
-            {sizeGuide && (
-              <details className="group py-5 border-b border-zinc-100">
-                <summary className="cursor-pointer list-none flex items-center justify-between text-sm font-semibold uppercase tracking-widest">
-                  Size guide
-                  <span className="text-zinc-400 transition-transform group-open:rotate-180">▾</span>
-                </summary>
-                <table className="mt-4 w-full text-left text-sm">
-                  <thead>
-                    <tr>
-                      <th className="pb-2 font-semibold text-zinc-400 text-xs uppercase tracking-wider">Height</th>
-                      <th className="pb-2 font-semibold text-zinc-400 text-xs uppercase tracking-wider">Size</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-zinc-100">
-                    {sizeGuide.map((r) => (
-                      <tr key={r.size}>
-                        <td className="py-2.5 font-light text-zinc-600">{r.height}</td>
-                        <td className="font-light text-zinc-900">{r.size}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </details>
-            )}
+      <nav aria-label="Breadcrumb" className="mb-5 hidden items-center gap-2 text-[13px] text-ash lg:flex">
+        <Link href="/shop" className="hover:text-snow">Shop</Link>
+        <span>/</span>
+        <span className="text-silver">{product.type}</span>
+      </nav>
 
-            <details className="group py-5 border-b border-zinc-100">
-              <summary className="cursor-pointer list-none flex items-center justify-between text-sm font-semibold uppercase tracking-widest">
-                Delivery &amp; returns
-                <span className="text-zinc-400 transition-transform group-open:rotate-180">▾</span>
-              </summary>
-              <p className="mt-4 text-sm font-light leading-relaxed text-zinc-500">
-                UK Standard {site.shipping.ukStandard}. Free UK delivery on orders over £
-                {site.shipping.freeThresholdGBP}. Returns accepted within 14 days on unused, unworn
-                items in original packaging.
-              </p>
-            </details>
+      <div className="lg:grid lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-start lg:gap-14 xl:gap-20">
+        <ProductGallery images={product.images} title={product.title} />
+
+        <div className="px-2 pt-8 lg:sticky lg:top-24 lg:px-0 lg:pt-0">
+          <p className="kicker">{product.type}</p>
+          <h1 className="display mt-4 text-[clamp(2.4rem,5vw,4rem)]">{product.title}</h1>
+          {product.subtitle && <p className="mt-3 text-lg text-silver">{product.subtitle}</p>}
+          <p className="pretty mt-6 max-w-lg text-[15px] leading-relaxed text-silver">{product.summary}</p>
+
+          <div className="mt-8 border-t border-line pt-8">
+            <PurchasePanel product={product} />
+          </div>
+
+          <div className="mt-10">
+            <ProductTabs tabs={tabs} />
           </div>
 
           {product.hadith && (
-            <figure className="mt-10 rounded-2xl bg-zinc-50 p-6">
-              <blockquote className="font-serif text-lg font-light italic leading-relaxed text-zinc-700">
+            <figure className="mt-6 rounded-[1.75rem] bg-charcoal p-7 ring-hair">
+              <p className="kicker">From the Sunnah</p>
+              <blockquote className="mt-4 font-serif text-[1.45rem] italic leading-snug text-snow">
                 &ldquo;{product.hadith.text}&rdquo;
               </blockquote>
-              <figcaption className="mt-3 text-xs font-medium text-zinc-400">{product.hadith.source}</figcaption>
+              <figcaption className="mt-4 text-xs text-silver">{product.hadith.source}</figcaption>
             </figure>
           )}
-
-          <p className="mt-10 font-serif text-xl font-light italic text-gold/80">{site.brand.tagline}</p>
         </div>
       </div>
+
+      {related.length > 0 && (
+        <section className="pt-28 lg:pt-36">
+          <Reveal className="mb-8 px-2 lg:px-0">
+            <p className="kicker">Complete the look</p>
+            <h2 className="headline mt-3 text-[clamp(1.8rem,3.6vw,2.75rem)]">You may also like</h2>
+          </Reveal>
+          <div className="px-2 lg:px-0">
+            <ProductRail products={related} />
+          </div>
+        </section>
+      )}
     </div>
   );
 }

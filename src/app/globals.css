@@ -1,60 +1,184 @@
 @import "tailwindcss";
 
+/* ─────────────────────────────────────────────────────────────────────────────
+   Yaqeen Collective — design tokens (v2 "Obsidian")
+   Pure-black canvas · deep-charcoal surfaces · soft-white type · champagne gold
+   ───────────────────────────────────────────────────────────────────────────── */
 @theme {
-  /* Core palette — Apple-inspired neutral grays with champagne gold accent */
-  --color-background: #fafafa;
-  --color-surface: #ffffff;
-  --color-surface-secondary: #f5f5f7;
-  --color-primary: #1d1d1f;
-  --color-secondary: #6e6e73;
-  --color-tertiary: #aeaeb2;
-  --color-border: #e5e5ea;
-  --color-border-subtle: #f2f2f7;
+  --color-ink: #000000;          /* page canvas */
+  --color-obsidian: #080808;     /* alternate sections */
+  --color-charcoal: #141414;     /* cards, sheets, menus */
+  --color-raised: #1c1c1c;       /* hover / selected surface */
+  --color-lift: #262626;         /* pressed / chips */
+  --color-snow: #f5f5f5;         /* primary type */
+  --color-silver: #a1a1a1;       /* secondary type */
+  --color-ash: #6b6b6b;          /* tertiary type */
+  --color-gold: #c5ac80;         /* champagne — accents only */
+  --color-gold-deep: #9c8559;
+  --color-gold-soft: rgba(197, 172, 128, 0.14);
+  --color-line: rgba(255, 255, 255, 0.08);
+  --color-line-strong: rgba(255, 255, 255, 0.16);
 
-  /* Legacy names kept for compatibility */
-  --color-ivory: #fafafa;
-  --color-parchment: #f5f5f7;
-  --color-cream: #f5f5f7;
-  --color-sand: #e5e5ea;
-  --color-stone: #6e6e73;
-  --color-charcoal: #1d1d1f;
-  --color-ink: #000000;
-
-  /* Brand */
-  --color-gold: #c9a84c;
-  --color-gold-dark: #a88630;
-  --color-gold-light: #f5edd0;
-  --color-emerald: #1f4d3f;
-  --color-emerald-dark: #163a2f;
-
-  /* Typography — Inter primary, Cormorant for accent moments */
   --font-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-serif: var(--font-cormorant), "Cormorant Garamond", "Palatino Linotype", Georgia, serif;
+  --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-arabic: var(--font-kufi), "Noto Kufi Arabic", ui-sans-serif, sans-serif;
+
+  --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root {
+  color-scheme: dark;
+  --dock-h: 76px;
 }
 
 html {
-  background: var(--color-background);
-  color: var(--color-primary);
+  background: #000;
+  color: var(--color-snow);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  scroll-behavior: smooth;
   text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: transparent;
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
+body {
+  background: #000;
+  overflow-x: clip;
 }
 
 ::selection {
-  background: var(--color-gold-light);
-  color: var(--color-primary);
+  background: var(--color-gold);
+  color: #000;
 }
 
 :focus-visible {
   outline: 2px solid var(--color-gold);
   outline-offset: 3px;
+  border-radius: 8px;
 }
 
+/* ── Type ──────────────────────────────────────────────────────────────────── */
+.display {
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 0.94;
+  text-wrap: balance;
+}
+.headline {
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.kicker {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-gold);
+}
+.balance { text-wrap: balance; }
+.pretty { text-wrap: pretty; }
+
+/* ── Surfaces ──────────────────────────────────────────────────────────────── */
+.glass {
+  background: rgba(14, 14, 14, 0.84);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid var(--color-line);
+}
+.glass-light {
+  background: rgba(255, 255, 255, 0.1);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.surface {
+  background: var(--color-charcoal);
+  border: 1px solid var(--color-line);
+}
+/* Soft top-lit sheen so cards feel dimensional without heavy shadow */
+.sheen {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0) 38%);
+}
+.ring-hair { box-shadow: inset 0 0 0 1px var(--color-line); }
+
+/* ── Islamic geometric lattice (8-point star) — very low contrast brand texture */
+.lattice {
+  --c: rgba(197, 172, 128, 0.5);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80' fill='none' stroke='%23c5ac80' stroke-width='0.7'%3E%3Cpath d='M40 4 L49 18 L66 14 L62 31 L76 40 L62 49 L66 66 L49 62 L40 76 L31 62 L14 66 L18 49 L4 40 L18 31 L14 14 L31 18 Z'/%3E%3Ccircle cx='40' cy='40' r='7'/%3E%3C/svg%3E");
+  background-size: 80px 80px;
+}
+
+/* Film grain (inline SVG turbulence) */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ── Utilities ─────────────────────────────────────────────────────────────── */
+.no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.safe-bottom { padding-bottom: max(env(safe-area-inset-bottom), 0px); }
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* ── Motion ────────────────────────────────────────────────────────────────── */
+@keyframes drift-a {
+  0%, 100% { transform: translate3d(-8%, -4%, 0) scale(1); }
+  50% { transform: translate3d(10%, 8%, 0) scale(1.18); }
+}
+@keyframes drift-b {
+  0%, 100% { transform: translate3d(8%, 6%, 0) scale(1.1); }
+  50% { transform: translate3d(-10%, -6%, 0) scale(0.95); }
+}
+@keyframes sheet-up {
+  from { transform: translate3d(0, 100%, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rise {
+  from { opacity: 0; transform: translate3d(0, 28px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes cue {
+  0% { transform: translateY(-100%); }
+  60%, 100% { transform: translateY(100%); }
+}
+@keyframes pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.12); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.animate-drift-a { animation: drift-a 26s ease-in-out infinite; }
+.animate-drift-b { animation: drift-b 32s ease-in-out infinite; }
+.animate-rise { animation: rise 1.1s var(--ease-out-expo) both; }
+.animate-cue { animation: cue 2.2s var(--ease-ios) infinite; }
+.animate-pop { animation: pop 0.45s var(--ease-ios) both; }
+
+/* Scroll reveal (toggled by <Reveal/>) */
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+  transition: opacity 0.9s var(--ease-out-expo), transform 0.9s var(--ease-out-expo);
+  transition-delay: var(--d, 0ms);
+  will-change: opacity, transform;
+}
+.reveal[data-in="true"] { opacity: 1; transform: none; }
+
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
   *, *::before, *::after {
-    animation: none !important;
-    transition: none !important;
-    scroll-behavior: auto !important;
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
   }
+  .reveal { opacity: 1; transform: none; }
 }

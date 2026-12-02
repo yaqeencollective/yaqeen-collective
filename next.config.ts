@@ -13,6 +13,11 @@ const nextConfig: NextConfig = {
   },
   images: {
     remotePatterns: [
+      // Supabase Storage — founder-uploaded photos (host comes from the project URL).
+      ...(process.env.NEXT_PUBLIC_SUPABASE_URL
+        ? [{ protocol: "https" as const, hostname: new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname, pathname: "/storage/v1/object/public/**" }]
+        : []),
+      // Legacy Shopify CDN — remove once media has been migrated to Supabase Storage.
       { protocol: "https", hostname: "cdn.shopify.com", pathname: "/s/files/**" },
       { protocol: "https", hostname: "yaqeencollective.com", pathname: "/cdn/shop/**" },
     ],

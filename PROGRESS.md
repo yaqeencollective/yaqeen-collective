@@ -1,130 +1,70 @@
 # PROGRESS.md — Yaqeen Collective
 
-Last updated: 2026-12-02  
-Branch: `main`  
-Latest commit: `e598620` — feat: complete platform rebuild — Supabase + Stripe, no Shopify
+Last updated: 2026-12-02
+Working branch: `claude/youthful-edison-vkgmg0` (premium redesign, **awaiting owner approval**)
+Preserved version: `main` @ `35efa42` (light v1 design) — untouched.
 
 ---
 
-## Completed
+## Redesign v2 "Obsidian" — status: built, verified in browser, awaiting approval
 
-### Platform rebuild (2026-12-02)
-Full removal of Shopify. New stack: Next.js 16 + Supabase + Stripe + Tailwind 4.
+### What changed
+- **Identity**: pure-black canvas, charcoal surfaces, soft-white Inter typography, champagne-gold accents only. Typographic wordmark. Signature motif = softly lit **mihrab arch + faint 8-point lattice** (used for all placeholders). No serif except hadith.
+- **Navigation**: desktop slim glass bar; mobile top bar + full-screen menu + **floating tab dock** (Home · Shop · Story · Bag); bag is a bottom sheet (mobile) / floating panel (desktop).
+- **Home**: cinematic hero (video slot) → Apple-style scroll-lit statement → thobe spotlight → shemagh snap rail → asymmetric collections bento → proof numbers (from `site.json` aggregates only) → story → closing CTA.
+- **Shop**: sticky pill filters (instant, pre-rendered panels), lead card + grid, one-tap quick add.
+- **Collections**: big title, sibling pills, lead-card grid.
+- **Product**: swipe gallery (mobile) / stacked stage (desktop), pill options, **sticky buy bar**, segmented Overview/Details/Size guide/Delivery, hadith card, "you may also like" rail. Mobile has no dock here; back button instead.
+- **Bag / cart / success / 404 / About / FAQ / policies** all redesigned; bag cleared after successful payment.
 
-**Design system**
-- [x] Apple-inspired palette: `#1d1d1f` / `#6e6e73` / `#e5e5ea` / `#c9a84c` gold
-- [x] Inter (variable font, all weights) as primary — replaces DM Sans
-- [x] Cormorant Garamond kept for tagline / hadith / brand story only
-- [x] `globals.css` rewritten with Tailwind 4 `@theme` block and CSS variables
-- [x] `rounded-2xl` / `rounded-3xl` component system, `shadow-sm` only
+### Hardening done on the way
+- **Checkout no longer trusts browser prices** (previously the client sent amounts to Stripe). Server re-prices from the catalogue, rejects unknown/sold-out variants. Tested.
+- **Hydration bug fixed** (React #418 with a saved bag): bag moved to `useSyncExternalStore`.
+- Build error on `/checkout/success` (`searchParams` outside Suspense) fixed.
+- Dead Shopify code removed (adapter, cart actions, cart cookie); docs/README/.env.example updated.
 
-**Navigation**
-- [x] Fixed position nav (`z-40`)
-- [x] Transparent at top → frosted glass (`bg-white/92 backdrop-blur-md`) on scroll > 10px
-- [x] Mobile hamburger with slide-down menu
-- [x] Bag icon with item count badge, opens BagDrawer
+### Dashboard foundation (architecture only — UI not built yet)
+- `supabase/migrations/002_dashboard_foundation.sql`: `admins` allow-list + `is_admin()` (old policy let *any* signed-in user write), stock (`inventory_quantity`), `status`/`kind`/`tags`/`metadata` for gifting boxes / personalised gifts / TikTok Shop, `media_assets`, public `product-images` + `site-media` buckets with admin-only upload.
+- `adapters/supabase.ts` live adapter + `scripts/seed-supabase.mjs` (dry-run verified: 14 products, 27 variants, 6 collections).
+- **Media slots** (`lib/content/slots.ts`, `data/content.json`, `site_content` rows): every photo/video on the site is replaceable without code; empty slots show branded placeholders. The slot registry is what the dashboard's upload tiles will be generated from.
 
-**Homepage**
-- [x] Hero: full-bleed video bg (`opacity-55`), gradient overlay, `-mt-16` to extend behind nav
-- [x] "Worn With Yaqeen" heading (Inter heavy), gold pill CTA, ghost "Our story" button
-- [x] Trust strip: ★4.97 rating / free UK delivery / 14-day returns / worldwide shipping
-- [x] Bestsellers grid (ProductGrid, 4 items)
-- [x] Collections grid: dark `rounded-3xl` cards with gold shimmer radial gradient
-- [x] Brand story: serif italic blockquote
+### Verified
+- `next build` clean (38 pages), `tsc`, `eslint`, `vitest` (37 tests) all pass.
+- Rendered in Chromium at iPhone 14 Pro and 1440×900: home, shop (+filters), collections, product (+sticky bar, size select), bag add/qty, cart, menu, FAQ, About, 404. No console/page errors, no horizontal overflow.
 
-**Cart (no Shopify)**
-- [x] `BagContext` — React Context + `useReducer` + localStorage (`yaqeen-bag-v2`)
-- [x] `BagDrawer` — slide-in panel, free delivery progress bar (£40 threshold), +/- qty, remove
-- [x] `AddToCart` component dispatches to context (no server action, no Shopify cookie)
-- [x] Cart page: server wrapper + `ClientCart` client component
-- [x] Checkout button POSTs to `/api/checkout` → redirects to Stripe hosted checkout
-
-**Stripe**
-- [x] `/api/checkout` route — creates Stripe Checkout Session server-side
-- [x] 2 shipping options: Free UK (£0), Standard International (£6.95)
-- [x] 12 allowed shipping countries (GB, US, AU, CA, DE, FR, NL, BE, AE, SA, MY, SG)
-- [x] Graceful fallback if `STRIPE_SECRET_KEY` not set (HTTP 503, friendly message)
-- [x] `/checkout/success` confirmation page
-
-**Supabase**
-- [x] Browser client (`src/lib/supabase/client.ts`)
-- [x] Server client (`src/lib/supabase/server.ts`, service role)
-- [x] Full schema migration (`supabase/migrations/001_initial_schema.sql`):
-  - Tables: products, product_variants, product_images, product_options, collections, collection_products, site_content, orders, size_guides
-  - RLS on all tables, public read, authenticated write
-  - `updated_at` triggers on products + orders
-  - Default `site_content` rows (hero heading, video URL, announcement bar)
-
-**Product / collection pages**
-- [x] Product detail: image gallery, sticky sidebar, variant buttons, accordion details, hadith card
-- [x] Collection listing: heading with product count, ProductGrid
-- [x] Shop all page
-
-**Infrastructure**
-- [x] `.env.example` with all required vars documented
-- [x] `package.json` updated: `@supabase/supabase-js ^2`, `stripe ^17`, `@stripe/stripe-js ^4`
-- [x] `docs/SETUP.md` updated (remove Shopify, add Supabase/Stripe instructions — **to do**)
-- [x] Node.js 26.14.0 installed on dev machine
-- [x] `npm install` completed (403 packages, 0 vulnerabilities)
-- [x] Dev server running: `http://localhost:3000`
-- [x] Verified in browser: hero, trust strip, bestsellers, collections, bag drawer, product page
-
-**Design quality verified**
-- Hero video + frosted nav scroll effect ✓
-- Product images loading from catalogue.json ✓
-- Bag drawer: add item, qty controls, delivery progress bar ✓
-- Footer: dark bg, gold italic tagline, all columns ✓
+### Known limitations / honest caveats
+- **Real product photos were not seen**: the build sandbox cannot reach `cdn.shopify.com`, so all imagery was verified as placeholders. Check photo cropping/contrast on the Vercel preview; white-background photos will sit in dark rounded tiles (intended). If they look wrong, tweak `object-cover`/tile background in `product-card.tsx`.
+- Hero video and product images are still hosted on Shopify's CDN → **re-upload to Supabase Storage before cancelling Shopify**.
+- Supabase adapter and migration 002 are unit-tested (mapping) but **not run against a live project** (no credentials).
+- Stripe checkout not exercised live (no keys); validation + error paths are tested.
+- Fonts load from Google at build time (Inter, Cormorant, Noto Kufi Arabic).
+- The old `Worn With Yaqeen.` capitalisation was normalised to `Worn with Yaqeen.` (sentence case).
+- Copy added by the redesign (all editable): statement line, three About values, section headings. No review text, ratings beyond `site.json` aggregates, or new claims.
 
 ---
 
-## Outstanding tasks
-
-### Must do before go-live
+## Needs owner action (nothing here was done without you)
 
 | Task | Notes |
 |---|---|
-| **Push to GitHub** | Commit `e598620` (+ CLAUDE.md/PROGRESS.md) is local. Run `git push origin main` |
-| **Create Supabase project** | supabase.com → new project → copy URL + anon key + service role key |
-| **Run SQL migration** | Supabase Dashboard → SQL Editor → paste `supabase/migrations/001_initial_schema.sql` |
-| **Create Stripe account** | dashboard.stripe.com → get test keys first (`pk_test_` / `sk_test_`) |
-| **Add env vars to Vercel** | Project → Settings → Environment Variables (see `.env.example`) |
-| **Set up Stripe webhook** | Vercel URL + `/api/webhooks/stripe` → add `STRIPE_WEBHOOK_SECRET` |
-| **Write Stripe webhook handler** | `src/app/api/webhooks/stripe/route.ts` — record paid orders to Supabase `orders` table |
-| **Update docs/SETUP.md** | Remove Shopify references, add Supabase + Stripe setup steps |
+| **Review the Vercel preview** of this branch | Push creates a Preview deployment if the Vercel↔GitHub integration is on. Approve → merge to `main`. |
+| Create Supabase project, run migrations 001 + 002, add yourself to `admins` | See `docs/SETUP.md` |
+| Seed catalogue, set `COMMERCE_PROVIDER=supabase` | `node scripts/seed-supabase.mjs` |
+| Stripe test keys → Vercel env vars | Live keys only when you approve go-live |
+| Upload photos/videos | Slots listed in `src/lib/content/slots.ts` |
 
-### Next development phase — Admin dashboard (`/admin`)
+## Next phases
 
-The Supabase schema is ready. Admin UI needs building:
-
-- [ ] Supabase Auth login (email/password) protecting `/admin`
-- [ ] Product management: list / create / edit / delete products + variants
-- [ ] Image upload to Supabase Storage (`product-images` bucket)
-- [ ] Collection management
-- [ ] Order view (read-only, Stripe is source of truth)
-- [ ] Site content editor (hero heading, announcement bar, video URL via `site_content` table)
-
-### Future phases
-
-- [ ] Supabase commerce adapter (`src/lib/commerce/adapters/supabase.ts`) — switch `COMMERCE_PROVIDER=supabase`
-- [ ] Judge.me reviews integration (API, not hard-coded text)
-- [ ] Customer accounts (Supabase Auth on storefront)
-- [ ] Wishlist (Supabase table, auth-gated)
-- [ ] Announcement bar editable via admin → `site_content` table
-- [ ] TikTok Shop / Instagram product feed
-- [ ] Klaviyo / marketing automation
-- [ ] AI agents (CRM, personalisation)
-
----
-
-## Design reference
-
-The target quality level is **Hifdh Club app** (deep rounded cards, clean milestone timelines, bottom nav, forest-green palette as a reference for polish — not colour). Match Apple.com + Monzo.com in terms of whitespace discipline and typographic precision.
+1. **Founder dashboard `/admin`** — Supabase Auth login (gated by `admins`), products/variants/prices/stock, image + video upload to Storage, collections ordering, site-content + media-slot editor, read-only orders.
+2. Stripe webhook `/api/webhooks/stripe` → record paid orders, decrement stock.
+3. Judge.me reviews (API only — never hard-coded text).
+4. Gift boxes / personalised gifts (use `products.kind` + `metadata`), customer accounts + CRM, TikTok Shop feed, marketing automation, AI agents.
+5. Go-live (owner approval): live Stripe, DNS → Vercel, verify redirects, then cancel Shopify.
 
 ---
 
 ## Security notes (never break)
-
-- Shopify token was `server-only`. Now replaced by Stripe/Supabase secret keys — same rule applies. No `NEXT_PUBLIC_` prefix on secrets.
-- `.env*` git-ignored except `.env.example`.
-- Preview deployments: `noindex` via `robots` metadata.
-- Review content: never hard-code. Only `site.json` aggregate stats (`average`, `count`). Actual review text via Judge.me API only.
+- No secret keys with `NEXT_PUBLIC_`; `.env*` git-ignored except `.env.example`.
+- Never trust client prices/availability. Writes to the catalogue are admin-only (RLS via `is_admin()`).
+- Preview deployments are `noindex` (`robots.ts`).
+- Review content: only `site.json` aggregates; real reviews via Judge.me API only.

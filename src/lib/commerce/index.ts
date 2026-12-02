@@ -7,11 +7,11 @@ export type * from "./types";
 
 /**
  * The single entry point the UI uses for commerce data.
- * COMMERCE_PROVIDER = "local" (default) | "shopify". Medusa/Stripe adapters slot in here later.
+ * COMMERCE_PROVIDER = "local" (default, data/catalogue.json) | "supabase" (live, dashboard-managed).
  */
 async function provider(): Promise<CommerceProvider> {
-  if (process.env.COMMERCE_PROVIDER === "shopify") {
-    return (await import("./adapters/shopify")).shopifyProvider;
+  if (process.env.COMMERCE_PROVIDER === "supabase") {
+    return (await import("./adapters/supabase")).supabaseProvider;
   }
   return localProvider;
 }
@@ -42,11 +42,6 @@ export async function getCollection(handle: string) {
   cacheLife("hours");
   cacheTag("collections", `collection:${handle}`);
   return (await provider()).getCollection(handle);
-}
-
-/** Cart calls are per-visitor and never cached. */
-export async function cartProvider() {
-  return provider();
 }
 
 export { formatMoney } from "../format";

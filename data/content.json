@@ -1,0 +1,21 @@
+{
+  "_meta": {
+    "note": "Local defaults for editable site content. When COMMERCE_PROVIDER=supabase these are overridden by rows in the site_content table (keys 'text.<key>' and 'media.<slot>'). Media slots with no URL render a tasteful branded placeholder.",
+    "mediaHost": "Media currently hosted on the Shopify CDN must be re-uploaded to Supabase Storage before Shopify is cancelled."
+  },
+  "text": {
+    "home.hero.kicker": "British Muslim lifestyle",
+    "home.hero.heading": "Worn with Yaqeen.",
+    "home.hero.sub": "Designed with intention. Worn with purpose.",
+    "home.statement": "Considered essentials for the modern Muslim. Made to be worn, gifted and lived in.",
+    "home.story.kicker": "Our purpose",
+    "home.story.heading": "Chosen around quality, modesty and purpose.",
+    "home.cta.heading": "Worn with Yaqeen."
+  },
+  "media": {
+    "home.hero.video": {
+      "kind": "video",
+      "url": "https://yaqeencollective.com/cdn/shop/videos/c/vp/1165ff3e7e734b29a2033b8bbd5f86be/1165ff3e7e734b29a2033b8bbd5f86be.HD-1080p-3.3Mbps-82723672.mp4"
+    }
+  }
+}

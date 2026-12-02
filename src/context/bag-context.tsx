@@ -1,6 +1,13 @@
 "use client";
 
-import { createContext, useContext, useReducer, useEffect } from "react";
+import { useCallback, useSyncExternalStore, type Dispatch } from "react";
+
+/**
+ * Bag state: a tiny external store (reducer + localStorage) read with
+ * useSyncExternalStore. Server render and first client render both use the empty
+ * snapshot, so hydration can never mismatch — even inside lazily-hydrated
+ * Suspense boundaries — then the saved bag appears right after hydration.
+ */
 
 export type BagItem = {
   variantId: string;
@@ -12,10 +19,7 @@ export type BagItem = {
   quantity: number;
 };
 
-type BagState = {
-  items: BagItem[];
-  isOpen: boolean;
-};
+type BagState = { items: BagItem[]; isOpen: boolean };
 
 export type BagAction =
   | { type: "HYDRATE"; items: BagItem[] }
@@ -27,39 +31,28 @@ export type BagAction =
   | { type: "CLOSE" }
   | { type: "TOGGLE" };
 
-function bagReducer(state: BagState, action: BagAction): BagState {
+const MAX_QTY = 10;
+
+export function bagReducer(state: BagState, action: BagAction): BagState {
   switch (action.type) {
     case "HYDRATE":
-      return { ...state, items: action.items };
+      return { ...state, items: action.items }; // never opens the drawer
     case "ADD": {
       const qty = action.item.quantity ?? 1;
       const idx = state.items.findIndex((i) => i.variantId === action.item.variantId);
-      if (idx >= 0) {
-        return {
-          ...state,
-          isOpen: true,
-          items: state.items.map((item, i) =>
-            i === idx ? { ...item, quantity: item.quantity + qty } : item,
-          ),
-        };
-      }
-      return {
-        ...state,
-        isOpen: true,
-        items: [...state.items, { ...action.item, quantity: qty }],
-      };
+      const items =
+        idx >= 0
+          ? state.items.map((it, i) => (i === idx ? { ...it, quantity: Math.min(MAX_QTY, it.quantity + qty) } : it))
+          : [...state.items, { ...action.item, quantity: Math.min(MAX_QTY, qty) }];
+      return { items, isOpen: true };
     }
     case "REMOVE":
       return { ...state, items: state.items.filter((i) => i.variantId !== action.variantId) };
     case "UPDATE_QTY":
-      if (action.quantity <= 0) {
-        return { ...state, items: state.items.filter((i) => i.variantId !== action.variantId) };
-      }
+      if (action.quantity <= 0) return { ...state, items: state.items.filter((i) => i.variantId !== action.variantId) };
       return {
         ...state,
-        items: state.items.map((i) =>
-          i.variantId === action.variantId ? { ...i, quantity: action.quantity } : i,
-        ),
+        items: state.items.map((i) => (i.variantId === action.variantId ? { ...i, quantity: Math.min(MAX_QTY, action.quantity) } : i)),
       };
     case "CLEAR":
       return { ...state, items: [] };
@@ -74,36 +67,63 @@ function bagReducer(state: BagState, action: BagAction): BagState {
   }
 }
 
-type BagContextValue = { state: BagState; dispatch: React.Dispatch<BagAction> };
-const BagContext = createContext<BagContextValue | null>(null);
 const STORAGE_KEY = "yaqeen-bag-v2";
+const SERVER_STATE: BagState = { items: [], isOpen: false };
 
-export function BagProvider({ children }: { children: React.ReactNode }) {
-  const [state, dispatch] = useReducer(bagReducer, { items: [], isOpen: false });
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const items = JSON.parse(saved) as BagItem[];
-        if (Array.isArray(items) && items.length > 0) {
-          dispatch({ type: "HYDRATE", items });
-        }
-      }
-    } catch {}
-  }, []);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.items));
-    } catch {}
-  }, [state.items]);
-
-  return <BagContext.Provider value={{ state, dispatch }}>{children}</BagContext.Provider>;
+function load(): BagItem[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.filter((i) => i && typeof i.variantId === "string" && Number(i.quantity) > 0) : [];
+  } catch {
+    return [];
+  }
 }
 
-export function useBag() {
-  const ctx = useContext(BagContext);
-  if (!ctx) throw new Error("useBag must be used inside BagProvider");
-  return ctx;
+let current: BagState = typeof window === "undefined" ? SERVER_STATE : { items: load(), isOpen: false };
+const listeners = new Set<() => void>();
+
+function emit() {
+  listeners.forEach((l) => l());
+}
+
+function dispatch(action: BagAction) {
+  const next = bagReducer(current, action);
+  if (next === current) return;
+  const itemsChanged = next.items !== current.items;
+  current = next;
+  if (itemsChanged) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(current.items));
+    } catch {}
+  }
+  emit();
+}
+
+if (typeof window !== "undefined") {
+  // keep multiple tabs in sync
+  window.addEventListener("storage", (e) => {
+    if (e.key === STORAGE_KEY) {
+      current = { ...current, items: load() };
+      emit();
+    }
+  });
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+export function BagProvider({ children }: { children: React.ReactNode }) {
+  return <>{children}</>;
+}
+
+export function useBag(): { state: BagState; dispatch: Dispatch<BagAction> } {
+  const state = useSyncExternalStore(
+    subscribe,
+    useCallback(() => current, []),
+    () => SERVER_STATE,
+  );
+  return { state, dispatch };
 }

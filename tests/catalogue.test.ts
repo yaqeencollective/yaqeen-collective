@@ -75,8 +75,4 @@ describe("catalogue matches Shopify source", () => {
       expect(redirects).toContainEqual(expect.objectContaining({ source: `/products/${p.handle}`, destination: `/products/${p.proposedHandle}`, permanent: true }));
     }
   });
-
-  it("local provider has no cart (checkout must go through a real provider)", async () => {
-    expect(await localProvider.createCart([{ variantId: "x", quantity: 1 }])).toBeNull();
-  });
 });

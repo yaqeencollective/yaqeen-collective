@@ -1,165 +1,166 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { useBag } from "@/context/bag-context";
+import { Wordmark } from "./wordmark";
+import { IconBack, IconBag, IconClose, IconMenu } from "./ui/icons";
 import site from "../../data/site.json";
 
-type NavItem = { label: string; href: string; children?: { label: string; href: string }[] };
+const LINKS = [
+  { label: "Shemaghs", href: "/collections/signature-shemaghs" },
+  { label: "Thobes", href: "/collections/saudi-thobes" },
+  { label: "Kufis", href: "/collections/kufis" },
+  { label: "Prayer Essentials", href: "/collections/prayer-essentials" },
+  { label: "Our story", href: "/pages/about" },
+];
 
-function BagIcon() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
-      <line x1="3" y1="6" x2="21" y2="6" />
-      <path d="M16 10a4 4 0 01-8 0" />
-    </svg>
-  );
-}
-
-function ChevronRight() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M9 18l6-6-6-6" />
-    </svg>
-  );
-}
+const MENU_MAIN = [{ label: "Shop all", href: "/shop" }, ...LINKS];
+const MENU_SECONDARY = [
+  { label: "FAQ", href: "/pages/faq" },
+  { label: "Shipping", href: "/pages/shipping" },
+  { label: "Returns", href: "/pages/returns" },
+  { label: "Contact", href: "/pages/contact" },
+];
 
 export function Nav() {
-  const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
+  const pathname = usePathname();
+  const router = useRouter();
   const { state, dispatch } = useBag();
-  const itemCount = state.items.reduce((n, i) => n + i.quantity, 0);
-  const dark = !scrolled && !menuOpen;
+  const [scrolled, setScrolled] = useState(false);
+  // the menu is only "open" for the path it was opened on, so navigating closes it without an effect
+  const [openAt, setOpenAt] = useState<string | null>(null);
+  const menuOpen = openAt === pathname;
+  const setMenuOpen = (open: boolean | ((o: boolean) => boolean)) =>
+    setOpenAt((cur) => ((typeof open === "function" ? open(cur === pathname) : open) ? pathname : null));
+  const count = state.items.reduce((n, i) => n + i.quantity, 0);
+  const isProduct = pathname.startsWith("/products/");
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 10);
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpenAt(null);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+    };
   }, [menuOpen]);
 
-  const navItems = site.navigation as NavItem[];
+  const solid = scrolled || menuOpen;
 
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
-        scrolled || menuOpen
-          ? "bg-white/92 backdrop-blur-md border-b border-zinc-200/60 shadow-sm"
-          : "bg-transparent"
-      }`}
-    >
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-6 lg:px-10">
-        {/* Logo */}
-        <Link
-          href="/"
-          className={`shrink-0 text-lg font-bold tracking-tight transition-colors ${dark ? "text-white" : "text-zinc-900"}`}
-        >
-          {site.brand.name}
-        </Link>
+    <>
+      <header
+        className={`fixed inset-x-0 top-0 z-40 transition-[background-color,backdrop-filter,border-color] duration-500 ease-[var(--ease-ios)] ${
+          solid ? "border-b border-line bg-black/55 backdrop-blur-2xl backdrop-saturate-150" : "border-b border-transparent bg-transparent"
+        }`}
+      >
+        <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-6 px-5 lg:h-[68px] lg:px-10">
+          <div className="flex items-center gap-3">
+            {isProduct && (
+              <button
+                onClick={() => router.back()}
+                aria-label="Back"
+                className="glass flex h-10 w-10 items-center justify-center rounded-full text-snow transition-transform active:scale-90 lg:hidden"
+              >
+                <IconBack size={18} />
+              </button>
+            )}
+            <Link href="/" aria-label="Yaqeen Collective — home" className="py-2">
+              <Wordmark />
+            </Link>
+          </div>
 
-        {/* Desktop nav links */}
-        <nav className="hidden lg:flex items-center gap-7" aria-label="Main navigation">
-          {navItems.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`text-sm font-medium transition-colors hover:text-gold ${
-                dark ? "text-white/85" : "text-zinc-600 hover:text-zinc-900"
-              }`}
+          <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
+            {LINKS.map((l) => {
+              const active = pathname === l.href;
+              return (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  className={`rounded-full px-4 py-2 text-[13px] font-medium transition-colors duration-300 ${
+                    active ? "text-snow" : "text-silver hover:text-snow"
+                  }`}
+                >
+                  {l.label}
+                </Link>
+              );
+            })}
+          </nav>
+
+          <div className="flex items-center gap-2.5">
+            <button
+              onClick={() => dispatch({ type: "OPEN" })}
+              aria-label={`Open bag${count ? `, ${count} item${count === 1 ? "" : "s"}` : ""}`}
+              className="glass relative hidden h-10 items-center gap-2 rounded-full pl-3.5 pr-4 text-[13px] font-medium text-snow transition-transform active:scale-95 lg:flex"
             >
-              {item.label}
+              <IconBag size={18} />
+              Bag
+              {count > 0 && (
+                <span key={count} className="animate-pop ml-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-gold px-1 text-[10px] font-bold text-black">
+                  {count}
+                </span>
+              )}
+            </button>
+            <button
+              onClick={() => setMenuOpen((o) => !o)}
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+              className="glass flex h-10 w-10 items-center justify-center rounded-full text-snow transition-transform active:scale-90 lg:hidden"
+            >
+              {menuOpen ? <IconClose size={18} /> : <IconMenu size={18} />}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Full-screen menu (mobile) */}
+      <div
+        aria-hidden={!menuOpen}
+        className={`fixed inset-0 z-[35] flex flex-col bg-black/92 px-6 pb-10 pt-24 backdrop-blur-3xl transition-opacity duration-500 ease-[var(--ease-ios)] lg:hidden ${
+          menuOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
+        }`}
+      >
+        <nav className="flex flex-1 flex-col justify-center gap-1" aria-label="Menu">
+          {MENU_MAIN.map((l, i) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              tabIndex={menuOpen ? 0 : -1}
+              className="headline block py-2 text-[2.4rem] text-snow transition-[opacity,transform] duration-700 ease-[var(--ease-out-expo)]"
+              style={{
+                transitionDelay: menuOpen ? `${80 + i * 55}ms` : "0ms",
+                opacity: menuOpen ? 1 : 0,
+                transform: menuOpen ? "none" : "translateY(18px)",
+              }}
+            >
+              {l.label}
             </Link>
           ))}
         </nav>
-
-        {/* Right actions */}
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => dispatch({ type: "OPEN" })}
-            aria-label={`Bag${itemCount > 0 ? `, ${itemCount} item${itemCount !== 1 ? "s" : ""}` : ""}`}
-            className={`relative p-2 transition-colors ${
-              dark ? "text-white hover:text-white/70" : "text-zinc-900 hover:text-zinc-600"
-            }`}
-          >
-            <BagIcon />
-            {itemCount > 0 && (
-              <span className="absolute right-0.5 top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-black text-[9px] font-bold leading-none text-white">
-                {itemCount > 9 ? "9+" : itemCount}
-              </span>
-            )}
-          </button>
-
-          {/* Mobile hamburger */}
-          <button
-            onClick={() => setMenuOpen((o) => !o)}
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={menuOpen}
-            className={`flex h-9 w-9 flex-col items-center justify-center gap-[5px] lg:hidden ${
-              dark ? "text-white" : "text-zinc-900"
-            }`}
-          >
-            <span
-              className={`h-0.5 w-5 rounded-full bg-current transition-all duration-200 origin-center ${
-                menuOpen ? "translate-y-[7px] rotate-45" : ""
-              }`}
-            />
-            <span
-              className={`h-0.5 w-5 rounded-full bg-current transition-all duration-200 ${
-                menuOpen ? "opacity-0 scale-x-0" : ""
-              }`}
-            />
-            <span
-              className={`h-0.5 w-5 rounded-full bg-current transition-all duration-200 origin-center ${
-                menuOpen ? "-translate-y-[7px] -rotate-45" : ""
-              }`}
-            />
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile menu */}
-      <div
-        className={`lg:hidden overflow-hidden transition-all duration-300 ease-in-out ${
-          menuOpen ? "max-h-[80vh] opacity-100" : "max-h-0 opacity-0"
-        }`}
-      >
-        <nav className="border-t border-zinc-100 bg-white px-6 pb-8 pt-4">
-          <ul className="divide-y divide-zinc-100">
-            {navItems.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  onClick={() => setMenuOpen(false)}
-                  className="flex items-center justify-between py-4 text-base font-medium text-zinc-900 hover:text-gold transition-colors"
-                >
-                  {item.label}
-                  <ChevronRight />
+        <div className="border-t border-line pt-6">
+          <ul className="grid grid-cols-2 gap-y-3 text-sm text-silver">
+            {MENU_SECONDARY.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} tabIndex={menuOpen ? 0 : -1} className="hover:text-snow">
+                  {l.label}
                 </Link>
-                {item.children && (
-                  <ul className="mb-3 -mt-1 space-y-1 pl-4">
-                    {item.children.map((child) => (
-                      <li key={child.href}>
-                        <Link
-                          href={child.href}
-                          onClick={() => setMenuOpen(false)}
-                          className="block py-2 text-sm text-zinc-500 hover:text-gold transition-colors"
-                        >
-                          {child.label}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                )}
               </li>
             ))}
           </ul>
-        </nav>
+          <a href={`mailto:${site.brand.supportEmail}`} tabIndex={menuOpen ? 0 : -1} className="mt-6 block text-sm text-gold">
+            {site.brand.supportEmail}
+          </a>
+        </div>
       </div>
-    </header>
+    </>
   );
 }

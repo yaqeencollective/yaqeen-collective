@@ -11,9 +11,9 @@ Read this file in full before writing any code. It captures every architectural 
 | Framework | Next.js 16.4.6 (App Router, Turbopack) |
 | Language | TypeScript 5, strict mode |
 | Styling | Tailwind CSS 4 (`@theme` block, CSS variable injection) |
-| Font | Inter (variable, `--font-inter`) primary · Cormorant Garamond (`--font-cormorant`) accent |
+| Font | Inter (`--font-inter`) · Cormorant Garamond italic (`--font-cormorant`, hadith only) · Noto Kufi Arabic (`--font-kufi`, decorative) |
 | Commerce (current) | Local adapter — `data/catalogue.json` (`COMMERCE_PROVIDER=local`) |
-| Commerce (planned) | Supabase adapter (`COMMERCE_PROVIDER=supabase`) |
+| Commerce (ready, untested live) | Supabase adapter `adapters/supabase.ts` (`COMMERCE_PROVIDER=supabase`) + `scripts/seed-supabase.mjs` |
 | Auth / DB | Supabase (`@supabase/supabase-js ^2`) |
 | Payments | Stripe Checkout Sessions (`stripe ^17`, `@stripe/stripe-js ^4`) |
 | Hosting | Vercel (GitHub → auto-deploy) |
@@ -22,60 +22,44 @@ Read this file in full before writing any code. It captures every architectural 
 
 ---
 
-## Design system
+## Design system — v2 "Obsidian" (redesign, branch `claude/youthful-edison-vkgmg0`)
 
-### Palette
+`main` still holds the preserved light v1 design; v2 lives on the redesign branch until approved.
+
+### Palette (tokens in `globals.css` `@theme`)
 ```
---color-background:       #fafafa   (page bg)
---color-surface:          #ffffff
---color-surface-secondary:#f5f5f7
---color-primary:          #1d1d1f   (near-black, Apple-style)
---color-secondary:        #6e6e73
---color-tertiary:         #aeaeb2
---color-border:           #e5e5ea
---color-gold:             #c9a84c   (champagne gold — CTA accent only)
---color-gold-dark:        #a88630
---color-gold-light:       #f5edd0
---color-emerald:          #1f4d3f   (not used yet)
+ink #000 (page) · obsidian #080808 · charcoal #141414 (cards/sheets) · raised #1c1c1c · lift #262626
+snow #f5f5f5 (type) · silver #a1a1a1 (secondary) · ash #6b6b6b (tertiary)
+gold #c5ac80 (champagne — accent ONLY: kickers, progress, selected states, badges)
+line rgba(255,255,255,.08)
 ```
+Primary buttons are **snow-white pills with black text** (`btn()` in `components/ui/button.ts`); gold is never a large fill except the "Added" confirmation and order-confirmed tick.
 
-Legacy aliases (`--color-ivory`, `--color-charcoal` etc.) are preserved for compatibility.
+### Typography
+- **Inter** for everything (`.display` huge/tight for hero, `.headline` for sections, `.kicker` gold caps label).
+- **Cormorant Garamond italic** ONLY for hadith/scripture. **Noto Kufi Arabic** only for the decorative يقين glyph (footer, 404, statement kicker).
+- No serif on product names, prices or headings.
 
-### Typography rules
-- **Inter** for all headings, body, UI. Never `font-serif` for product names or prices.
-- **Cormorant Garamond** (italic) only for: hadith quotes, brand tagline ("Worn With Yaqeen."), brand story blockquote.
-- Heading hierarchy: `text-4xl font-bold tracking-tight` (h1 pages) · `text-3xl font-bold tracking-tight` (section headings) · `text-sm font-semibold` (product card names).
+### Shapes & motion
+- Cards `rounded-[28px]`–`rounded-[2.75rem]`, buttons/chips `rounded-full`, hairline `ring-hair` instead of shadows. Glass = `.glass` (blur + 84% charcoal).
+- iOS-style easing `--ease-ios`, `--ease-out-expo`. Scroll reveal (`<Reveal>`), Apple-style word reveal (`<TextReveal>`), sheet-up bag, snap rails. All respect `prefers-reduced-motion`.
 
-### Component conventions
-- Rounded: `rounded-2xl` (cards/inputs) · `rounded-3xl` (large collection cards) · `rounded-full` (pills/badges/variant buttons).
-- Shadows: `shadow-sm` only. Never heavy shadows.
-- Transitions: `duration-300` default · `duration-500` for image scale hover.
-- Gold is an accent, not a primary colour. Prices are `text-zinc-900`, not gold.
+### Navigation model (mobile-first, "native app")
+- Desktop: slim top bar (wordmark, links, Bag pill), glass on scroll. Pages start with their own top padding (hero extends behind the bar).
+- Mobile: top bar + round menu button → full-screen menu; **floating tab dock** (`dock.tsx`: Home · Shop · Story · Bag). Dock is hidden on `/products/*` and `/cart`, where the sticky **buy bar** (`purchase-panel.tsx`) takes over.
+- Bag = bottom sheet on mobile, floating right panel on desktop. Adding to bag opens it.
 
----
-
-## Layout
-
-### Fixed nav
-- `fixed inset-x-0 top-0 z-40`
-- Transparent when at top + menu closed.
-- Frosted glass (`bg-white/92 backdrop-blur-md border-b border-zinc-200/60 shadow-sm`) when `scrollY > 10px`.
-- Body has `pt-16` to compensate.
-
-### Hero
-- `-mt-16 relative flex min-h-screen flex-col justify-end overflow-hidden bg-black`
-- Extends behind fixed nav via negative margin.
-
----
+### Placeholders & replaceable media
+- Every photo/video is a **media slot** (`src/lib/content/slots.ts`). Empty slot → `<Placeholder>` (lit mihrab arch + faint lattice, deliberately text-free). `<Media slot=…>` renders the founder asset; `<SmartImage>` falls back to the placeholder if any image fails to load.
+- Text/media overrides: `data/content.json` locally; Supabase `site_content` rows (`text.<key>`, `media.<slot>`) when `COMMERCE_PROVIDER=supabase`.
 
 ## Cart architecture (no Shopify)
 
 Shopify cookies are **removed**. Cart lives in:
 
-1. **`src/context/bag-context.tsx`** — React Context + `useReducer`. Actions: `HYDRATE | ADD | REMOVE | UPDATE_QTY | CLEAR | OPEN | CLOSE | TOGGLE`.
-2. **localStorage** key `"yaqeen-bag-v2"` — hydrated on mount via `HYDRATE` action (never triggers `isOpen: true`).
-3. **`BagProvider`** wraps the entire app in `src/app/layout.tsx`.
-4. **`BagDrawer`** (`src/components/bag-drawer.tsx`) — slide-in panel, free-delivery progress bar (£40 threshold from `site.json`), +/- qty, Stripe checkout button.
+1. **`src/context/bag-context.tsx`** — a tiny external store (pure `bagReducer` + localStorage `"yaqeen-bag-v2"`) read with **`useSyncExternalStore`** (server snapshot = empty bag). Do NOT go back to hydrating in a `useEffect`: it causes React #418 hydration mismatches inside Suspense boundaries. Actions: `HYDRATE | ADD | REMOVE | UPDATE_QTY | CLEAR | OPEN | CLOSE | TOGGLE`; qty capped at 10; `ADD` opens the sheet.
+2. `BagProvider` is a pass-through wrapper (kept for API stability).
+3. **`BagDrawer`** — sheet/panel, free-delivery progress (£40 from `site.json`), shared `BagLine`, Stripe checkout via `useCheckout`.
 
 ```ts
 export type BagItem = {
@@ -90,9 +74,9 @@ export type BagItem = {
 ## Stripe checkout
 
 - **API route**: `POST /api/checkout` (`src/app/api/checkout/route.ts`)
-- Accepts `{ items: BagItem[] }`, creates a Stripe Checkout Session server-side.
+- Accepts `{ items: [{ variantId, quantity }] }` only. **Prices are never trusted from the browser**: `buildCheckoutLines()` (`lib/commerce/checkout.ts`) re-prices from the catalogue, rejects unknown/sold-out variants, merges duplicates, caps qty.
 - Returns `{ url: string }` → client does `window.location.href = url`.
-- Graceful fallback: returns HTTP 503 with friendly message if `STRIPE_SECRET_KEY` is missing or `stripe` package not installed.
+- Graceful fallback: HTTP 503 with a friendly message if `STRIPE_SECRET_KEY` is missing. Cancel URL → `/cart`. Success page clears the bag.
 - Shipping: Free UK (£0) + Standard International (£6.95), 12 allowed countries.
 - Success: `/checkout/success?session_id={CHECKOUT_SESSION_ID}`
 
@@ -100,19 +84,13 @@ export type BagItem = {
 
 ## Supabase
 
-Schema: `supabase/migrations/001_initial_schema.sql`
+Migrations: `001_initial_schema.sql` then **`002_dashboard_foundation.sql`** (run both in the SQL editor).
 
-Tables: `products`, `product_variants`, `product_images`, `product_options`, `collections`, `collection_products`, `site_content`, `orders`, `size_guides`.
-
-RLS enabled on all. Public read policies. Authenticated write (service role bypasses RLS entirely).
-
-Clients:
-- `src/lib/supabase/client.ts` — browser singleton (anon key)
-- `src/lib/supabase/server.ts` — server client (service role key, no session persistence)
-
-**Not yet wired up** — `COMMERCE_PROVIDER=local` still uses `data/catalogue.json`. Switch to `supabase` once credentials are added.
-
----
+- 002 adds the `admins` allow-list + `is_admin()`; **all writes are admin-only** (001's "any authenticated user can write" was unsafe once customer accounts exist). Also: `status`/`kind`/`tags`/`metadata` on products (gifting boxes, personalised gifts, TikTok Shop later), `inventory_quantity` (null = untracked), `sku`, `media_assets`, and public buckets `product-images` + `site-media` with admin-only upload.
+- Clients: `lib/supabase/client.ts` (browser, anon), `lib/supabase/server.ts` (service role, server only).
+- `adapters/supabase.ts` maps rows → the provider-neutral `Product` type (unit-tested in `tests/supabase-adapter.test.ts`). **Not yet exercised against a live project** — no credentials in the build environment.
+- Seed: `node scripts/seed-supabase.mjs --dry` / without `--dry`.
+- Variant ids differ between providers (`local-variant-…` vs UUID): a bag saved before switching provider will be told an item is "no longer available".
 
 ## Environment variables
 
@@ -140,41 +118,17 @@ NEXT_PUBLIC_SITE_URL=https://yaqeencollective.com
 ## Key files
 
 ```
-src/
-  app/
-    globals.css              — Tailwind @theme, CSS variables
-    layout.tsx               — Inter/Cormorant fonts, BagProvider, BagDrawer, nav, footer
-    page.tsx                 — Homepage (hero, trust strip, bestsellers, collections, brand story)
-    shop/page.tsx            — All products
-    products/[handle]/       — Product detail page
-    collections/[handle]/    — Collection listing
-    cart/
-      page.tsx               — Server wrapper (exports metadata)
-      client-cart.tsx        — Client cart page (useBag)
-    api/checkout/route.ts    — Stripe Checkout Session POST
-    checkout/success/page.tsx
-  components/
-    nav.tsx                  — Fixed scroll-aware nav
-    bag-drawer.tsx           — Slide-in cart panel
-    product-card.tsx         — Apple-style card, 3/4 aspect ratio
-    add-to-cart.tsx          — Dispatches to BagContext (no server action)
-    section-heading.tsx      — Kicker + heading pattern
-  context/
-    bag-context.tsx          — Cart state (Context + useReducer + localStorage)
-  lib/
-    commerce/                — Commerce abstraction (local adapter active)
-    stripe.ts                — getStripeServer() async helper
-    supabase/
-      client.ts
-      server.ts
-data/
-  catalogue.json             — Local product/collection data (active)
-  site.json                  — Brand config, navigation, shipping thresholds, review stats
-supabase/
-  migrations/001_initial_schema.sql
+src/app/            layout (fonts, nav, dock, bag, footer) · page (home) · shop · collections/[handle]
+                    products/[handle] · cart · checkout/success · pages/[slug] · api/checkout
+src/components/     nav · dock · bag-drawer · bag-line · bag-summary · product-card (Card/Grid/Rail)
+                    quick-add · purchase-panel (options + sticky buy bar) · product-gallery · product-tabs
+                    category-tabs (shop filter) · wordmark · ui/{button,icons,reveal,text-reveal,placeholder,smart-image,media}
+src/context/        bag-context (external store)
+src/lib/            commerce/{index,types,checkout,adapters/{local,supabase}} · content/{index,slots}
+                    supabase/{client,server} · stripe · use-checkout · format
+data/               catalogue.json (products) · content.json (editable text + media slots) · site.json (brand, policies, shipping, review aggregates)
+supabase/migrations 001, 002      scripts/seed-supabase.mjs      tests/ (vitest: catalogue, checkout, supabase mapping, bag)
 ```
-
----
 
 ## Next.js 16 patterns (critical — deviating causes build errors)
 
@@ -198,9 +152,13 @@ import type { BagItem } from "@/context/bag-context";
 
 ## What NOT to do
 
-- Do not add Shopify back. It is fully removed.
+- Do not add Shopify back. It is fully removed (adapter, cart actions, cart cookie deleted). Product photos/hero video still use Shopify-CDN URLs until re-uploaded to Supabase Storage.
+- Do not trust prices/availability from the client. Do not hydrate the bag in an effect (see Cart).
+- Do not put "upload here" text in public placeholders; they must read as design.
+- Do not use large gold fills; gold is an accent.
+- Do not read `searchParams`/`cookies()` outside `<Suspense>` (Cache Components build error — see `checkout/success/page.tsx`).
 - Do not use `useActionState` for cart operations.
-- Do not add `font-serif` to product names, prices, or headings.
+- Do not use serif (Cormorant) outside hadith/scripture.
 - Do not use `new Date()` in server components (causes prerender warning). Use static values or client components.
 - Do not commit `.env.local` or any file containing real keys.
 - Do not hard-code review content (ratings/text) — only `site.json` aggregate stats.

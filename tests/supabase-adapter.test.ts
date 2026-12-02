@@ -1,0 +1,89 @@
+import { describe, expect, it } from "vitest";
+import { mapSupabaseProduct, storageUrl } from "@/lib/commerce/adapters/supabase";
+import { mergeContentRows } from "@/lib/content";
+
+const row = {
+  id: "p1", handle: "test-thobe", title: "Test Thobe", subtitle: "Classic", type: "Thobe", summary: "s", body: "b",
+  specs: { Colour: "White" }, highlights: ["a"], size_guide: "thobe", tags: ["gift"],
+  product_variants: [
+    { id: "v2", title: "56", price_amount: "29.99", price_currency: "GBP", compare_at_price: "24.00", options: { Size: "56" }, available: true, inventory_quantity: 0, position: 1 },
+    { id: "v1", title: "54", price_amount: 29.99, options: { Size: "54" }, available: true, inventory_quantity: 3, position: 0 },
+    { id: "v3", title: "58", price_amount: 29.99, options: { Size: "58" }, available: true, inventory_quantity: null, position: 2 },
+    { id: "v4", title: "60", price_amount: 29.99, options: { Size: "60" }, available: false, inventory_quantity: 9, position: 3 },
+  ],
+  product_options: [{ name: "Size", values: ["54", "56", "58", "60"], position: 0 }],
+  product_images: [
+    { storage_path: "thobe/2.jpg", position: 1 },
+    { url: "https://example.com/1.jpg", alt: "Front", position: 0 },
+    { position: 2 },
+  ],
+};
+
+describe("supabase row → Product mapping", () => {
+  const p = mapSupabaseProduct(row, { thobe: [{ height: "5'8", size: "56" }] });
+
+  it("sorts variants and derives availability from stock + flag", () => {
+    expect(p.variants.map((v) => v.id)).toEqual(["v1", "v2", "v3", "v4"]);
+    expect(p.variants.map((v) => v.availableForSale)).toEqual([true, false, true, false]); // 0 stock, untracked, unpublished
+    expect(p.availableForSale).toBe(true);
+    expect(p.variants[0].inventory).toBe(3);
+    expect(p.variants[2].inventory).toBeNull();
+  });
+
+  it("only keeps a compare-at price that is higher than the price", () => {
+    expect(p.variants[1].compareAtPrice).toBeNull();
+  });
+
+  it("orders images, resolves storage paths and drops empty rows", () => {
+    expect(p.images).toHaveLength(2);
+    expect(p.images[0]).toEqual({ url: "https://example.com/1.jpg", alt: "Front" });
+    expect(p.images[1].url).toContain("/storage/v1/object/public/product-images/thobe/2.jpg");
+  });
+
+  it("formats prices and attaches the size guide", () => {
+    expect(p.priceRange.min.amount).toBe("29.99");
+    expect(p.sizeGuideRows).toEqual([{ height: "5'8", size: "56" }]);
+    expect(p.tags).toEqual(["gift"]);
+  });
+
+  it("builds public storage URLs", () => {
+    expect(storageUrl("site-media", "a/b.mp4", "https://x.supabase.co")).toBe("https://x.supabase.co/storage/v1/object/public/site-media/a/b.mp4");
+  });
+});
+
+describe("site content merge", () => {
+  const base = { text: { "home.hero.heading": "Default" }, media: { "home.hero.video": { kind: "video" as const, url: "https://old/v.mp4" } } };
+
+  it("overrides text and media from site_content rows", () => {
+    const out = mergeContentRows(
+      [
+        { key: "text.home.hero.heading", value: "New heading" },
+        { key: "media.home.story.image", value: { kind: "image", url: "https://x/y.jpg" } },
+        { key: "media.home.hero.video", value: { kind: "video", url: "https://new/v.mp4" } },
+      ],
+      base,
+    );
+    expect(out.text["home.hero.heading"]).toBe("New heading");
+    expect(out.media["home.story.image"].url).toBe("https://x/y.jpg");
+    expect(out.media["home.hero.video"].url).toBe("https://new/v.mp4");
+  });
+
+  it("clears a slot when the value is null, ignores blanks and malformed rows", () => {
+    const out = mergeContentRows(
+      [
+        { key: "media.home.hero.video", value: null },
+        { key: "text.home.hero.heading", value: "   " },
+        { key: "media.home.story.image", value: { nope: true } },
+      ],
+      base,
+    );
+    expect(out.media["home.hero.video"]).toBeUndefined();
+    expect(out.text["home.hero.heading"]).toBe("Default");
+    expect(out.media["home.story.image"]).toBeUndefined();
+  });
+
+  it("does not mutate the defaults", () => {
+    mergeContentRows([{ key: "text.home.hero.heading", value: "X" }], base);
+    expect(base.text["home.hero.heading"]).toBe("Default");
+  });
+});

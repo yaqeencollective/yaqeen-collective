@@ -1,0 +1,131 @@
+import "server-only";
+import { createServerClient } from "@/lib/supabase/server";
+import type { Collection, CommerceProvider, Money, Product, ProductImage } from "../types";
+
+/**
+ * Live, dashboard-managed catalogue (COMMERCE_PROVIDER=supabase).
+ * Reads with the service-role key on the server only; the browser never talks to the database.
+ */
+
+type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+
+const money = (amount: number | string, currency = "GBP"): Money => ({
+  amount: Number(amount).toFixed(2),
+  currencyCode: currency,
+});
+
+export function storageUrl(bucket: string, path: string, base = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "") {
+  return `${base}/storage/v1/object/public/${bucket}/${path}`;
+}
+
+const imageOf = (img: Row, title: string, i: number): ProductImage | null => {
+  const url = img.url ?? (img.storage_path ? storageUrl("product-images", img.storage_path) : null);
+  return url ? { url, alt: img.alt || `${title}${i ? ` (view ${i + 1})` : ""}` } : null;
+};
+
+/** Pure row → Product mapping (unit-tested). `sizeGuides` maps size_guides.key → rows. */
+export function mapSupabaseProduct(row: Row, sizeGuides: Record<string, { height: string; size: string }[]> = {}): Product {
+  const variantsRaw: Row[] = [...(row.product_variants ?? [])].sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+  const variants = variantsRaw.map((v) => {
+    const tracked = v.inventory_quantity !== null && v.inventory_quantity !== undefined;
+    return {
+      id: v.id as string,
+      title: v.title as string,
+      price: money(v.price_amount, v.price_currency ?? "GBP"),
+      compareAtPrice:
+        v.compare_at_price && Number(v.compare_at_price) > Number(v.price_amount)
+          ? money(v.compare_at_price, v.price_currency ?? "GBP")
+          : null,
+      availableForSale: v.available !== false && (!tracked || v.inventory_quantity > 0),
+      selectedOptions: (v.options ?? {}) as Record<string, string>,
+      inventory: tracked ? (v.inventory_quantity as number) : null,
+    };
+  });
+
+  const optionRows: Row[] = [...(row.product_options ?? [])].sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+  const options = optionRows.map((o) => ({ name: o.name as string, values: (o.values ?? []) as string[] }));
+
+  const images = [...(row.product_images ?? [])]
+    .sort((a: Row, b: Row) => (a.position ?? 0) - (b.position ?? 0))
+    .map((img: Row, i: number) => imageOf(img, row.title, i))
+    .filter((i): i is ProductImage => Boolean(i));
+
+  const prices = variants.map((v) => Number(v.price.amount));
+  const cur = variants[0]?.price.currencyCode ?? "GBP";
+
+  return {
+    id: row.id,
+    handle: row.handle,
+    title: row.title,
+    subtitle: row.subtitle ?? undefined,
+    type: row.type ?? "",
+    summary: row.summary ?? "",
+    body: row.body ?? "",
+    specs: (row.specs ?? {}) as Record<string, string>,
+    highlights: (row.highlights ?? []) as string[],
+    hadith: row.hadith ?? undefined,
+    sizeGuide: row.size_guide ?? undefined,
+    sizeGuideRows: row.size_guide ? sizeGuides[row.size_guide] : undefined,
+    tags: row.tags ?? [],
+    options,
+    variants,
+    images,
+    priceRange: { min: money(Math.min(...prices), cur), max: money(Math.max(...prices), cur) },
+    availableForSale: variants.some((v) => v.availableForSale),
+  };
+}
+
+const PRODUCT_SELECT = "*, product_variants(*), product_images(*), product_options(*)";
+
+async function loadSizeGuides() {
+  const { data } = await createServerClient().from("size_guides").select("key,rows");
+  return Object.fromEntries((data ?? []).map((g: Row) => [g.key, g.rows])) as Record<string, { height: string; size: string }[]>;
+}
+
+async function loadProducts(): Promise<Product[]> {
+  const db = createServerClient();
+  const [{ data, error }, guides] = await Promise.all([
+    db.from("products").select(PRODUCT_SELECT).eq("status", "active").order("position"),
+    loadSizeGuides(),
+  ]);
+  if (error) throw new Error(`Supabase products: ${error.message}`);
+  return (data ?? []).map((r: Row) => mapSupabaseProduct(r, guides)).filter((p) => p.variants.length > 0);
+}
+
+async function loadCollections(products: Product[]): Promise<Collection[]> {
+  const { data, error } = await createServerClient()
+    .from("collections")
+    .select("handle,title,description,position,collection_products(position,product_id)")
+    .order("position");
+  if (error) throw new Error(`Supabase collections: ${error.message}`);
+  const byId = new Map(products.map((p) => [p.id, p.handle]));
+  return (data ?? []).map((c: Row) => ({
+    handle: c.handle,
+    title: c.title,
+    description: c.description ?? undefined,
+    productHandles: [...(c.collection_products ?? [])]
+      .sort((a: Row, b: Row) => (a.position ?? 0) - (b.position ?? 0))
+      .map((cp: Row) => byId.get(cp.product_id))
+      .filter((h): h is string => Boolean(h)),
+  }));
+}
+
+export const supabaseProvider: CommerceProvider = {
+  name: "supabase",
+  getProducts: loadProducts,
+  async getProduct(handle) {
+    return (await loadProducts()).find((p) => p.handle === handle) ?? null;
+  },
+  async getCollections() {
+    return loadCollections(await loadProducts());
+  },
+  async getCollection(handle) {
+    const products = await loadProducts();
+    const collection = (await loadCollections(products)).find((c) => c.handle === handle);
+    if (!collection) return null;
+    const list = collection.productHandles
+      .map((h) => products.find((p) => p.handle === h))
+      .filter((p): p is Product => Boolean(p));
+    return { collection, products: list };
+  },
+};
