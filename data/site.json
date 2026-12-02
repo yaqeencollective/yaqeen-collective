@@ -1,0 +1,67 @@
+{
+  "brand": {
+    "name": "Yaqeen Collective",
+    "tagline": "Worn With Yaqeen.",
+    "heroHeading": "Worn With Yaqeen",
+    "heroSub": "Designed with intention. Worn with purpose.",
+    "about": [
+      "Yaqeen Collective is a Deen-driven British Muslim lifestyle brand creating thoughtfully selected menswear and everyday Islamic essentials.",
+      "From shemaghs and thobes to practical salah essentials, our pieces are chosen around quality, modesty and purpose."
+    ],
+    "logo": "https://yaqeencollective.com/cdn/shop/files/DA3FFB38-FF6F-4418-A739-F9077A8AED60.png",
+    "heroVideo": "https://yaqeencollective.com/cdn/shop/videos/c/vp/1165ff3e7e734b29a2033b8bbd5f86be/1165ff3e7e734b29a2033b8bbd5f86be.HD-1080p-3.3Mbps-82723672.mp4",
+    "supportEmail": "support@yaqeencollective.com",
+    "supportHours": "Monday – Friday, 9am – 6pm (UK time). Weekends and Islamic holidays may take slightly longer.",
+    "responseTime": "24–48 hours (Monday–Friday)"
+  },
+  "navigation": [
+    { "label": "Shemaghs", "href": "/collections/signature-shemaghs", "children": [
+      { "label": "Signature Shemaghs", "href": "/collections/signature-shemaghs" },
+      { "label": "Lightweight Collection", "href": "/collections/lightweight-collection" }
+    ] },
+    { "label": "Thobes", "href": "/collections/saudi-thobes" },
+    { "label": "Kufis", "href": "/collections/kufis" },
+    { "label": "Prayer Essentials", "href": "/collections/prayer-essentials" },
+    { "label": "About", "href": "/pages/about" }
+  ],
+  "shipping": {
+    "freeThresholdGBP": 40,
+    "processing": "1–3 business days (excluding weekends and public holidays)",
+    "ukStandard": "2–5 business days",
+    "markets": ["United Kingdom (Standard, Express)", "European Union (Standard international)", "United States and Canada (Standard international)", "Australia (Standard international)"],
+    "note": "Delivery may take longer during busy periods such as Ramadan and Eid."
+  },
+  "faq": [
+    { "q": "When will my order be dispatched?", "a": "Orders are typically processed within 1–3 working days." },
+    { "q": "How long does delivery take?", "a": "UK Standard delivery takes 2–5 business days after dispatch. You'll receive tracking once your order has been dispatched." },
+    { "q": "Do you ship internationally?", "a": "Yes — we ship to the EU, the US and Canada, and Australia. Pricing and delivery time depend on your location and are shown at checkout." },
+    { "q": "Can I return my order?", "a": "Yes, within 14 days of receiving it, provided the item is unused, unworn and in its original packaging. See our Returns policy for details." },
+    { "q": "What if my item arrives damaged or incorrect?", "a": "Email support@yaqeencollective.com with your order number and clear photos, and we'll resolve it as quickly as possible." },
+    { "q": "Are products restocked once sold out?", "a": "Some items are restocked depending on availability. Contact us to ask about restock timelines." }
+  ],
+  "policies": {
+    "returns": {
+      "title": "Returns & Refunds",
+      "sections": [
+        { "h": "Returns", "p": ["You may request a return within 14 days of receiving your order.", "To be eligible, the item must be unused and unworn, in its original condition and packaging, with proof of purchase.", "To start a return, email support@yaqeencollective.com.", "Customers are responsible for return shipping costs unless the item is faulty or incorrect."] },
+        { "h": "Non-returnable items", "p": ["Worn or used items.", "Items damaged after delivery.", "Items marked as final sale."] },
+        { "h": "Refunds", "p": ["Once we receive and inspect your return, we will notify you.", "If approved, your refund will be processed to your original payment method within 5–10 business days.", "Original shipping fees are non-refundable."] }
+      ]
+    },
+    "shipping": {
+      "title": "Shipping",
+      "sections": [
+        { "h": "Processing time", "p": ["Orders are processed within 1–3 business days (excluding weekends and public holidays)."] },
+        { "h": "Delivery times", "p": ["UK Standard: 2–5 business days.", "International delivery times and prices are shown at checkout.", "Delivery times are estimates and may vary during busy periods such as Ramadan and Eid."] },
+        { "h": "Costs", "p": ["Shipping costs are calculated at checkout.", "Free UK shipping on orders over £40."] },
+        { "h": "Delays", "p": ["Yaqeen Collective is not responsible for delays caused by courier services. If your order has not arrived within the estimated timeframe, contact support@yaqeencollective.com."] }
+      ]
+    }
+  },
+  "reviews": {
+    "source": "Judge.me (verified store reviews)",
+    "average": 4.97,
+    "count": 32,
+    "note": "Display only via the Judge.me API/widget or an export of genuine reviews. Never hard-code or edit review text."
+  }
+}

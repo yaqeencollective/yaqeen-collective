@@ -1,0 +1,218 @@
+{
+  "_meta": {
+    "source": "Shopify storefront products.json / collections.json + Shopify admin product list",
+    "capturedAt": "2026-12-01T23:12:50Z",
+    "currency": "GBP",
+    "imageBase": "https://cdn.shopify.com/s/files/1/0953/9928/0973/files/",
+    "notes": [
+      "Stock figures are a snapshot of product-level totals from Shopify admin. Live stock must come from the commerce provider, never this file.",
+      "Prices are strings in GBP, as Shopify returns them.",
+      "compareAtPrice values that were invalid in Shopify (An-Nur 22.49 < 22.99; Al-Bahiyyah 0.00) are set to null here and flagged in issues."
+    ]
+  },
+  "collections": [
+    { "handle": "bestsellers", "title": "Bestsellers", "shopifyId": 671415632205, "products": ["white-saudi-thobe-ad-daffa", "al-mukallah-royal-black", "masri-banded-kufi"] },
+    { "handle": "signature-shemaghs", "legacyHandles": ["shemaghs-1", "all-shemaghs"], "title": "Signature Shemaghs", "shopifyId": 655948906829, "products": ["al-mukallah-royal-black", "shemagh-ar-rawdah-pristine-white-with-red-cream-embroidery", "al-qafsah", "as-sayyani", "ath-thalib", "al-bahiyyah"] },
+    { "handle": "lightweight-collection", "title": "Lightweight Collection", "shopifyId": 660575420749, "products": ["an-nur-collection", "al-layl-collection"] },
+    { "handle": "saudi-thobes", "title": "Saudi Thobes", "shopifyId": 657873961293, "products": ["white-saudi-thobe-ad-daffa", "black-saudi-thobe-ad-daffa"] },
+    { "handle": "kufis", "title": "Masri Banded Kufis", "shopifyId": 655906898253, "products": ["masri-banded-kufi", "masri-banded-kufi-black", "masri-banded-kufi-grey"] },
+    { "handle": "prayer-essentials", "title": "Prayer Essentials", "shopifyId": null, "isNew": true, "products": ["untitled-may21_11-49-46"] }
+  ],
+  "products": [
+    {
+      "shopifyId": 10540595249485, "handle": "al-mukallah-royal-black", "title": "Al-Mukallah Edition", "subtitle": "Royal Black",
+      "type": "Shemagh", "status": "active", "inventorySnapshot": 15,
+      "summary": "A refined black shemagh finished with red and cream embroidery for a clean, timeless look.",
+      "body": "Crafted from 80% cotton and 20% viscose, Al-Mukallah is soft, breathable and lightweight while maintaining a structured drape. Suitable for Jumu'ah, special occasions and everyday wear.",
+      "specs": { "Colour": "Royal Black with Red and Cream Embroidery", "Size": "58 x 58 inches", "Material": "80% Cotton, 20% Viscose", "Care": "Machine washable on a gentle cycle" },
+      "highlights": ["Premium breathable fabric", "Refined embroidery", "Clean, versatile design", "Suitable for year-round wear"],
+      "options": [],
+      "variants": [{ "shopifyId": 53372980658509, "title": "Default", "price": "24.99", "compareAtPrice": null, "availableForSale": true, "options": {} }],
+      "images": ["ED32043A-DB99-43DB-8033-77C4935C13B3.jpg?v=1773920485"]
+    },
+    {
+      "shopifyId": 10540260360525, "handle": "shemagh-ar-rawdah-pristine-white-with-red-cream-embroidery", "proposedHandle": "ar-rawdah", "title": "Ar-Rawdah Edition", "subtitle": "Pristine White",
+      "type": "Shemagh", "status": "active", "inventorySnapshot": 12,
+      "summary": "A refined white shemagh finished with detailed red and cream embroidery, combining traditional style with a clean, elevated look.",
+      "body": "Crafted from 80% cotton and 20% viscose, Ar-Rawdah is soft, breathable and lightweight while maintaining a structured drape. Suitable for Jumu'ah, Eid, special occasions and everyday wear.",
+      "specs": { "Colour": "Pristine White with Red and Cream Embroidery", "Size": "58 x 58 inches", "Material": "80% Cotton, 20% Viscose", "Care": "Machine washable" },
+      "highlights": ["Premium breathable fabric", "Refined embroidery", "Clean, timeless design", "Suitable for year-round wear"],
+      "options": [],
+      "variants": [{ "shopifyId": 53372153987405, "title": "Default", "price": "24.99", "compareAtPrice": null, "availableForSale": true, "options": {} }],
+      "images": ["BF349E98-CC08-4CDD-B0E4-F2147D499BFB.jpg?v=1773920521"]
+    },
+    {
+      "shopifyId": 10540646662477, "handle": "al-qafsah", "title": "Al-Qafsah Edition", "subtitle": "Royal Navy",
+      "type": "Shemagh", "status": "active", "inventorySnapshot": 10,
+      "summary": "A refined navy shemagh finished with red and cream embroidery for a bold yet understated look.",
+      "body": "Crafted from 80% cotton and 20% viscose, Al-Qafsah is soft, breathable and lightweight while maintaining a structured drape. Suitable for Jumu'ah, special occasions and everyday wear.",
+      "specs": { "Colour": "Royal Navy with Red and Cream Embroidery", "Size": "58 x 58 inches", "Material": "80% Cotton, 20% Viscose", "Care": "Machine washable" },
+      "highlights": ["Premium breathable fabric", "Refined embroidery", "Clean, versatile design", "Suitable for year-round wear"],
+      "options": [],
+      "variants": [{ "shopifyId": 53373199614285, "title": "Default", "price": "24.99", "compareAtPrice": null, "availableForSale": true, "options": {} }],
+      "images": ["B63283A5-B66C-4A73-9000-E90BDB31000C.jpg?v=1773920413"]
+    },
+    {
+      "shopifyId": 10540649120077, "handle": "as-sayyani", "title": "As-Sayyani Edition", "subtitle": "Cream Gold",
+      "type": "Shemagh", "status": "active", "inventorySnapshot": 4,
+      "summary": "A refined cream gold shemagh finished with red and cream embroidery for a subtle, elegant look.",
+      "body": "Crafted from 80% cotton and 20% viscose, As-Sayyani is soft, breathable and lightweight while maintaining a structured drape. Suitable for Jumu'ah, special occasions and everyday wear.",
+      "specs": { "Colour": "Cream Gold with Red and Cream Embroidery", "Size": "58 x 58 inches", "Material": "80% Cotton, 20% Viscose", "Care": "Machine washable" },
+      "highlights": ["Premium breathable fabric", "Refined embroidery", "Elegant, understated design", "Suitable for year-round wear"],
+      "options": [],
+      "variants": [{ "shopifyId": 53373204988237, "title": "Default", "price": "22.99", "compareAtPrice": null, "availableForSale": true, "options": {} }],
+      "images": ["8D403FBE-DD51-4E56-BBEC-3A690D5B439F.jpg?v=1773920384"]
+    },
+    {
+      "shopifyId": 10540653117773, "handle": "ath-thalib", "title": "Ath-Thalib Edition", "subtitle": "Deep Emerald",
+      "type": "Shemagh", "status": "active", "inventorySnapshot": 6,
+      "summary": "A refined deep emerald shemagh finished with red and cream embroidery for a rich, distinctive look.",
+      "body": "Crafted from 80% cotton and 20% viscose, Ath-Thalib is soft, breathable and lightweight while maintaining a structured drape. Suitable for Jumu'ah, special occasions and everyday wear.",
+      "specs": { "Colour": "Deep Emerald with Red and Cream Embroidery", "Size": "58 x 58 inches", "Material": "80% Cotton, 20% Viscose", "Care": "Machine washable" },
+      "highlights": ["Premium breathable fabric", "Refined embroidery", "Rich, distinctive design", "Suitable for year-round wear"],
+      "options": [],
+      "variants": [{ "shopifyId": 53373213507917, "title": "Default", "price": "22.99", "compareAtPrice": null, "availableForSale": true, "options": {} }],
+      "images": ["1A73C8A1-F560-466D-9959-D13802959821.jpg?v=1773920329"]
+    },
+    {
+      "shopifyId": 10540654100813, "handle": "al-bahiyyah", "title": "Al-Bahiyyah Edition", "subtitle": "Grey",
+      "type": "Shemagh", "status": "active", "inventorySnapshot": 6,
+      "summary": "A refined grey shemagh finished with red and cream embroidery for a clean, understated look.",
+      "body": "Crafted from 80% cotton and 20% viscose, Al-Bahiyyah is soft, breathable and lightweight while maintaining a structured drape. Suitable for Jumu'ah, special occasions and everyday wear.",
+      "specs": { "Colour": "Grey with Red and Cream Embroidery", "Size": "58 x 58 inches", "Material": "80% Cotton, 20% Viscose", "Care": "Machine washable" },
+      "highlights": ["Premium breathable fabric", "Refined embroidery", "Clean, understated design", "Suitable for year-round wear"],
+      "options": [],
+      "variants": [{ "shopifyId": 53373215375693, "title": "Default", "price": "22.99", "compareAtPrice": null, "availableForSale": true, "options": {} }],
+      "images": ["25426D2F-17C0-4AE3-9B53-C35F941554C3.jpg?v=1773920290"]
+    },
+    {
+      "shopifyId": 10646171648333, "handle": "an-nur-collection", "title": "An-Nur Collection", "subtitle": "Lightweight cotton",
+      "type": "Shemagh", "status": "active", "inventorySnapshot": 9,
+      "summary": "A refined collection of pristine shemaghs inspired by simplicity, tradition and prophetic guidance.",
+      "body": "Crafted from lightweight woven cotton, the An-Nur Set is soft, breathable and comfortable, making it especially suitable for warmer weather while maintaining a clean, timeless appearance. Suitable for daily wear, Jumu'ah, Eid and special occasions.",
+      "hadith": { "text": "Wear white clothes, for they are the best of your clothes…", "source": "Narrated by Abu Dawood, graded authentic by Al-Albani" },
+      "specs": { "Material": "Lightweight woven cotton" },
+      "highlights": ["Lightweight breathable fabric", "Clean, timeless design", "Ideal for warmer weather", "Inspired by the Sunnah"],
+      "options": ["Colour"],
+      "variants": [
+        { "shopifyId": 53820755312973, "title": "Cream", "price": "22.99", "compareAtPrice": null, "availableForSale": true, "options": { "Colour": "Cream" }, "image": "FullSizeRender.jpg?v=1777713927" },
+        { "shopifyId": 53820755345741, "title": "Brown", "price": "22.99", "compareAtPrice": null, "availableForSale": true, "options": { "Colour": "Brown" }, "image": "FullSizeRender_62807020-9d95-492f-98e9-286f7f3fdfd6.jpg?v=1777714072" }
+      ],
+      "images": ["FullSizeRender.jpg?v=1777713927", "FullSizeRender_62807020-9d95-492f-98e9-286f7f3fdfd6.jpg?v=1777714072"]
+    },
+    {
+      "shopifyId": 10647803527501, "handle": "al-layl-collection", "title": "Al-Layl Collection", "subtitle": "Lightweight cotton",
+      "type": "Shemagh", "status": "active", "inventorySnapshot": 4,
+      "summary": "A refined pairing of our best-selling Al-Mukallah black shemagh and the clean simplicity of the An-Nur collection.",
+      "body": "Crafted from lightweight woven cotton, the Al-Layl Collection is soft, breathable and comfortable, making it especially suitable for warmer weather while maintaining a clean, elevated look. Designed for versatility, it can be worn for daily wear, Jumu'ah and special occasions.",
+      "specs": { "Material": "Lightweight woven cotton" },
+      "highlights": ["Lightweight breathable fabric", "Clean, versatile design", "Ideal for warmer weather", "Suitable for everyday and occasion wear"],
+      "options": ["Colour"],
+      "variants": [
+        { "shopifyId": 53828299555149, "title": "Brown", "price": "20.99", "compareAtPrice": "21.49", "availableForSale": true, "options": { "Colour": "Brown" }, "image": "IMG_2949.jpg?v=1777851199" },
+        { "shopifyId": 53828299587917, "title": "Green", "price": "20.99", "compareAtPrice": "21.49", "availableForSale": true, "options": { "Colour": "Green" }, "image": "IMG_2948_64325fd6-8223-4b7b-81a8-486ab0ed3507.jpg?v=1777848222" },
+        { "shopifyId": 53828299620685, "title": "Blue", "price": "20.99", "compareAtPrice": "21.49", "availableForSale": true, "options": { "Colour": "Blue" }, "image": "IMG_2956_6c2f8fb9-f308-462e-9da0-dbded428834a.jpg?v=1777848343" }
+      ],
+      "images": ["IMG_2949.jpg?v=1777851199", "IMG_2948_64325fd6-8223-4b7b-81a8-486ab0ed3507.jpg?v=1777848222", "IMG_2956_6c2f8fb9-f308-462e-9da0-dbded428834a.jpg?v=1777848343"]
+    },
+    {
+      "shopifyId": 10581919891789, "handle": "white-saudi-thobe-ad-daffa", "title": "White Saudi Thobe Ad-Daffa", "subtitle": "Classic Saudi fit",
+      "type": "Thobe", "status": "active", "inventorySnapshot": 5,
+      "summary": "A refined white Saudi thobe designed with a clean, structured fit and timeless appearance.",
+      "body": "Crafted in the classic Ad-Daffa Saudi style, it offers a comfortable tailored silhouette that is neither overly loose nor restrictive. Suitable for the masjid, Jumu'ah, Eid and everyday wear.",
+      "hadith": { "text": "The garment of a Muslim should be lowered to the middle of the shin, but there is no harm or blame in what is between it and the ankles…", "source": "Sunan Abī Dāwūd 4093, graded Sahih" },
+      "specs": {},
+      "highlights": ["Classic Saudi fit", "Clean, timeless design", "Comfortable structured silhouette", "Suitable for Jumu'ah, Eid and everyday wear"],
+      "sizeGuide": "thobe",
+      "options": ["Size"],
+      "variants": [
+        { "shopifyId": 53552782049613, "title": "54", "price": "29.99", "compareAtPrice": null, "availableForSale": true, "options": { "Size": "54" } },
+        { "shopifyId": 53552782082381, "title": "56", "price": "29.99", "compareAtPrice": null, "availableForSale": true, "options": { "Size": "56" } },
+        { "shopifyId": 53552782115149, "title": "58", "price": "29.99", "compareAtPrice": null, "availableForSale": true, "options": { "Size": "58" } },
+        { "shopifyId": 53552782147917, "title": "60", "price": "29.99", "compareAtPrice": null, "availableForSale": true, "options": { "Size": "60" } },
+        { "shopifyId": 53552782180685, "title": "62", "price": "29.99", "compareAtPrice": null, "availableForSale": true, "options": { "Size": "62" } }
+      ],
+      "images": ["05DE8008-7D87-4C6E-A0E0-0DE60FCBE6DB.jpg?v=1773739861"]
+    },
+    {
+      "shopifyId": 10582012559693, "handle": "black-saudi-thobe-ad-daffa", "title": "Black Saudi Thobe Ad-Daffa", "subtitle": "Classic Saudi fit",
+      "type": "Thobe", "status": "active", "inventorySnapshot": 4,
+      "summary": "A refined black Saudi thobe designed with a clean, structured fit and timeless appearance.",
+      "body": "Crafted in the classic Ad-Daffa Saudi style, it offers a comfortable tailored silhouette that is neither overly loose nor restrictive. Suitable for the masjid, Jumu'ah, evening wear and special occasions.",
+      "hadith": { "text": "The garment of a Muslim should be lowered to the middle of the shin, but there is no harm or blame in what is between it and the ankles…", "source": "Sunan Abī Dāwūd 4093, graded Sahih" },
+      "specs": {},
+      "highlights": ["Classic Saudi fit", "Clean, minimal design", "Comfortable structured silhouette", "Suitable for Jumu'ah, the masjid and special occasions"],
+      "sizeGuide": "thobe",
+      "options": ["Size"],
+      "variants": [
+        { "shopifyId": 53552800792909, "title": "54", "price": "29.99", "compareAtPrice": null, "availableForSale": false, "options": { "Size": "54" } },
+        { "shopifyId": 53552809935181, "title": "56", "price": "29.99", "compareAtPrice": null, "availableForSale": true, "options": { "Size": "56" } },
+        { "shopifyId": 53552809967949, "title": "58", "price": "29.99", "compareAtPrice": null, "availableForSale": true, "options": { "Size": "58" } },
+        { "shopifyId": 53552810000717, "title": "60", "price": "29.99", "compareAtPrice": null, "availableForSale": true, "options": { "Size": "60" } },
+        { "shopifyId": 53552810033485, "title": "62", "price": "29.99", "compareAtPrice": null, "availableForSale": false, "options": { "Size": "62" } }
+      ],
+      "images": ["D153C9B5-CD5D-4303-A87F-EDB14FAEFC5E.jpg?v=1773740657"]
+    },
+    {
+      "shopifyId": 10538483122509, "handle": "masri-banded-kufi", "proposedHandle": "masri-banded-kufi-white", "title": "Masri Banded Kufi", "subtitle": "White",
+      "type": "Kufi", "status": "active", "inventorySnapshot": 5,
+      "summary": "A refined white kufi designed for comfort, breathability and everyday wear.",
+      "body": "Featuring a breathable mesh crown and soft elastic band, the Masri Banded Kufi offers a secure, flexible fit without unnecessary tightness. Its crisp white finish pairs easily with both traditional and modern clothing. Suitable for daily salah, Jumu'ah, study and formal occasions.",
+      "specs": { "Colour": "White", "Fit": "Flexible elastic band", "One Size": "55–57 cm", "Large": "58–60 cm" },
+      "highlights": ["Breathable mesh crown", "Comfortable flexible fit", "Lightweight structured design", "Clean, versatile appearance"],
+      "options": [],
+      "variants": [{ "shopifyId": 53369246777677, "title": "Default", "price": "14.99", "compareAtPrice": null, "availableForSale": true, "options": {} }],
+      "images": ["AA0A22DD-B60C-4548-BD57-DEF45A8299D4.jpg?v=1773920541"]
+    },
+    {
+      "shopifyId": 10541257097549, "handle": "masri-banded-kufi-black", "title": "Masri Banded Kufi", "subtitle": "Black",
+      "type": "Kufi", "status": "active", "inventorySnapshot": 4,
+      "summary": "A refined black kufi designed for comfort, structure and everyday wear.",
+      "body": "Featuring a breathable mesh crown and soft elastic band, the Masri Banded Kufi offers a secure, flexible fit without unnecessary tightness. Its clean black finish makes it easy to pair with both traditional and modern clothing. Suitable for daily salah, Jumu'ah, study and formal occasions.",
+      "specs": { "Colour": "Black", "Fit": "Flexible elastic band", "One Size": "55–57 cm", "Large": "58–60 cm" },
+      "highlights": ["Breathable mesh crown", "Comfortable flexible fit", "Lightweight for extended wear", "Clean, versatile design"],
+      "options": [],
+      "variants": [{ "shopifyId": 53375875318093, "title": "Default", "price": "14.99", "compareAtPrice": null, "availableForSale": true, "options": {} }],
+      "images": ["7B1B21CA-1D9D-4BE4-BB55-13C50941CFD4.jpg?v=1773920264"]
+    },
+    {
+      "shopifyId": 10614801498445, "handle": "masri-banded-kufi-grey", "title": "Masri Banded Kufi", "subtitle": "Grey",
+      "type": "Kufi", "status": "active", "inventorySnapshot": 3,
+      "summary": "A refined grey kufi designed for comfort, breathability and everyday wear.",
+      "body": "Featuring a breathable mesh crown and soft elastic band, the Masri Banded Kufi offers a secure, flexible fit without unnecessary tightness. Its neutral grey finish pairs easily with both traditional and modern clothing. Suitable for daily salah, Jumu'ah, study and formal occasions.",
+      "specs": { "Colour": "Grey", "Fit": "Flexible elastic band", "One Size": "55–57 cm", "Large": "58–60 cm" },
+      "highlights": ["Breathable mesh crown", "Comfortable flexible fit", "Lightweight structured design", "Clean, versatile appearance"],
+      "options": [],
+      "variants": [{ "shopifyId": 53692787491149, "title": "Default", "price": "14.99", "compareAtPrice": null, "availableForSale": true, "options": {} }],
+      "images": ["B1E48381-CBB0-4BEA-AA29-8D80C7721C5D.jpg?v=1775818497"]
+    },
+    {
+      "shopifyId": 10671243264333, "handle": "untitled-may21_11-49-46", "proposedHandle": "portable-pocket-prayer-mat", "title": "Portable Pocket Prayer Mat", "subtitle": "Salah, wherever you are",
+      "type": "Prayer Mat", "status": "active", "inventorySnapshot": 270,
+      "summary": "Minimal, lightweight and designed for everyday salah wherever life takes you.",
+      "body": "Compact enough to carry with ease, it fits neatly into your bag, pocket, car or daily essentials. Whether you are travelling, at university, at work or out for the day, this mat helps you stay prepared when prayer time comes.",
+      "specs": {},
+      "highlights": ["Pocket-sized", "Lightweight", "Ideal for travel, work and university"],
+      "options": ["Colour"],
+      "variants": [
+        { "shopifyId": 53955143893325, "title": "Black", "price": "4.99", "compareAtPrice": "5.99", "availableForSale": true, "options": { "Colour": "Black" } },
+        { "shopifyId": 53955143926093, "title": "Green", "price": "4.99", "compareAtPrice": "5.99", "availableForSale": true, "options": { "Colour": "Green" } },
+        { "shopifyId": 53955143958861, "title": "Blue", "price": "4.99", "compareAtPrice": "5.99", "availableForSale": true, "options": { "Colour": "Blue" } }
+      ],
+      "images": ["A66657F4-09B2-4352-B5E9-223C87C212D9.jpg?v=1779360603", "24850C10-7357-4325-A7FE-66F1CC841E5B.jpg?v=1779360603", "D5AE4F9D-8C72-4033-A9B4-5274254C2FE7.jpg?v=1779360603"]
+    }
+  ],
+  "drafts": [
+    { "title": "Red & White Saudi Shemagh", "status": "draft", "inventorySnapshot": 0 },
+    { "title": "Classic White Saudi Shemagh", "status": "draft", "inventorySnapshot": 0 }
+  ],
+  "sizeGuides": {
+    "thobe": [
+      { "height": "5'5\" – 5'8\"", "size": "54" },
+      { "height": "5'9\" – 5'10\"", "size": "56" },
+      { "height": "5'11\" – 6'0\"", "size": "58" },
+      { "height": "6'1\" – 6'2\"", "size": "60" },
+      { "height": "6'3\" – 6'4\"", "size": "62" }
+    ]
+  }
+}

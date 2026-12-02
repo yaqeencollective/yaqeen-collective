@@ -1,0 +1,37 @@
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  cacheComponents: true,
+  partialPrefetching: true,
+  turbopack: {
+    rules: {
+      "*.css": {
+        loaders: ["@tailwindcss/turbopack"],
+        as: "*.css",
+      },
+    },
+  },
+  images: {
+    remotePatterns: [
+      { protocol: "https", hostname: "cdn.shopify.com", pathname: "/s/files/**" },
+      { protocol: "https", hostname: "yaqeencollective.com", pathname: "/cdn/shop/**" },
+    ],
+  },
+  /** Keep every old Shopify URL working (SEO + existing links/ads). */
+  async redirects() {
+    return [
+      { source: "/products/untitled-may21_11-49-46", destination: "/products/portable-pocket-prayer-mat", permanent: true },
+      { source: "/products/shemagh-ar-rawdah-pristine-white-with-red-cream-embroidery", destination: "/products/ar-rawdah", permanent: true },
+      { source: "/products/masri-banded-kufi", destination: "/products/masri-banded-kufi-white", permanent: true },
+      { source: "/collections/shemaghs-1", destination: "/collections/signature-shemaghs", permanent: true },
+      { source: "/collections/all-shemaghs", destination: "/collections/signature-shemaghs", permanent: true },
+      { source: "/collections/all", destination: "/shop", permanent: true },
+      { source: "/pages/abous-us", destination: "/pages/about", permanent: true },
+      { source: "/policies/refund-policy", destination: "/pages/returns", permanent: true },
+      { source: "/policies/shipping-policy", destination: "/pages/shipping", permanent: true },
+      { source: "/collections/:c/products/:p", destination: "/products/:p", permanent: true },
+    ];
+  },
+};
+
+export default nextConfig;

@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+@theme {
+  /* Base — #FAFAFA background, #0D0D0D text */
+  --color-ivory: #fafafa;
+  --color-parchment: #f5f0e8;
+  --color-cream: #f0ebe0;
+  --color-sand: #e0d8c8;
+  --color-stone: #8a8278;
+  --color-charcoal: #0d0d0d;
+  --color-ink: #0d0d0d;
+
+  /* Brand */
+  --color-emerald: #1f4d3f;
+  --color-emerald-dark: #163a2f;
+  --color-gold: #c9a84c;
+  --color-gold-dark: #a8882e;
+  --color-gold-light: #e8d5a3;
+
+  /* Typography — CSS variables injected on <html> by next/font */
+  --font-sans: var(--font-dm-sans), "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-cormorant), "Cormorant Garamond", "Palatino Linotype", Georgia, serif;
+}
+
+html {
+  background: var(--color-ivory);
+  color: var(--color-charcoal);
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
+}
+
+::selection {
+  background: var(--color-gold-light);
+  color: var(--color-charcoal);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
