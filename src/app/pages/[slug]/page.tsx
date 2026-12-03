@@ -119,10 +119,10 @@ async function About() {
           <p className="t-display max-w-[26ch]">{site.brand.about[0]}</p>
           <p className="t-lead mt-8 max-w-xl">{site.brand.about[1]}</p>
         </Reveal>
-        <ul className="mt-16 grid gap-px border-y border-line md:mt-24 md:grid-cols-3">
+        <ul className="mt-16 grid border-y border-line md:mt-24 md:grid-cols-3">
           {PILLARS.map((p) => (
-            <li key={p.t}>
-              <Link href={p.href} className="group flex items-center justify-between py-8 md:py-12">
+            <li key={p.t} className="border-b border-line last:border-b-0 md:border-b-0 md:border-l md:first:border-l-0">
+              <Link href={p.href} className="group flex items-center justify-between gap-4 py-8 md:px-8 md:py-12 md:first:pl-0">
                 <span className="t-title transition-transform duration-500 ease-[var(--ease-ios)] group-hover:translate-x-2">{p.t}</span>
                 <span aria-hidden className="text-ash transition-colors group-hover:text-white">→</span>
               </Link>
