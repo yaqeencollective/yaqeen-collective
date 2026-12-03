@@ -1,6 +1,6 @@
 import type { Section, SectionType } from "./types";
 
-export const SECTION_TYPES: SectionType[] = ["hero", "brand", "statement", "feature", "products", "collections", "values", "closing"];
+export const SECTION_TYPES: SectionType[] = ["hero", "brand", "statement", "feature", "products", "collections", "values", "occasions", "reviews", "trust", "community", "closing"];
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 const str = (v: unknown) => (typeof v === "string" ? v : undefined);
@@ -21,7 +21,7 @@ export function normalizeSections(raw: unknown): Section[] {
     if (needsHeading && !str(s.heading)?.trim()) return;
     if (type === "statement" && !str(s.text)?.trim()) return;
     if (type === "products" && !str(s.collection)) return;
-    if ((type === "collections" || type === "values") && !Array.isArray(s.items)) return;
+    if ((type === "collections" || type === "values" || type === "occasions" || type === "trust") && !Array.isArray(s.items)) return;
     out.push({ ...(s as object), id, type } as Section);
   });
   return out;

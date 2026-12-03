@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import type { NewsletterConfig } from "@/lib/content/types";
+import type { SignupView } from "@/lib/signup";
 import { btn } from "./ui/button";
 import { IconCheck } from "./ui/icons";
 
@@ -14,14 +14,15 @@ export function NewsletterForm({
   onDone,
   tone = "default",
 }: {
-  config: Pick<NewsletterConfig, "consentText" | "incentive">;
-  source: "footer" | "landing" | "prompt";
+  config: Pick<SignupView, "consentText" | "offer" | "cta">;
+  source: "footer" | "home" | "landing" | "prompt";
   onDone?: () => void;
   tone?: "default" | "compact";
 }) {
   const id = useId();
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState("");
+  const [code, setCode] = useState<string | null>(null);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -33,13 +34,14 @@ export function NewsletterForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: f.get("email"), consent: f.get("consent") === "on", website: f.get("website"), source }),
       });
-      const data = (await res.json().catch(() => ({}))) as { error?: string; already?: boolean };
+      const data = (await res.json().catch(() => ({}))) as { error?: string; already?: boolean; code?: string };
       if (!res.ok) {
         setStatus("error");
         setMessage(data.error ?? "Something went wrong. Please try again.");
         return;
       }
       setStatus("done");
+      setCode(data.code ?? null);
       setMessage(data.already ? "You're already on the list." : "Thank you — you're on the list.");
       onDone?.();
     } catch {
@@ -50,10 +52,16 @@ export function NewsletterForm({
 
   if (status === "done") {
     return (
-      <p role="status" className="flex items-center gap-2 text-[15px] text-white">
-        <IconCheck size={18} className="text-gold" /> {message}
-        {config.incentive.enabled && <span className="text-silver"> We&apos;ll email your {config.incentive.label.toLowerCase()}.</span>}
-      </p>
+      <div role="status" className="text-[15px] text-white">
+        <p className="flex items-center gap-2"><IconCheck size={18} className="text-gold" /> {message}</p>
+        {code && (
+          <p className="mt-4 text-silver">
+            Your single-use code, valid for 30 days on your first order:
+            <span className="tabular mt-2 block w-fit select-all rounded-full border border-line-strong px-5 py-2.5 text-[17px] font-medium tracking-[0.08em] text-white">{code}</span>
+            <span className="mt-2 block text-[13px] text-ash">Enter it at checkout. Save it now — we can&apos;t show it again.</span>
+          </p>
+        )}
+      </div>
     );
   }
 
@@ -73,8 +81,8 @@ export function NewsletterForm({
           className="h-12 w-full min-w-0 grow rounded-full border border-line-strong bg-transparent px-5 text-[16px] text-white placeholder:text-ash transition-colors hover:border-white/50 focus:border-white"
         />
         <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] h-0 w-0 opacity-0" />
-        <button type="submit" disabled={status === "loading"} className={btn("primary", "md", "h-12 shrink-0")}>
-          {status === "loading" ? "Joining…" : "Join"}
+        <button type="submit" disabled={status === "loading"} className={btn("primary", "md", "h-12 shrink-0 whitespace-nowrap")}>
+          {status === "loading" ? "Joining…" : config.cta}
         </button>
       </div>
       <label className="mt-3 flex cursor-pointer items-start gap-3 text-[13px] leading-snug text-silver">

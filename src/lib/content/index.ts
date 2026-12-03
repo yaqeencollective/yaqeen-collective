@@ -40,6 +40,8 @@ export function mergeContentRows(rows: { key: string; value: unknown }[], base: 
         ...(typeof v.enabled === "boolean" && { enabled: v.enabled }),
         ...(typeof v.headline === "string" && v.headline && { headline: v.headline }),
         ...(typeof v.body === "string" && v.body && { body: v.body }),
+        ...(typeof v.cta === "string" && v.cta && { cta: v.cta }),
+        ...(typeof v.incentiveBody === "string" && v.incentiveBody && { incentiveBody: v.incentiveBody }),
         ...(typeof v.consentText === "string" && v.consentText && { consentText: v.consentText }),
         incentive: { ...b.incentive, ...(isObj(v.incentive) ? v.incentive : {}) },
         prompt: { ...b.prompt, ...(isObj(v.prompt) ? v.prompt : {}) },

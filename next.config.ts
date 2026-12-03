@@ -19,6 +19,9 @@ const nextConfig: NextConfig = {
       ...(process.env.NEXT_PUBLIC_SUPABASE_URL
         ? [{ protocol: "https" as const, hostname: new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname, pathname: "/storage/v1/object/public/**" }]
         : []),
+      // Judge.me review photos (imported verbatim from the owner's export — see scripts/import-judgeme.mjs).
+      { protocol: "https", hostname: "judgeme.imgix.net", pathname: "/**" },
+      { protocol: "https", hostname: "cdn.judge.me", pathname: "/**" },
       // Legacy Shopify CDN — remove once media has been migrated to Supabase Storage.
       { protocol: "https", hostname: "cdn.shopify.com", pathname: "/s/files/**" },
       { protocol: "https", hostname: "yaqeencollective.com", pathname: "/cdn/shop/**" },

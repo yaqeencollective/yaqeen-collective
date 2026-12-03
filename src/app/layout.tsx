@@ -7,6 +7,10 @@ import { BrandLockup } from "@/components/logo";
 import { BagProvider } from "@/context/bag-context";
 import { NewsletterForm } from "@/components/newsletter-form";
 import { NewsletterPrompt } from "@/components/newsletter-prompt";
+import { HideOn } from "@/components/hide-on";
+import { SiteFlagsProvider } from "@/context/site-flags";
+import { resolveSignup } from "@/lib/signup";
+import { issuanceReady } from "@/lib/welcome-code";
 import { BagDrawer } from "@/components/bag-drawer";
 import { getProducts } from "@/lib/commerce";
 import { getConfig } from "@/lib/content";
@@ -55,7 +59,13 @@ const HELP = [
   { label: "Shipping", href: "/pages/shipping" },
   { label: "Returns", href: "/pages/returns" },
   { label: "Contact", href: "/pages/contact" },
-  { label: "Join the list", href: "/newsletter" },
+  { label: "Join the community", href: "/community" },
+];
+const MORE = [
+  { label: "Partnerships & bulk orders", href: "/partnerships" },
+  { label: "Jumu'ah Edit", href: "/collections/jumuah-edit" },
+  { label: "Eid Collection", href: "/collections/eid-collection" },
+  { label: "Ramadan — register interest", href: "/ramadan" },
 ];
 
 function FooterCol({ title, links }: { title: string; links: { label: string; href: string }[] }) {
@@ -96,19 +106,22 @@ async function Chrome() {
 async function FooterSignup() {
   const { newsletter: n } = await getConfig();
   if (!n.enabled) return null;
+  const view = resolveSignup(n, issuanceReady());
   return (
-    <div id="footer-signup" className="mb-14 grid gap-6 border-b border-line pb-14 md:grid-cols-2 md:items-end">
-      <div>
-        <h2 className="t-title">{n.headline}</h2>
-        <p className="t-body mt-2 max-w-md">{n.incentive.enabled ? `${n.incentive.label}. ` : ""}{n.body}</p>
+    <HideOn paths={["/", "/community"]}>
+      <div id="footer-signup" className="mb-14 grid gap-6 border-b border-line pb-14 md:grid-cols-2 md:items-end">
+        <div>
+          <h2 className="t-title">{view.headline}</h2>
+          <p className="t-body mt-2 max-w-md">{view.body}</p>
+        </div>
+        <NewsletterForm config={view} source="footer" />
       </div>
-      <NewsletterForm config={n} source="footer" />
-    </div>
+    </HideOn>
   );
 }
 async function PromptGate() {
   const { newsletter } = await getConfig();
-  return <NewsletterPrompt config={newsletter} />;
+  return <NewsletterPrompt config={newsletter} view={resolveSignup(newsletter, issuanceReady())} />;
 }
 
 async function AnnouncementSpacer() {
@@ -141,6 +154,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to content
         </a>
+        <SiteFlagsProvider value={{ checkoutLive: Boolean(process.env.STRIPE_SECRET_KEY) }}>
         <BagProvider>
           <Suspense>
             <AnnouncementSpacer />
@@ -153,7 +167,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <footer className="border-t border-line">
             <div className="wrap pb-10 pt-16 md:pt-20">
               <Suspense><FooterSignup /></Suspense>
-              <div className="grid gap-12 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
+              <div className="grid gap-12 sm:grid-cols-2 md:grid-cols-[1.5fr_1fr_1fr_1fr_1.2fr]">
                 <div>
                   <BrandLockup />
                   <p className="mt-6 max-w-xs text-[14px] leading-relaxed text-silver">{site.brand.tagline}</p>
@@ -169,6 +183,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   ]}
                 />
                 <FooterCol title="Help" links={HELP} />
+                <FooterCol title="More" links={MORE} />
                 <div>
                   <p className="t-label !text-white">Support</p>
                   <a href={`mailto:${site.brand.supportEmail}`} className="mt-4 block text-[14px] text-silver transition-colors hover:text-white">
@@ -180,11 +195,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 
               <div className="mt-16 flex flex-col gap-2 border-t border-line pt-6 text-[12px] text-ash sm:flex-row sm:justify-between">
                 <p>© Yaqeen Collective</p>
-                <p>Secure payments by Stripe</p>
+                <p>{process.env.STRIPE_SECRET_KEY ? "Secure payments by Stripe" : "UK-based · Free UK delivery over £40"}</p>
               </div>
             </div>
           </footer>
         </BagProvider>
+        </SiteFlagsProvider>
       </body>
     </html>
   );

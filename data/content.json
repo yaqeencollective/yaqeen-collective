@@ -69,17 +69,6 @@
         ]
       },
       {
-        "id": "bestsellers",
-        "type": "products",
-        "heading": "Bestsellers",
-        "collection": "bestsellers",
-        "limit": 8,
-        "cta": {
-          "label": "Shop all",
-          "href": "/shop"
-        }
-      },
-      {
         "id": "collections",
         "type": "collections",
         "layout": "tiles",
@@ -113,6 +102,17 @@
         ]
       },
       {
+        "id": "bestsellers",
+        "type": "products",
+        "heading": "Bestsellers",
+        "collection": "bestsellers",
+        "limit": 8,
+        "cta": {
+          "label": "Shop all",
+          "href": "/shop"
+        }
+      },
+      {
         "id": "thobe",
         "type": "feature",
         "layout": "split",
@@ -126,53 +126,84 @@
         }
       },
       {
-        "id": "brand",
-        "type": "brand",
-        "cta": {
-          "label": "Our story",
-          "href": "/pages/about"
-        }
-      },
-      {
-        "id": "values",
-        "type": "values",
+        "id": "occasions",
+        "type": "occasions",
+        "heading": "Shop by occasion",
+        "sub": "Chosen for the moments that matter.",
         "items": [
           {
-            "title": "Free UK delivery",
-            "text": "On orders over £40."
+            "handle": "jumuah-edit",
+            "title": "The Jumu'ah Edit",
+            "blurb": "For the masjid",
+            "media": "home.occasion.jumuah-edit"
           },
           {
-            "title": "14-day returns",
-            "text": "Unworn, in original packaging."
+            "handle": "everyday-essentials",
+            "title": "Everyday Essentials",
+            "blurb": "Worn on repeat",
+            "media": "home.occasion.everyday-essentials"
           },
           {
-            "title": "Fast dispatch",
-            "text": "1–3 working days on in-stock orders."
+            "handle": "eid-collection",
+            "title": "Eid Collection",
+            "blurb": "Dress for the day",
+            "media": "home.occasion.eid-collection"
           },
           {
-            "title": "Secure checkout",
-            "text": "Payments processed by Stripe."
+            "handle": "ramadan",
+            "title": "Ramadan Nights",
+            "blurb": "Coming soon · register interest",
+            "soon": true,
+            "href": "/ramadan"
           }
         ]
       },
       {
-        "id": "closing",
-        "type": "closing",
-        "heading": "Worn with Yaqeen.",
-        "cta": {
-          "label": "Shop now",
-          "href": "/shop"
-        }
+        "id": "reviews",
+        "type": "reviews",
+        "heading": "Worn and trusted",
+        "limit": 6
+      },
+      {
+        "id": "trust",
+        "type": "trust",
+        "items": [
+          {
+            "title": "Free UK delivery",
+            "text": "On orders over £40.",
+            "href": "/pages/shipping"
+          },
+          {
+            "title": "14-day returns",
+            "text": "Unworn, in original packaging.",
+            "href": "/pages/returns"
+          },
+          {
+            "title": "Dispatch in 1–3 working days",
+            "text": "Orders are processed within 1–3 business days.",
+            "href": "/pages/shipping"
+          },
+          {
+            "title": "Secure checkout",
+            "text": "Card payments processed by Stripe.",
+            "needs": "checkout"
+          }
+        ]
+      },
+      {
+        "id": "community",
+        "type": "community"
       }
     ],
     "newsletter": {
       "enabled": true,
-      "headline": "Be first to know.",
-      "body": "New arrivals, restocks and our Ramadan and Eid collections — sent sparingly.",
+      "headline": "Join the Yaqeen Community.",
+      "body": "New arrivals, restocks, early access to new collections and exclusive Ramadan releases — sent sparingly.",
       "incentive": {
         "enabled": false,
         "percent": 10,
-        "label": "10% off your first order"
+        "label": "10% off your first order",
+        "approved": false
       },
       "consentText": "I agree to receive marketing emails from Yaqeen Collective. I can unsubscribe at any time.",
       "prompt": {
@@ -180,7 +211,9 @@
         "delaySeconds": 45,
         "scrollPercent": 55,
         "cooldownDays": 30
-      }
+      },
+      "cta": "Unlock my 10% off",
+      "incentiveBody": "Enjoy 10% off your first order, early access to new collections, exclusive Ramadan releases and member-only offers."
     }
   }
 }

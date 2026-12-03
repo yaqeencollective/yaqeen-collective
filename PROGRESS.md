@@ -73,3 +73,10 @@ Not done: dashboard UI, email sending/double-opt-in (needs provider), discount i
 - Never trust client prices/availability. Writes to the catalogue are admin-only (RLS via `is_admin()`).
 - Preview deployments are `noindex` (`robots.ts`).
 - Review content: only `site.json` aggregates; real reviews via Judge.me API only.
+
+## v6 — Commerce, revenue & automation (branch `claude/youthful-edison-vkgmg0`)
+**Built & verified locally** (tsc, eslint, 67 vitest tests, `next build`, 74-page crawl on desktop+mobile, axe 0 violations): new homepage journey; occasion collections + tiles (Ramadan Nights shown as "Coming soon"); aggregate reviews section + Judge.me import pipeline; compact trust row; Stripe claims made conditional; community sign-up copy/CTA + `/community` landing; type scale nudge; footer rebuilt; `/partnerships`; `/ramadan`; private `/gift/[token]`; `/feeds/google.xml`; migration 004; pure libs (`incentive`, `enquiry`, `gift`, `reviews`, `signup`) with tests.
+**Needs your accounts to go live (code complete, untested against live services):** Supabase (run migrations 003 + 004; set `COMMERCE_PROVIDER=supabase` + keys) for sign-ups, enquiries, interest, gift claims; Stripe key for checkout + welcome codes.
+**Awaiting owner decisions:** approve the 10% incentive (enter real COGS/margin floor first); export Judge.me CSV for real review text/photos; supply copy for Nikah Edit / Give with Intention; choose email provider.
+**Not built (planned in ROADMAP):** /admin command centre, email sending / double opt-in, abandoned-checkout, referrals, giveaways, AI agents, AI-commerce protocol integrations (UK availability unverified).
+**Not changed:** `main`, DNS, Shopify, payments activation, paid services.

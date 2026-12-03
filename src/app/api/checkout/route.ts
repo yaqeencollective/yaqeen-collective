@@ -22,6 +22,7 @@ export async function POST(req: NextRequest) {
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ["card"],
       mode: "payment",
+      allow_promotion_codes: true, // welcome codes are single-use + first-order-only, enforced by Stripe
       line_items: result.lines.map((l) => ({
         quantity: l.quantity,
         price_data: {

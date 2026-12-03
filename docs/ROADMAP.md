@@ -54,3 +54,54 @@ Done: Organization JSON-LD, Product JSON-LD, canonical URLs, sitemap (+ /newslet
 
 ## 8. Not started (by design)
 Customer accounts/loyalty, giveaways (P3, do not launch), live tracking/analytics, email sending, TikTok Shop, any AI agent beyond the plan above.
+
+---
+
+# v6 — Commerce, revenue & automation (status key: ✅ built & tested · 🧪 built, needs Supabase/Stripe connected to run live · 📐 designed only · ⏳ future)
+
+## Homepage journey (✅)
+hero → collections → bestsellers → featured thobe → shop by occasion → reviews (aggregate) → compact trust row → community sign-up → footer. The standalone gold logo, Our Story block and repeated "Worn with Yaqeen / Shop now" band were removed; the mark now appears only in the header, footer and landing/gift pages.
+
+## Community sign-up & incentive
+- ✅ Copy/CTA editable in `config.newsletter` (`headline`, `body`, `incentiveBody`, `cta`, `incentive{enabled,approved,percent,label}`). `/community` is a standalone landing page (`/newsletter` redirects).
+- ✅ The offer is advertised ONLY when `enabled && approved` **and** codes can be issued (Supabase + Stripe present) — `lib/signup.ts`, `lib/incentive.ts`. Default: OFF.
+- ✅ `checkIncentive()` margin gate (price, COGS %, shipping, Stripe fees, owner floor) — the dashboard must call it before `approved` can be ticked. **Owner action: supply real COGS / floor; approve.**
+- 🧪 `/api/subscribe` issues a unique, single-use, first-order-only, 30-day Stripe promotion code (`lib/welcome-code.ts`) and shows it on screen. Checkout has `allow_promotion_codes`. No email is sent yet → code is shown once on screen.
+- 📐 Double opt-in confirmation + welcome email (Resend or Brevo behind `CrmProvider`), then: restock/early-access alerts, returning-customer offers, referrals (give £/get £, single-use codes), abandoned checkout (needs email captured pre-payment under legitimate interest + unsubscribe), re-engagement at 90 days, win-back. Rule: never auto-enrol customers, suppliers, wholesale contacts, creators or giveaway entrants — each has its own consent.
+
+## Separate pipelines (UK GDPR / PECR)
+| Pipeline | Table(s) | Marketing consent | Status |
+|---|---|---|---|
+| Retail customers | orders (Stripe), customer_events | separate, explicit | 📐 (order sync needs Stripe webhook) |
+| Subscribers | subscribers, consent_events, discount_codes | explicit tick, wording stored | 🧪 |
+| Wholesale / B2B | wholesale_enquiries | optional separate tick | 🧪 `/partnerships`, `/api/enquiry` |
+| Creators | gift_invites, gift_claims | never implied | 🧪 `/gift/[token]` |
+| Suppliers | — | never marketing | 📐 |
+Lifecycle events (`lib/crm/events.ts`) include wholesale_enquiry, creator_invited, gift_claimed/dispatched/delivered, discount_issued, ramadan_interest.
+CRM choice unchanged: Supabase as source of truth + Resend/Brevo via `CrmProvider`; move to Klaviyo (retail flows) or HubSpot (B2B pipeline) only when volume justifies the cost — do not run two.
+
+## Private creator gifting 🧪
+`node scripts/create-gift-invite.mjs --label … --handles … --cap 60 --days 30` → one private link (only its SHA-256 is stored). `/gift/[token]`: noindex, no-referrer, single-use (atomic `UPDATE … WHERE status='issued'`), per-invite product allow-list + value cap, expiry, address stored admin-only, claim → dispatched → delivered statuses, "no obligation to post" + #gifted/#ad wording. Never public, never unlimited. ⏳ Dashboard screens to mark dispatched/add tracking, purge addresses after delivery, stock decrement.
+
+## B2B Partnerships 🧪
+`/partnerships` ("Better, together.", CTA "Discuss a bulk order"): name, organisation, business email, audience, products, quantity band, delivery date, requirements. No wholesale prices published. Stored in `wholesale_enquiries` (status new→contacted→quoted→won/lost).
+
+## Occasions & Ramadan
+- ✅ Collections: The Jumu'ah Edit, Everyday Essentials, Eid Collection — assignment from each product's own copy. ⏳ The Nikah Edit and Give with Intention need products/bundles that don't exist yet (not shown).
+- 🧪 `/ramadan` reserve page: colours/categories interest → `product_interest`; never says anything is in stock. Prayer mats remain a product and can become gifts above spend thresholds via `offers` (kind `free_gift`, margin-guarded) — ⏳ not wired into checkout.
+
+## Giveaways / campaigns ⏳ (schema only — nothing activated)
+`campaigns` table (`kind: giveaway`, `terms` JSON). Before ever launching one: free-entry route, promoter + prize + closing date + draw method + eligibility in the terms, separate marketing tick (entry ≠ consent), no fake scarcity or countdowns, no paid-entry (UK lottery rules), ASA/CAP code. Owner approves each campaign.
+
+## AI agents 📐 (architecture only — none running)
+Supplier Intelligence · B2B Sales · Creator Partnership · Content Creation · Social Media · Customer Retention · Growth Intelligence · Founder Intelligence. Common rules: read-only by default; every outward action (email, post, purchase, discount, gift) is a *draft in an approval queue*; per-agent monthly spend cap; append-only audit log (agent, input, output, approver); no autonomous purchasing, mass outreach or publishing; kill switch in /admin. Suggested build order: Founder Intelligence (daily digest from real orders/enquiries) → Customer Retention → Creator/B2B drafting → rest.
+
+## Founder command centre `/admin` ⏳
+Not built. Order: products & stock → orders → enquiries / gift claims queues → content & sections editor → incentive approval (margin check) → analytics. Real data only; Supabase Auth + `admins` allow-list.
+
+## Feeds, SEO & AI-commerce protocols
+- ✅ `/feeds/google.xml` (Merchant Center RSS, per-variant, live availability) — prepared, **not submitted**. ✅ sitemap includes new pages; robots blocks `/gift/` and `/api/`. Organization JSON-LD present; product JSON-LD already on product pages.
+- 📐 Agentic-commerce protocols (e.g. OpenAI/Stripe Agentic Commerce Protocol, Google Universal Commerce Protocol): **not verified for UK merchants** — do not assume availability. Revisit when Stripe/Google publish UK eligibility; the clean `Product` model + feed means integration should be an adapter, not a rewrite.
+
+## Reviews
+✅ Aggregate 4.97 / 32 (Judge.me, from `site.json`) shown prominently. Individual reviews: the live Shopify widget exposed none to scrape, so none are shown. 🧪 Export CSV from Judge.me → `npx tsx scripts/import-judgeme.mjs export.csv` → `data/reviews.json` (verbatim, first name + initial, photos supported, 1–3★ kept). Never hand-written.

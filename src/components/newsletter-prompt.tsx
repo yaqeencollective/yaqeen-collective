@@ -3,19 +3,20 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import type { NewsletterConfig } from "@/lib/content/types";
+import type { SignupView } from "@/lib/signup";
 import { promptDue } from "@/lib/newsletter";
 import { NewsletterForm } from "./newsletter-form";
 import { IconClose } from "./ui/icons";
 
 const KEY = "yaqeen-nl-prompt";
-const QUIET = [/^\/newsletter/, /^\/cart/, /^\/checkout/, /^\/products\//]; // never interrupt buying
+const QUIET = [/^\/newsletter/, /^\/community/, /^\/ramadan/, /^\/gift/, /^\/partnerships/, /^\/cart/, /^\/checkout/, /^\/products\//]; // never interrupt buying
 
 /**
  * Quiet sign-up card. Appears once — only after the visitor has stayed (delay) AND read down the page (scroll),
  * never on first paint, never while buying, and not again for `cooldownDays` after being shown or dismissed.
  * Not modal: no scroll lock, no focus trap, Esc/close dismisses.
  */
-export function NewsletterPrompt({ config }: { config: NewsletterConfig }) {
+export function NewsletterPrompt({ config, view }: { config: NewsletterConfig; view: SignupView }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const { enabled, delaySeconds, scrollPercent, cooldownDays } = config.prompt;
@@ -57,9 +58,9 @@ export function NewsletterPrompt({ config }: { config: NewsletterConfig }) {
       <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="press absolute right-2 top-2 flex h-10 w-10 items-center justify-center rounded-full text-silver hover:text-white">
         <IconClose size={18} />
       </button>
-      <h2 className="t-sub pr-8">{config.headline}</h2>
-      <p className="t-small mb-4 mt-1.5">{config.incentive.enabled ? config.incentive.label + " — " : ""}{config.body}</p>
-      <NewsletterForm config={config} source="prompt" tone="compact" />
+      <h2 className="t-sub pr-8">{view.headline}</h2>
+      <p className="t-small mb-4 mt-1.5">{view.body}</p>
+      <NewsletterForm config={view} source="prompt" tone="compact" />
     </aside>
   );
 }

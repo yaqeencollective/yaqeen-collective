@@ -1,0 +1,26 @@
+import Link from "next/link";
+import type { SignupView } from "@/lib/signup";
+import { NewsletterForm } from "./newsletter-form";
+import { Reveal } from "./ui/reveal";
+
+/** Community sign-up band (homepage section + /community landing). Copy comes from config.newsletter via resolveSignup(). */
+export function CommunityBlock({ view, source, as: H = "h2" }: { view: SignupView; source: "home" | "landing" | "footer"; as?: "h1" | "h2" }) {
+  return (
+    <section id="community" className="border-t border-line">
+      <div className="wrap grid gap-10 py-[clamp(4rem,9vw,8rem)] md:grid-cols-2 md:items-center md:gap-16">
+        <Reveal>
+          {view.offer && <p className="t-label mb-4 !text-white">{view.offer}</p>}
+          <H className="t-display max-w-[14ch] text-white">{view.headline}</H>
+          <p className="t-lead mt-5 max-w-lg">{view.body}</p>
+        </Reveal>
+        <Reveal>
+          <NewsletterForm config={view} source={source} />
+          <p className="t-small mt-6 !text-ash">
+            No spam, unsubscribe any time. See our <Link href="/pages/shipping" className="underline underline-offset-4">delivery</Link> and{" "}
+            <Link href="/pages/returns" className="underline underline-offset-4">returns</Link> information.
+          </p>
+        </Reveal>
+      </div>
+    </section>
+  );
+}

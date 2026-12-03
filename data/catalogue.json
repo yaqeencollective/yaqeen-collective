@@ -16,7 +16,44 @@
     { "handle": "lightweight-collection", "title": "Lightweight Collection", "shopifyId": 660575420749, "products": ["an-nur-collection", "al-layl-collection"] },
     { "handle": "saudi-thobes", "title": "Saudi Thobes", "shopifyId": 657873961293, "products": ["white-saudi-thobe-ad-daffa", "black-saudi-thobe-ad-daffa"] },
     { "handle": "kufis", "title": "Masri Banded Kufis", "shopifyId": 655906898253, "products": ["masri-banded-kufi", "masri-banded-kufi-black", "masri-banded-kufi-grey"] },
-    { "handle": "prayer-essentials", "title": "Prayer Essentials", "shopifyId": null, "isNew": true, "products": ["untitled-may21_11-49-46"] }
+    { "handle": "prayer-essentials", "title": "Prayer Essentials", "shopifyId": null, "isNew": true, "products": ["untitled-may21_11-49-46"] },
+    {
+      "handle": "jumuah-edit",
+      "title": "The Jumu'ah Edit",
+      "occasion": true,
+      "products": [
+      "white-saudi-thobe-ad-daffa",
+      "black-saudi-thobe-ad-daffa",
+      "masri-banded-kufi",
+      "masri-banded-kufi-black",
+      "masri-banded-kufi-grey",
+      "al-mukallah-royal-black",
+      "shemagh-ar-rawdah-pristine-white-with-red-cream-embroidery"
+      ]
+    },
+    {
+      "handle": "everyday-essentials",
+      "title": "Everyday Essentials",
+      "occasion": true,
+      "products": [
+      "masri-banded-kufi",
+      "masri-banded-kufi-black",
+      "masri-banded-kufi-grey",
+      "al-mukallah-royal-black",
+      "al-layl-collection",
+      "untitled-may21_11-49-46"
+      ]
+    },
+    {
+      "handle": "eid-collection",
+      "title": "Eid Collection",
+      "occasion": true,
+      "products": [
+      "shemagh-ar-rawdah-pristine-white-with-red-cream-embroidery",
+      "white-saudi-thobe-ad-daffa",
+      "an-nur-collection"
+      ]
+    }
   ],
   "products": [
     {

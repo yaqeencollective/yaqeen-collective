@@ -4,6 +4,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { useRef } from "react";
 import Link from "next/link";
 import { useBag } from "@/context/bag-context";
+import { useSiteFlags } from "@/context/site-flags";
 import { useCheckout } from "@/lib/use-checkout";
 import { formatMoney } from "@/lib/format";
 import { BagLine } from "./bag-line";
@@ -18,6 +19,7 @@ import { IconClose } from "./ui/icons";
  */
 export function BagDrawer() {
   const { state, dispatch } = useBag();
+  const { checkoutLive } = useSiteFlags();
   const { checkout, busy, error } = useCheckout(state.items);
   const sheet = useRef<HTMLDivElement>(null);
   const drag = useRef<{ y0: number; t0: number; dy: number } | null>(null);
@@ -104,7 +106,7 @@ export function BagDrawer() {
                   {busy ? "Preparing secure checkout…" : "Checkout"}
                 </button>
                 <div className="mt-4 flex items-center justify-between text-[12.5px] text-ash">
-                  <span>Secure payment via Stripe</span>
+                  <span>{checkoutLive ? "Secure payment via Stripe" : "Delivery calculated at checkout"}</span>
                   <Link href="/cart" onClick={close} className="text-silver underline-offset-4 hover:text-white hover:underline">View full bag</Link>
                 </div>
               </div>

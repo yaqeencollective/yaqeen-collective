@@ -5,7 +5,7 @@ export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export type SubscribeInput = { email: string; consent: true; source: string };
 export type SubscribeResult = { ok: true; input: SubscribeInput } | { ok: false; error: string };
 
-const SOURCES = ["footer", "landing", "prompt", "checkout", "account"];
+const SOURCES = ["footer", "home", "landing", "prompt", "checkout", "account"];
 
 export function parseSubscribe(raw: unknown): SubscribeResult {
   const b = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;

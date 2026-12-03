@@ -69,6 +69,19 @@ export type CollectionsSection = Base & {
 };
 /** Large calligraphic mark on pure black with a short statement — the brand moment. */
 export type BrandSection = Base & { type: "brand"; text?: string; eyebrow?: string; cta?: Cta };
+/** Shop by occasion: tiles into occasion collections. `soon` tiles link to the Ramadan reserve page and never claim stock. */
+export type OccasionsSection = Base & {
+  type: "occasions";
+  heading?: string;
+  sub?: string;
+  items: { handle: string; title: string; blurb?: string; media?: string; soon?: boolean; href?: string }[];
+};
+/** Prominent social proof. Aggregate from site.json; individual reviews only from an imported Judge.me export. */
+export type ReviewsSection = Base & { type: "reviews"; heading?: string; limit?: number };
+/** Compact, factual delivery / returns / checkout row. Items with `needs: "checkout"` show only when payments are live. */
+export type TrustSection = Base & { type: "trust"; items: { title: string; text: string; href?: string; needs?: "checkout" }[] };
+/** Incentivised community sign-up (reads config.newsletter). */
+export type CommunitySection = Base & { type: "community" };
 export type ValuesSection = Base & { type: "values"; items: { title: string; text: string }[] };
 export type ClosingSection = Base & { type: "closing"; heading: string; cta?: Cta };
 
@@ -80,6 +93,10 @@ export type Section =
   | ProductsSection
   | CollectionsSection
   | ValuesSection
+  | OccasionsSection
+  | ReviewsSection
+  | TrustSection
+  | CommunitySection
   | ClosingSection;
 export type SectionType = Section["type"];
 
@@ -92,8 +109,15 @@ export type NewsletterConfig = {
   enabled: boolean;
   headline: string;
   body: string;
-  /** The incentive is shown ONLY when enabled AND the checkout can honour it. Off by default. */
-  incentive: { enabled: boolean; percent: number; label: string };
+  /** Primary button text on the community landing page / section. */
+  cta: string;
+  /** Shown instead of `body` while the incentive is active. */
+  incentiveBody: string;
+  /**
+   * The incentive is shown ONLY when `enabled` AND `approved` (owner sign-off after checking margin in the dashboard).
+   * Codes are issued only when Supabase + Stripe are connected. Off by default.
+   */
+  incentive: { enabled: boolean; approved: boolean; percent: number; label: string };
   consentText: string;
   /** Non-intrusive prompt: appears once, after the visitor has engaged, never on first paint. */
   prompt: { enabled: boolean; delaySeconds: number; scrollPercent: number; cooldownDays: number };

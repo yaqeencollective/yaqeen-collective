@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useBag } from "@/context/bag-context";
+import { useSiteFlags } from "@/context/site-flags";
 import { useCheckout } from "@/lib/use-checkout";
 import { formatMoney } from "@/lib/format";
 import { BagLine } from "@/components/bag-line";
@@ -10,6 +11,7 @@ import { btn } from "@/components/ui/button";
 
 export function ClientCart() {
   const { state, dispatch } = useBag();
+  const { checkoutLive } = useSiteFlags();
   const { checkout, busy, error } = useCheckout(state.items);
   const subtotal = state.items.reduce((s, i) => s + Number(i.price.amount) * i.quantity, 0);
   const currency = state.items[0]?.price.currencyCode ?? "GBP";
@@ -48,7 +50,7 @@ export function ClientCart() {
         <button onClick={checkout} disabled={busy} className={btn("primary", "lg", "mt-6 w-full")}>
           {busy ? "Preparing secure checkout…" : "Checkout"}
         </button>
-        <p className="mt-4 text-center text-[12.5px] text-ash">Secure payment via Stripe · 14-day returns</p>
+        <p className="mt-4 text-center text-[12.5px] text-ash">{checkoutLive ? "Secure payment via Stripe · " : ""}14-day returns</p>
       </aside>
     </div>
   );

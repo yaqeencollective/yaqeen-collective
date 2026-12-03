@@ -8,6 +8,9 @@ import type {
   Cta,
   FeatureSection,
   HeroSection,
+  OccasionsSection,
+  ReviewsSection,
+  TrustSection,
   ProductsSection,
   Section,
   StatementSection,
@@ -19,6 +22,15 @@ import { btn } from "@/components/ui/button";
 import { IconArrow, IconChevron } from "@/components/ui/icons";
 import { ProductRail } from "@/components/product-card";
 import { Mark } from "@/components/logo";
+import { CommunityBlock } from "@/components/community-block";
+import { SmartImage } from "@/components/ui/smart-image";
+import { IconStar } from "@/components/ui/icons";
+import { getConfig } from "@/lib/content";
+import { resolveSignup } from "@/lib/signup";
+import { issuanceReady } from "@/lib/welcome-code";
+import { summarise, type Review } from "@/lib/reviews";
+import reviewData from "../../../data/reviews.json";
+import site from "../../../data/site.json";
 
 function CtaButton({ cta, size = "lg", onMedia = false }: { cta: Cta; size?: "md" | "lg"; onMedia?: boolean }) {
   void onMedia;
@@ -258,6 +270,128 @@ function Closing({ s }: { s: ClosingSection }) {
   );
 }
 
+/** Occasion tiles. Coming-soon tiles link to the Ramadan reserve page and never imply stock. */
+async function Occasions({ s }: { s: OccasionsSection }) {
+  const rows = await Promise.all(
+    s.items.map(async (i) => {
+      const c = i.soon ? null : await getCollection(i.handle);
+      return { ...i, fallback: c?.products[0]?.images[0]?.url ?? null, href: i.href ?? `/collections/${i.handle}`, live: i.soon ? false : (c?.products.length ?? 0) > 0 };
+    }),
+  );
+  const shown = rows.filter((r) => r.soon || r.live);
+  if (!shown.length) return null;
+  return (
+    <section className="wrap py-[clamp(3rem,7vw,6rem)]">
+      <Reveal className="mb-8 md:mb-12">
+        {s.heading && <h2 className="t-display text-white">{s.heading}</h2>}
+        {s.sub && <p className="t-lead mt-3 max-w-xl">{s.sub}</p>}
+      </Reveal>
+      <ul className="grid grid-cols-2 gap-x-3 gap-y-8 md:gap-x-5 lg:grid-cols-4">
+        {shown.map((c, i) => (
+          <li key={c.handle}>
+            <Link href={c.href} className="group block">
+              <div className="scroll-reveal relative aspect-[4/5] overflow-hidden bg-obsidian" style={{ ["--i" as string]: i }}>
+                {c.soon ? (
+                  <div className="absolute inset-0 flex items-end bg-[radial-gradient(120%_80%_at_50%_0%,#161616,#050505)] p-4">
+                    <span className="rounded-full border border-line-strong px-3 py-1 text-[12px] text-silver">Coming soon</span>
+                  </div>
+                ) : (
+                  <div className="zoom absolute inset-0"><Media slot={c.media} fallbackSrc={c.fallback} alt="" sizes="(min-width:1024px) 25vw, 50vw" /></div>
+                )}
+              </div>
+              <div className="mt-4 flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h3 className="t-sub">{c.title}</h3>
+                  {c.blurb && <p className="t-small mt-1">{c.blurb}</p>}
+                </div>
+                <IconArrow size={20} className="mt-1.5 shrink-0 text-white transition-transform duration-500 ease-[var(--ease-ios)] group-hover:translate-x-1" />
+              </div>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+const Stars = ({ n }: { n: number }) => (
+  <span className="flex gap-0.5 text-white" role="img" aria-label={`${n} out of 5`}>
+    {Array.from({ length: 5 }, (_, i) => <IconStar key={i} size={15} className={i < Math.round(n) ? "" : "opacity-25"} />)}
+  </span>
+);
+
+/**
+ * Social proof. The headline number is the Judge.me aggregate from site.json. Individual reviews appear ONLY from an
+ * imported Judge.me export (data/reviews.json) and are shown verbatim — nothing is written or edited here.
+ */
+function Reviews({ s }: { s: ReviewsSection }) {
+  const all = reviewData as Review[];
+  const agg = summarise(all, site.reviews);
+  const list = [...all].sort((a, b) => b.photos.length - a.photos.length || b.rating - a.rating).slice(0, s.limit ?? 6);
+  return (
+    <section className="border-t border-line">
+      <div className="wrap py-[clamp(4rem,9vw,8rem)]">
+        <Reveal className="grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
+          <div>
+            {s.heading && <h2 className="t-display text-white">{s.heading}</h2>}
+            <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <span className="tabular text-[clamp(2.5rem,6vw,4rem)] font-bold leading-none tracking-[-0.04em] text-white">{agg.average.toFixed(2)}</span>
+              <div>
+                <Stars n={agg.average} />
+                <p className="t-small mt-1.5">{agg.count} verified customer reviews · Judge.me</p>
+              </div>
+            </div>
+          </div>
+        </Reveal>
+        {list.length > 0 && (
+          <ul className="mt-12 grid gap-x-10 gap-y-12 border-t border-line pt-10 md:grid-cols-2 lg:grid-cols-3">
+            {list.map((r) => (
+              <li key={r.id} className="flex flex-col">
+                {r.photos[0] && (
+                  <div className="relative mb-5 aspect-square w-full overflow-hidden bg-obsidian">
+                    <SmartImage src={r.photos[0]} alt={`Photo from ${r.name}'s review`} fill sizes="(min-width:1024px) 30vw, 100vw" className="object-cover" />
+                  </div>
+                )}
+                <Stars n={r.rating} />
+                {r.title && <h3 className="mt-3 text-[16px] font-semibold text-white">{r.title}</h3>}
+                <p className="t-body mt-2 !text-white/80">{r.body}</p>
+                <p className="t-small mt-4">{r.name}{r.verified ? " · Verified buyer" : ""}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/** Compact, factual reassurance. Items tagged `needs: checkout` appear only when payments are genuinely live. */
+function Trust({ s }: { s: TrustSection }) {
+  const checkoutLive = Boolean(process.env.STRIPE_SECRET_KEY);
+  const items = s.items.filter((i) => i.needs !== "checkout" || checkoutLive);
+  return (
+    <section className="wrap pb-[clamp(3rem,6vw,5rem)]">
+      <ul className="grid grid-cols-2 gap-x-6 gap-y-8 border-t border-line pt-8 lg:grid-cols-4">
+        {items.map((v) => {
+          const inner = (
+            <>
+              <h3 className="text-[15px] font-medium text-white">{v.title}</h3>
+              <p className="mt-1.5 max-w-[16rem] text-[14px] leading-snug text-silver">{v.text}</p>
+            </>
+          );
+          return <li key={v.title}>{v.href ? <Link href={v.href} className="block transition-opacity hover:opacity-80">{inner}</Link> : inner}</li>;
+        })}
+      </ul>
+    </section>
+  );
+}
+
+async function Community() {
+  const { newsletter } = await getConfig();
+  if (!newsletter.enabled) return null;
+  return <CommunityBlock view={resolveSignup(newsletter, issuanceReady())} source="home" />;
+}
+
 export function SectionView({ section }: { section: Section }) {
   switch (section.type) {
     case "hero": return <Hero s={section} />;
@@ -267,6 +401,10 @@ export function SectionView({ section }: { section: Section }) {
     case "products": return <Products s={section} />;
     case "collections": return <Collections s={section} />;
     case "values": return <Values s={section} />;
+    case "occasions": return <Occasions s={section} />;
+    case "reviews": return <Reviews s={section} />;
+    case "trust": return <Trust s={section} />;
+    case "community": return <Community />;
     case "closing": return <Closing s={section} />;
   }
 }

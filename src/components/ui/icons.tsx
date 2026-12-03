@@ -70,3 +70,9 @@ export const IconPause = ({ size = 16, className }: P) => (
     <rect x="13.9" y="5" width="3.6" height="14" rx="1" />
   </svg>
 );
+
+export const IconStar = ({ size = 16, className }: P) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
+    <path d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8L12 2.8Z" />
+  </svg>
+);

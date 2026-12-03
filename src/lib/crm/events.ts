@@ -24,7 +24,15 @@ export type CustomerEvent =
   | { type: "repeat_purchase"; email: string; orderCount: number }
   | { type: "customer_inactive"; email: string; daysSinceLastOrder: number }
   | { type: "discount_redeemed"; email?: string; code: string }
-  | { type: "back_in_stock_interest"; email: string; handle: string; variantId?: string };
+  | { type: "back_in_stock_interest"; email: string; handle: string; variantId?: string }
+  | { type: "discount_issued"; email: string; percent: number }
+  | { type: "ramadan_interest"; email: string; interests: string[] }
+  // Separate pipelines (docs/ROADMAP.md): wholesale/B2B and private creator gifting. None implies marketing consent.
+  | { type: "wholesale_enquiry"; email: string; organisation: string; quantity: string }
+  | { type: "creator_invited"; inviteId: string }
+  | { type: "gift_claimed"; inviteId: string }
+  | { type: "gift_dispatched"; inviteId: string }
+  | { type: "gift_delivered"; inviteId: string };
 
 export type EventType = CustomerEvent["type"];
 

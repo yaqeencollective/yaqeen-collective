@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { parseSubscribe } from "@/lib/newsletter";
 import { getConfig } from "@/lib/content";
+import { incentiveActive } from "@/lib/incentive";
+import { issuanceReady, issueWelcomeCode } from "@/lib/welcome-code";
 
 /**
  * Newsletter sign-up. Stores the contact as `pending` with the exact consent wording and an audit event;
@@ -21,6 +23,7 @@ export async function POST(req: NextRequest) {
     const db = createServerClient();
     const { input } = parsed;
     const { data: existing } = await db.from("subscribers").select("id,status").eq("email", input.email).maybeSingle();
+    // Never issue a second code to an existing contact (one welcome code per email).
     if (existing && existing.status !== "unsubscribed") return NextResponse.json({ ok: true, already: true });
 
     const row = { email: input.email, status: "pending", source: input.source, consent_text: newsletter.consentText, consent_at: new Date().toISOString(), unsubscribed_at: null };
@@ -28,7 +31,20 @@ export async function POST(req: NextRequest) {
     if (error || !data) throw error ?? new Error("no row");
     await db.from("consent_events").insert({ subscriber_id: data.id, action: "opt_in", text_shown: newsletter.consentText, source: input.source });
     await db.from("customer_events").insert({ type: "newsletter_signup", subscriber_id: data.id, email: input.email, payload: { source: input.source } });
-    return NextResponse.json({ ok: true });
+
+    // First-order incentive: only when switched on, approved by the owner AND Stripe + Supabase are connected.
+    let code: string | undefined;
+    if (issuanceReady() && incentiveActive(newsletter.incentive)) {
+      const issued = await issueWelcomeCode(newsletter.incentive.percent);
+      if (issued) {
+        const { error: codeErr } = await db.from("discount_codes").insert({ code: issued.code, subscriber_id: data.id, stripe_coupon_id: issued.couponId, expires_at: issued.expiresAt.toISOString() });
+        if (!codeErr) {
+          code = issued.code;
+          await db.from("customer_events").insert({ type: "discount_issued", subscriber_id: data.id, email: input.email, payload: { percent: newsletter.incentive.percent } });
+        }
+      }
+    }
+    return NextResponse.json({ ok: true, ...(code && { code }) });
   } catch {
     return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 500 });
   }
