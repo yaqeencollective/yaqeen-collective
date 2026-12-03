@@ -7,12 +7,14 @@ import { formatMoney } from "@/lib/format";
 import type { Product } from "@/lib/commerce/types";
 import { btn } from "./ui/button";
 import { IconCheck } from "./ui/icons";
+import { track } from "./analytics";
+import { SizeGuide } from "./size-guide";
 
 const isDefault = (t: string) => t === "Default" || t === "Default Title";
 
 export type Colour = { handle: string; label: string; hex: string; active?: boolean };
 
-export function PurchasePanel({ product, colours = [] }: { product: Product; colours?: Colour[] }) {
+export function PurchasePanel({ product, colours = [], sizeGuide, facts = [] }: { product: Product; colours?: Colour[]; sizeGuide?: { height: string; size: string }[] | null; facts?: { text: string; href: string }[] }) {
   const { dispatch } = useBag();
   const first = product.variants.find((v) => v.availableForSale) ?? product.variants[0];
   const [selected, setSelected] = useState<Record<string, string>>(first.selectedOptions);
@@ -27,6 +29,8 @@ export function PurchasePanel({ product, colours = [] }: { product: Product; col
   const canBuy = Boolean(variant?.availableForSale);
   // Only ever shown when the catalogue genuinely tracks stock and it is low — never invented.
   const low = variant && typeof variant.inventory === "number" && variant.inventory > 0 && variant.inventory <= 5 ? variant.inventory : null;
+
+  useEffect(() => { track("product_view", { handle: product.handle }); }, [product.handle]);
 
   // Sticky buy bar (mobile) appears once the main button has scrolled up out of view (not while it is still below the fold).
   useEffect(() => {
@@ -50,6 +54,7 @@ export function PurchasePanel({ product, colours = [] }: { product: Product; col
         image: variant.image ?? product.images[0],
       },
     });
+    track("add_to_bag", { handle: product.handle, valuePence: Math.round(Number(variant.price.amount) * 100) });
     setAdded(true);
     setTimeout(() => setAdded(false), 2200);
   }
@@ -96,7 +101,10 @@ export function PurchasePanel({ product, colours = [] }: { product: Product; col
         <fieldset key={option.name} className="mt-8">
           <legend className="mb-3 flex w-full items-baseline justify-between text-[14px]">
             <span className="font-medium text-white">{option.name}</span>
-            <span className="text-silver">{selected[option.name]}</span>
+            <span className="flex items-baseline gap-4 text-silver">
+              {selected[option.name]}
+              {option.name === "Size" && sizeGuide && sizeGuide.length > 0 && <SizeGuide rows={sizeGuide} product={product.title} />}
+            </span>
           </legend>
           <div className="flex flex-wrap gap-2">
             {option.values.map((value) => {
@@ -130,6 +138,14 @@ export function PurchasePanel({ product, colours = [] }: { product: Product; col
         {added && <IconCheck size={18} className="text-black" />}
         {label}
       </button>
+
+      {facts.length > 0 && (
+        <ul className="mt-4 space-y-1.5 text-[13px] text-silver">
+          {facts.map((f) => (
+            <li key={f.text}><Link href={f.href} className="transition-colors hover:text-white">{f.text}</Link></li>
+          ))}
+        </ul>
+      )}
 
       {/* Phone: pinned buy bar once the main button has scrolled away */}
       <div

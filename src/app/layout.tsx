@@ -7,16 +7,19 @@ import { BrandLockup } from "@/components/logo";
 import { BagProvider } from "@/context/bag-context";
 import { NewsletterForm } from "@/components/newsletter-form";
 import { NewsletterPrompt } from "@/components/newsletter-prompt";
+import { Analytics } from "@/components/analytics";
 import { HideOn } from "@/components/hide-on";
 import { SiteFlagsProvider } from "@/context/site-flags";
 import { resolveSignup } from "@/lib/signup";
 import { issuanceReady } from "@/lib/welcome-code";
 import { BagDrawer } from "@/components/bag-drawer";
-import { getProducts } from "@/lib/commerce";
+import { getProducts, getCollection } from "@/lib/commerce";
 import { getConfig } from "@/lib/content";
-import { priceLabel } from "@/lib/card";
+import { priceLabel, toCard } from "@/lib/card";
 import type { SearchEntry } from "@/lib/search";
 import site from "../../data/site.json";
+import { gbp } from "@/lib/shipping";
+import { IconInstagram, IconTikTok, IconYouTube } from "@/components/ui/icons";
 import "./globals.css";
 
 /**
@@ -85,6 +88,36 @@ function FooterCol({ title, links }: { title: string; links: { label: string; hr
   );
 }
 
+const SOCIALS = [
+  { key: "instagram", label: "Instagram", Icon: IconInstagram },
+  { key: "tiktok", label: "TikTok", Icon: IconTikTok },
+  { key: "youtube", label: "YouTube", Icon: IconYouTube },
+] as const;
+const socialUrls = SOCIALS.map((s) => site.social[s.key]).filter(Boolean);
+
+/** Follow icons. A network appears only once its real URL is set in data/site.json → social. */
+function SocialLinks() {
+  const live = SOCIALS.filter((s) => site.social[s.key]);
+  if (!live.length) return null;
+  return (
+    <ul className="mt-6 -ml-2.5 flex items-center" aria-label="Follow Yaqeen Collective">
+      {live.map(({ key, label, Icon }) => (
+        <li key={key}>
+          <a
+            href={site.social[key]}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${label} (opens in a new tab)`}
+            className="press flex h-11 w-11 items-center justify-center rounded-full text-silver transition-colors duration-300 hover:bg-white/10 hover:text-white"
+          >
+            <Icon size={21} />
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /** Reads the (cached) content config + catalogue once, so the header can render announcement, nav and search. */
 async function Chrome() {
   const [config, products] = await Promise.all([getConfig(), getProducts()]);
@@ -119,6 +152,11 @@ async function FooterSignup() {
     </HideOn>
   );
 }
+/** Feeds the bag its (tiny, serialised) catalogue so it can suggest one complementary piece. */
+async function BagGate() {
+  const [products, best] = await Promise.all([getProducts(), getCollection("bestsellers")]);
+  return <BagDrawer catalog={products.map(toCard)} bestsellers={best?.products.map((p) => p.handle) ?? []} />;
+}
 async function PromptGate() {
   const { newsletter } = await getConfig();
   return <NewsletterPrompt config={newsletter} view={resolveSignup(newsletter, issuanceReady())} />;
@@ -145,6 +183,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               logo: `${SITE_URL}/brand/mark.png`,
               email: site.brand.supportEmail,
               description: site.brand.about[0],
+              ...(socialUrls.length && { sameAs: socialUrls }),
             }).replace(/</g, "\\u003c"),
           }}
         />
@@ -160,17 +199,19 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <AnnouncementSpacer />
             <Chrome />
           </Suspense>
-          <BagDrawer />
+          <Suspense><BagGate /></Suspense>
           <Suspense><PromptGate /></Suspense>
+          <Suspense><Analytics /></Suspense>
           <main id="main">{children}</main>
 
           <footer className="border-t border-line">
             <div className="wrap pb-10 pt-16 md:pt-20">
               <Suspense><FooterSignup /></Suspense>
-              <div className="grid gap-12 sm:grid-cols-2 md:grid-cols-[1.5fr_1fr_1fr_1fr_1.2fr]">
+              <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1.2fr]">
                 <div>
                   <BrandLockup />
                   <p className="mt-6 max-w-xs text-[14px] leading-relaxed text-silver">{site.brand.tagline}</p>
+                  <SocialLinks />
                 </div>
                 <FooterCol
                   title="Shop"
@@ -195,7 +236,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 
               <div className="mt-16 flex flex-col gap-2 border-t border-line pt-6 text-[12px] text-ash sm:flex-row sm:justify-between">
                 <p>© Yaqeen Collective</p>
-                <p>{process.env.STRIPE_SECRET_KEY ? "Secure payments by Stripe" : "UK-based · Free UK delivery over £40"}</p>
+                <p>{process.env.STRIPE_SECRET_KEY ? "Secure payments by Stripe" : `UK-based · Free UK delivery over ${gbp(site.shipping.freeThresholdGBP)}`}</p>
               </div>
             </div>
           </footer>

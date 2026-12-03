@@ -71,3 +71,7 @@ The wordmark is an SVG path component (`src/components/logo.tsx`, outlined from 
 
 ## Hero loop (v5)
 Source master: `media-masters/hero-master-1080p.mp4` (original upload, untouched, not served). Delivery files in `public/media/hero/`: `hero-desktop.mp4` (5.5 s, 1920×1080, H.264 CRF 18 ≤8 Mbps, faststart, no audio), `hero-mobile.mp4` (608×1080 crop, focal x≈85%), posters. Loop recipe (seamless dissolve): keep clip C = master 2.4→8.8 s; output = C[3.3→7.9] + xfade(C[7.9→8.8] → C[2.4→3.3], 0.9 s), so the last frame flows into the first. Re-run with ffmpeg `split/trim/xfade/concat` (see git history of this file's commit message) when swapping footage.
+
+
+## Hero renditions (v7)
+Loop re-cut from the 1080p master (recipe above) via a lossless intermediate, then: `hero-desktop.mp4` (H.264 high, preset veryslow, CRF16, ≤10 Mbps), `hero-desktop.webm` (VP9 CRF31, ~5 MB, higher SSIM than the MP4 at lower size), `hero-mobile.mp4` (608×1080 crop at focal x≈85%, CRF18) and `hero-mobile.webm` (VP9 CRF26). `content.json → media.home.hero.webmUrl / mobileWebmUrl`. The master is only 1920×1080: a 4K file would be an upscale (bigger, not sharper). When a genuine 4K original is supplied, keep it in `media-masters/` and add a 2560/3840 rendition listed first.

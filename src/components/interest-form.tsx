@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { RAMADAN_INTERESTS } from "@/lib/interest";
 import { btn } from "./ui/button";
 import { IconCheck } from "./ui/icons";
 
-const OPTIONS = ["Thobes", "Shemaghs", "Kufis", "Prayer essentials", "Gifts", "White", "Black", "Neutrals"];
+const OPTIONS = RAMADAN_INTERESTS;
 
 export function InterestForm({ consentText }: { consentText: string }) {
   const [st, setSt] = useState<{ s: "idle" | "loading" | "done" | "error"; msg: string }>({ s: "idle", msg: "" });

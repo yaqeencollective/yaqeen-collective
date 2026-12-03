@@ -105,3 +105,12 @@ Not built. Order: products & stock → orders → enquiries / gift claims queues
 
 ## Reviews
 ✅ Aggregate 4.97 / 32 (Judge.me, from `site.json`) shown prominently. Individual reviews: the live Shopify widget exposed none to scrape, so none are shown. 🧪 Export CSV from Judge.me → `npx tsx scripts/import-judgeme.mjs export.csv` → `data/reviews.json` (verbatim, first name + initial, photos supported, 1–3★ kept). Never hand-written.
+
+---
+
+# v7 — Final craftsmanship & commerce foundations (same status key)
+
+**Built ✅:** Complete the Look (`lib/look.ts`, rules + tests; pairs thobe/kufi/shemagh by type, colour harmony, in-stock only, one-tap "Add both" when every piece has a single option) · Smart bag (exactly one missing-type, one-tap piece) · size guide sheet beside size selector · delivery / dispatch / returns facts under the buy button · free-delivery threshold raised to **£60** (single source `site.json`, enforced in Stripe checkout; UK standard £3.95 below it — **placeholder price, confirm**) · footer social icons (Instagram, TikTok live; YouTube appears once a URL is added) · Ramadan Reserve options (winter thobes, farwas, portable istinja bottles, prayer mats, gifting boxes) · shared `Landing` frame · DESIGN.md · hero loop re-encoded from the 1080p master (H.264 CRF16 + VP9 WebM, mobile portrait).
+**Built 🧪 (needs credentials/switches):** consent-aware measurement (`NEXT_PUBLIC_ANALYTICS=on`, migration 005: events, orders, webhook_events, audit_log); `/api/events`.
+**Designed 📐:** webhook ingest/retry/dedupe worker, Stripe webhook → `orders`, funnel dashboard (`funnel()` helper exists), coordinated bundles & complimentary-gift thresholds (needs per-product cost), Gift Studio, shoppable videos, referrals.
+**Known limits:** Stripe cannot restrict a shipping option to UK addresses, so the UK rate is labelled "UK addresses only" and fulfilment must check it (a Stripe `shipping_cost` callback or per-country rates is the proper fix). Source video is 1080p: a true 4K delivery is not possible and upscaling adds no detail — the master is kept untouched; supply a real 4K original to serve a 4K rendition.

@@ -18,13 +18,15 @@
         "x": 50,
         "y": 40
       },
-      "alt": "A man in a white thobe and shemagh walks through a walled garden"
+      "alt": "A man in a white thobe and shemagh walks through a walled garden",
+      "webmUrl": "/media/hero/hero-desktop.webm",
+      "mobileWebmUrl": "/media/hero/hero-mobile.webm"
     }
   },
   "config": {
     "announcement": {
       "enabled": true,
-      "text": "Free UK delivery on orders over £40",
+      "text": "Free UK delivery on orders over £60",
       "href": "/pages/shipping"
     },
     "nav": {
@@ -170,7 +172,7 @@
         "items": [
           {
             "title": "Free UK delivery",
-            "text": "On orders over £40.",
+            "text": "On orders over £60.",
             "href": "/pages/shipping"
           },
           {

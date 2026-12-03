@@ -8,6 +8,9 @@ import { useSiteFlags } from "@/context/site-flags";
 import { useCheckout } from "@/lib/use-checkout";
 import { formatMoney } from "@/lib/format";
 import { BagLine } from "./bag-line";
+import { suggestForBag } from "@/lib/look";
+import type { CardProduct } from "@/lib/card";
+import { SmartImage } from "./ui/smart-image";
 import { DeliveryProgress } from "./bag-summary";
 import { btn } from "./ui/button";
 import { IconClose } from "./ui/icons";
@@ -17,7 +20,7 @@ import { IconClose } from "./ui/icons";
  * right-hand panel on larger screens. Radix Dialog supplies focus trapping, scroll lock and Esc;
  * the drag gesture follows the pointer-event pattern used by iOS-style sheet libraries.
  */
-export function BagDrawer() {
+export function BagDrawer({ catalog = [], bestsellers = [] }: { catalog?: CardProduct[]; bestsellers?: string[] }) {
   const { state, dispatch } = useBag();
   const { checkoutLive } = useSiteFlags();
   const { checkout, busy, error } = useCheckout(state.items);
@@ -28,6 +31,8 @@ export function BagDrawer() {
   const qty = state.items.reduce((n, i) => n + i.quantity, 0);
   const currency = state.items[0]?.price.currencyCode ?? "GBP";
   const close = () => dispatch({ type: "CLOSE" });
+  // Smart bag: at most ONE relevant, in-stock, one-tap piece that completes what is already in the bag.
+  const suggestion = suggestForBag(state.items.map((i) => i.productHandle), catalog, bestsellers);
 
   const onDown = (e: React.PointerEvent) => {
     if (window.matchMedia("(min-width: 768px)").matches) return;
@@ -93,6 +98,21 @@ export function BagDrawer() {
                   <BagLine key={item.variantId} item={item} dispatch={dispatch} onNavigate={close} />
                 ))}
               </ul>
+              {suggestion?.quick && (
+                <div className="border-t border-line px-6 py-4">
+                  <p className="mb-3 text-[12.5px] text-ash">Goes well with your bag</p>
+                  <div className="flex items-center gap-4">
+                    <Link href={`/products/${suggestion.handle}`} onClick={close} className="relative h-16 w-16 shrink-0 overflow-hidden bg-obsidian">
+                      <SmartImage src={suggestion.image?.url} alt="" fill sizes="64px" className="object-cover" />
+                    </Link>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[14px] font-medium text-white">{suggestion.title}</p>
+                      <p className="tabular text-[13px] text-silver">{suggestion.priceLabel}</p>
+                    </div>
+                    <button type="button" onClick={() => suggestion.quick && dispatch({ type: "ADD", item: suggestion.quick })} className={btn("outline", "sm")}>Add</button>
+                  </div>
+                </div>
+              )}
               <div className="safe-bottom border-t border-line px-6 pb-6 pt-5">
                 <div className="flex items-baseline justify-between">
                   <span className="text-[15px] text-silver">Subtotal</span>

@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { getProducts } from "@/lib/commerce";
 import { buildCheckoutLines } from "@/lib/commerce/checkout";
 import { getStripeServer } from "@/lib/stripe";
+import { ukShippingRate } from "@/lib/shipping";
+import site from "../../../../data/site.json";
 
 export async function POST(req: NextRequest) {
   const stripe = await getStripeServer();
@@ -17,6 +19,9 @@ export async function POST(req: NextRequest) {
   if (!result.ok) return NextResponse.json({ error: result.error }, { status: 400 });
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://yaqeencollective.com";
+
+  const subtotal = result.lines.reduce((s, l) => s + l.unitAmountPence * l.quantity, 0);
+  const uk = ukShippingRate(subtotal, site.shipping.freeThresholdGBP, site.shipping.ukStandardPriceGBP);
 
   try {
     const session = await stripe.checkout.sessions.create({
@@ -43,8 +48,8 @@ export async function POST(req: NextRequest) {
         {
           shipping_rate_data: {
             type: "fixed_amount",
-            fixed_amount: { amount: 0, currency: "gbp" },
-            display_name: "Free UK delivery",
+            fixed_amount: { amount: uk.amountPence, currency: "gbp" },
+            display_name: `${uk.label} (UK addresses only)`,
             delivery_estimate: { minimum: { unit: "business_day", value: 2 }, maximum: { unit: "business_day", value: 5 } },
           },
         },
@@ -52,7 +57,7 @@ export async function POST(req: NextRequest) {
           shipping_rate_data: {
             type: "fixed_amount",
             fixed_amount: { amount: 695, currency: "gbp" },
-            display_name: "Standard International",
+            display_name: "Standard International (outside the UK)",
             delivery_estimate: { minimum: { unit: "business_day", value: 7 }, maximum: { unit: "business_day", value: 14 } },
           },
         },

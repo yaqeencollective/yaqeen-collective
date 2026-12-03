@@ -1,4 +1,9 @@
 {
+  "social": {
+    "instagram": "https://www.instagram.com/yaqeencollective",
+    "tiktok": "https://www.tiktok.com/@yaqeencollective",
+    "youtube": ""
+  },
   "brand": {
     "name": "Yaqeen Collective",
     "tagline": "Worn with Yaqeen.",
@@ -25,7 +30,8 @@
     { "label": "About", "href": "/pages/about" }
   ],
   "shipping": {
-    "freeThresholdGBP": 40,
+    "freeThresholdGBP": 60,
+    "ukStandardPriceGBP": 3.95,
     "processing": "1–3 business days (excluding weekends and public holidays)",
     "ukStandard": "2–5 business days",
     "markets": ["United Kingdom (Standard, Express)", "European Union (Standard international)", "United States and Canada (Standard international)", "Australia (Standard international)"],
@@ -53,7 +59,7 @@
       "sections": [
         { "h": "Processing time", "p": ["Orders are processed within 1–3 business days (excluding weekends and public holidays)."] },
         { "h": "Delivery times", "p": ["UK Standard: 2–5 business days.", "International delivery times and prices are shown at checkout.", "Delivery times are estimates and may vary during busy periods such as Ramadan and Eid."] },
-        { "h": "Costs", "p": ["Shipping costs are calculated at checkout.", "Free UK shipping on orders over £40."] },
+        { "h": "Costs", "p": ["Shipping costs are calculated at checkout.", "Free UK shipping on orders over £60."] },
         { "h": "Delays", "p": ["Yaqeen Collective is not responsible for delays caused by courier services. If your order has not arrived within the estimated timeframe, contact support@yaqeencollective.com."] }
       ]
     }

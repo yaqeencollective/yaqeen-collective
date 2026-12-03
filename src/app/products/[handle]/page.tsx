@@ -6,6 +6,11 @@ import { PurchasePanel, type Colour } from "@/components/purchase-panel";
 import { ProductGallery } from "@/components/product-gallery";
 import { Accordion } from "@/components/accordion";
 import { ProductRail } from "@/components/product-card";
+import { LookSection } from "@/components/look-section";
+import { toCard } from "@/lib/card";
+import { completeTheLook } from "@/lib/look";
+import { getCollection } from "@/lib/commerce";
+import { gbp } from "@/lib/shipping";
 import site from "../../../../data/site.json";
 
 export async function generateStaticParams() {
@@ -43,6 +48,13 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
     .filter((c) => c.hex);
 
   const sizeGuide = product.sizeGuideRows ?? null;
+  const facts = [
+    { text: `Free UK delivery over ${gbp(site.shipping.freeThresholdGBP)}`, href: "/pages/shipping" },
+    { text: `Dispatched in ${site.shipping.processing.split(" (")[0].replace("business", "working")}`, href: "/pages/shipping" },
+    { text: "14-day returns on unworn items", href: "/pages/returns" },
+  ];
+  const bestsellers = (await getCollection("bestsellers"))?.products.map((p) => p.handle) ?? [];
+  const look = completeTheLook(toCard(product), all.map(toCard), { bestsellers });
 
   const related = [
     ...all.filter((p) => p.type === product.type && p.handle !== product.handle),
@@ -131,7 +143,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
       content: (
         <div>
           <div className={row}><span className="text-silver">UK standard</span><span className="text-white">{site.shipping.ukStandard}</span></div>
-          <div className={row}><span className="text-silver">Free UK delivery</span><span className="text-white">Over £{site.shipping.freeThresholdGBP}</span></div>
+          <div className={row}><span className="text-silver">Free UK delivery</span><span className="text-white">Over {gbp(site.shipping.freeThresholdGBP)}</span></div>
           <div className={row}><span className="text-silver">Dispatch</span><span className="text-white">{site.shipping.processing.split(" (")[0]}</span></div>
           <div className={row}><span className="text-silver">Returns</span><span className="text-white">14 days, unworn</span></div>
         </div>
@@ -161,7 +173,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
           </p>
 
           <div className="mt-6">
-            <PurchasePanel product={product} colours={colours} />
+            <PurchasePanel product={product} colours={colours} sizeGuide={sizeGuide} facts={facts} />
           </div>
 
           <p className="t-body mt-10 max-w-lg">{product.summary}</p>
@@ -181,10 +193,12 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
         </div>
       </div>
 
+      <LookSection pieces={look} />
+
       {related.length > 0 && (
         <section className="wrap pt-20 md:pt-28">
           <h2 className="t-title mb-8 md:mb-10">You may also like</h2>
-          <ProductRail products={related} />
+          <ProductRail products={related.filter((p) => !look.some((l) => l.handle === p.handle))} />
         </section>
       )}
     </div>

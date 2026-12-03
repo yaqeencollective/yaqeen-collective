@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { EMAIL_RE } from "@/lib/newsletter";
 import { getConfig } from "@/lib/content";
+import { RAMADAN_INTERESTS } from "@/lib/interest";
 import { dbReady } from "@/lib/db-ready";
 
-const OPTIONS = ["Thobes", "Shemaghs", "Kufis", "Prayer essentials", "Gifts", "White", "Black", "Neutrals"];
+const OPTIONS: readonly string[] = RAMADAN_INTERESTS;
 
 /** Ramadan reserve: records product interest. Marketing consent is a SEPARATE explicit tick — interest alone never subscribes anyone. */
 export async function POST(req: NextRequest) {

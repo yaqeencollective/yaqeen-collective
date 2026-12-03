@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { BagItem } from "@/context/bag-context";
+import { track } from "@/components/analytics";
 
 /** Sends the bag to the server, which re-prices every line and returns a Stripe Checkout URL. */
 export function useCheckout(items: BagItem[]) {
@@ -12,6 +13,7 @@ export function useCheckout(items: BagItem[]) {
     if (!items.length || busy) return;
     setBusy(true);
     setError(null);
+    track("checkout_start", { valuePence: Math.round(items.reduce((s, i) => s + Number(i.price.amount) * i.quantity, 0) * 100) });
     try {
       const res = await fetch("/api/checkout", {
         method: "POST",

@@ -196,3 +196,11 @@ import type { BagItem } from "@/context/bag-context";
 - **Pipelines:** `/community` (`/newsletter` redirects), `/partnerships` + `/api/enquiry`, `/ramadan` + `/api/interest`, `/gift/[token]` + `/api/gift/claim` (token hash only, atomic single-use), migration `004_pipelines_and_campaigns.sql`. All forms answer 503 honestly without Supabase; none sends email. Marketing consent is never implied by an enquiry, interest or gift.
 - `/feeds/google.xml` Merchant feed (prepared, not submitted). Occasion collections live in `catalogue.json` (`occasion: true`). Type scale nudged: hero max 72px, display max 44px.
 - Full status of built vs planned: `docs/ROADMAP.md` (v6) and `PROGRESS.md`.
+
+## v7 additions (Dec 2026)
+- **DESIGN.md is the design system reference** — read it before touching UI/landing pages. `components/landing.tsx` is the shared campaign-page frame.
+- **Free-delivery threshold = `data/site.json → shipping.freeThresholdGBP` (£60)** — also `ukStandardPriceGBP` (placeholder £3.95). Mentions in `content.json` must match (tested). Enforced server-side in `/api/checkout` via `lib/shipping.ts`.
+- **Complete the Look / Smart bag:** `lib/look.ts` (pure, tested) → `components/look-section.tsx`, bag suggestion in `bag-drawer.tsx` (catalogue passed from `layout.tsx → BagGate`). One suggestion in the bag, in-stock + one-tap only.
+- **Social links:** `site.json → social` (instagram, tiktok live; youtube empty until the owner supplies a real URL). Never invent handles.
+- **Measurement:** `lib/analytics.ts` + `components/analytics.tsx` (`track()`), off unless `NEXT_PUBLIC_ANALYTICS=on` and visitor consent; purchases only via the Stripe webhook (not built). Migration `005`. Integration plan: `docs/INTEGRATIONS.md`.
+- **Hero:** loop re-cut from `media-masters/hero-master-1080p.mp4`; desktop MP4 (CRF16) + VP9 WebM, mobile 608×1080 MP4 + WebM (WebM served first). Source is 1080p — no true 4K exists; don't upscale.

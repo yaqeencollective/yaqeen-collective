@@ -76,3 +76,24 @@ export const IconStar = ({ size = 16, className }: P) => (
     <path d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8L12 2.8Z" />
   </svg>
 );
+
+/** Social glyphs in the same 1.5px line style as the rest of the set. */
+export const IconInstagram = ({ size = 20, className, strokeWidth = 1.5 }: P) => (
+  <svg {...base(size, className)} strokeWidth={strokeWidth}>
+    <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
+    <circle cx="12" cy="12" r="4" />
+    <circle cx="17.2" cy="6.8" r=".6" fill="currentColor" />
+  </svg>
+);
+export const IconTikTok = ({ size = 20, className, strokeWidth = 1.5 }: P) => (
+  <svg {...base(size, className)} strokeWidth={strokeWidth}>
+    <path d="M14.5 3.5v10.2a3.7 3.7 0 1 1-3.7-3.7" />
+    <path d="M14.5 3.5c.3 2.5 1.9 4.2 4.5 4.4" />
+  </svg>
+);
+export const IconYouTube = ({ size = 20, className, strokeWidth = 1.5 }: P) => (
+  <svg {...base(size, className)} strokeWidth={strokeWidth}>
+    <rect x="2.8" y="5.5" width="18.4" height="13" rx="4" />
+    <path d="m10.2 9.3 4.6 2.7-4.6 2.7V9.3Z" />
+  </svg>
+);

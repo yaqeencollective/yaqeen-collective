@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Landing } from "@/components/landing";
 import { EnquiryForm } from "@/components/enquiry-form";
 
 export const metadata: Metadata = {
@@ -12,14 +13,10 @@ const WHO = ["Masjids and Islamic institutions", "Schools and university societi
 /** Reusable B2B landing page. No wholesale prices are published — every enquiry is quoted individually. */
 export default function PartnershipsPage() {
   return (
-    <div className="wrap top-pad pb-24">
-      <header className="max-w-3xl pt-12 md:pt-20">
-        <h1 className="t-hero text-white">Better, together.</h1>
-        <p className="t-lead mt-6 max-w-xl">
-          Planning for a masjid, school, society, event or shop? Tell us what you need and we&apos;ll come back to you personally with availability and a quote.
-        </p>
-      </header>
-      <div className="mt-16 grid gap-14 border-t border-line pt-12 md:grid-cols-[1fr_1.6fr] md:gap-20">
+    <Landing
+      title="Better, together."
+      lead="Planning for a masjid, school, society, event or shop? Tell us what you need and we'll come back to you personally with availability and a quote."
+      aside={
         <aside>
           <h2 className="t-sub">Who we work with</h2>
           <ul className="mt-5 space-y-3 text-[15px] text-silver">
@@ -27,8 +24,9 @@ export default function PartnershipsPage() {
           </ul>
           <p className="t-small mt-8 max-w-xs">Quantities from 10. Colours, sizes and delivery dates are agreed with you before anything is confirmed. We reply by email.</p>
         </aside>
-        <EnquiryForm />
-      </div>
-    </div>
+      }
+    >
+      <EnquiryForm />
+    </Landing>
   );
 }

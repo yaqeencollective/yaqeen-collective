@@ -90,3 +90,85 @@ describe("Judge.me import", () => {
     expect(summarise(reviewsFromJudgeMeCsv(csv), { average: 4.97, count: 32 }).fromData).toBe(true);
   });
 });
+
+import { completeTheLook, suggestForBag, colourOf } from "@/lib/look";
+import type { CardProduct } from "@/lib/card";
+
+const card = (handle: string, type: string, title: string, o: Partial<CardProduct> = {}): CardProduct => ({
+  id: handle, handle, title, type, price: 20, priceLabel: "£20", available: true,
+  quick: { variantId: handle, productHandle: handle, productTitle: title, price: { amount: "20", currencyCode: "GBP" } }, ...o,
+});
+const CAT = [
+  card("wt", "Thobe", "White Saudi Thobe", { quick: null }),
+  card("bt", "Thobe", "Black Saudi Thobe", { quick: null }),
+  card("sh-black", "Shemagh", "Al-Mukallah Edition", { subtitle: "Royal Black" }),
+  card("sh-white", "Shemagh", "Ar-Rawdah Edition", { subtitle: "Pristine White" }),
+  card("sh-out", "Shemagh", "Sold Out Edition", { subtitle: "White", available: false }),
+  card("k-white", "Kufi", "Masri Banded Kufi", { subtitle: "White" }),
+  card("mat", "Prayer Mat", "Pocket Mat"),
+];
+
+describe("complete the look", () => {
+  it("detects colour words", () => {
+    expect(colourOf({ title: "Masri Banded Kufi", subtitle: "Grey" })).toBe("grey");
+    expect(colourOf({ title: "Al-Qafsah Edition" })).toBeNull();
+  });
+  it("suggests one in-stock piece per complementary type, colour-matched first", () => {
+    const look = completeTheLook(CAT[0], CAT);
+    expect(look.map((c) => c.type)).toEqual(["Shemagh", "Kufi"]);
+    expect(look[0].handle).toBe("sh-white"); // white thobe → white shemagh outranks black; sold-out is never offered
+    expect(look[1].handle).toBe("k-white");
+  });
+  it("never suggests the product itself or products with no rule", () => {
+    expect(completeTheLook(CAT[6], CAT)).toEqual([]);
+    expect(completeTheLook(CAT[5], CAT).some((c) => c.handle === "k-white")).toBe(false);
+  });
+  it("smart bag offers exactly one missing, one-tap piece — or nothing", () => {
+    expect(suggestForBag(["wt"], CAT)?.type).toBe("Shemagh");
+    expect(suggestForBag([], CAT)).toBeNull();
+    expect(suggestForBag(["wt", "sh-white", "k-white"], CAT)).toBeNull(); // outfit complete
+  });
+});
+
+import { ukShippingRate } from "@/lib/shipping";
+import site from "../data/site.json";
+import content from "../data/content.json";
+
+describe("free-delivery threshold", () => {
+  it("is free at/above the threshold and charged below it", () => {
+    expect(ukShippingRate(6000, 60, 3.95)).toMatchObject({ free: true, amountPence: 0 });
+    expect(ukShippingRate(5999, 60, 3.95)).toMatchObject({ free: false, amountPence: 395 });
+  });
+  it("every customer-facing mention matches data/site.json", () => {
+    const t = `£${site.shipping.freeThresholdGBP}`;
+    expect(content.config.announcement.text).toContain(t);
+    expect(JSON.stringify(content.config.sections)).toContain(`On orders over ${t}.`);
+    expect(JSON.stringify(site.policies)).toContain(`over ${t}`);
+    expect(JSON.stringify(content.config.sections)).not.toMatch(/£40/);
+  });
+});
+
+import { attributionFrom, consentGranted, funnel, parseEvent } from "@/lib/analytics";
+describe("measurement", () => {
+  it("reads UTM + creator attribution", () => {
+    expect(attributionFrom("?utm_source=tiktok&utm_campaign=eid&ref=amina")).toEqual({ source: "tiktok", medium: undefined, campaign: "eid", creator: "amina" });
+    expect(attributionFrom("?x=1")).toBeUndefined();
+  });
+  it("requires explicit stored consent", () => {
+    expect(consentGranted(null)).toBe(false);
+    expect(consentGranted('{"analytics":false}')).toBe(false);
+    expect(consentGranted("garbage")).toBe(false);
+    expect(consentGranted('{"analytics":true}')).toBe(true);
+  });
+  it("validates events server-side", () => {
+    const ok = { id: "abcdefgh12", name: "product_view", anonId: "anon-12345", sessionId: "sess-12345", path: "/products/x", handle: "x" };
+    expect(parseEvent(ok)?.name).toBe("product_view");
+    expect(parseEvent({ ...ok, name: "purchase" })).toBeNull(); // purchases only via the Stripe webhook
+    expect(parseEvent({ ...ok, path: "https://evil" })).toBeNull();
+    expect(parseEvent({ ...ok, id: "x" })).toBeNull();
+  });
+  it("computes the funnel only from real counts", () => {
+    expect(funnel({ sessions: 1000, productViews: 400, addToBag: 40, checkoutStart: 20, purchases: 10, revenuePence: 35000 })).toMatchObject({ conversionRate: 1, aovPence: 3500, addRate: 10 });
+    expect(funnel({ sessions: 0, productViews: 0, addToBag: 0, checkoutStart: 0, purchases: 0, revenuePence: 0 }).conversionRate).toBeNull();
+  });
+});
