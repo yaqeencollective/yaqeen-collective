@@ -11,7 +11,7 @@ async function Reference({ searchParams }: { searchParams: Promise<{ session_id?
   const { session_id } = await searchParams;
   if (!session_id) return null;
   return (
-    <p className="mt-6 text-[15px] text-ash">
+    <p className="mt-6 text-[13px] text-ash">
       Reference <span className="font-mono text-silver">{session_id.slice(-10).toUpperCase()}</span>
     </p>
   );

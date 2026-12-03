@@ -30,7 +30,7 @@ const LEAD = /^(white|black|grey|gray)\s+/i;
 const familyOf = (p: { title: string; type: string }) => `${p.type}|${p.title.replace(LEAD, "").toLowerCase()}`;
 const labelOf = (p: { title: string; subtitle?: string }) => (LEAD.test(p.title) ? p.title.match(LEAD)![1] : p.subtitle ?? "");
 
-const row = "flex items-center justify-between gap-6 border-b border-line py-3 text-[16px] last:border-0";
+const row = "flex items-center justify-between gap-6 border-b border-line py-3 text-[14px] last:border-0";
 
 export default async function ProductPage({ params }: PageProps<"/products/[handle]">) {
   const { handle } = await params;
@@ -75,7 +75,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
           {product.highlights.length > 0 && (
             <ul className="space-y-2.5">
               {product.highlights.map((h) => (
-                <li key={h} className="flex gap-3 text-[17px] text-white">
+                <li key={h} className="flex gap-3 text-[15px] text-white">
                   <span className="mt-[10px] h-px w-3 shrink-0 bg-white/40" />
                   {h}
                 </li>
@@ -110,7 +110,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
             title: "Size guide",
             content: (
               <div>
-                <div className={`${row} text-[14px] text-ash`}>
+                <div className={`${row} text-[12px] text-ash`}>
                   <span>Your height</span>
                   <span>Size</span>
                 </div>
@@ -147,13 +147,13 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
         <ProductGallery images={product.images} title={product.title} />
 
         <div className="px-[var(--pad)] py-10 lg:sticky lg:top-[var(--bar-h)] lg:px-14 lg:py-20 xl:px-24">
-          <nav aria-label="Breadcrumb" className="mb-6 hidden items-center gap-2 text-[15px] text-ash lg:flex">
+          <nav aria-label="Breadcrumb" className="mb-6 hidden items-center gap-2 text-[13px] text-ash lg:flex">
             <Link href="/shop" className="transition-colors hover:text-white">Shop</Link>
             <span aria-hidden>/</span>
             <span className="text-silver">{product.type}</span>
           </nav>
           <h1 className="t-title text-white">{product.title}</h1>
-          {product.subtitle && <p className="mt-2 text-[19px] text-silver">{product.subtitle}</p>}
+          {product.subtitle && <p className="mt-2 text-[17px] text-silver">{product.subtitle}</p>}
           <p className="t-small mt-3 flex items-center gap-1.5">
             <span className="text-gold" aria-hidden>★</span>
             <span className="tabular text-white">{site.reviews.average}</span>
@@ -175,7 +175,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
               <blockquote className="font-serif text-[1.5rem] italic leading-snug text-white">
                 &ldquo;{product.hadith.text}&rdquo;
               </blockquote>
-              <figcaption className="mt-3 text-[15px] text-silver">{product.hadith.source}</figcaption>
+              <figcaption className="mt-3 text-[13px] text-silver">{product.hadith.source}</figcaption>
             </figure>
           )}
         </div>

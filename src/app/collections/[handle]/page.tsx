@@ -38,7 +38,7 @@ export default async function CollectionPage({ params }: PageProps<"/collections
               key={c.handle}
               href={c.handle ? `/collections/${c.handle}` : "/shop"}
               aria-current={on ? "page" : undefined}
-              className={`shrink-0 rounded-full border px-4 py-2 text-[15.5px] font-medium transition-[background-color,color,border-color] duration-300 ${
+              className={`shrink-0 rounded-full border px-4 py-2 text-[13.5px] font-medium transition-[background-color,color,border-color] duration-300 ${
                 on ? "border-white bg-white text-black" : "border-line-strong text-white/80 hover:border-white hover:text-white"
               }`}
             >

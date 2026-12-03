@@ -44,6 +44,10 @@ Phase 2 brief: the v2 redesign "still does not achieve the visual sophistication
 Done: Calibri/Carlito type system + fluid scale; Arabic-mark-only branding; hero = owner's video (lossless desktop remux + mobile crop); Radix dialogs, Embla rails/gallery + zoom viewer, sheet drag, route fade; ShopBrowser sort/filter; colour swatches; brand section; collections index; SEO icons/OG image. QA: tsc, eslint, vitest (47), `next build` green; Playwright sweep at 375/390/430/768/1024/1440/1920 (no horizontal overflow, no console errors); axe-core 0 violations on 10 page/device pairs; flows verified (sort, tabs, swatch, bag, Esc, zoom, search).
 Not done / limits: Lighthouse and Vercel preview couldn't be run from the sandbox (proxy-blocked) — LCP/CLS/INP targets are **unmeasured**; product photos still carry baked gold frames (owner to replace); Supabase adapter still untested live; Carlito used instead of true Calibri (licence).
 
+## v5 (Dec 2026) — typography, hero loop, discovery, growth foundations
+Done: typography returned to **Inter** (original Shopify font, measured from computed styles) on a new, calmer bold scale; authentic copy restored (see CLAUDE.md v5); 5.5 s seamless hero loop + master preserved; single hero CTA; Bestsellers-first homepage; collections as visible-photo tiles; CSS scroll-driven hero drift + photo reveals; redesigned Our Story; newsletter form/landing/quiet prompt/API; migration 003; CRM event model + consent gate; Organization JSON-LD; docs/ROADMAP.md (CRM comparison, dashboard, AI agents, Ramadan). QA: tsc, eslint, vitest 54, build; axe 0 violations (11 page/device pairs); width sweep 375–1920 no overflow/console errors; prompt timing/cooldown verified with a fake clock.
+Not done: dashboard UI, email sending/double-opt-in (needs provider), discount issuing, Stripe webhook/abandoned checkout, Ramadan pages, cookie banner, product feed, Lighthouse/real CWV (sandbox cannot reach the preview). Newsletter API returns 503 until Supabase is configured.
+
 ## Needs owner action (nothing here was done without you)
 
 | Task | Notes |

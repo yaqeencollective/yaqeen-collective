@@ -28,12 +28,12 @@ export function BagLine({
       <div className="flex min-w-0 flex-1 flex-col justify-between">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <Link href={`/products/${item.productHandle}`} onClick={onNavigate} className="block truncate text-[17px] font-medium tracking-[-0.011em] text-white">
+            <Link href={`/products/${item.productHandle}`} onClick={onNavigate} className="block truncate text-[15px] font-medium tracking-[-0.011em] text-white">
               {item.productTitle}
             </Link>
-            {item.variantTitle && <p className="mt-0.5 text-[15px] text-silver">{item.variantTitle}</p>}
+            {item.variantTitle && <p className="mt-0.5 text-[13px] text-silver">{item.variantTitle}</p>}
           </div>
-          <span className="tabular shrink-0 text-[17px] text-white">
+          <span className="tabular shrink-0 text-[15px] text-white">
             {formatMoney({ amount: (Number(item.price.amount) * item.quantity).toFixed(2), currencyCode: item.price.currencyCode })}
           </span>
         </div>
@@ -42,7 +42,7 @@ export function BagLine({
             <button onClick={() => dispatch({ type: "UPDATE_QTY", variantId: item.variantId, quantity: item.quantity - 1 })} aria-label="Decrease quantity" className={step}>
               <IconMinus size={15} />
             </button>
-            <span className="tabular w-6 text-center text-[16px] font-medium text-white" aria-live="polite">
+            <span className="tabular w-6 text-center text-[14px] font-medium text-white" aria-live="polite">
               {item.quantity}
             </span>
             <button onClick={() => dispatch({ type: "UPDATE_QTY", variantId: item.variantId, quantity: Math.min(10, item.quantity + 1) })} aria-label="Increase quantity" className={step}>
@@ -52,7 +52,7 @@ export function BagLine({
           <button
             onClick={() => dispatch({ type: "REMOVE", variantId: item.variantId })}
             aria-label={`Remove ${item.productTitle}`}
-            className="text-[15px] text-silver underline-offset-4 transition-colors hover:text-white hover:underline"
+            className="text-[13px] text-silver underline-offset-4 transition-colors hover:text-white hover:underline"
           >
             Remove
           </button>

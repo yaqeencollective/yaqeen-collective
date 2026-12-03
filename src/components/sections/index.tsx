@@ -34,15 +34,15 @@ function Hero({ s }: { s: HeroSection }) {
   const center = s.align === "center";
   return (
     <section className={`relative isolate flex min-h-[100svh] overflow-hidden bg-black ${center ? "items-center" : "items-end"}`}>
-      <div className="absolute inset-0 -z-10">
+      <div className="hero-media absolute inset-0 -z-10">
         <Media slot={s.media} alt="" priority sizes="100vw" />
         <div className="absolute inset-0 bg-black" style={{ opacity: Math.min(100, Math.max(0, s.overlay ?? 30)) / 100 }} />
         <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
         <div className="absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-black/45 to-transparent" />
       </div>
-      <div className={`wrap w-full pb-14 pt-40 md:pb-20 ${center ? "text-center" : ""}`}>
-        {s.eyebrow && <p className="animate-rise mb-5 text-[17px] font-medium text-white/80">{s.eyebrow}</p>}
-        <h1 className={`t-hero animate-rise text-white ${center ? "mx-auto max-w-[14ch]" : "max-w-[11ch]"}`} style={{ animationDelay: "120ms" }}>
+      <div className={`hero-copy wrap w-full pb-14 pt-40 md:pb-20 ${center ? "text-center" : ""}`}>
+        {s.eyebrow && <p className="animate-rise mb-5 text-[15px] font-medium text-white/80">{s.eyebrow}</p>}
+        <h1 className={`t-hero animate-rise text-white ${center ? "mx-auto max-w-[14ch]" : "max-w-[12ch]"}`} style={{ animationDelay: "120ms" }}>
           {s.heading}
         </h1>
         {(s.sub || s.ctas?.length) && (
@@ -64,12 +64,12 @@ function Hero({ s }: { s: HeroSection }) {
 
 function Brand({ s }: { s: BrandSection }) {
   return (
-    <section className="relative flex min-h-[92svh] flex-col items-center justify-center overflow-hidden bg-black px-[var(--pad)] py-24 text-center">
+    <section className="relative flex min-h-[70svh] flex-col items-center justify-center overflow-hidden bg-black px-[var(--pad)] py-24 text-center">
       <Reveal className="flex flex-col items-center">
         <Mark metal className="h-[clamp(11rem,34vw,22rem)]" />
         {s.text && <p className="t-sub mt-12 max-w-[26ch] text-white md:mt-16">{s.text}</p>}
         {s.cta && (
-          <Link href={s.cta.href} className="link mt-12 text-[20px]">
+          <Link href={s.cta.href} className="link mt-12 text-[18px]">
             {s.cta.label} <IconChevron size={18} />
           </Link>
         )}
@@ -85,7 +85,7 @@ function Statement({ s }: { s: StatementSection }) {
         {s.eyebrow && <p className="t-label mb-6">{s.eyebrow}</p>}
         <p className="t-display max-w-[20ch] text-white">{s.text}</p>
         {s.cta && (
-          <Link href={s.cta.href} className="link mt-10 text-[19px]">
+          <Link href={s.cta.href} className="link mt-10 text-[17px]">
             {s.cta.label} <IconChevron size={18} />
           </Link>
         )}
@@ -107,7 +107,7 @@ async function Feature({ s }: { s: FeatureSection }) {
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
         </div>
         <div className="wrap w-full pb-12 pt-32 md:pb-16">
-          {s.eyebrow && <p className="mb-4 text-[17px] font-medium text-white/80">{s.eyebrow}</p>}
+          {s.eyebrow && <p className="mb-4 text-[15px] font-medium text-white/80">{s.eyebrow}</p>}
           <h2 className="t-display max-w-[14ch] text-white">{s.heading}</h2>
           {body && <p className="t-lead mt-5 max-w-md !text-white/80">{body}</p>}
           {s.cta && <div className="mt-8"><CtaButton cta={s.cta} onMedia /></div>}
@@ -138,7 +138,7 @@ async function Feature({ s }: { s: FeatureSection }) {
           {s.eyebrow && <p className="t-label mb-5">{s.eyebrow}</p>}
           <h2 className="t-display text-white">{s.heading}</h2>
           {body && <p className="t-lead mt-6 max-w-md">{body}</p>}
-          {product && <p className="tabular mt-6 text-[19px] text-white">{formatMoney(product.priceRange.min)}</p>}
+          {product && <p className="tabular mt-6 text-[17px] text-white">{formatMoney(product.priceRange.min)}</p>}
           {s.cta && <div className="mt-8"><CtaButton cta={s.cta} /></div>}
         </Reveal>
       </div>
@@ -158,7 +158,7 @@ async function Products({ s }: { s: ProductsSection }) {
             {s.eyebrow && <p className="t-label mb-4">{s.eyebrow}</p>}
             <h2 className="t-display max-w-[18ch] text-white">{s.heading}</h2>
             {s.cta && (
-              <Link href={s.cta.href} className="link mt-5 text-[19px]">
+              <Link href={s.cta.href} className="link mt-5 text-[17px]">
                 {s.cta.label} <IconChevron size={18} />
               </Link>
             )}
@@ -176,23 +176,51 @@ async function Collections({ s }: { s: CollectionsSection }) {
       return { ...i, count: c?.products.length ?? 0, fallback: c?.products[0]?.images[0]?.url ?? null };
     }),
   );
+  const head = (
+    <Reveal className="mb-8 md:mb-12">
+      {s.heading && <h2 className="t-display text-white">{s.heading}</h2>}
+      {s.sub && <p className="t-lead mt-3 max-w-xl">{s.sub}</p>}
+    </Reveal>
+  );
+
+  if (s.layout === "index") {
+    return (
+      <section className="wrap section-y !pt-0">
+        {head}
+        <ul className="border-t border-line">
+          {rows.map((c) => (
+            <li key={c.handle} className="border-b border-line">
+              <Link href={`/collections/${c.handle}`} className="group grid grid-cols-[1fr_auto] items-center gap-6 py-5 md:py-7">
+                <h3 className="t-display transition-transform duration-500 ease-[var(--ease-ios)] group-hover:translate-x-3">{c.title}</h3>
+                <span className="flex items-center gap-4 text-ash"><span className="tabular text-[15px]">{c.count}</span><IconArrow size={22} className="text-white" /></span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  }
+
+  // Tiles: photography is visible by default on every device (no hover needed).
   return (
-    <section className="wrap section-y !pt-0">
-      {s.heading && <h2 className="t-label mb-6">{s.heading}</h2>}
-      <ul className="border-t border-line">
-        {rows.map((c) => (
-          <li key={c.handle} className="border-b border-line">
-            <Link href={`/collections/${c.handle}`} className="group grid grid-cols-[1fr_auto] items-center gap-6 py-5 md:grid-cols-[1fr_16rem_auto] md:py-7">
-              <div className="min-w-0">
-                <h3 className="t-display transition-transform duration-500 ease-[var(--ease-ios)] group-hover:translate-x-2 md:group-hover:translate-x-4">{c.title}</h3>
-                {c.blurb && <p className="t-small mt-2">{c.blurb}</p>}
+    <section className="wrap py-[clamp(3rem,7vw,6rem)]">
+      {head}
+      <ul className="grid grid-cols-2 gap-x-3 gap-y-8 md:gap-x-5 lg:grid-cols-4">
+        {rows.map((c, i) => (
+          <li key={c.handle}>
+            <Link href={`/collections/${c.handle}`} className="group block">
+              <div className="scroll-reveal relative aspect-[4/5] overflow-hidden bg-obsidian" style={{ ["--i" as string]: i }}>
+                <div className="zoom absolute inset-0">
+                  <Media slot={c.media} fallbackSrc={c.fallback} alt="" sizes="(min-width:1024px) 25vw, 50vw" />
+                </div>
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-80" />
               </div>
-              <div className="relative hidden aspect-[4/3] overflow-hidden bg-obsidian opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100 md:block">
-                <Media slot={c.media} fallbackSrc={c.fallback} alt="" sizes="256px" />
-              </div>
-              <div className="flex items-center gap-4 text-ash">
-                <span className="tabular text-[17px]">{c.count}</span>
-                <IconArrow size={22} className="text-white transition-transform duration-500 ease-[var(--ease-ios)] group-hover:translate-x-1" />
+              <div className="mt-4 flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h3 className="t-sub">{c.title}</h3>
+                  {c.blurb && <p className="t-small mt-1">{c.blurb}</p>}
+                </div>
+                <IconArrow size={20} className="mt-1.5 shrink-0 text-white transition-transform duration-500 ease-[var(--ease-ios)] group-hover:translate-x-1" />
               </div>
             </Link>
           </li>
@@ -208,8 +236,8 @@ function Values({ s }: { s: ValuesSection }) {
       <ul className="grid grid-cols-2 gap-x-6 gap-y-10 border-t border-line pt-10 lg:grid-cols-4">
         {s.items.map((v) => (
           <li key={v.title}>
-            <h3 className="text-[17px] font-medium text-white">{v.title}</h3>
-            <p className="mt-1.5 max-w-[16rem] text-[16px] leading-snug text-silver">{v.text}</p>
+            <h3 className="text-[15px] font-medium text-white">{v.title}</h3>
+            <p className="mt-1.5 max-w-[16rem] text-[14px] leading-snug text-silver">{v.text}</p>
           </li>
         ))}
       </ul>

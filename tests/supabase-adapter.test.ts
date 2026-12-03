@@ -59,6 +59,11 @@ describe("site content merge", () => {
       sections: [sec("a")],
       announcement: { enabled: true, text: "Old" },
       nav: { links: [{ label: "Shop", href: "/shop" }] },
+      newsletter: {
+        enabled: true, headline: "H", body: "B", consentText: "C",
+        incentive: { enabled: false, percent: 10, label: "10% off" },
+        prompt: { enabled: true, delaySeconds: 45, scrollPercent: 55, cooldownDays: 30 },
+      },
     },
   };
 
@@ -78,6 +83,14 @@ describe("site content merge", () => {
     expect(out.config.sections.map((s) => s.id)).toEqual(["x"]);
     expect(out.config.announcement).toEqual({ enabled: false, text: "New", href: undefined });
     expect(out.config.nav.links).toEqual([{ label: "Kufis", href: "/collections/kufis" }]);
+  });
+
+  it("merges newsletter config without losing defaults, and turns the incentive on from the dashboard", () => {
+    const out = mergeContentRows([{ key: "config.newsletter", value: { headline: "Join", incentive: { enabled: true, percent: 15 } } }], base);
+    expect(out.config.newsletter.headline).toBe("Join");
+    expect(out.config.newsletter.body).toBe("B");
+    expect(out.config.newsletter.incentive).toEqual({ enabled: true, percent: 15, label: "10% off" });
+    expect(out.config.newsletter.prompt.cooldownDays).toBe(30);
   });
 
   it("clears a slot when the value is null and ignores malformed rows", () => {

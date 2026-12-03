@@ -36,19 +36,19 @@ export function ClientCart() {
         <div className="mt-6">
           <DeliveryProgress subtotal={subtotal} />
         </div>
-        <dl className="mt-8 space-y-3 text-[17px]">
+        <dl className="mt-8 space-y-3 text-[15px]">
           <div className="flex justify-between"><dt className="text-silver">Subtotal</dt><dd className="tabular text-white">{formatMoney({ amount: subtotal.toFixed(2), currencyCode: currency })}</dd></div>
           <div className="flex justify-between"><dt className="text-silver">Delivery</dt><dd className="text-white">Calculated at checkout</dd></div>
         </dl>
         <div className="mt-6 flex items-baseline justify-between border-t border-line pt-6">
-          <span className="text-[17px] text-silver">Total</span>
+          <span className="text-[15px] text-silver">Total</span>
           <span className="tabular text-[1.75rem] font-medium tracking-[-0.03em]">{formatMoney({ amount: subtotal.toFixed(2), currencyCode: currency })}</span>
         </div>
-        {error && <p role="alert" className="mt-4 text-[15px] text-red-300">{error}</p>}
+        {error && <p role="alert" className="mt-4 text-[13px] text-red-300">{error}</p>}
         <button onClick={checkout} disabled={busy} className={btn("primary", "lg", "mt-6 w-full")}>
           {busy ? "Preparing secure checkout…" : "Checkout"}
         </button>
-        <p className="mt-4 text-center text-[14.5px] text-ash">Secure payment via Stripe · 14-day returns</p>
+        <p className="mt-4 text-center text-[12.5px] text-ash">Secure payment via Stripe · 14-day returns</p>
       </aside>
     </div>
   );

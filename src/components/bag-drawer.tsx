@@ -69,7 +69,7 @@ export function BagDrawer() {
             <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-white/20 md:hidden" aria-hidden />
             <div className="flex items-center justify-between px-6 pb-3 pt-4 md:pt-6">
               <Dialog.Title className="t-sub text-white">
-                Bag{qty > 0 && <span className="tabular ml-2 text-[17px] font-normal text-silver">({qty})</span>}
+                Bag{qty > 0 && <span className="tabular ml-2 text-[15px] font-normal text-silver">({qty})</span>}
               </Dialog.Title>
               <Dialog.Close aria-label="Close bag" className="press -mr-2 flex h-11 w-11 items-center justify-center rounded-full text-white hover:bg-white/10">
                 <IconClose size={20} />
@@ -93,17 +93,17 @@ export function BagDrawer() {
               </ul>
               <div className="safe-bottom border-t border-line px-6 pb-6 pt-5">
                 <div className="flex items-baseline justify-between">
-                  <span className="text-[17px] text-silver">Subtotal</span>
+                  <span className="text-[15px] text-silver">Subtotal</span>
                   <span className="tabular text-[1.25rem] font-medium tracking-[-0.02em] text-white">
                     {formatMoney({ amount: subtotal.toFixed(2), currencyCode: currency })}
                   </span>
                 </div>
-                <p className="mt-1 text-[14.5px] text-ash">Delivery and taxes are calculated at checkout.</p>
-                {error && <p role="alert" className="mt-3 text-[15px] text-red-300">{error}</p>}
+                <p className="mt-1 text-[12.5px] text-ash">Delivery and taxes are calculated at checkout.</p>
+                {error && <p role="alert" className="mt-3 text-[13px] text-red-300">{error}</p>}
                 <button onClick={checkout} disabled={busy} className={btn("primary", "lg", "mt-4 w-full")}>
                   {busy ? "Preparing secure checkout…" : "Checkout"}
                 </button>
-                <div className="mt-4 flex items-center justify-between text-[14.5px] text-ash">
+                <div className="mt-4 flex items-center justify-between text-[12.5px] text-ash">
                   <span>Secure payment via Stripe</span>
                   <Link href="/cart" onClick={close} className="text-silver underline-offset-4 hover:text-white hover:underline">View full bag</Link>
                 </div>

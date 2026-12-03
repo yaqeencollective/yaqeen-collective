@@ -17,9 +17,9 @@ const variants: Record<Variant, string> = {
   onLight: "bg-black text-white hover:bg-black/80",
 };
 const sizes: Record<Size, string> = {
-  sm: "h-9 px-4 text-[15px]",
-  md: "h-11 px-6 text-[17px]",
-  lg: "h-[52px] px-8 text-[18px]",
+  sm: "h-9 px-4 text-[13px]",
+  md: "h-11 px-6 text-[15px]",
+  lg: "h-[52px] px-8 text-[16px]",
 };
 
 export function btn(variant: Variant = "primary", size: Size = "md", extra = "") {

@@ -42,7 +42,7 @@ async function Results({ searchParams }: { searchParams: Promise<{ q?: string }>
         ) : found.length === 0 ? (
           <div>
             <p className="t-lead">No results for &ldquo;{query}&rdquo;.</p>
-            <Link href="/shop" className="link mt-6 text-[19px]">Browse the shop</Link>
+            <Link href="/shop" className="link mt-6 text-[17px]">Browse the shop</Link>
           </div>
         ) : (
           <>

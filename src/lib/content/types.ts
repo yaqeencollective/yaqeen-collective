@@ -62,6 +62,9 @@ export type ProductsSection = Base & {
 export type CollectionsSection = Base & {
   type: "collections";
   heading?: string;
+  sub?: string;
+  /** tiles = photography visible by default (editorial grid); index = large type rows. */
+  layout?: "tiles" | "index";
   items: { handle: string; title: string; blurb?: string; media?: string }[];
 };
 /** Large calligraphic mark on pure black with a short statement — the brand moment. */
@@ -84,7 +87,20 @@ export type Announcement = { enabled: boolean; text: string; href?: string };
 export type NavLink = { label: string; href: string };
 export type NavConfig = { links: NavLink[] };
 
+/** Newsletter + first-order incentive. Edited from the founder dashboard (`config.newsletter`). */
+export type NewsletterConfig = {
+  enabled: boolean;
+  headline: string;
+  body: string;
+  /** The incentive is shown ONLY when enabled AND the checkout can honour it. Off by default. */
+  incentive: { enabled: boolean; percent: number; label: string };
+  consentText: string;
+  /** Non-intrusive prompt: appears once, after the visitor has engaged, never on first paint. */
+  prompt: { enabled: boolean; delaySeconds: number; scrollPercent: number; cooldownDays: number };
+};
+
 export type SiteConfig = {
+  newsletter: NewsletterConfig;
   sections: Section[];
   announcement: Announcement;
   nav: NavConfig;

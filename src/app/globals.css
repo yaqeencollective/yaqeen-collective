@@ -3,7 +3,7 @@
 /* ─────────────────────────────────────────────────────────────────────────────
    Yaqeen Collective — design tokens (v4)
    Pure black · crisp white type · hairlines, not cards · champagne gold as a whisper
-   Typeface: Calibri — served as Carlito (OFL metric-twin, self-hosted via next/font)
+   Typeface: Inter + optical size (the original Shopify theme font; OFL, self-hosted via next/font)
    ───────────────────────────────────────────────────────────────────────────── */
 @theme {
   /* colour */
@@ -12,16 +12,14 @@
   --color-charcoal: #141414;     /* inputs, hover surfaces */
   --color-raised: #1c1c1c;
   --color-snow: #ffffff;
-  --color-silver: rgba(255, 255, 255, 0.66);
+  --color-silver: rgba(255, 255, 255, 0.74);
   --color-ash: rgba(255, 255, 255, 0.56);
   --color-gold: #c5ac80;
   --color-line: rgba(255, 255, 255, 0.12);
   --color-line-strong: rgba(255, 255, 255, 0.28);
 
   /* type */
-  --font-weight-medium: 400;
-  --font-weight-semibold: 700;
-  --font-sans: Calibri, var(--font-sans-face), Carlito, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: var(--font-sans-face), Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
 
   /* motion */
@@ -44,14 +42,15 @@
   --pad: 20px;          /* gutter */
   --max: 1440px;
 
-  /* Fluid type — clamp(min, intercept + slope·vw, max). Checked at 390 / 768 / 1440 / 1920. */
-  --fs-hero:    clamp(3.25rem, 1.6rem + 6.6vw, 7.5rem);      /* 52 → 120 */
-  --fs-display: clamp(2.125rem, 1.1rem + 3.6vw, 4.5rem);     /* 34 → 72  */
-  --fs-title:   clamp(2rem, 1.3rem + 2.4vw, 3.25rem);        /* 32 → 52  */
-  --fs-sub:     clamp(1.375rem, 1.1rem + 1.1vw, 2rem);       /* 22 → 32  */
-  --fs-lead:    clamp(1.1875rem, 1.05rem + 0.55vw, 1.5rem);  /* 19 → 24  */
-  --fs-body:    clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem);   /* 17 → 19  */
-  --fs-nav:     clamp(1rem, 0.95rem + 0.12vw, 1.0625rem);    /* 16 → 17  */
+  /* Fluid type — calibrated against the original Shopify theme (h1 56/700, h3 32/700, h4 24/700, body 14/1.6)
+     and the Apple / Revolut scale: confident, not enormous. Checked at 390 / 768 / 1440 / 1920. */
+  --fs-hero:    clamp(2.5rem, 1.55rem + 4vw, 5rem);            /* 40 → 80 */
+  --fs-display: clamp(1.75rem, 1.2rem + 2.2vw, 3rem);          /* 28 → 48 */
+  --fs-title:   clamp(1.625rem, 1.25rem + 1.5vw, 2.5rem);      /* 26 → 40 */
+  --fs-sub:     clamp(1.1875rem, 1.05rem + 0.6vw, 1.5rem);     /* 19 → 24 */
+  --fs-lead:    clamp(1rem, 0.93rem + 0.34vw, 1.25rem);        /* 16 → 20 */
+  --fs-body:    clamp(0.9375rem, 0.9rem + 0.15vw, 1.0625rem);  /* 15 → 17 */
+  --fs-nav:     0.9375rem;                                      /* 15 */
 }
 @media (min-width: 768px) {
   :root { --bar-h: 68px; --pad: 40px; }
@@ -77,9 +76,9 @@ body {
   overflow-x: clip;
   font-size: var(--fs-body);
   font-feature-settings: "kern" 1, "calt" 1;
-  letter-spacing: 0;
+  letter-spacing: -0.006em;
   line-height: 1.5;
-  font-size-adjust: none;
+  font-optical-sizing: auto;
 }
 
 ::selection { background: var(--color-gold); color: #000; }
@@ -89,15 +88,15 @@ body {
 :focus:not(:focus-visible) { outline: none; }
 
 /* ── Type scale ──────────────────────────────────────────────────────────────── */
-.t-hero    { font-size: var(--fs-hero);    font-weight: 400; letter-spacing: -0.028em; line-height: 0.98; text-wrap: balance; }
-.t-display { font-size: var(--fs-display); font-weight: 400; letter-spacing: -0.024em; line-height: 1.04; text-wrap: balance; }
-.t-title   { font-size: var(--fs-title);   font-weight: 400; letter-spacing: -0.02em;  line-height: 1.08; text-wrap: balance; }
-.t-sub     { font-size: var(--fs-sub);     font-weight: 400; letter-spacing: -0.012em; line-height: 1.18; text-wrap: balance; }
-.t-lead    { font-size: var(--fs-lead);    font-weight: 400; letter-spacing: -0.004em; line-height: 1.4;  text-wrap: pretty; color: var(--color-silver); }
-.t-body    { font-size: var(--fs-body);    line-height: 1.6; color: var(--color-silver); text-wrap: pretty; }
-.t-small   { font-size: 0.9375rem; line-height: 1.45; color: var(--color-silver); }
-.t-label   { font-size: 0.9375rem; font-weight: 400; letter-spacing: 0; color: var(--color-silver); }
-.t-nav     { font-size: var(--fs-nav); font-weight: 400; letter-spacing: 0; }
+.t-hero    { font-size: var(--fs-hero);    font-weight: 700; letter-spacing: -0.035em; line-height: 1.02; text-wrap: balance; }
+.t-display { font-size: var(--fs-display); font-weight: 650; letter-spacing: -0.03em; line-height: 1.08; text-wrap: balance; }
+.t-title   { font-size: var(--fs-title);   font-weight: 650; letter-spacing: -0.026em; line-height: 1.12; text-wrap: balance; }
+.t-sub     { font-size: var(--fs-sub);     font-weight: 600; letter-spacing: -0.018em; line-height: 1.25; text-wrap: balance; }
+.t-lead    { font-size: var(--fs-lead);    font-weight: 400; letter-spacing: -0.01em; line-height: 1.45; text-wrap: pretty; color: var(--color-silver); }
+.t-body    { font-size: var(--fs-body);    line-height: 1.6; letter-spacing: -0.004em; color: var(--color-silver); text-wrap: pretty; }
+.t-small   { font-size: 0.875rem; line-height: 1.45; color: var(--color-silver); }
+.t-label   { font-size: 0.875rem; font-weight: 500; letter-spacing: 0; color: var(--color-silver); }
+.t-nav     { font-size: var(--fs-nav); font-weight: 500; letter-spacing: -0.006em; }
 .pretty { text-wrap: pretty; }
 .balance { text-wrap: balance; }
 .tabular { font-variant-numeric: tabular-nums; }
@@ -178,6 +177,20 @@ body {
 .group:hover .zoom { transform: scale(1.025); }
 @media (hover: none) { .group:hover .zoom { transform: none; } }
 
+/* Signature interactions — CSS scroll-driven (no JS, no scroll hijacking). Progressive: browsers without
+   animation-timeline simply show the finished state. */
+@keyframes reveal-clip {
+  from { clip-path: inset(7% 5% 0 5%); opacity: 0.35; transform: scale(1.035); }
+  to   { clip-path: inset(0 0 0 0);    opacity: 1;    transform: none; }
+}
+@keyframes hero-drift { to { transform: scale(1.07) translate3d(0, 5%, 0); } }
+@keyframes hero-lift  { to { transform: translate3d(0, -48px, 0); opacity: 0; } }
+@supports (animation-timeline: view()) {
+  .scroll-reveal { animation: reveal-clip linear both; animation-timeline: view(); animation-range: entry 5% cover 32%; }
+  .hero-media { animation: hero-drift linear both; animation-timeline: scroll(root); animation-range: 0 100svh; transform-origin: 50% 0; }
+  .hero-copy  { animation: hero-lift linear both;  animation-timeline: scroll(root); animation-range: 0 60svh; }
+}
+
 /* Radix dialog states (drawers, search, menu) */
 [data-state="open"].dlg-overlay { animation: overlay-in 0.35s var(--ease-ios) both; }
 [data-state="closed"].dlg-overlay { animation: overlay-in 0.25s var(--ease-ios) reverse both; }
@@ -198,4 +211,5 @@ body {
     transition-duration: 0.001ms !important;
   }
   .reveal { opacity: 1; transform: none; }
+  .scroll-reveal, .hero-media, .hero-copy { animation: none !important; }
 }

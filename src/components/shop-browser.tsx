@@ -37,7 +37,7 @@ export function ShopBrowser({ groups, showTabs = true }: { groups: Group[]; show
                     role="tab"
                     aria-selected={on}
                     onClick={() => setTab(t.id)}
-                    className={`press shrink-0 rounded-full border px-4 py-2 text-[16px] font-medium transition-[background-color,color,border-color] duration-300 ${
+                    className={`press shrink-0 rounded-full border px-4 py-2 text-[14px] font-medium transition-[background-color,color,border-color] duration-300 ${
                       on ? "border-white bg-white text-black" : "border-line-strong text-white/80 hover:border-white hover:text-white"
                     }`}
                   >
@@ -53,7 +53,7 @@ export function ShopBrowser({ groups, showTabs = true }: { groups: Group[]; show
               type="button"
               aria-pressed={inStock}
               onClick={() => setInStock((v) => !v)}
-              className={`press hidden rounded-full border px-4 py-2 text-[16px] font-medium transition-colors sm:block ${inStock ? "border-white bg-white text-black" : "border-line-strong text-white/80 hover:border-white hover:text-white"}`}
+              className={`press hidden rounded-full border px-4 py-2 text-[14px] font-medium transition-colors sm:block ${inStock ? "border-white bg-white text-black" : "border-line-strong text-white/80 hover:border-white hover:text-white"}`}
             >
               In stock
             </button>
@@ -62,7 +62,7 @@ export function ShopBrowser({ groups, showTabs = true }: { groups: Group[]; show
               <select
                 value={sort}
                 onChange={(e) => setSort(e.target.value as SortKey)}
-                className="press h-[38px] appearance-none rounded-full border border-line-strong bg-transparent pl-4 pr-9 text-[16px] font-medium text-white transition-colors hover:border-white [&>option]:bg-black"
+                className="press h-[38px] appearance-none rounded-full border border-line-strong bg-transparent pl-4 pr-9 text-[14px] font-medium text-white transition-colors hover:border-white [&>option]:bg-black"
               >
                 {SORTS.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
               </select>

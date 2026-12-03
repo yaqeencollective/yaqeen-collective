@@ -68,7 +68,7 @@ export function PurchasePanel({ product, colours = [] }: { product: Product; col
       {/* Colour — sibling products of the same design */}
       {colours.length > 1 && (
         <div className="mt-8">
-          <p className="mb-3 flex justify-between text-[16px]">
+          <p className="mb-3 flex justify-between text-[14px]">
             <span className="font-medium text-white">Colour</span>
             <span className="text-silver">{colours.find((c) => c.active)?.label}</span>
           </p>
@@ -94,7 +94,7 @@ export function PurchasePanel({ product, colours = [] }: { product: Product; col
       {/* Options */}
       {product.options.map((option) => (
         <fieldset key={option.name} className="mt-8">
-          <legend className="mb-3 flex w-full items-baseline justify-between text-[16px]">
+          <legend className="mb-3 flex w-full items-baseline justify-between text-[14px]">
             <span className="font-medium text-white">{option.name}</span>
             <span className="text-silver">{selected[option.name]}</span>
           </legend>
@@ -110,7 +110,7 @@ export function PurchasePanel({ product, colours = [] }: { product: Product; col
                   type="button"
                   aria-pressed={active}
                   onClick={() => setSelected((s) => ({ ...s, [option.name]: value }))}
-                  className={`min-w-[3.5rem] rounded-full border px-5 py-2.5 text-[16px] font-medium transition-[background-color,color,border-color] duration-300 ease-[var(--ease-ios)] ${
+                  className={`min-w-[3.5rem] rounded-full border px-5 py-2.5 text-[14px] font-medium transition-[background-color,color,border-color] duration-300 ease-[var(--ease-ios)] ${
                     active ? "border-white bg-white text-black" : "border-line-strong text-white hover:border-white"
                   } ${soldOut && !active ? "!text-ash line-through decoration-ash/60" : ""}`}
                 >
@@ -123,7 +123,7 @@ export function PurchasePanel({ product, colours = [] }: { product: Product; col
         </fieldset>
       ))}
 
-      {low && <p className="mt-6 text-[16px] text-white" role="status">Only {low} left in this size</p>}
+      {low && <p className="mt-6 text-[14px] text-white" role="status">Only {low} left in this size</p>}
 
       {/* CTA */}
       <button ref={cta} type="button" onClick={add} disabled={!canBuy} className={btn("primary", "lg", "mt-8 w-full")}>
@@ -140,8 +140,8 @@ export function PurchasePanel({ product, colours = [] }: { product: Product; col
       >
         <div className="safe-bottom flex items-center gap-4 px-[var(--pad)] pt-3 pb-3">
           <div className="min-w-0 flex-1">
-            <p className="tabular text-[18px] font-medium leading-tight text-white">{variant ? formatMoney(variant.price) : "—"}</p>
-            <p className="truncate text-[14.5px] text-silver">{selectionText || product.title}</p>
+            <p className="tabular text-[16px] font-medium leading-tight text-white">{variant ? formatMoney(variant.price) : "—"}</p>
+            <p className="truncate text-[12.5px] text-silver">{selectionText || product.title}</p>
           </div>
           <button type="button" tabIndex={barVisible ? 0 : -1} onClick={add} disabled={!canBuy} className={btn("primary", "md", "px-7")}>
             {added && <IconCheck size={17} />}

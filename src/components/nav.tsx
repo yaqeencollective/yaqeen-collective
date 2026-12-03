@@ -47,7 +47,7 @@ export function Nav({ links, announcement, entries }: { links: NavLink[]; announ
         style={{ transform: scrolled && showAnn ? "translateY(-2.25rem)" : "none" }}
       >
         {showAnn && (
-          <p className="flex h-9 items-center justify-center border-b border-line bg-obsidian px-4 text-[14.5px] font-medium tracking-[-0.003em] text-white/80">
+          <p className="flex h-9 items-center justify-center border-b border-line bg-obsidian px-4 text-[12.5px] font-medium tracking-[-0.003em] text-white/80">
             {announcement.href ? (
               <Link href={announcement.href} className="truncate transition-colors hover:text-white">{announcement.text}</Link>
             ) : (
@@ -129,7 +129,7 @@ export function Nav({ links, announcement, entries }: { links: NavLink[]; announ
               ))}
             </nav>
             <div className="wrap pb-10">
-              <ul className="grid grid-cols-2 gap-y-1 border-t border-line pt-4 text-[17px] text-silver">
+              <ul className="grid grid-cols-2 gap-y-1 border-t border-line pt-4 text-[15px] text-silver">
                 {SECONDARY.map((l) => (
                   <li key={l.href}>
                     <Link href={l.href} className="block py-2 transition-colors hover:text-white">{l.label}</Link>

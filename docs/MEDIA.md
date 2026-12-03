@@ -67,3 +67,7 @@ The wordmark is an SVG path component (`src/components/logo.tsx`, outlined from 
 
 ## Shipped hero files (v4)
 `public/media/hero/`: `hero-desktop.mp4` is a **lossless stream-copy (remux)** of the supplied 1920×1080 master — no re-encode, so quality is identical; `hero-mobile.mp4` is a 608×1080 portrait crop (focal x≈85%) at CRF 21; `hero-poster*.jpg` are first-frame stills. Re-crop with: `ffmpeg -i master.mp4 -an -vf "crop=608:1080:(in_w-608)*0.85:0,format=yuv420p" -c:v libx264 -preset slow -crf 21 -movflags +faststart hero-mobile.mp4`. Brand mark: `public/brand/mark.svg` (traced vector of the supplied calligraphy).
+
+
+## Hero loop (v5)
+Source master: `media-masters/hero-master-1080p.mp4` (original upload, untouched, not served). Delivery files in `public/media/hero/`: `hero-desktop.mp4` (5.5 s, 1920×1080, H.264 CRF 18 ≤8 Mbps, faststart, no audio), `hero-mobile.mp4` (608×1080 crop, focal x≈85%), posters. Loop recipe (seamless dissolve): keep clip C = master 2.4→8.8 s; output = C[3.3→7.9] + xfade(C[7.9→8.8] → C[2.4→3.3], 0.9 s), so the last frame flows into the first. Re-run with ffmpeg `split/trim/xfade/concat` (see git history of this file's commit message) when swapping footage.

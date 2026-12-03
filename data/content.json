@@ -18,7 +18,7 @@
         "x": 50,
         "y": 40
       },
-      "alt": "Yaqeen Collective brand film"
+      "alt": "A man in a white thobe and shemagh walks through a walled garden"
     }
   },
   "config": {
@@ -65,50 +65,26 @@
             "label": "Shop the collection",
             "href": "/shop",
             "style": "primary"
-          },
-          {
-            "label": "Our story",
-            "href": "/pages/about",
-            "style": "outline"
           }
         ]
       },
       {
-        "id": "brand",
-        "type": "brand",
-        "cta": {
-          "label": "Our story",
-          "href": "/pages/about"
-        }
-      },
-      {
-        "id": "thobe",
-        "type": "feature",
-        "layout": "split",
-        "media": "home.feature.thobe",
-        "product": "white-saudi-thobe-ad-daffa",
-        "eyebrow": "Thobes",
-        "heading": "The Saudi thobe.",
-        "cta": {
-          "label": "Choose your size",
-          "href": "/products/white-saudi-thobe-ad-daffa"
-        }
-      },
-      {
-        "id": "shemaghs",
+        "id": "bestsellers",
         "type": "products",
-        "eyebrow": "Shemaghs",
-        "heading": "Woven for Jumu'ah, Eid and every day.",
-        "collection": "signature-shemaghs",
+        "heading": "Bestsellers",
+        "collection": "bestsellers",
+        "limit": 8,
         "cta": {
-          "label": "Shop shemaghs",
-          "href": "/collections/signature-shemaghs"
+          "label": "Shop all",
+          "href": "/shop"
         }
       },
       {
         "id": "collections",
         "type": "collections",
-        "heading": "Shop by category",
+        "layout": "tiles",
+        "heading": "Collections",
+        "sub": "Suitable for the masjid, Jumu'ah, Eid and everyday wear.",
         "items": [
           {
             "handle": "signature-shemaghs",
@@ -137,12 +113,23 @@
         ]
       },
       {
-        "id": "story",
-        "type": "statement",
-        "eyebrow": "Our purpose",
-        "text": "Chosen around quality, modesty and purpose.",
+        "id": "thobe",
+        "type": "feature",
+        "layout": "split",
+        "media": "home.feature.thobe",
+        "product": "white-saudi-thobe-ad-daffa",
+        "eyebrow": "Thobes",
+        "heading": "The Saudi thobe.",
         "cta": {
-          "label": "Read our story",
+          "label": "Choose your size",
+          "href": "/products/white-saudi-thobe-ad-daffa"
+        }
+      },
+      {
+        "id": "brand",
+        "type": "brand",
+        "cta": {
+          "label": "Our story",
           "href": "/pages/about"
         }
       },
@@ -177,6 +164,23 @@
           "href": "/shop"
         }
       }
-    ]
+    ],
+    "newsletter": {
+      "enabled": true,
+      "headline": "Be first to know.",
+      "body": "New arrivals, restocks and our Ramadan and Eid collections — sent sparingly.",
+      "incentive": {
+        "enabled": false,
+        "percent": 10,
+        "label": "10% off your first order"
+      },
+      "consentText": "I agree to receive marketing emails from Yaqeen Collective. I can unsubscribe at any time.",
+      "prompt": {
+        "enabled": true,
+        "delaySeconds": 45,
+        "scrollPercent": 55,
+        "cooldownDays": 30
+      }
+    }
   }
 }

@@ -22,15 +22,15 @@ export function ProductCard({ card, priority = false, as: Heading = "h3" }: { ca
           sizes="(min-width:1280px) 25vw, (min-width:768px) 33vw, 50vw"
           className="zoom object-cover"
         />
-        {!card.available && <span className="absolute left-3 top-3 bg-black/70 px-2.5 py-1 text-[13px] font-medium text-white backdrop-blur-sm">Sold out</span>}
+        {!card.available && <span className="absolute left-3 top-3 bg-black/70 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-sm">Sold out</span>}
       </Link>
       <div className="mt-3.5 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <Heading className="text-[17px] font-medium leading-snug tracking-[-0.011em] text-white">
+          <Heading className="text-[15px] font-medium leading-snug tracking-[-0.011em] text-white">
             <Link href={href}>{card.title}</Link>
           </Heading>
-          {card.subtitle && <p className="mt-0.5 truncate text-[15px] text-silver">{card.subtitle}</p>}
-          <p className="tabular mt-1 text-[16px] text-silver">{card.priceLabel}</p>
+          {card.subtitle && <p className="mt-0.5 truncate text-[13px] text-silver">{card.subtitle}</p>}
+          <p className="tabular mt-1 text-[14px] text-silver">{card.priceLabel}</p>
         </div>
         <QuickAdd item={card.quick} href={href} soldOut={!card.available} label={card.title} />
       </div>

@@ -11,7 +11,7 @@ Read this file in full before writing any code. It captures every architectural 
 | Framework | Next.js 16.4.6 (App Router, Turbopack) |
 | Language | TypeScript 5, strict mode |
 | Styling | Tailwind CSS 4 (`@theme` block, CSS variable injection) |
-| Font | **Calibri**, served as **Carlito** (OFL metric-twin, `--font-sans-face`; real Calibri used first where installed) · Cormorant Garamond italic (`--font-cormorant`, hadith only) |
+| Font | **Inter** (the original Shopify/Horizon theme font) with optical-size axis (`--font-sans-face`) · Cormorant Garamond italic (`--font-cormorant`, hadith only) |
 | Commerce (current) | Local adapter — `data/catalogue.json` (`COMMERCE_PROVIDER=local`) |
 | Commerce (ready, untested live) | Supabase adapter `adapters/supabase.ts` (`COMMERCE_PROVIDER=supabase`) + `scripts/seed-supabase.mjs` |
 | Auth / DB | Supabase (`@supabase/supabase-js ^2`) |
@@ -22,7 +22,7 @@ Read this file in full before writing any code. It captures every architectural 
 
 ---
 
-## Design system — v4 "Monochrome editorial" (v3 → v4: Calibri/Carlito, Arabic mark only, Radix/Embla interactions) (redesign, branch `claude/youthful-edison-vkgmg0`)
+## Design system — v4 "Monochrome editorial" (v5: Inter bold scale, Arabic mark only, Radix/Embla, scroll-driven reveals) (redesign, branch `claude/youthful-edison-vkgmg0`)
 
 `main` still holds the preserved light v1 design; v3 lives on the redesign branch until approved. (v2 "Obsidian" — cards, mihrab arch, floating dock — was superseded after the owner asked for Apple / Revolut / Square / KIC-level restraint.)
 
@@ -36,7 +36,8 @@ Read this file in full before writing any code. It captures every architectural 
 `ink #000` page · `obsidian #0a0a0a` sheets/placeholders · `snow #fff` type · `silver` white/64% secondary · `ash` white/56% tertiary (AA on black) · `line` white/12% · `gold #c5ac80`.
 
 ### Typography
-- **Calibri (owner decision, Dec 2026).** Calibri is Microsoft-licensed and can't be web-served, so `--font-sans` = `Calibri, Carlito, …`: devices with Calibri use it, everyone else gets **Carlito** (SIL OFL, metric-compatible, self-hosted by `next/font`). Only weights 400/700 exist, so `--font-weight-medium` is mapped to 400; hierarchy comes from size/colour, not weight. Calibri sets small: the `.t-*` scale and every `text-[Npx]` are ~12% larger than in v3 (body 17–19, nav 16–17, hero 52–120). Tracking is only mildly negative. (Instrument Sans / Inter were rendered and compared in v4 research; replaced at the owner's request.)
+- **Inter, as on the original Shopify site** (Horizon theme computed styles, measured Dec 2026: Inter everywhere; h1 56/700, h3 32/700, h4 24/700, nav 14/400, body 14/1.6, product title 14/400, price 14/500). The owner preferred that professional, bold-headed feel over v3/v4's thin, oversized type; Calibri (v4) was tried and replaced. Refined with `axes: ["opsz"]` so large headings get Inter's Display cut (Apple/Revolut feel).
+- **Scale** (`globals.css`, don't hand-roll): `.t-hero` 40→80px, 700, −0.035em · `.t-display` 28→48, 650, −0.03em · `.t-title` 26→40, 650 · `.t-sub` 19→24, 600 · `.t-lead` 16→20, 400 · `.t-body` 15→17, lh 1.6, white/74% · `.t-small`/`.t-label` 14 · nav 15/500. Headline = confident, never enormous; weight (not size) carries hierarchy.
 - **Logo = the Arabic calligraphic mark alone.** No Latin "YAQEEN" wordmark beside it, no invented tagline copy. `Mark`/`BrandLockup` in `components/logo.tsx` colour `/brand/mark.svg` through a CSS mask (vector-sharp, no JS). The old outlined wordmark `Logo` is retained but unused.
 - Scale utilities (don't hand-roll sizes): `.t-hero` (clamp 3.4–11rem, −0.055em, lh .9) · `.t-display` (2.5–6rem, −0.045em) · `.t-title` · `.t-sub` · `.t-lead` (secondary colour) · `.t-body` · `.t-small` · `.t-label` (13px sentence-case label — replaces uppercase gold "kickers").
 - **Cormorant Garamond italic ONLY for hadith/scripture.** No Noto Kufi, no other serif.
@@ -52,7 +53,7 @@ The v2 floating tab dock duplicated the header, covered content, collided with t
 `lib/search.ts` (pure, tested) powers the instant overlay (`components/search-overlay.tsx`, index built in `layout.tsx`) and the no-JS-friendly `/search?q=` page (`searchParams` read inside `<Suspense>`).
 
 ### Configurable content (no code edits)
-Everything on the homepage is **data**: `data/content.json` locally, Supabase `site_content` rows when live (`media.<slot>`, `config.home.sections`, `config.announcement`, `config.nav`). The homepage (`app/page.tsx`) just renders `config.sections` via `components/sections/index.tsx` (types: hero, statement, feature, products, collections, values, closing). Types in `lib/content/types.ts`, validation in `lib/content/sections.ts`, slot registry in `lib/content/slots.ts`. Full reference + video pipeline: **`docs/MEDIA.md`**. To add a section type: extend the `Section` union, `SECTION_TYPES`/`normalizeSections`, and `SectionView`.
+Everything on the homepage is **data**: `data/content.json` locally, Supabase `site_content` rows when live (`media.<slot>`, `config.home.sections`, `config.announcement`, `config.nav`). The homepage (`app/page.tsx`) just renders `config.sections` via `components/sections/index.tsx` (types: hero, brand, statement, feature, products, collections[layout tiles|index], values, closing). Types in `lib/content/types.ts`, validation in `lib/content/sections.ts`, slot registry in `lib/content/slots.ts`. Full reference + video pipeline: **`docs/MEDIA.md`**. To add a section type: extend the `Section` union, `SECTION_TYPES`/`normalizeSections`, and `SectionView`.
 
 ### Hero video
 `components/ui/hero-video.tsx` (client): poster first, muted/loop/inline autoplay, separate desktop/phone sources (`<source media>`), optional WebM, per-device focal point, poster-only for reduced-motion / Data Saver / ≤3G, pause button. Renditions come from `scripts/encode-hero.sh` (4K master → 1080p + portrait + posters).
@@ -178,3 +179,11 @@ import type { BagItem } from "@/context/bag-context";
 - **Product page:** colour swatches link sibling products of the same design (kufis by subtitle, thobes by leading colour word); "Only N left" appears only when the catalogue tracks stock ≤5; rating line uses `site.json` aggregates only; pinned buy bar shows only after the main CTA scrolls *above* the viewport.
 - **Homepage:** hero (lossless remux of the owner's video: `public/media/hero/*`, mobile 608×1080 crop focal x≈85%) → `brand` section (large metallic Arabic mark, optional text/CTA) → thobe feature → shemagh rail → collections **index** (editorial rows with counts) → story → values → closing.
 - Local assets: `public/brand/mark.{svg,png,webp}`, `src/app/{icon,apple-icon,opengraph-image}.png`, `favicon.ico`.
+
+## v5 additions (Dec 2026)
+- **Messaging = the original brand copy only** (verified against the live Shopify site): hero "Worn with Yaqeen" / "Designed with intention. Worn with purpose."; About: "Yaqeen Collective is a Deen-driven British Muslim lifestyle brand creating thoughtfully selected menswear and everyday Islamic essentials. From shemaghs and thobes to practical salah essentials, our pieces are chosen around quality, modesty and purpose. Designed with intention. Worn with Yaqeen."; Bestsellers collection (thobe, Al-Mukallah, Masri kufi); "Suitable for the masjid, Jumu'ah, Eid and everyday wear" (product copy). The original has no longer story and no collection descriptions — do not invent any; the owner supplies new copy.
+- **Hero:** single CTA "Shop the collection". 5.5 s seamless loop (3.3–7.9 s of the master + 0.9 s cross-dissolve of 7.9–8.8 → 2.4–3.3 s, CRF 18, no audio) in `public/media/hero/`; mobile 608×1080 crop. **Master kept at `media-masters/hero-master-1080p.mp4`** (never served).
+- **Homepage order:** hero → Bestsellers rail → Collections tiles (photography visible by default) → thobe feature → brand mark → values → closing. No Our Story block under the hero (it's in nav + brand section link + footer).
+- **Signature interactions (CSS-only, scroll-driven, no scroll hijacking):** hero video drifts/scales and copy lifts as you scroll (`.hero-media/.hero-copy`); collection photos reveal with a clip-path/scale (`.scroll-reveal`); both guarded by `@supports (animation-timeline)` and `prefers-reduced-motion`. Plus Embla rails, drag-to-dismiss bag, zoom viewer, route fade.
+- **Our Story page:** poster hero + the three authentic sentences + Quality/Modesty/Purpose rows linking to collections + brand mark + Bestsellers.
+- **Growth foundations:** see `docs/ROADMAP.md`. Newsletter (`/newsletter`, footer form, quiet `NewsletterPrompt`, `/api/subscribe`, `lib/newsletter.ts`), `config.newsletter` content key (incentive OFF by default), migration `003_growth_foundation.sql` (subscribers, consent_events, offers, discount_codes, customer_events), `lib/crm/events.ts` (event model, segments, consent gate). No analytics/tracking is live; no email is sent.

@@ -3,6 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { btn } from "@/components/ui/button";
 import { IconPlus } from "@/components/ui/icons";
+import { SmartImage } from "@/components/ui/smart-image";
+import { Mark } from "@/components/logo";
+import { Reveal } from "@/components/ui/reveal";
+import { ProductRail } from "@/components/product-card";
+import { getCollection } from "@/lib/commerce";
 import site from "../../../../data/site.json";
 
 type Section = { h?: string; p: string[] };
@@ -32,10 +37,11 @@ const pages: Record<string, ContentPage> = {
   returns: { title: "Returns.", kicker: site.policies.returns.title, description: "Our 14-day returns and refunds policy.", sections: site.policies.returns.sections },
 };
 
-const VALUES = [
-  { n: "01", t: "Quality", d: "Soft, breathable fabrics and careful finishing, chosen to be worn often." },
-  { n: "02", t: "Modesty", d: "Clean, considered cuts that honour the Sunnah without compromising on style." },
-  { n: "03", t: "Purpose", d: "Every piece is chosen with intention, for the moments that matter — Jumu'ah, Eid and everyday life." },
+/** The three words from the original brand copy: "chosen around quality, modesty and purpose". */
+const PILLARS = [
+  { t: "Quality", href: "/collections/signature-shemaghs" },
+  { t: "Modesty", href: "/collections/saudi-thobes" },
+  { t: "Purpose", href: "/shop" },
 ];
 
 export function generateStaticParams() {
@@ -53,28 +59,11 @@ export default async function ContentPageView({ params }: PageProps<"/pages/[slu
   const page = pages[slug];
   if (!page) notFound();
 
+  if (slug === "about") return <About />;
+
   return (
     <article className="wrap top-pad pb-8">
       <h1 className="t-display max-w-[16ch]">{page.title}</h1>
-
-      {slug === "about" && (
-        <>
-          <p className="t-sub mt-12 max-w-[34ch] !text-[clamp(1.5rem,3vw,2.5rem)] !leading-[1.15] text-white">{site.brand.about[0]}</p>
-          <p className="t-lead mt-8 max-w-xl">{site.brand.about[1]}</p>
-          <dl className="mt-20 grid gap-10 border-t border-line pt-10 md:grid-cols-3">
-            {VALUES.map((v) => (
-              <div key={v.n}>
-                <dt className="text-[17px] font-medium text-white">{v.t}</dt>
-                <dd className="t-body mt-2 max-w-xs">{v.d}</dd>
-              </div>
-            ))}
-          </dl>
-          <div className="mt-14 flex flex-wrap gap-3">
-            <Link href="/shop" className={btn("primary", "lg")}>Shop the collection</Link>
-            <Link href="/pages/contact" className={btn("outline", "lg")}>Contact us</Link>
-          </div>
-        </>
-      )}
 
       {page.sections.length > 0 && (
         <div className="mt-12 max-w-2xl divide-y divide-line border-y border-line">
@@ -97,7 +86,7 @@ export default async function ContentPageView({ params }: PageProps<"/pages/[slu
         <div className="mt-12 max-w-3xl divide-y divide-line border-y border-line">
           {site.faq.map((f) => (
             <details key={f.q} className="group py-6">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-[20px] font-medium tracking-[-0.02em] [&::-webkit-details-marker]:hidden">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-[18px] font-medium tracking-[-0.02em] [&::-webkit-details-marker]:hidden">
                 {f.q}
                 <IconPlus size={20} className="shrink-0 text-silver transition-transform duration-300 ease-[var(--ease-ios)] group-open:rotate-45" />
               </summary>
@@ -105,6 +94,55 @@ export default async function ContentPageView({ params }: PageProps<"/pages/[slu
             </details>
           ))}
         </div>
+      )}
+    </article>
+  );
+}
+
+/** Our story — only the brand's own words, set large, over the brand film's first frame. */
+async function About() {
+  const best = await getCollection("bestsellers");
+  return (
+    <article>
+      <header className="relative isolate flex min-h-[78svh] items-end overflow-hidden bg-black">
+        <div className="absolute inset-0 -z-10">
+          <SmartImage src="/media/hero/hero-poster.jpg" alt="" fill priority quality={85} sizes="100vw" className="object-cover [object-position:50%_45%]" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/30" />
+        </div>
+        <div className="wrap w-full pb-12 pt-40 md:pb-16">
+          <h1 className="t-hero animate-rise max-w-[12ch]">Our story</h1>
+        </div>
+      </header>
+
+      <section className="wrap section-y">
+        <Reveal>
+          <p className="t-display max-w-[26ch]">{site.brand.about[0]}</p>
+          <p className="t-lead mt-8 max-w-xl">{site.brand.about[1]}</p>
+        </Reveal>
+        <ul className="mt-16 grid gap-px border-y border-line md:mt-24 md:grid-cols-3">
+          {PILLARS.map((p) => (
+            <li key={p.t}>
+              <Link href={p.href} className="group flex items-center justify-between py-8 md:py-12">
+                <span className="t-title transition-transform duration-500 ease-[var(--ease-ios)] group-hover:translate-x-2">{p.t}</span>
+                <span aria-hidden className="text-ash transition-colors group-hover:text-white">→</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="flex min-h-[60svh] flex-col items-center justify-center px-[var(--pad)] py-24 text-center">
+        <Reveal className="flex flex-col items-center">
+          <Mark metal className="h-[clamp(7rem,18vw,12rem)]" />
+          <p className="t-sub mt-10 max-w-[24ch]">Designed with intention. Worn with Yaqeen.</p>
+          <Link href="/shop" className={btn("primary", "lg", "mt-10")}>Shop the collection</Link>
+        </Reveal>
+      </section>
+
+      {best && best.products.length > 0 && (
+        <section className="wrap pb-24">
+          <ProductRail products={best.products} header={<h2 className="t-title">Bestsellers</h2>} />
+        </section>
       )}
     </article>
   );

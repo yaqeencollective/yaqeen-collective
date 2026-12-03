@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Carlito, Cormorant_Garamond } from "next/font/google";
+import { Inter, Cormorant_Garamond } from "next/font/google";
 import { Nav } from "@/components/nav";
 import { BrandLockup } from "@/components/logo";
 import { BagProvider } from "@/context/bag-context";
+import { NewsletterForm } from "@/components/newsletter-form";
+import { NewsletterPrompt } from "@/components/newsletter-prompt";
 import { BagDrawer } from "@/components/bag-drawer";
 import { getProducts } from "@/lib/commerce";
 import { getConfig } from "@/lib/content";
@@ -14,11 +16,11 @@ import site from "../../data/site.json";
 import "./globals.css";
 
 /**
- * Carlito (SIL OFL, self-hosted at build by next/font) — the open-licence, metric-identical twin of Calibri.
- * The brand asked for Calibri; Calibri itself is Microsoft-licensed and cannot be served as a web font, so devices
- * that have it installed get the real thing (see --font-sans) and everyone else gets Carlito, which looks the same.
+ * Inter (SIL OFL) — the same family the original Shopify (Horizon) theme used for body, headings and buttons
+ * (400 body / 700 headings, 14px body). Kept as the foundation, refined with the optical-size axis so large
+ * headings get the tighter "Display" cut (the Apple / Revolut feel) while text stays open and legible.
  */
-const sans = Carlito({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-sans-face", display: "swap" });
+const sans = Inter({ subsets: ["latin"], axes: ["opsz"], variable: "--font-sans-face", display: "swap" });
 /** Italic accent — hadith and scripture only. */
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -53,6 +55,7 @@ const HELP = [
   { label: "Shipping", href: "/pages/shipping" },
   { label: "Returns", href: "/pages/returns" },
   { label: "Contact", href: "/pages/contact" },
+  { label: "Join the list", href: "/newsletter" },
 ];
 
 function FooterCol({ title, links }: { title: string; links: { label: string; href: string }[] }) {
@@ -62,7 +65,7 @@ function FooterCol({ title, links }: { title: string; links: { label: string; hr
       <ul className="mt-4 space-y-2.5">
         {links.map((l) => (
           <li key={l.href}>
-            <Link href={l.href} className="text-[16px] text-silver transition-colors duration-300 hover:text-white">
+            <Link href={l.href} className="text-[14px] text-silver transition-colors duration-300 hover:text-white">
               {l.label}
             </Link>
           </li>
@@ -89,6 +92,25 @@ async function Chrome() {
   return <Nav links={config.nav.links} announcement={config.announcement} entries={entries} />;
 }
 
+/** Footer sign-up + the quiet prompt both read the editable newsletter config. */
+async function FooterSignup() {
+  const { newsletter: n } = await getConfig();
+  if (!n.enabled) return null;
+  return (
+    <div id="footer-signup" className="mb-14 grid gap-6 border-b border-line pb-14 md:grid-cols-2 md:items-end">
+      <div>
+        <h2 className="t-title">{n.headline}</h2>
+        <p className="t-body mt-2 max-w-md">{n.incentive.enabled ? `${n.incentive.label}. ` : ""}{n.body}</p>
+      </div>
+      <NewsletterForm config={n} source="footer" />
+    </div>
+  );
+}
+async function PromptGate() {
+  const { newsletter } = await getConfig();
+  return <NewsletterPrompt config={newsletter} />;
+}
+
 async function AnnouncementSpacer() {
   const { announcement } = await getConfig();
   const on = announcement.enabled && announcement.text.trim() !== "";
@@ -99,6 +121,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en-GB" className={`${sans.variable} ${cormorant.variable}`}>
       <body className="min-h-dvh bg-black font-sans text-white">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Organization",
+              name: "Yaqeen Collective",
+              url: SITE_URL,
+              logo: `${SITE_URL}/brand/mark.png`,
+              email: site.brand.supportEmail,
+              description: site.brand.about[0],
+            }).replace(/</g, "\\u003c"),
+          }}
+        />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-black"
@@ -111,14 +147,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Chrome />
           </Suspense>
           <BagDrawer />
+          <Suspense><PromptGate /></Suspense>
           <main id="main">{children}</main>
 
           <footer className="border-t border-line">
             <div className="wrap pb-10 pt-16 md:pt-20">
+              <Suspense><FooterSignup /></Suspense>
               <div className="grid gap-12 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
                 <div>
                   <BrandLockup />
-                  <p className="mt-6 max-w-xs text-[16px] leading-relaxed text-silver">{site.brand.tagline}</p>
+                  <p className="mt-6 max-w-xs text-[14px] leading-relaxed text-silver">{site.brand.tagline}</p>
                 </div>
                 <FooterCol
                   title="Shop"
@@ -133,14 +171,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <FooterCol title="Help" links={HELP} />
                 <div>
                   <p className="t-label !text-white">Support</p>
-                  <a href={`mailto:${site.brand.supportEmail}`} className="mt-4 block text-[16px] text-silver transition-colors hover:text-white">
+                  <a href={`mailto:${site.brand.supportEmail}`} className="mt-4 block text-[14px] text-silver transition-colors hover:text-white">
                     {site.brand.supportEmail}
                   </a>
-                  <p className="mt-2.5 max-w-[16rem] text-[15px] leading-relaxed text-ash">{site.brand.supportHours}</p>
+                  <p className="mt-2.5 max-w-[16rem] text-[13px] leading-relaxed text-ash">{site.brand.supportHours}</p>
                 </div>
               </div>
 
-              <div className="mt-16 flex flex-col gap-2 border-t border-line pt-6 text-[14px] text-ash sm:flex-row sm:justify-between">
+              <div className="mt-16 flex flex-col gap-2 border-t border-line pt-6 text-[12px] text-ash sm:flex-row sm:justify-between">
                 <p>© Yaqeen Collective</p>
                 <p>Secure payments by Stripe</p>
               </div>
