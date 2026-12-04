@@ -44,14 +44,13 @@ async function Gift({ params }: { params: Promise<{ token: string }> }) {
   if (!choices.length) return <Message title="Your gift is being restocked." text="Nothing is available to choose right now — we'll be in touch." />;
 
   return (
-    <div className="mx-auto max-w-3xl">
-      <Mark metal className="h-20" />
+    <div className="mx-auto max-w-5xl">
+      <Mark metal className="h-16" />
       <h1 className="t-hero mt-8">A gift from Yaqeen.</h1>
       <p className="t-lead mt-5 max-w-xl">Thank you for the work you do. Choose a piece below — it&apos;s yours, with our compliments.</p>
-      <p className="t-small mt-4 max-w-xl">
-        There is no obligation to post or promote anything. If you do choose to share it, please make clear that it was a gift (for example #gifted or #ad), as UK advertising rules ask. Your address is used only to send this gift.
+      <p className="t-small mb-12 mt-4 max-w-xl">
+        If you do choose to share it, please make clear that it was a gift (for example #gifted or #ad), as UK advertising rules ask. Your address is used only to send this gift.
       </p>
-      <h2 className="t-title mb-8 mt-14">Claim your gift.</h2>
       <GiftClaimForm token={token} choices={choices} />
     </div>
   );

@@ -66,3 +66,18 @@ axe 0 violations on key pages · visible focus (gold) · labels on every input �
 
 ## 9. Admin (`/admin`, planned) uses the same system
 Black canvas, hairline tables, pill buttons, no charts of invented data. Destructive/approval actions are explicit (named button, confirmation sentence). Agent drafts appear as a queue with Approve / Edit / Reject — never auto-send.
+
+## 10. Benchmark mapping — Revolut DESIGN.md spec (reviewed Dec 2026)
+| Revolut rule | Yaqeen decision |
+|---|---|
+| Primary CTA = **white pill on black**, not the brand colour | ✅ already ours. Pressed state now `#c9c9cd` (Revolut `button-primary-pressed`). |
+| Buttons: pill, **48px**, label Inter **600** | ✅ adopted: `md` 48px (was 44), weight 600; `sm` 36px; `lg` 52px for the one hero/buy action. |
+| Brand colour almost never appears (cobalt only on featured plan) | ✅ same discipline with gold: focus, selection, progress line, success tick only. |
+| Aeonik Pro display, `lineHeight: 1.0–1.2`, tight negative tracking; substitute **Inter Display, −1%** if unlicensed | ✅ we use Inter with the optical-size axis (Display cut) — the spec's own recommended substitute (Aeonik is commercial; the original Shopify theme used Inter). Hero lh 1.02, tracking −3.5%. |
+| Body Inter 400, 16px / 1.5 | ✅ body 15→17px, lh 1.6. |
+| Zero drop shadows; depth from surface-luminance steps | ✅ only `ink #000` → `obsidian #0a0a0a` steps and hairlines; the single shadow is the floating sign-up prompt (kept subtle). |
+| Two-mode canvas (black bands slam against white bands) | ❌ **not adopted** — owner brief is a predominantly pure-black canvas. Rhythm comes from space + hairlines instead. |
+| 20px feature/plan cards, 28px mockup chrome | ❌ not adopted — no cards (principle 3). Only sheets use 22px. |
+| Inputs 12px radius, 56px | ➖ ours are 48px pills to match the button family; revisit if forms get dense. |
+| 88–120px section bands | ✅ equivalent via `clamp(4rem, 9vw, 8rem)` (64→128px). |
+| Hero 80–136px | ❌ deliberately smaller (40→72px): owner asked for proportionate, not oversized, headings. |

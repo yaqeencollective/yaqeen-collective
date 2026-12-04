@@ -25,10 +25,10 @@ export function ShopBrowser({ groups, showTabs = true }: { groups: Group[]; show
 
   return (
     <>
-      <div className="sticky top-[var(--bar-h)] z-20 -mx-[var(--pad)] border-b border-line bg-black/90 px-[var(--pad)] backdrop-blur-xl">
-        <div className="flex items-center gap-3 py-3">
+      <div className="-mx-[var(--pad)] border-b border-line bg-black px-[var(--pad)] sm:sticky sm:top-[var(--bar-h)] sm:z-20 sm:bg-black/90 sm:backdrop-blur-xl">
+        <div className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center">
           {tabs.length > 1 && (
-            <div role="tablist" aria-label="Categories" className="no-scrollbar -mr-3 flex min-w-0 flex-1 gap-2 overflow-x-auto pr-3">
+            <div role="tablist" aria-label="Categories" className="no-scrollbar -mx-[var(--pad)] flex min-w-0 gap-2 overflow-x-auto px-[var(--pad)] sm:mx-0 sm:flex-1 sm:px-0">
               {tabs.map((t) => {
                 const on = t.id === current.id;
                 return (
@@ -48,7 +48,8 @@ export function ShopBrowser({ groups, showTabs = true }: { groups: Group[]; show
               })}
             </div>
           )}
-          <div className={`flex shrink-0 items-center gap-2 ${tabs.length > 1 ? "" : "ml-auto"}`}>
+          <div className={`flex shrink-0 items-center justify-between gap-2 ${tabs.length > 1 ? "" : "sm:ml-auto"}`}>
+            <p className="tabular text-[13px] text-ash sm:hidden" aria-hidden>{shown.length} {shown.length === 1 ? "piece" : "pieces"}</p>
             <button
               type="button"
               aria-pressed={inStock}

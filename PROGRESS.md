@@ -85,3 +85,8 @@ Not done: dashboard UI, email sending/double-opt-in (needs provider), discount i
 **Built & verified locally** (tsc, eslint, 77 tests, build, Playwright flows at 390/768/1440): Complete the Look; one-item smart bag suggestion; size guide sheet; delivery/returns facts at the buy button; threshold £60 enforced in checkout; footer social icons; Ramadan Reserve options; shared Landing frame; hero re-encode (+WebM); DESIGN.md; INTEGRATIONS.md; consent-aware measurement (off by default) + migration 005.
 **Needs you:** confirm £60 threshold and a real UK shipping price (currently placeholder £3.95); give a YouTube URL; supply a real 4K original if you want 4K delivery (the upload this session was identical to the existing 1080p master); Supabase/Stripe credentials to run forms, codes, analytics live.
 **Not built:** /admin, Stripe webhook → orders, email sending, bundles/gift thresholds in checkout, Gift Studio, shoppable video, referrals, abandoned-checkout, agents.
+
+## v7.1 (Dec 2026)
+Built: variant image switching, product reviews block (import-driven), button polish, shop filter-row fix, trust/reviews/community spacing, gift page restructure (flow per owner reference, within our design system).
+Unverified: the iOS glyph glitch in the trust row could not be reproduced locally; `.route-in` fill-mode change is a hypothesis fix — re-check on a real phone.
+Needs owner: confirm £60 threshold and real UK shipping price (£3.95 placeholder), YouTube URL, Supabase/Stripe credentials, approval of the 10% incentive after margin check, Judge.me CSV export.

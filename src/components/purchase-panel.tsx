@@ -30,6 +30,13 @@ export function PurchasePanel({ product, colours = [], sizeGuide, facts = [] }: 
   // Only ever shown when the catalogue genuinely tracks stock and it is low — never invented.
   const low = variant && typeof variant.inventory === "number" && variant.inventory > 0 && variant.inventory <= 5 ? variant.inventory : null;
 
+  const lastVariant = useRef(variant?.id);
+  useEffect(() => {
+    if (!variant || variant.id === lastVariant.current) return;
+    lastVariant.current = variant.id;
+    if (variant.image) window.dispatchEvent(new CustomEvent("yaqeen:variant-image", { detail: variant.image.url }));
+  }, [variant]);
+
   useEffect(() => { track("product_view", { handle: product.handle }); }, [product.handle]);
 
   // Sticky buy bar (mobile) appears once the main button has scrolled up out of view (not while it is still below the fold).

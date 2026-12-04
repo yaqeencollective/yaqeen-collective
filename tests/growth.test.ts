@@ -172,3 +172,9 @@ describe("measurement", () => {
     expect(funnel({ sessions: 0, productViews: 0, addToBag: 0, checkoutStart: 0, purchases: 0, revenuePence: 0 }).conversionRate).toBeNull();
   });
 });
+
+import { forProduct } from "@/lib/reviews";
+it("filters imported reviews by product, newest first", () => {
+  const r = (id: string, product: string, date: string) => ({ id, name: "A B.", rating: 5, body: "x", date, product, photos: [], verified: true });
+  expect(forProduct([r("1", "a", "2026-01-01"), r("2", "b", "2026-02-01"), r("3", "a", "2026-03-01")], "a").map((x) => x.id)).toEqual(["3", "1"]);
+});

@@ -11,6 +11,9 @@ import { toCard } from "@/lib/card";
 import { completeTheLook } from "@/lib/look";
 import { getCollection } from "@/lib/commerce";
 import { gbp } from "@/lib/shipping";
+import { forProduct, type Review } from "@/lib/reviews";
+import { IconStar } from "@/components/ui/icons";
+import reviewData from "../../../../data/reviews.json";
 import site from "../../../../data/site.json";
 
 export async function generateStaticParams() {
@@ -53,6 +56,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
     { text: `Dispatched in ${site.shipping.processing.split(" (")[0].replace("business", "working")}`, href: "/pages/shipping" },
     { text: "14-day returns on unworn items", href: "/pages/returns" },
   ];
+  const productReviews = forProduct(reviewData as Review[], product.handle).slice(0, 3);
   const bestsellers = (await getCollection("bestsellers"))?.products.map((p) => p.handle) ?? [];
   const look = completeTheLook(toCard(product), all.map(toCard), { bestsellers });
 
@@ -169,7 +173,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
           <p className="t-small mt-3 flex items-center gap-1.5">
             <span className="text-gold" aria-hidden>★</span>
             <span className="tabular text-white">{site.reviews.average}</span>
-            <span>· {site.reviews.count} verified store reviews</span>
+            {productReviews.length > 0 ? <a href="#reviews" className="underline-offset-4 hover:underline">· {site.reviews.count} verified store reviews</a> : <span>· {site.reviews.count} verified store reviews</span>}
           </p>
 
           <div className="mt-6">
@@ -181,6 +185,24 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
           <div className="mt-10">
             <Accordion items={items} />
           </div>
+
+          {productReviews.length > 0 && (
+            <section id="reviews" aria-labelledby="rev-h" className="mt-12 border-t border-line pt-8">
+              <h2 id="rev-h" className="t-sub">Customer reviews</h2>
+              <ul className="mt-6 space-y-8">
+                {productReviews.map((r) => (
+                  <li key={r.id}>
+                    <span className="flex gap-0.5 text-white" role="img" aria-label={`${r.rating} out of 5`}>
+                      {Array.from({ length: 5 }, (_, i) => <IconStar key={i} size={14} className={i < r.rating ? "" : "opacity-25"} />)}
+                    </span>
+                    {r.title && <p className="mt-2 text-[15px] font-semibold text-white">{r.title}</p>}
+                    <p className="t-body mt-1.5 !text-white/80">{r.body}</p>
+                    <p className="t-small mt-2">{r.name} · Verified buyer</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {product.hadith && (
             <figure className="mt-12">

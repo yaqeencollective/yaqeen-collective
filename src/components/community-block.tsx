@@ -7,7 +7,7 @@ import { Reveal } from "./ui/reveal";
 export function CommunityBlock({ view, source, as: H = "h2" }: { view: SignupView; source: "home" | "landing" | "footer"; as?: "h1" | "h2" }) {
   return (
     <section id="community" className="border-t border-line">
-      <div className="wrap grid gap-10 py-[clamp(4rem,9vw,8rem)] md:grid-cols-2 md:items-center md:gap-16">
+      <div className="wrap grid gap-10 py-[clamp(3rem,7vw,6rem)] md:grid-cols-2 md:items-center md:gap-16">
         <Reveal>
           {view.offer && <p className="t-label mb-4 !text-white">{view.offer}</p>}
           <H className="t-display max-w-[14ch] text-white">{view.headline}</H>

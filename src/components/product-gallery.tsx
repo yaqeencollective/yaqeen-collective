@@ -26,13 +26,26 @@ export function ProductGallery({ images, title }: { images: Img[]; title: string
     return () => { api.off("select", sync).off("reInit", sync); };
   }, [api, sync]);
 
-  const tile = (img: Img | null, i: number) => (
+  // Selecting a variant (e.g. a colour) with its own photo brings that photo into view instantly.
+  useEffect(() => {
+    const on = (e: Event) => {
+      const i = images.findIndex((m) => m.url === (e as CustomEvent<string>).detail);
+      if (i < 0) return;
+      if (window.matchMedia("(min-width: 1024px)").matches) document.getElementById(`pgd-${i}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      else api?.scrollTo(i);
+    };
+    window.addEventListener("yaqeen:variant-image", on);
+    return () => window.removeEventListener("yaqeen:variant-image", on);
+  }, [api, images]);
+
+  const tile = (img: Img | null, i: number, idPrefix = "pg") => (
     <button
       type="button"
       disabled={!img}
       onClick={() => setOpen(i)}
       aria-label={img ? `Zoom photo ${i + 1} of ${slides.length}` : undefined}
-      className="relative block aspect-square w-full cursor-zoom-in overflow-hidden bg-obsidian lg:aspect-[4/5]"
+      id={`${idPrefix}-${i}`}
+      className="relative block aspect-square w-full scroll-mt-[var(--bar-h)] cursor-zoom-in overflow-hidden bg-obsidian lg:aspect-[4/5]"
     >
       <SmartImage src={img?.url} alt={img?.alt ?? title} fill priority={i === 0} quality={90} sizes="(min-width:1024px) 56vw, 100vw" className="object-cover" />
     </button>
@@ -62,7 +75,7 @@ export function ProductGallery({ images, title }: { images: Img[]; title: string
 
       {/* desktop: stacked */}
       <ul className="hidden lg:grid lg:grid-cols-1 lg:gap-0.5">
-        {slides.map((img, i) => <li key={img?.url ?? i}>{tile(img, i)}</li>)}
+        {slides.map((img, i) => <li key={img?.url ?? i}>{tile(img, i, "pgd")}</li>)}
       </ul>
 
       <Dialog.Root open={open !== null} onOpenChange={(o) => !o && setOpen(null)}>

@@ -330,7 +330,7 @@ function Reviews({ s }: { s: ReviewsSection }) {
   const list = [...all].sort((a, b) => b.photos.length - a.photos.length || b.rating - a.rating).slice(0, s.limit ?? 6);
   return (
     <section className="border-t border-line">
-      <div className="wrap py-[clamp(4rem,9vw,8rem)]">
+      <div className={`wrap pt-[clamp(4rem,9vw,8rem)] ${list.length ? "pb-[clamp(4rem,9vw,8rem)]" : "pb-[clamp(2rem,5vw,3.5rem)]"}`}>
         <Reveal className="grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
           <div>
             {s.heading && <h2 className="t-display text-white">{s.heading}</h2>}
@@ -371,15 +371,19 @@ function Trust({ s }: { s: TrustSection }) {
   const items = s.items.filter((i) => i.needs !== "checkout" || checkoutLive);
   return (
     <section className="wrap pb-[clamp(3rem,6vw,5rem)]">
-      <ul className="grid grid-cols-2 gap-x-6 gap-y-8 border-t border-line pt-8 lg:grid-cols-4">
+      <ul className="border-t border-line sm:grid sm:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] sm:gap-x-8 sm:pt-8">
         {items.map((v) => {
           const inner = (
             <>
-              <h3 className="text-[15px] font-medium text-white">{v.title}</h3>
-              <p className="mt-1.5 max-w-[16rem] text-[14px] leading-snug text-silver">{v.text}</p>
+              <h3 className="text-[15px] font-semibold text-white">{v.title}</h3>
+              <p className="mt-1 text-[14px] leading-snug text-silver">{v.text}</p>
             </>
           );
-          return <li key={v.title}>{v.href ? <Link href={v.href} className="block transition-opacity hover:opacity-80">{inner}</Link> : inner}</li>;
+          return (
+            <li key={v.title} className="border-b border-line py-5 last:border-b-0 sm:border-0 sm:py-0">
+              {v.href ? <Link href={v.href} className="block transition-opacity hover:opacity-80">{inner}</Link> : inner}
+            </li>
+          );
         })}
       </ul>
     </section>

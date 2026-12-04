@@ -49,3 +49,7 @@ export function reviewsFromJudgeMeCsv(csv: string): Review[] {
 export function summarise(reviews: Review[], fallback: { average: number; count: number }) {
   return reviews.length ? { average: Math.round((reviews.reduce((a, r) => a + r.rating, 0) / reviews.length) * 100) / 100, count: reviews.length, fromData: true as const } : { ...fallback, fromData: false as const };
 }
+
+/** Reviews written about one product (matched on the Judge.me product handle), newest first. */
+export const forProduct = (reviews: Review[], handle: string) =>
+  reviews.filter((r) => r.product === handle).sort((a, b) => b.date.localeCompare(a.date));

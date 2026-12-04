@@ -158,7 +158,8 @@ body {
 .animate-pop { animation: pop 0.3s var(--ease-ios) both; }
 
 /* Route entrance (app/template.tsx) — short, so navigation feels instant */
-.route-in { animation: fade-in 0.35s var(--ease-ios) both; }
+/* backwards-only fill: once finished nothing keeps the whole (very tall) page promoted to one GPU layer — avoids iOS tile-paint glitches */
+.route-in { animation: fade-in 0.35s var(--ease-ios) backwards; }
 
 .skeleton {
   background: linear-gradient(100deg, #0d0d0d 30%, #181818 50%, #0d0d0d 70%) 0 0 / 300% 100%;

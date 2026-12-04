@@ -204,3 +204,11 @@ import type { BagItem } from "@/context/bag-context";
 - **Social links:** `site.json → social` (instagram, tiktok live; youtube empty until the owner supplies a real URL). Never invent handles.
 - **Measurement:** `lib/analytics.ts` + `components/analytics.tsx` (`track()`), off unless `NEXT_PUBLIC_ANALYTICS=on` and visitor consent; purchases only via the Stripe webhook (not built). Migration `005`. Integration plan: `docs/INTEGRATIONS.md`.
 - **Hero:** loop re-cut from `media-masters/hero-master-1080p.mp4`; desktop MP4 (CRF16) + VP9 WebM, mobile 608×1080 MP4 + WebM (WebM served first). Source is 1080p — no true 4K exists; don't upscale.
+
+## v7.1 additions (Dec 2026)
+- **Variant → image:** `purchase-panel.tsx` dispatches `yaqeen:variant-image`; `product-gallery.tsx` scrolls/selects the matching image (mobile ids `pg-`, desktop `pgd-` — keep them distinct).
+- **Product reviews block:** `#reviews` on the product page renders only `data/reviews.json` entries for that product (`forProduct` in `lib/reviews.ts`); nothing authored.
+- **Buttons:** 48px (`md`), semibold, pressed state `#c9c9cd` (Revolut deltas in DESIGN.md §10).
+- **Shop filter row (mobile):** chips scroll on their own row; count + sort sit on a second row. Do not use negative right margins on the chip scroller.
+- **Gift page (`/gift/[token]`):** "A gift from Yaqeen." → large preview + radio list of complimentary pieces → delivery details → "Claim your gift" → "No payment required. No obligation to post." Claim logic unchanged (atomic single-use, token hash only).
+- **`.route-in`** uses `backwards` fill-mode so no persistent GPU layer remains after the fade.
