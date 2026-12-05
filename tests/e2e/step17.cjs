@@ -75,4 +75,13 @@ module.exports = async function step17(browser) {
     check(S, "scroll words are plain text under reduced motion", hidden === 0, String(hidden));
     await ctx.close();
   }
+  // hero cut follows the shape of the screen, not a width breakpoint (a phone in "desktop site" mode is 980px wide but portrait)
+  for (const [name, w, h, mobile, want] of [["phone 390", 390, 844, true, "hero-mobile"], ["phone desktop-site 980x2000", 980, 2000, true, "hero-mobile"], ["tablet portrait 768x1024", 768, 1024, true, "hero-mobile"], ["desktop 1440x900", 1440, 900, false, "hero-desktop"]]) {
+    const S = "step17 hero cut";
+    const { ctx, page } = await open(browser, { width: w, height: h, mobile });
+    await go(page, "/", 2200);
+    const cur = await page.evaluate(() => { const v = document.querySelector("section video"); return v ? v.currentSrc : ""; });
+    check(S, `${name} loads ${want}`, cur.includes(want), cur.split("/").pop());
+    await ctx.close();
+  }
 };

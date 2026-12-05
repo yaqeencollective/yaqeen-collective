@@ -227,3 +227,5 @@ Standard: `DESIGN.md` 13.9. Evidence: `docs/step17/` (clips: product click and r
 **Research note:** motion.dev, gsap.com, awwwards and framer were blocked from the sandbox and animations.dev is a paid course, so the techniques were taken from the Emil Kowalski material already documented, the installed skills, and first-principles work in the browser; no animation library was added.
 **Remaining limitations:** unchanged (Supabase and Stripe not live, no genuine reviews, one poster per product, provisional shipping, protected preview not opened from the sandbox). Steps 18 to 19 and Part 2 not started.
 
+**Step 17 follow-up (owner feedback on iPhone):** the hero showed the wide landscape footage cropped to the centre, so the model was out of frame. Cause: the cut was chosen by a width breakpoint, and the phone was served the desktop cut (for example "desktop site" mode, or a portrait tablet). Fix: choose by orientation (see DESIGN 13.9), with a script fallback; unit guard and four e2e checks added. Still to confirm on the owner's phone.
+

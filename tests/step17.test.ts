@@ -44,4 +44,10 @@ describe("step 17 interaction patterns", () => {
     expect(read("components/purchase-panel.tsx")).toContain("ring-in");
     expect(css).toContain("@keyframes ring-in");
   });
+  it("the hero picks its cut by screen shape (orientation), never a width breakpoint, so the model stays in frame", () => {
+    const s = read("components/ui/hero-video.tsx");
+    expect(s).toContain("(orientation: portrait)");
+    expect(s).toContain("landscape:hidden");
+    expect(s).not.toMatch(/max-width: 767px|md:hidden|hidden md:block/);
+  });
 });

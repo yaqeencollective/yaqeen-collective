@@ -7,7 +7,9 @@ import { Placeholder } from "./placeholder";
 
 /**
  * Cinematic background video.
- *  • Separate desktop / phone files (`<source media>`), each at its native quality — no client-side re-encoding.
+ *  • Separate landscape / portrait cuts, chosen by the SHAPE of the screen (orientation), not a width breakpoint, so a phone in
+ *    "desktop site" mode, a portrait tablet or a narrow window still gets the portrait cut that keeps the model in frame.
+ *    `<source media>` is declarative but not honoured by every browser, so a small effect enforces the same choice.
  *  • Crisp poster underneath (also the permanent fallback if the video can't or shouldn't play).
  *  • Muted, looped, inline autoplay; falls back to the poster for reduced-motion, Data Saver
  *    and slow (≤3G) connections. A pause control satisfies WCAG 2.2.2.
@@ -75,16 +77,40 @@ export function HeroVideo({
     return () => window.removeEventListener("scroll", onScroll);
   }, [allowed]);
 
+  // Enforce the orientation choice when the browser ignored `<source media>` (it is unreliable on video) and follow rotation.
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || !allowed) return;
+    const mq = window.matchMedia("(orientation: portrait)");
+    const abs = (u: string) => new URL(u, location.href).href;
+    const apply = () => {
+      const want = (mq.matches ? [mobileWebmSrc, mobileSrc] : [webmSrc, src]).filter((u): u is string => !!u);
+      if (!want.length || (mq.matches && !mobileSrc && !mobileWebmSrc)) return;
+      if (v.currentSrc && want.some((u) => abs(u) === v.currentSrc)) return;
+      const playable = want.filter((u) => v.canPlayType(u.endsWith(".webm") ? 'video/webm; codecs="vp9"' : "video/mp4"));
+      v.src = playable[0] ?? want[want.length - 1];
+      v.load();
+      if (!v.dataset.userPaused) v.play().catch(() => {});
+    };
+    v.addEventListener("loadstart", apply);
+    mq.addEventListener("change", apply);
+    apply();
+    return () => {
+      v.removeEventListener("loadstart", apply);
+      mq.removeEventListener("change", apply);
+    };
+  }, [allowed, src, mobileSrc, webmSrc, mobileWebmSrc]);
+
   const style = { "--pos": position, "--pos-m": mobilePosition } as React.CSSProperties;
-  const fit = "object-cover [object-position:var(--pos-m)] md:[object-position:var(--pos)]";
+  const fit = "object-cover [object-position:var(--pos-m)] landscape:[object-position:var(--pos)]";
   const posterDesktop = poster;
   const posterMobile = mobilePoster ?? poster;
 
   return (
     <div className="absolute inset-0" style={style}>
       <Placeholder variant="hero" />
-      {posterMobile && <Image src={posterMobile} alt="" fill priority quality={90} sizes="100vw" className={`${fit} md:hidden`} />}
-      {posterDesktop && <Image src={posterDesktop} alt="" fill priority quality={90} sizes="100vw" className={`${fit} hidden md:block`} />}
+      {posterMobile && <Image src={posterMobile} alt="" fill priority quality={90} sizes="100vw" className={`${fit} landscape:hidden`} />}
+      {posterDesktop && <Image src={posterDesktop} alt="" fill priority quality={90} sizes="100vw" className={`${fit} hidden landscape:block`} />}
 
       {allowed && (
         <video
@@ -99,10 +125,10 @@ export function HeroVideo({
           aria-label={label}
           aria-hidden={label ? undefined : true}
         >
-          {mobileWebmSrc && <source src={mobileWebmSrc} type="video/webm" media="(max-width: 767px)" />}
-          {mobileSrc && <source src={mobileSrc} type="video/mp4" media="(max-width: 767px)" />}
-          {webmSrc && <source src={webmSrc} type="video/webm" />}
-          <source src={src} type="video/mp4" />
+          {mobileWebmSrc && <source src={mobileWebmSrc} type="video/webm" media="(orientation: portrait)" />}
+          {mobileSrc && <source src={mobileSrc} type="video/mp4" media="(orientation: portrait)" />}
+          {webmSrc && <source src={webmSrc} type="video/webm" media="(orientation: landscape)" />}
+          <source src={src} type="video/mp4" media="(orientation: landscape)" />
         </video>
       )}
 
