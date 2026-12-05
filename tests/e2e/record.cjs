@@ -1,10 +1,10 @@
-/* npm run e2e:record : records short videos + filmstrip frames of the signature interactions into docs/step14/.
+/* npm run e2e:record : records short videos of the signature interactions into docs/step16/ (override with E2E_OUT).
  * Videos are Playwright .webm (viewport-sized, small). Needs the production build running on :3100. */
 const fs = require("fs");
 const path = require("path");
 const { BASE, THOBE, launch } = require("./lib.cjs");
 
-const OUT = path.resolve(__dirname, "../../docs/step14");
+const OUT = path.resolve(__dirname, "../../", process.env.E2E_OUT || "docs/step16");
 fs.mkdirSync(OUT, { recursive: true });
 
 async function clip(browser, name, vp, run) {
@@ -55,6 +55,19 @@ const wait = (p, ms) => p.waitForTimeout(ms);
     await p.keyboard.press("Escape"); await wait(p, 700);
     await p.getByRole("button", { name: "Search" }).click(); await wait(p, 600);
     await p.keyboard.type("thobe", { delay: 90 }); await wait(p, 1000);
+  });
+  await clip(browser, "bag-drag-dismiss-mobile", M, async (p) => {
+    await p.goto(BASE + THOBE, { waitUntil: "load" }); await wait(p, 900);
+    await p.getByRole("button", { name: /^Add to bag$/ }).first().click(); await wait(p, 1500);
+    const h = await p.locator("[data-handle]").boundingBox();
+    const x = h.x + h.width / 2, y = h.y + h.height / 2;
+    await p.mouse.move(x, y); await p.mouse.down();
+    for (let i = 1; i <= 8; i++) { await p.mouse.move(x, y + i * 12); await wait(p, 28); }
+    await wait(p, 250);
+    await p.screenshot({ path: path.join(OUT, "frame-bag-mid-drag.png") });
+    await p.mouse.up(); await wait(p, 700); // under the threshold: springs back
+    for (let i = 1; i <= 10; i++) { await p.mouse.move(x, y + i * 24); await wait(p, 16); }
+    await p.mouse.up(); await wait(p, 900); // past it: leaves, backdrop gone
   });
   await browser.close();
 })();

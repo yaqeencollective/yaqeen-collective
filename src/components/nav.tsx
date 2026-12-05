@@ -13,6 +13,7 @@ import type { SearchEntry } from "@/lib/search";
 import { BrandLockup } from "./logo";
 import { useReturnFocus } from "@/lib/use-return-focus";
 import { SearchOverlay } from "./search-overlay";
+import { Magnet } from "./ui/magnet";
 import { IconBag, IconClose, IconMenu, IconSearch } from "./ui/icons";
 
 const SECONDARY: NavLink[] = [
@@ -108,9 +109,12 @@ export function Nav({ links, announcement, entries }: { links: NavLink[]; announ
             </nav>
 
             <div className="-mr-2 flex items-center justify-self-end gap-0.5">
+              <Magnet max={3} strength={0.14}>
               <button onClick={(e) => { const at = originOf(e); setOrigin((o) => ({ ...o, search: at })); setSearchOpen(true); }} aria-label="Search" className={iconBtn}>
                 <IconSearch size={21} />
               </button>
+              </Magnet>
+              <Magnet max={3} strength={0.14}>
               <button
                 onClick={() => dispatch({ type: "OPEN" })}
                 aria-label={`Open bag${count ? `, ${count} item${count === 1 ? "" : "s"}` : ""}`}
@@ -123,6 +127,7 @@ export function Nav({ links, announcement, entries }: { links: NavLink[]; announ
                   </span>
                 )}
               </button>
+              </Magnet>
               <button onClick={(e) => { const at = originOf(e); setOrigin((o) => ({ ...o, menu: at })); setOpenAt(pathname); }} aria-label="Open menu" aria-haspopup="dialog" className={`${iconBtn} lg:hidden`}>
                 <IconMenu size={21} />
               </button>

@@ -40,7 +40,9 @@ export function BagDrawer({ catalog = [], bestsellers = [] }: { catalog?: CardPr
   const { checkout, busy, error } = useCheckout(state.items);
   const pres = usePresence(state.isOpen, 240);
   const sheet = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ y0: number; t0: number; dy: number } | null>(null);
+  const veil = useRef<HTMLDivElement>(null);
+  // y0/dy: finger offset; ly/lt/v: the last two samples, so release velocity is what the finger was doing at the end, not the average
+  const drag = useRef<{ y0: number; dy: number; ly: number; lt: number; v: number; handle: boolean } | null>(null);
 
   const subtotal = state.items.reduce((s, i) => s + Number(i.price.amount) * i.quantity, 0);
   const qty = state.items.reduce((n, i) => n + i.quantity, 0);
@@ -52,20 +54,32 @@ export function BagDrawer({ catalog = [], bestsellers = [] }: { catalog?: CardPr
   // A drag that dismissed the sheet leaves an inline offset; clear it if the bag is reopened before it unmounted.
   useEffect(() => {
     if (state.isOpen && sheet.current) sheet.current.style.translate = "";
+    if (state.isOpen && veil.current) veil.current.style.opacity = "";
   }, [state.isOpen]);
 
   const onDown = (e: React.PointerEvent) => {
     if (window.matchMedia("(min-width: 768px)").matches || drag.current) return;
+    const t = e.target as HTMLElement;
+    if (t.closest("[data-nodrag]")) return; // the close button keeps its own tap (pointer capture would swallow the click)
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    drag.current = { y0: e.clientY, t0: performance.now(), dy: 0 };
+    drag.current = { y0: e.clientY, dy: 0, ly: e.clientY, lt: performance.now(), v: 0, handle: !!t.closest("[data-handle]") };
     if (sheet.current) sheet.current.style.transition = "none";
+    if (veil.current) veil.current.style.transition = "none";
   };
   const onMove = (e: React.PointerEvent) => {
     const d = drag.current;
     if (!d || !sheet.current) return;
     const raw = e.clientY - d.y0;
     d.dy = raw > 0 ? raw : raw / 6; // friction instead of a wall when pulling up
+    const now = performance.now();
+    if (now - d.lt > 8) {
+      d.v = d.v * 0.4 + ((e.clientY - d.ly) / (now - d.lt)) * 0.6; // smoothed px/ms
+      d.ly = e.clientY;
+      d.lt = now;
+    }
     sheet.current.style.translate = `0 ${d.dy}px`;
+    // the backdrop lets go as the sheet does, so the drag feels connected to the page behind it
+    if (veil.current) veil.current.style.opacity = String(Math.max(0, 1 - Math.max(0, d.dy) / (sheet.current.offsetHeight * 0.85)));
   };
   const onUp = () => {
     const d = drag.current;
@@ -73,15 +87,22 @@ export function BagDrawer({ catalog = [], bestsellers = [] }: { catalog?: CardPr
     const el = sheet.current;
     if (!d || !el) return;
     el.style.transition = ""; // hand control back to the stylesheet's spring
-    const v = d.dy / Math.max(1, performance.now() - d.t0); // px per ms
-    if (d.dy > 110 || v > 0.35) close(); // exit continues downward from the finger's position
-    else el.style.translate = "";
+    if (veil.current) veil.current.style.transition = "";
+    if (d.handle && Math.abs(d.dy) < 6) return close(); // a tap on the handle closes it (the drag's accessible twin)
+    const projected = d.dy + d.v * 140; // where the finger's momentum would carry the sheet
+    if (d.dy > 110 || d.v > 0.5 || (d.dy > 40 && projected > el.offsetHeight * 0.45)) {
+      if (veil.current) veil.current.style.opacity = "0";
+      close(); // exit continues downward from the finger's position
+    } else {
+      el.style.translate = "";
+      if (veil.current) veil.current.style.opacity = "";
+    }
   };
 
   return (
     <Dialog.Root open={pres.mounted} onOpenChange={(o) => dispatch({ type: o ? "OPEN" : "CLOSE" })}>
       <Dialog.Portal>
-        <Dialog.Overlay data-shown={pres.shown} className="ov-fade fixed inset-0 z-50 bg-black/70" />
+        <Dialog.Overlay ref={veil} data-shown={pres.shown} className="ov-fade fixed inset-0 z-50 bg-black/70" />
         <Dialog.Content
           ref={sheet}
           data-shown={pres.shown}
@@ -91,7 +112,15 @@ export function BagDrawer({ catalog = [], bestsellers = [] }: { catalog?: CardPr
           className="ov-sheet fixed inset-x-0 bottom-0 z-50 flex max-h-[88dvh] flex-col rounded-t-[var(--radius-sheet)] border-t border-line bg-[#0a0a0a] md:inset-y-0 md:left-auto md:right-0 md:max-h-none md:w-[460px] md:rounded-none md:border-l md:border-t-0"
         >
           <div onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} className="touch-none select-none md:touch-auto">
-            <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-white/20 md:hidden" aria-hidden />
+            <button
+              type="button"
+              data-handle
+              aria-label="Dismiss bag"
+              onClick={(e) => e.detail === 0 && close()} /* keyboard and assistive tech; a pointer tap is handled in onUp */
+              className="mx-auto -mb-4 flex h-11 w-24 items-center justify-center md:hidden" /* 44px hit area; the negative margin keeps the header where it was */
+            >
+              <span className="h-1 w-10 rounded-full bg-white/20" aria-hidden />
+            </button>
             <div className="flex items-center justify-between px-6 pb-3 pt-4 md:pt-6">
               <Dialog.Title className="t-sub flex items-baseline text-white">
                 Bag
@@ -101,7 +130,7 @@ export function BagDrawer({ catalog = [], bestsellers = [] }: { catalog?: CardPr
                   </span>
                 )}
               </Dialog.Title>
-              <Dialog.Close aria-label="Close bag" className="press -mr-2 flex h-11 w-11 items-center justify-center rounded-full text-white hover:bg-white/10">
+              <Dialog.Close data-nodrag aria-label="Close bag" className="press -mr-2 flex h-11 w-11 items-center justify-center rounded-full text-white hover:bg-white/10">
                 <IconClose size={20} />
               </Dialog.Close>
             </div>

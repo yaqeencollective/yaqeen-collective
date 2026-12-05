@@ -62,10 +62,10 @@ export function ProductGallery({ images: supplied, title, handle }: { images: Im
       }}
       aria-label={img ? `Zoom photo ${i + 1} of ${slides.length}` : undefined}
       id={`${idPrefix}-${i}`}
-      className={`relative block aspect-square w-full scroll-mt-[var(--bar-h)] cursor-zoom-in overflow-hidden bg-obsidian ${img?.framed ? "" : "md:aspect-[4/5]"}`}
+      className={`group relative block aspect-square w-full scroll-mt-[var(--bar-h)] cursor-zoom-in overflow-hidden bg-obsidian ${img?.framed ? "" : "md:aspect-[4/5]"}`}
       style={fr.ground ? { background: fr.ground } : undefined}
     >
-      <SmartImage src={img?.url} alt={img?.alt ?? title} fill priority={i === 0} quality={90} sizes="(min-width:1024px) 56vw, (min-width:768px) 52vw, 100vw" className={fr.fit === "contain" ? "object-contain p-[6%]" : "object-cover"} style={{ objectPosition: fr.objectPosition }} />
+      <SmartImage src={img?.url} alt={img?.alt ?? title} fill priority={i === 0} quality={90} sizes="(min-width:1024px) 56vw, (min-width:768px) 52vw, 100vw" className={`transition-transform duration-[900ms] ease-[var(--ease-cine)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.025] ${fr.fit === "contain" ? "object-contain p-[6%]" : "object-cover"}`} style={{ objectPosition: fr.objectPosition }} />
     </button>
     );
     // the lead photograph is the other end of the card's shared-element morph
@@ -88,10 +88,17 @@ export function ProductGallery({ images: supplied, title, handle }: { images: Im
           </ul>
         </div>
         {slides.length > 1 && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center gap-1.5" aria-hidden>
-            {slides.map((_, i) => (
-              <span key={i} className={`h-1 rounded-full transition-[width,background-color] duration-[var(--dur-ui)] ease-[var(--ease-out)] ${i === index ? "w-5 bg-white" : "w-1 bg-white/40"}`} />
-            ))}
+          <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center" aria-hidden>
+            {/* one pill glides between positions (transform only), instead of each dot resizing */}
+            <div className="relative h-1" style={{ width: `${slides.length * 10 - 6}px` }}>
+              {slides.map((_, i) => (
+                <span key={i} className="absolute top-0 h-1 w-1 rounded-full bg-white/40" style={{ left: `${i * 10}px` }} />
+              ))}
+              <span
+                className="absolute left-0 top-0 h-1 w-4 rounded-full bg-white transition-transform duration-[var(--dur-panel-sm)] ease-[var(--ease-out)]"
+                style={{ transform: `translate3d(${Math.min(index * 10, (slides.length - 1) * 10 - 12)}px,0,0)` }}
+              />
+            </div>
           </div>
         )}
       </div>

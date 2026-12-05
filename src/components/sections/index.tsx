@@ -19,6 +19,7 @@ import type {
 import { Media } from "@/components/ui/media";
 import { Reveal } from "@/components/ui/reveal";
 import { btn } from "@/components/ui/button";
+import { Magnet } from "@/components/ui/magnet";
 import { IconArrow, IconChevron } from "@/components/ui/icons";
 import { ProductRail } from "@/components/product-card";
 import { Mark } from "@/components/logo";
@@ -39,10 +40,12 @@ function CtaButton({ cta, size = "lg", onMedia = false }: { cta: Cta; size?: "md
   void onMedia;
   const variant = cta.style === "outline" ? "outline" : "primary";
   return (
-    <Link href={cta.href} className={`group ${btn(variant, size)}`}>
-      {cta.label}
-      <IconArrow size={size === "lg" ? 18 : 16} className="transition-transform duration-[var(--dur-ui)] ease-[var(--ease-out)] [@media(hover:hover)]:group-hover:translate-x-1" />
-    </Link>
+    <Magnet>
+      <Link href={cta.href} className={`group ${btn(variant, size)}`}>
+        {cta.label}
+        <IconArrow size={size === "lg" ? 18 : 16} className="transition-transform duration-[var(--dur-ui)] ease-[var(--ease-out)] [@media(hover:hover)]:group-hover:translate-x-1" />
+      </Link>
+    </Magnet>
   );
 }
 
@@ -66,7 +69,10 @@ function Hero({ s }: { s: HeroSection }) {
     <section className={`sticky top-0 isolate flex min-h-[100svh] overflow-hidden bg-black ${center ? "items-center" : "items-end"}`}>
       <div className="hero-media absolute inset-0 -z-10">
         <div className="hero-dim absolute inset-0">
-          <Media slot={s.media} alt="" priority sizes="100vw" />
+          <div className="hero-settle absolute inset-0">
+            <Media slot={s.media} alt="" priority sizes="100vw" />
+          </div>
+          <div className="hero-veil absolute inset-0 bg-black" aria-hidden />
         </div>
         <div className="absolute inset-0 bg-black" style={{ opacity: Math.min(100, Math.max(0, s.overlay ?? 30)) / 100 }} />
         <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />

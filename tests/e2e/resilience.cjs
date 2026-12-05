@@ -10,13 +10,14 @@ module.exports = async function resilience(browser) {
     await page.waitForTimeout(1500);
     check(S, "home: headline visible", await page.locator("h1").first().isVisible());
     check(S, "home: nav links present", (await page.locator("header a").count()) >= 4);
-    await page.goto(BASE + "/shop", { waitUntil: "load" });
-    check(S, "shop: products rendered", (await page.locator("article").count()) >= 4);
-    await page.goto(BASE + THOBE, { waitUntil: "load" });
-    // The product page streams: without JS the swap-in script never runs, so the skeleton stays on screen (documented limitation),
-    // but the title and price are in the served HTML for crawlers and assistive tooling.
-    const html = await page.content();
-    check(S, "product: title and price are in the served HTML", /White Saudi Thobe Ad-Daffa/.test(html) && /£\d/.test(html));
+    // Every route must show its real content (never an indefinite loading skeleton) with JavaScript off.
+    for (const r of ["/shop", "/collections/kufis", THOBE, "/pages/about"]) {
+      await page.goto(BASE + r, { waitUntil: "load" });
+      await page.waitForTimeout(500);
+      const skeleton = await page.locator('[role="status"][aria-label="Loading"]').count();
+      const visible = (await page.locator("h1").first().isVisible()) && /£\d|\w{20}/.test(await page.locator("main").innerText());
+      check(S, `${r}: real content visible, no skeleton`, visible && skeleton === 0, `h1/content visible=${visible} skeletons=${skeleton}`);
+    }
     await ctx.close();
   }
 

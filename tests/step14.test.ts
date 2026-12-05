@@ -91,6 +91,33 @@ describe("overlay and indicator machinery", () => {
   });
 });
 
+describe("view transitions and hero", () => {
+  it("shared photographs are cover-cropped during the morph, never stretched", () => {
+    expect(css).toMatch(/::view-transition-old\(\.morph\), ::view-transition-new\(\.morph\) \{[^}]*object-fit:\s*cover/);
+  });
+  it("the old page leaves faster than the new one arrives (no ghosting)", () => {
+    const out = Number(/::view-transition-old\(root\) \{ animation: fade-out (\d+)ms/.exec(css)?.[1]);
+    const inn = Number(/::view-transition-new\(root\) \{ animation: fade-in (\d+)ms/.exec(css)?.[1]);
+    expect(out).toBeLessThan(inn);
+  });
+  it("hero settle and veil are disabled for reduced motion and never gate the headline", () => {
+    expect(css).toMatch(/\.hero-veil \{ display: none; \}/);
+    expect(read("components/sections/index.tsx")).toMatch(/hero-veil[^>]*aria-hidden/);
+  });
+  it("magnetic pull is fine-pointer only and capped", () => {
+    const m = read("components/ui/magnet.tsx");
+    expect(m).toMatch(/hover: hover\) and \(pointer: fine/);
+    expect(m).toMatch(/prefers-reduced-motion/);
+    expect(m).toMatch(/Math\.min\(max/);
+  });
+  it("the bag sheet has a tap-to-dismiss handle and a drag-exempt close button", () => {
+    const b = read("components/bag-drawer.tsx");
+    expect(b).toMatch(/data-handle/);
+    expect(b).toMatch(/data-nodrag/);
+    expect(b).toMatch(/Dismiss bag/);
+  });
+});
+
 describe("press feedback", () => {
   it("buttons scale to 0.97 on press", () => {
     expect(read("components/ui/button.ts")).toMatch(/active:scale-\[0\.97\]/);

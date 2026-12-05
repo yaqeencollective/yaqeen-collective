@@ -115,6 +115,8 @@ Verified/installed: Taste, Impeccable, emil-design-eng, animate, review-animatio
 | `69876b5` | Step 12: type, spacing and layout system (DESIGN.md section 12) |
 | `e1d6144` | Step 13/14 checkpoint 1: motion system, overlay engine, nav, bag, hero, shop, view transitions |
 | `2a645d3` | Step 13/14/15 checkpoint 2: states, forms, e2e suite, fixes, docs |
+| `7bc3701` | PROGRESS hashes for Steps 13 to 15 |
+| (Step 16 below) | Step 16: motion finale (hero develop, morph, bag gesture, magnet, no-JS content) |
 Roll back one step: `git revert <hash>`; inspect: `git show <hash> --stat`.
 
 ## Step 5 — complete (Dec 2026)
@@ -197,7 +199,7 @@ Standard: `DESIGN.md` section 13. Before/after stills, filmstrips and recordings
 - Supabase never exercised live; Stripe Checkout not connected (bag shows "Email us to order"; checkout interruptions cannot be tested); forms answer 503 by design without Supabase.
 - No genuine reviews imported: no rating shown, gold stars appear only with Judge.me data. 10% incentive and gifting stay off.
 - One poster per product, so gallery richness and variant imagery are limited until real photography arrives; shipping prices provisional (`site.json`).
-- Without JavaScript the product page shows its skeleton (Next streaming needs the swap script); title and price are in the served HTML. Shop, home and nav work without JS.
+- (Resolved in Step 16) Without JavaScript every route now shows real content; `loading.tsx` was removed from shop, collections and product pages.
 - View Transitions morph needs Chromium 125+/Safari 18+; others get the fade fallback.
 - Recordings are headless Chromium clips (no audio, no real touch device); gesture feel (drag and flick on the sheet) should be checked once on a physical phone.
 - The Vercel preview is behind Deployment Protection and was not opened from the sandbox; verification is on the local production build.
@@ -205,3 +207,11 @@ Standard: `DESIGN.md` section 13. Before/after stills, filmstrips and recordings
 - Steps 16 to 19 not started.
 
 **Next action:** owner reviews the preview and the clips in `docs/step14/`; then Step 16 onward.
+
+## Step 16: motion finale (Dec 2026)
+Standard: `DESIGN.md` 13.8. Evidence: `docs/step16/` (six `.webm` clips, hero and morph before/after filmstrips, mobile menu filmstrip, mid-drag frame).
+**Signature moments:** (1) hero that develops under a masked headline; (2) card-to-product morph without ghosting or stretching; (3) mobile full-screen menu (surface opaque first, then staggered links from the opener); (4) bag sheet as a gesture surface (follow, backdrop release, velocity, handle tap, springs back); (5) product imagery (gliding indicator, slow hover push-in) plus magnetic pull on the hero CTA and header icons.
+**Fixed:** product, shop and collection pages showed an indefinite skeleton without JavaScript (`loading.tsx` removed); the "Close bag" X could be swallowed by drag capture on touch (now exempt and tested); no accessible twin for drag-to-dismiss (handle button, Enter/Space, Escape).
+**Tests:** unit 120; targeted browser run: gesture 16 (new), motion, resilience (no-JS now asserts real visible content on four routes), a11y (axe, overlay states incl. bag and menu) and layout/journey re-run clean (293 checks in total across this pass). Not repeated: nothing else.
+**Needs the owner on a real phone (not claimed as tested):** drag and flick feel of the bag sheet with a thumb; menu and search open from the icon on iOS Safari and Android Chrome; hero footage and veil on a real device (battery saver, low-power mode); card-to-product morph on Safari 18+ (Chromium verified); safe-area insets on a notched phone; any jank on an older phone. Manual skill review: run `/review-animations` yourself.
+**Remaining limitations:** unchanged from Step 15 (Supabase and Stripe not live, no genuine reviews, one poster per product, provisional shipping, protected preview not opened from the sandbox, animations.dev not accessible). Steps 17 to 19 (and Part 2) not started.

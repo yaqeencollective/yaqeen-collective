@@ -1,4 +1,4 @@
-/* npm run e2e [suite...]   suites: journey layout a11y motion resilience  (default: all)
+/* npm run e2e [suite...]   suites: journey layout a11y motion resilience gesture  (default: all)
  * Exits non-zero on any failure. Records nothing; see record.cjs for interaction videos. */
 const { launch, results } = require("./lib.cjs");
 
@@ -8,6 +8,7 @@ const SUITES = {
   a11y: (b) => require("./a11y.cjs")(b),
   motion: async (b) => { const m = require("./motion.cjs"); await m(b); await m.reduced(b); },
   resilience: (b) => require("./resilience.cjs")(b),
+  gesture: (b) => require("./gesture.cjs")(b),
 };
 
 (async () => {

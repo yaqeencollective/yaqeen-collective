@@ -214,11 +214,14 @@ body {
    shared product photographs morph with a 2px blur to hide pixel interpolation (Next.js / Emil). */
 .site-header { view-transition-name: site-header; }
 ::view-transition-group(site-header) { animation-duration: var(--dur-panel-sm); }
-::view-transition-old(root) { animation: fade-out 140ms var(--ease-out) both; }
-::view-transition-new(root) { animation: fade-in 240ms var(--ease-out) 40ms both; }
+/* The old page leaves quickly so it never ghosts through the arriving one; the new page follows a beat later. */
+::view-transition-old(root) { animation: fade-out 100ms var(--ease-out) both; }
+::view-transition-new(root) { animation: fade-in 220ms var(--ease-out) 70ms both; }
 ::view-transition-old(.route), ::view-transition-new(.route) { animation: none; }
 ::view-transition-group(.morph) { animation-duration: 420ms; animation-timing-function: var(--ease-drawer); }
 ::view-transition-image-pair(.morph) { animation-name: via-blur; }
+/* Cover, not fill: a square card photograph becoming a 4:5 gallery image is re-cropped as it travels, never stretched. */
+::view-transition-old(.morph), ::view-transition-new(.morph) { width: 100%; height: 100%; object-fit: cover; }
 @keyframes via-blur { 35% { filter: blur(2px); } }
 @keyframes fade-out { to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
@@ -268,12 +271,13 @@ body {
 
 /* Full-screen menu and search: fade with a small scale from the trigger (never from 0). */
 .ov-pop { opacity: 0; transform: scale(0.97); transform-origin: var(--ov-origin, 50% 0); transition: opacity var(--dur-exit) var(--ease-out), transform var(--dur-exit) var(--ease-out); }
-.ov-pop[data-shown="true"] { opacity: 1; transform: none; transition-duration: var(--dur-panel); }
+/* the surface goes opaque first (180ms) while it grows into place (320ms), so what is behind never shows through the arriving content */
+.ov-pop[data-shown="true"] { opacity: 1; transform: none; transition: opacity 180ms var(--ease-out), transform var(--dur-panel) var(--ease-out); }
 @starting-style { .ov-pop[data-shown="true"] { opacity: 0; transform: scale(0.97); } }
 
 /* Staggered children of an overlay: rise in on open, vanish together on close (no staggered exit). */
 .ov-item { opacity: 0; transform: translate3d(0, 12px, 0); transition: opacity var(--dur-exit) var(--ease-out), transform var(--dur-exit) var(--ease-out); }
-[data-shown="true"] .ov-item { opacity: 1; transform: none; transition: opacity var(--dur-panel) var(--ease-out), transform 420ms var(--ease-out); transition-delay: calc(60ms + var(--i, 0) * var(--stagger)); }
+[data-shown="true"] .ov-item { opacity: 1; transform: none; transition: opacity var(--dur-panel) var(--ease-out), transform 420ms var(--ease-out); transition-delay: calc(110ms + var(--i, 0) * var(--stagger)); }
 @starting-style { [data-shown="true"] .ov-item { opacity: 0; transform: translate3d(0, 12px, 0); } }
 
 /* Origin-aware popover (sort menu). Scales from the corner it hangs off, never from zero. */
@@ -319,6 +323,22 @@ body {
   .image-drift { animation: image-drift linear both; animation-timeline: view(); }
 }
 
+/* Hero: the footage "develops" (settles from a slight push-in while a veil of black lifts), so the picture has its own moment under the type.
+   Both sit inside .hero-media so the scroll-driven drift is untouched. The headline never waits on either. */
+@keyframes hero-settle { from { transform: scale(1.08); } to { transform: none; } }
+@keyframes hero-veil { from { opacity: 0.78; } to { opacity: 0; } }
+.hero-settle { animation: hero-settle 2200ms var(--ease-cine) both; }
+.hero-veil { animation: hero-veil 1200ms var(--ease-out) 40ms both; pointer-events: none; }
+
+/* Magnetic pull (components/ui/magnet.tsx): individual `translate`, so it never fights a button's press scale. */
+@layer components {
+  .magnet { display: inline-flex; translate: var(--mx, 0px) var(--my, 0px); transition: translate 420ms var(--ease-spring-soft); }
+  .magnet[data-live="true"] { transition: translate 120ms var(--ease-out); }
+}
+/* Directional chevrons nudge toward where the link goes. */
+.link svg { transition: translate var(--dur-ui) var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .link:hover svg:last-child { translate: 3px 0; } }
+
 /* Press: every tappable thing answers immediately (Emil: scale 0.97 on :active). */
 @layer components {
   .press { transition: transform var(--dur-press) var(--ease-out), opacity var(--dur-press) var(--ease-out); }
@@ -346,7 +366,9 @@ body {
     transition-delay: 0ms !important;
   }
   .reveal { opacity: 1; transform: none; }
-  .scroll-reveal, .hero-media, .hero-copy, .hero-dim, .frame-open, .image-drift { animation: none !important; }
+  .scroll-reveal, .hero-media, .hero-copy, .hero-dim, .frame-open, .image-drift, .hero-settle, .hero-veil { animation: none !important; }
+  .hero-veil { display: none; }
+  .magnet { translate: none; }
 }
 
 /* Native checkboxes: a visible edge on black (3:1 against the page) and a clear checked state. */
