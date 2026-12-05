@@ -1,6 +1,6 @@
 # DIRECTION.md: Yaqeen creative direction
 
-**Status: PROPOSED. Awaiting owner approval. Nothing in this file is implemented.**
+**Status: DIRECTION APPROVED by the owner (with the modifications in section 4). Implementation NOT started.** Next: Step 7 benchmarking with Playwright, then staged implementation, then the Step 14 motion review.
 Inputs: `PRODUCT.md`, `DESIGN.md`, the Taste skill (`design-taste-frontend` 2.5.1), Playwright inspection of the current build, and the owner's brief. `DESIGN.md` stays the system reference; this file is the creative layer above it. Where this file proposes a change to `DESIGN.md`, it is listed in section 7 and applied only after approval.
 
 ## 1. Critical evaluation of the current direction
@@ -57,51 +57,67 @@ Taste 2.5 has no numeric dials; it works through dealt compositions, a fixed mom
 - **Commercial:** best direct effect on conversion and AOV; strongest for B2B and repeat orders.
 - **Risk:** an app-like feel can cheapen luxury; the highest motion budget; sits closest to "excessive animation".
 
-## 4. Recommendation: A as the identity, with C's discipline inside the buying flow
+## 4. Approved direction: Quiet Gallery, with a precise engine and selective editorial moments
 
-**Quiet Gallery on the storefront, precision behind the buy button.** B is held back until a shoot exists, then applied to Our Story and gift pages only.
+Owner balance (guidelines, not rigid): **50% Quiet Gallery, 35% Precise Instrument, 15% Editorial Cut.** Settings: variance 6 (7 on campaign pages), motion 4 on first view, product and purchase and 2 elsewhere, density 3 on home and 4 in commerce.
 
-Why:
-1. **It fits the evidence.** Thin photography is hidden by space, not exposed by editorial crops (B) or busy interfaces (C).
-2. **It fits the business.** Premium British positioning, gifting and B2B credibility are won by restraint. Conversion is won in the bag, variant and delivery moments, which is where C's polish is spent.
-3. **It fits your earlier feedback.** You rejected thin, oversized type. A keeps headlines at 600 and reduces size and clutter, not presence.
-4. **It is a refinement.** Tokens, black, mark, film and structure stay; weight, rhythm, motion placement and copy hygiene change.
+| Share | Owns | Where it shows |
+|---|---|---|
+| 50% Quiet Gallery | premium, understated presentation, space, type tone | home composition, collections, product objects, footer |
+| 35% Precise Instrument | seamless interaction and effortless buying | search, navigation, variants, bag, delivery, checkout, wholesale enquiry |
+| 15% Editorial Cut | distinctive storytelling, campaign layouts | Our Story, occasion and gift pages, one cinematic homepage chapter, using existing assets only |
 
-Recommended settings: **variance 6, motion 4 (first view and product) and 2 elsewhere, density 3 (home) and 4 (commerce).**
+## 5. Typography (to be confirmed after Step 7)
+Weight 600 is a starting point, not a rule. Inter variable, 500 to 600 by role, never thin, never heavy:
 
-## 5. The recommended direction in detail
+| Role | Start | Notes |
+|---|---|---|
+| `.t-hero` | 600 | -0.03em, low end of the size scale |
+| `.t-display`, `.t-title` | 600 / 550 | try 550 where headings are long |
+| `.t-sub`, nav, labels | 550 / 500 | |
+| Buttons | 600 | |
+| Product title, price | 500, tabular | |
+| Body | 400 | white 74% |
 
-**Homepage rhythm (six sections, no two alike):** hero film; collections index (type-led, image on hover/tap); one bestseller object (large, on black); thobe feature (split, text beside photograph); gifting and occasions (one front door, honest about what is live); trust and reviews (aggregate plus genuine reviews once imported, otherwise delivery and returns facts only); community. Remove the clip-reveal on tiles.
+Step 7 renders the same headings and product rows next to Revolut, Apple, Linear and premium fashion references at 390 and 1440 in Playwright; weights are fixed from that comparison, not from taste alone.
 
-**Product page:** object-first gallery with generous margin; variant change swaps the picture instantly; delivery and returns facts at the button; reviews only from the import; Complete the Look kept; pinned bar kept. Product images are shown as supplied (no cropping of the baked-in frame), arranged so the repeated frame reads as a deliberate series.
+## 6. Photography and media (existing genuine assets only)
+No invented product photographs, no generic stock. The owner is improving photography separately, so the build must make replacing and adding images trivial:
+- Every image and video is **data**, never a hardcoded path: per product `images[]` with a role tag (`front`, `back`, `detail`, `worn`, `flat`, `film`) and focal point; homepage slots stay in `content.json` / `media.<slot>`; founder-dashboard replacement means swapping a media asset, no code.
+- **Layouts choose by what exists** (image count, aspect, roles), so a page with one image looks deliberate today and upgrades automatically after a shoot (gallery, detail close-ups, worn views, product film). Current images are shown as supplied.
+- Creative ambition is never capped by today's photos: editorial and campaign layouts are built to accept richer media when it arrives.
 
-**Motion budget:** hero entrance once; hover layer; image cross-fade; bag sheet; delivery progress; one dealt moment on home. No tile fades on scroll. The existing hero drift is kept only if it passes review against `review-animations`. Reduced motion respected everywhere.
+## 7. Homepage: six sections, each different, each with a commercial job
+| # | Section | Composition | Job |
+|---|---|---|---|
+| 1 | Hero film (kept as is: motto, mark, film) | full-bleed, one action | entry to the shop |
+| 2 | Collections index | type-led list, image on hover and tap | route to shemaghs, thobes, kufis |
+| 3 | Bestsellers | product rail with functional product cards, quick add | convert proven products |
+| 4 | Thobe feature | editorial split using existing images and original copy | lift a high-value item |
+| 5 | Gifting and occasions | only shows what is genuinely live (see 8); hidden otherwise | capture gift intent |
+| 6 | Trust and community | delivery and returns facts, genuine reviews when imported, signup | reassure, build the list |
 
-**Copy:** original motto and brand sentences only; British English; no em dashes in visible copy; headings name things; buttons are a verb and an object; no invented claims.
+**Cards:** used where they improve function (product cards, bag suggestion, gift choice, form panels). Not decorative; editorial photography stays square-edged. A single radius token is set in the implementation stage.
 
-**Photography brief (needed for the next level):** per product, a clean front, a back, a detail (weave, trim, stitching), a worn shot and a flat lay on black; consistent lighting; no baked-in text on the product image. Until then, present what exists with care.
+## 8. Gifting: prepare the architecture, launch nothing unvalidated
+- Gift audiences (for him, for her, couples, Nikah, Ramadan, Eid, other) are **data** (`kind`, `tags`, `status` already exist in the schema). A gift collection or box is visible only when `status` is active **and** it holds at least one available, validated product; otherwise it does not render anywhere (home, nav, search, sitemap, feed).
+- No empty collections, unavailable products or unvalidated boxes appear publicly. The "Ramadan Nights, coming soon" tile on the home page is **hidden by default** until the owner approves launching it.
+- Supplier, quality and viability work is the owner's; the build adds a `validated` flag per gift product so launch is a data change.
 
-## 6. How we will know it worked
+## 9. Delivery, promotions and commercial settings
+- **No hardcoded commercial numbers.** The £60 threshold and £3.95 UK charge live only in `data/site.json` (later Supabase settings) and are placeholders until the owner confirms the shipping strategy. Components, `content.json` copy, JSON-LD, feed, Stripe shipping and the bag all read them; copy uses a placeholder token resolved at render, and a test fails on any literal amount.
+- **Promotional restraint:** the announcement strip is **off by default** and shown only when the owner enables it; free-delivery progress appears in the bag, in context; no standing discount banners; the signup incentive stays gated (`approved`).
 
-Baseline is unavailable (analytics off, checkout not live). Once measurement is on and consented: add-to-bag rate, product-page to checkout rate, average order value, bag suggestion take rate, repeat visit rate, signup rate. Visual QA by Playwright at 390, 768 and 1440 before and after each stage.
+## 10. Motion
+Functional first: search, navigation, variant swap, bag, add to bag, delivery progress, purchase. Plus **at most two** cinematic editorial moments where they elevate the brand (a hero handoff and one Our Story chapter, from existing assets). No tile reveals on scroll. A dedicated advanced motion review happens in **Step 14** with Emil Kowalski's skills and Animations.dev (the Animations.dev source and licence are verified before use). Reduced motion always respected.
 
-## 7. Proposed amendments to DESIGN.md (not applied)
-- Display weight 650/700 to 600 on `.t-hero`, `.t-display`, `.t-title`.
-- Remove `.scroll-reveal` on collection and occasion tiles; keep the hero drift only after motion review.
-- Add a "no em dashes in visible copy" rule to section 7.
-- Add the six-section homepage rhythm and the "no two adjacent sections alike" rule to section 6.
-- Record the Taste overrides from section 2.
+## 11. DESIGN.md amendments (approved in principle, applied at implementation)
+Weight roles (section 5); cards allowed where functional (replaces the no-cards principle); remove `.scroll-reveal` on tiles; no em dashes in visible copy; six-section homepage rule with no two adjacent sections alike; media as role-tagged data; commercial numbers config-only; promotional restraint; Taste overrides from section 2.
 
-## 8. Stages after approval
-1. Copy hygiene (em dashes) and weight scale; checkpoint commit.
-2. Homepage rhythm and collections index; checkpoint.
-3. Product page object presentation; checkpoint.
-4. Commerce flow polish (bag, delivery, gifting front door); checkpoint.
-5. Motion review with `review-animations` and `improve-animations`; `break-ui` stress tests.
-6. Playwright before/after at three widths, reported per stage.
+## 12. Sequence
+1. **Step 7: benchmark with Playwright** (type specimens, home, product page, search, bag, gifting, wholesale) against Revolut, Apple, Linear, Stripe, COS, Aesop, Loro Piana, Represent, Hifdh Club and The KIC. Needs the owner to allow the reference hosts on the environment; findings summarised in a short doc, bulky screenshots kept out of git.
+2. Staged implementation, one checkpoint commit per stage: copy and type, config-driven commerce numbers, homepage rhythm, product page, commerce flow, gifting architecture, media slots.
+3. **Step 14:** advanced motion review.
 
-## 9. Decisions needed from the owner
-1. Approve A with C's commerce discipline (or choose B or C, or a different blend).
-2. Confirm headline weight 600.
-3. Photography: commission the shoot in section 5, or proceed with existing images.
-4. Confirm the owner-led placeholders: £60 threshold, £3.95 UK shipping.
+## 13. Open owner items
+Final shipping strategy; gift suppliers and product validation; Ramadan tile launch; YouTube URL; product photography; Vercel preview access (Deployment Protection).
