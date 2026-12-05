@@ -253,5 +253,5 @@ Everything below is project-level and restored automatically. **Primary design d
 
 - Sources, licences and pins: `docs/THIRD_PARTY_SKILLS.md`. Skills load at **session start**; a skill restored by the hook during startup may only appear from the next session — run the script and restart if one is missing.
 - **Network:** the personal environment must allow `impeccable.style` (engine download) and github.com for the Taste restore; otherwise the script skips quietly.
-- **Checkpoints:** commit after every milestone with a clear message; tag the larger ones `checkpoint/<name>` so any can be reviewed or rolled back (`git log --oneline`, `git revert`). Keep CLAUDE.md, PRODUCT.md, DESIGN.md, PROGRESS.md current.
+- **Checkpoints:** commit after every milestone with a clear message; every commit is a rollback point (`git log --oneline`, `git revert <sha>`). Pushing git *tags* is rejected from the cloud sandbox, so reference checkpoints by commit hash (e.g. Step 5 toolkit = `0cf27a9`). Keep CLAUDE.md, PRODUCT.md, DESIGN.md, PROGRESS.md current.
 - **Guardrails (unchanged):** stack stays Next.js + Vercel + Supabase + Stripe + GitHub; no Netlify, no plain-HTML rebuild. Never merge to `main`/production, change DNS, activate live payments or cancel Shopify without the owner's approval.
