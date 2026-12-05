@@ -113,6 +113,8 @@ Verified/installed: Taste, Impeccable, emil-design-eng, animate, review-animatio
 | `a3cf9d9` | Step 10: critique-driven refinements |
 | `37f5ce3` | Step 11: accessibility and touch-target audit fixes |
 | `69876b5` | Step 12: type, spacing and layout system (DESIGN.md section 12) |
+| `e1d6144` | Step 13/14 checkpoint 1: motion system, overlay engine, nav, bag, hero, shop, view transitions |
+| (see Step 15 below) | Step 13/14/15 checkpoint 2: states, forms, e2e suite, fixes, docs |
 Roll back one step: `git revert <hash>`; inspect: `git show <hash> --stat`.
 
 ## Step 5 — complete (Dec 2026)
@@ -173,3 +175,33 @@ Rendered review at 390/768/1440 plus a computed font inventory (19 distinct size
 - **Checks:** 100 tests (new: no sub-14px content text, weight rule, token presence, name wrapping), lint and typecheck clean, zero axe violations across 18 routes x 3 viewports and all overlays, no overflow at three widths, no console errors. Before/after in `docs/step12/`. Standards recorded in `DESIGN.md` section 12.
 - **Still outstanding:** same commercial list (Supabase, Stripe, reviews, photography, provisional shipping, protected preview). Type for the 4K hero and real worn photography should be re-judged when they arrive; motion remains Step 14.
 
+
+## Steps 13, 14 and 15: interactive design, advanced motion, browser regression (Dec 2026)
+Standard: `DESIGN.md` section 13. Before/after stills, filmstrips and recordings: `docs/step14/` (`compare-*.jpg`, `filmstrip-*.jpg`, five `.webm` clips). Note the stills differ modestly because the work is motion; the clips and filmstrips are the evidence.
+
+**Built (Steps 13 and 14).** One token set (strong easings, two CSS `linear()` springs, ten durations) replaced every ad-hoc curve; interruption-safe overlay engine (`usePresence` + `[data-shown]`) for menu, search, bag and viewer, origin-aware from the trigger, with focus restored; sliding indicators for nav, shop tabs and options; cinematic hero (words, CTA, scroll drift, curtain into the next band) and scroll-driven collection and feature reveals (CSS only, no hijacking); card to product shared-element morph with a graceful fallback; bag as the signature instrument (spring sheet and panel, drag and flick dismiss, line insert and fold, rolling digits, gold free-delivery line); animated disclosures, zoom viewer from the tap point; press scale 0.97 everywhere; loading, success and failure states for every form, the global error boundary; gold stars only where genuine review data exists. `improve-animations` was used for the audit (findings fixed directly: scale(0) radio dot, blur on large surfaces, leftover `ease` curves).
+
+**Step 15 (verification).** Committed suite `tests/e2e/` (`npm run e2e`), run against the production build at 375/390/430/768/1024/1440: **275 browser checks pass** (journey and layout 227, a11y, motion and resilience 48) plus **115 unit tests** (new `tests/step14.test.ts`); tsc and eslint clean. Axe: zero violations on 17 routes x 3 widths and every overlay state. Hero contrast 4.5:1 or better across the loop on phone and desktop.
+
+**Real defects found by the suite and fixed:**
+| Issue | Fix |
+|---|---|
+| Header crashed to the error page when Search or Menu was clicked again while the first state update was still pending (event geometry read inside a state updater) | read the rect first (`nav.tsx`), plus a guard test |
+| Photo viewer did not return focus on close | `useReturnFocus` in `product-gallery.tsx` |
+| Touch targets under 44px: "Shop all", footer email, short footer links (27 to 33px wide), consent labels, search page input | min sizes added; test honours the WCAG 2.5.8 equivalent-control exemption (duplicate card title link, checkbox inside a tall label) |
+| Bag line vanished: custom `.collapse` collided with Tailwind's `collapse` | renamed `.fold`, test guards it |
+| Hero contrast measurement flagged the empty padding above the headline | measured from the headline down; scrim unchanged |
+| Morph blur 3px | 2px |
+
+**Remaining limitations (honest list):**
+- Supabase never exercised live; Stripe Checkout not connected (bag shows "Email us to order"; checkout interruptions cannot be tested); forms answer 503 by design without Supabase.
+- No genuine reviews imported: no rating shown, gold stars appear only with Judge.me data. 10% incentive and gifting stay off.
+- One poster per product, so gallery richness and variant imagery are limited until real photography arrives; shipping prices provisional (`site.json`).
+- Without JavaScript the product page shows its skeleton (Next streaming needs the swap script); title and price are in the served HTML. Shop, home and nav work without JS.
+- View Transitions morph needs Chromium 125+/Safari 18+; others get the fade fallback.
+- Recordings are headless Chromium clips (no audio, no real touch device); gesture feel (drag and flick on the sheet) should be checked once on a physical phone.
+- The Vercel preview is behind Deployment Protection and was not opened from the sandbox; verification is on the local production build.
+- animations.dev course content was not accessible (paid, closed enrolment); `/review-animations` must be run by the owner.
+- Steps 16 to 19 not started.
+
+**Next action:** owner reviews the preview and the clips in `docs/step14/`; then Step 16 onward.

@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyLabel } from "./ui/spinner";
 import type { BagItem } from "@/context/bag-context";
 import { btn } from "./ui/button";
 
@@ -26,7 +27,7 @@ export function CheckoutAction({ live, items, checkout, busy, error, className =
     <div className={className}>
       {error && <p role="alert" className="mb-3 text-meta text-silver">{error}</p>}
       <button onClick={checkout} disabled={busy} className={btn("primary", "lg", "w-full")}>
-        {busy ? "Preparing secure checkout…" : "Checkout"}
+        <BusyLabel busy={busy} idle="Checkout" working="Preparing secure checkout…" />
       </button>
     </div>
   );

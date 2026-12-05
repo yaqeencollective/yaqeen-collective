@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyLabel } from "./ui/spinner";
 import { useState } from "react";
 import { AUDIENCES, PRODUCT_INTERESTS, QUANTITIES } from "@/lib/enquiry";
 import { btn } from "./ui/button";
@@ -35,7 +36,7 @@ export function EnquiryForm() {
 
   if (state.s === "done")
     return (
-      <p role="status" className="flex items-start gap-3 text-row text-white">
+      <p role="status" className="animate-swap flex items-start gap-3 text-row text-white">
         <IconCheck size={20} className="mt-1 shrink-0 text-gold" /> Thank you. We&apos;ve received your enquiry and will reply by email.
       </p>
     );
@@ -73,12 +74,12 @@ export function EnquiryForm() {
         <textarea name="notes" rows={4} maxLength={2000} className="w-full min-w-0 rounded-[22px] border border-line-strong bg-transparent px-5 py-3 text-[16px] text-white transition-colors hover:border-white/50 focus:border-white" />
       </label>
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] h-0 w-0 opacity-0" />
-      <label className="flex cursor-pointer items-start gap-3 text-meta leading-snug text-silver md:col-span-2">
+      <label className="flex min-h-11 cursor-pointer items-start gap-3 text-meta leading-snug text-silver md:col-span-2">
         <input type="checkbox" name="marketing" className="mt-0.5 shrink-0" />
         <span>Optional: I&apos;d also like to receive Yaqeen Collective marketing emails. Your enquiry is handled either way.</span>
       </label>
       <div className="md:col-span-2">
-        <button type="submit" disabled={state.s === "loading"} className={btn("primary", "lg")}>{state.s === "loading" ? "Sending…" : "Discuss a bulk order"}</button>
+        <button type="submit" disabled={state.s === "loading"} className={btn("primary", "lg")}><BusyLabel busy={state.s === "loading"} idle="Discuss a bulk order" working="Sending…" /></button>
         <p role="alert" className={`mt-3 text-meta ${state.s === "error" ? "text-white" : "sr-only"}`}>{state.msg}</p>
       </div>
     </form>

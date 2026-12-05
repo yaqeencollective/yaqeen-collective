@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyLabel } from "./ui/spinner";
 import { useId, useState } from "react";
 import type { SignupView } from "@/lib/signup";
 import { btn } from "./ui/button";
@@ -52,7 +53,7 @@ export function NewsletterForm({
 
   if (status === "done") {
     return (
-      <div role="status" className="text-ui text-white">
+      <div role="status" className="animate-swap text-ui text-white">
         <p className="flex items-center gap-2"><IconCheck size={18} className="text-gold" /> {message}</p>
         {code && (
           <p className="mt-4 text-silver">
@@ -82,10 +83,10 @@ export function NewsletterForm({
         />
         <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] h-0 w-0 opacity-0" />
         <button type="submit" disabled={status === "loading"} className={btn("primary", "md", "h-12 shrink-0 whitespace-nowrap")}>
-          {status === "loading" ? "Joining…" : config.cta}
+          <BusyLabel busy={status === "loading"} idle={config.cta} working="Joining…" />
         </button>
       </div>
-      <label className="mt-3 flex cursor-pointer items-start gap-3 text-meta leading-snug text-silver">
+      <label className="mt-3 flex min-h-11 cursor-pointer items-start gap-3 text-meta leading-snug text-silver">
         <input type="checkbox" name="consent" required className="mt-0.5 shrink-0" />
         <span>{config.consentText}</span>
       </label>

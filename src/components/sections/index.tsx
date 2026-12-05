@@ -193,7 +193,7 @@ async function Products({ s }: { s: ProductsSection }) {
             <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
               <h2 className="t-display text-white">{s.heading}</h2>
               {s.cta && (
-                <Link href={s.cta.href} className="link -my-2 py-2 text-ui">
+                <Link href={s.cta.href} className="link -my-3 inline-flex min-h-11 items-center text-ui">
                   {s.cta.label} <IconChevron size={16} />
                 </Link>
               )}
@@ -285,7 +285,7 @@ async function Occasions({ s }: { s: OccasionsSection }) {
 }
 
 const Stars = ({ n }: { n: number }) => (
-  <span className="flex gap-0.5 text-white" role="img" aria-label={`${n} out of 5`}>
+  <span className="flex gap-0.5 text-gold" role="img" aria-label={`${n} out of 5`}>
     {Array.from({ length: 5 }, (_, i) => <IconStar key={i} size={15} className={i < Math.round(n) ? "" : "opacity-25"} />)}
   </span>
 );

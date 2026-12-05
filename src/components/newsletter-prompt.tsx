@@ -53,7 +53,7 @@ export function NewsletterPrompt({ config, view }: { config: NewsletterConfig; v
     <aside
       aria-label="Join the Yaqeen list"
       onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
-      className="animate-rise fixed inset-x-3 bottom-3 z-40 rounded-[var(--radius-sheet)] border border-line-strong bg-black/95 p-5 shadow-2xl backdrop-blur-xl safe-bottom sm:inset-x-auto sm:bottom-6 sm:left-6 sm:w-[24rem]"
+      className="[animation:rise_420ms_var(--ease-out)_both] fixed inset-x-3 bottom-3 z-40 rounded-[var(--radius-sheet)] border border-line-strong bg-black/95 p-5 shadow-2xl backdrop-blur-xl safe-bottom sm:inset-x-auto sm:bottom-6 sm:left-6 sm:w-[24rem]"
     >
       <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="press absolute right-2 top-2 flex h-10 w-10 items-center justify-center rounded-full text-silver hover:text-white">
         <IconClose size={18} />

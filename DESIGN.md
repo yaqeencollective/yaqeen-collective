@@ -120,3 +120,50 @@ Rules: weight 600 is for buttons and the hero only; list and card text is 500 or
 
 **Evaluated and kept:** Inter over a second display face (Loro Piana and COS lean on a single quiet grotesque; Step 7 could not inspect their sites, so this rests on the documented Revolut, Apple, Linear and KIC findings only); weights 600/550/500/400; 64px hero cap; negative tracking at display sizes only.
 
+
+## 13. Motion and interaction system (Steps 13 and 14, Dec 2026)
+Authoritative for every animated surface. Future features (including the founder dashboard) inherit it: reach for these tokens and utilities, never new curves or durations. Static guards live in `tests/step14.test.ts`; behaviour is covered by `npm run e2e` (`tests/e2e/`).
+
+### 13.1 Sources and philosophy
+- **Emil Kowalski, "7 practical animation tips"** (https://emilkowal.ski/ui/7-practical-animation-tips). Read in full and matched against the installed `emil-design-eng` skill. Applied: record and slow down to judge; transitions over keyframes for anything that can be interrupted; custom strong easings (never the browser defaults); animate `transform`/`opacity` only; origin-aware popovers that never start from `scale(0)`; exits faster than entrances; small, purposeful blur only to hide a swap; speed over spectacle for anything used repeatedly.
+- **animations.dev** (https://animations.dev/), Emil Kowalski's course. Only its public marketing page is available (enrolment is closed until 2027), so **no course material was read, copied or paid for**. Its public claims (springs, gestures, "feel" over mechanics) are consistent with the article above and are covered by the same rules. If the owner later enrols, treat the course as extra reference, never as a source for new tokens without review.
+- Brand reading of those principles: **Quiet Gallery** stays still until the shopper acts; **Precise Instrument** answers every input within ~100ms; **Editorial Cut** gets a few cinematic moments (hero, collections reveal, product morph), never decoration on every section.
+
+### 13.2 Tokens (`globals.css`)
+| Token | Value | Use |
+|---|---|---|
+| `--ease-out` | `cubic-bezier(.23,1,.32,1)` | entrances and anything responding to input (default) |
+| `--ease-in-out` | `cubic-bezier(.77,0,.175,1)` | things already on screen that move or morph |
+| `--ease-drawer` (`--ease-ios`) | `cubic-bezier(.32,.72,0,1)` | sheets, panels, route and shared-element group |
+| `--ease-cine` | `cubic-bezier(.16,1,.3,1)` | long editorial moments |
+| `--ease-spring-soft` | CSS `linear()`, damping about 0.8, 1.5% overshoot | small pops, bag line insert, indicators |
+| `--ease-spring-sheet` | CSS `linear()`, damping about 0.72, 3.8% overshoot | bag sheet and panel only (`::after` bleed hides the overshoot gap) |
+| `--dur-press` 100ms · `--dur-hover` 130ms · `--dur-ui` 200ms · `--dur-panel-sm` 250ms · `--dur-panel` 320ms · `--dur-sheet` 460ms · `--dur-exit` 200ms · `--dur-cine` 1100ms | | press, hover, selection, popover, menu/overlay, bag spring, exits (always faster than the entrance), hero |
+Rules: no `ease-in`, no eased `linear` (loops and scroll-linked animation excepted), no `transition: all`, no `scale(0)` (popovers start at 0.95, badge glyphs at 0.6 to 0.7), blur at most 2px and only on small swaps, springs only on the bag and small pops, never bouncy.
+
+### 13.3 Utilities and primitives
+- **Press:** `.press` (inner buttons) and `btn()` apply `scale(.97)`; primary buttons also step to `#c9c9cd`. Put `.press` on the inner control, never on an `.ov-item` wrapper (the unlayered stagger transform would win).
+- **Presence engine** (`lib/use-presence.ts`, `.ov-fade/.ov-pop/.ov-sheet/.ov-item`, `[data-shown]` + `@starting-style`): overlays are *transitions*, not keyframes, so closing mid-open and reopening mid-close retargets from the current frame. Radix Dialog gets `open={mounted}`. Keyboard-opened search is instant (`.ov-instant`). Menu, search, bag and the photo viewer all use it and `useReturnFocus`.
+- **Origin-awareness:** `--ov-origin` / `--pop-origin` come from the trigger's rectangle; the viewer opens from the tapped photograph. Read geometry **before** calling a state setter (an updater may run after `currentTarget` is cleared; this crashed under rapid clicking and is now guarded by a test).
+- **Sliding indicators** (`ui/slider.tsx`): nav underline, shop tabs, option pills. Position is written to the DOM, so a new target retargets from wherever the indicator is.
+- **Number and label swaps:** `ui/tick.tsx` (digits roll), `.animate-swap` (label swap with 2px blur), `.fold` (grid-rows collapse for list removal; **never name it `collapse`**, Tailwind owns that).
+- **Scroll-driven (CSS only, no scroll hijack, `@supports (animation-timeline)` and reduced-motion guarded):** hero media drift and copy lift, collection `scroll-reveal` clip, feature `frame-open`, `image-drift`.
+- **View Transitions** (`<ViewTransition>`, React 19.3, works in the App Router without config): card photograph to product gallery shares `name="product-<handle>"` (`share="morph"`); `template.tsx` fades the route; the header has its own transition name so it never blinks. Browsers without support get `.route-in` (Chromium 125+/Safari 18+ get the morph).
+- **States:** skeletons match content shape; `ui/spinner.tsx` (`Spinner`, `BusyLabel`) for every submit; success blocks use `animate-swap`; `app/error.tsx` is the global boundary; failed requests show an inline `role="alert"` and re-enable the button.
+
+### 13.4 Signature interactions
+1. **Hero:** words rise in sequence, CTA follows, video drifts and the copy lifts as you scroll, then the next band slides over it as a curtain (video pauses once covered).
+2. **Card to product morph:** the photograph travels from the shop grid to the gallery.
+3. **Bag as instrument:** spring panel or sheet, drag-to-dismiss with flick velocity, line insert, quantity rolls, total rolls, removal folds, free-delivery line fills (gold), suggestion and empty state.
+4. **Sliding indicators** everywhere a selection exists (nav, tabs, sizes).
+5. **Zoom viewer** growing from the tapped photograph, zooming at the tap point.
+Frequent controls (typing in search, quantity, tabs) animate in 100 to 200ms; nothing frequent waits on a long animation.
+
+### 13.5 Reduced motion and fallbacks
+`prefers-reduced-motion: reduce` removes movement (transform, scroll-driven, parallax, view transitions) and keeps opacity changes short; every state is still reachable and visible. Content never depends on animation: headline and nav render without JavaScript (the product page streams, so without JS it shows its skeleton, but the title and price are in the served HTML).
+
+### 13.6 Tooltips
+None added: every control has a visible label or a clear icon with `aria-label`; nothing needs a hover explanation, and tooltips are unreliable on touch.
+
+### 13.7 How to review motion
+Record with `npm run e2e:record` (webm into `docs/step14/`), step frame by frame, and test interruption (open and close fast, change variant fast, reverse a gesture). The `review-animations` skill can only be run by the owner (`/review-animations`); `improve-animations` was used for the audit.

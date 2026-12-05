@@ -108,7 +108,7 @@ export function Nav({ links, announcement, entries }: { links: NavLink[]; announ
             </nav>
 
             <div className="-mr-2 flex items-center justify-self-end gap-0.5">
-              <button onClick={(e) => { setOrigin((o) => ({ ...o, search: originOf(e) })); setSearchOpen(true); }} aria-label="Search" className={iconBtn}>
+              <button onClick={(e) => { const at = originOf(e); setOrigin((o) => ({ ...o, search: at })); setSearchOpen(true); }} aria-label="Search" className={iconBtn}>
                 <IconSearch size={21} />
               </button>
               <button
@@ -123,7 +123,7 @@ export function Nav({ links, announcement, entries }: { links: NavLink[]; announ
                   </span>
                 )}
               </button>
-              <button onClick={(e) => { setOrigin((o) => ({ ...o, menu: originOf(e) })); setOpenAt(pathname); }} aria-label="Open menu" aria-haspopup="dialog" className={`${iconBtn} lg:hidden`}>
+              <button onClick={(e) => { const at = originOf(e); setOrigin((o) => ({ ...o, menu: at })); setOpenAt(pathname); }} aria-label="Open menu" aria-haspopup="dialog" className={`${iconBtn} lg:hidden`}>
                 <IconMenu size={21} />
               </button>
             </div>

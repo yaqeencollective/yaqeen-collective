@@ -33,7 +33,7 @@ async function Results({ searchParams }: { searchParams: Promise<{ q?: string }>
           autoComplete="off"
           placeholder="Search"
           aria-label="Search products"
-          className="min-w-0 flex-1 bg-transparent text-[1.5rem] font-medium tracking-[-0.025em] text-white placeholder:text-ash focus:outline-none focus-visible:outline-none md:text-[2rem] [&::-webkit-search-cancel-button]:hidden"
+          className="min-h-11 min-w-0 flex-1 bg-transparent text-[1.5rem] font-medium tracking-[-0.025em] text-white placeholder:text-ash focus:outline-none focus-visible:outline-none md:text-[2rem] [&::-webkit-search-cancel-button]:hidden"
         />
       </form>
       <div className="mt-10 md:mt-14">

@@ -74,7 +74,7 @@ export function BagDrawer({ catalog = [], bestsellers = [] }: { catalog?: CardPr
     if (!d || !el) return;
     el.style.transition = ""; // hand control back to the stylesheet's spring
     const v = d.dy / Math.max(1, performance.now() - d.t0); // px per ms
-    if (d.dy > 110 || v > 0.55) close(); // exit continues downward from the finger's position
+    if (d.dy > 110 || v > 0.35) close(); // exit continues downward from the finger's position
     else el.style.translate = "";
   };
 

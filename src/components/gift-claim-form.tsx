@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyLabel } from "./ui/spinner";
 import { useState } from "react";
 import Image from "next/image";
 import { btn } from "./ui/button";
@@ -31,7 +32,7 @@ export function GiftClaimForm({ token, choices }: { token: string; choices: Gift
   }
 
   if (st.s === "done")
-    return <p role="status" className="flex items-start gap-3 text-row text-white"><IconCheck size={20} className="mt-1 shrink-0 text-gold" /> Your gift is on its way to being prepared. We&apos;ll email you when it&apos;s dispatched.</p>;
+    return <p role="status" className="animate-swap flex items-start gap-3 text-row text-white"><IconCheck size={20} className="mt-1 shrink-0 text-gold" /> Your gift is on its way to being prepared. We&apos;ll email you when it&apos;s dispatched.</p>;
 
   return (
     <form onSubmit={submit} className="grid gap-10 md:grid-cols-[1fr_1fr] md:items-start md:gap-16">
@@ -51,7 +52,7 @@ export function GiftClaimForm({ token, choices }: { token: string; choices: Gift
               <li key={c.handle} className="border-b border-line">
                 <label className="flex cursor-pointer items-center gap-4 py-3.5">
                   <input type="radio" name="gift" checked={handle === c.handle} onChange={() => setHandle(c.handle)} className="peer sr-only" />
-                  <span aria-hidden className="grid h-5 w-5 shrink-0 place-items-center rounded-full border border-line-strong transition-colors peer-checked:border-white peer-checked:before:scale-100 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-gold before:h-2.5 before:w-2.5 before:scale-0 before:rounded-full before:bg-white before:transition-transform before:content-['']" />
+                  <span aria-hidden className="grid h-5 w-5 shrink-0 place-items-center rounded-full border border-line-strong transition-colors peer-checked:border-white peer-checked:before:scale-100 peer-checked:before:opacity-100 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-gold before:h-2.5 before:w-2.5 before:scale-50 before:opacity-0 before:rounded-full before:bg-white before:transition-[transform,opacity] before:duration-[var(--dur-ui)] before:ease-[var(--ease-spring-soft)] before:content-['']" />
                   <span className="relative h-12 w-12 shrink-0 overflow-hidden bg-obsidian">{c.image && <Image src={c.image} alt="" fill sizes="48px" className="object-cover" />}</span>
                   <span className="text-[16px] text-white">{c.title}</span>
                 </label>
@@ -90,7 +91,7 @@ export function GiftClaimForm({ token, choices }: { token: string; choices: Gift
         </div>
 
         <div>
-          <button type="submit" disabled={st.s === "loading"} className={btn("primary", "lg", "w-full")}>{st.s === "loading" ? "Claiming…" : "Claim your gift"}</button>
+          <button type="submit" disabled={st.s === "loading"} className={btn("primary", "lg", "w-full")}><BusyLabel busy={st.s === "loading"} idle="Claim your gift" working="Claiming…" /></button>
           <p className="t-small mt-3 text-center">No payment required. No obligation to post.</p>
           <p role="alert" className={`mt-3 text-meta ${st.s === "error" ? "text-white" : "sr-only"}`}>{st.msg}</p>
         </div>

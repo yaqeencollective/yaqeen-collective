@@ -188,17 +188,19 @@ body {
 @keyframes swap-up { from { opacity: 0; transform: translate3d(0, 6px, 0); } to { opacity: 1; transform: none; } }
 @keyframes swap-down { from { opacity: 0; transform: translate3d(0, -6px, 0); } to { opacity: 1; transform: none; } }
 @keyframes flash { 0% { background-color: rgb(197 172 128 / 0.16); } 100% { background-color: transparent; } }
-@keyframes card-in { from { opacity: 0; transform: translate3d(0, 10px, 0); filter: blur(var(--blur-soft)); } to { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes card-in { from { opacity: 0; transform: translate3d(0, 10px, 0); } to { opacity: 1; transform: none; } }
 @keyframes word-in { from { transform: translate3d(0, 108%, 0); } to { transform: none; } }
 @keyframes line-in { from { opacity: 0; transform: translate3d(0, 14px, 0); filter: blur(var(--blur-soft)); } to { opacity: 1; transform: none; filter: blur(0); } }
 @keyframes bump { 0% { transform: scale(1); } 35% { transform: scale(1.14); } 100% { transform: scale(1); } }
 @keyframes zoom-in { from { transform: scale(0.4545); } to { transform: none; } }
+@keyframes spin { to { transform: rotate(360deg); } }
 @keyframes tick { 0% { transform: scale(0.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 
 .animate-rise { animation: rise 0.9s var(--ease-cine) both; }
 .animate-fade { animation: fade-in 0.4s var(--ease-out) both; }
 .animate-pop { animation: pop 0.34s var(--ease-spring-soft) both; }
 .animate-bump { animation: bump 420ms var(--ease-spring-soft) both; }
+.animate-spin-fast { animation: spin 650ms linear infinite; }
 .animate-swap { animation: swap-in var(--dur-ui) var(--ease-out) both; }
 .animate-card { animation: card-in 340ms var(--ease-out) both; animation-delay: calc(min(var(--i, 0), 9) * 32ms); }
 
@@ -217,7 +219,7 @@ body {
 ::view-transition-old(.route), ::view-transition-new(.route) { animation: none; }
 ::view-transition-group(.morph) { animation-duration: 420ms; animation-timing-function: var(--ease-drawer); }
 ::view-transition-image-pair(.morph) { animation-name: via-blur; }
-@keyframes via-blur { 35% { filter: blur(3px); } }
+@keyframes via-blur { 35% { filter: blur(2px); } }
 @keyframes fade-out { to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0.001ms !important; animation-delay: 0ms !important; }
@@ -237,7 +239,7 @@ body {
 .reveal[data-in="true"] { opacity: 1; transform: none; }
 
 /* Image hover: a slow, confident push-in. Only on devices that really hover (touch fires hover on tap). */
-.zoom { transition: transform 1.1s var(--ease-cine); }
+.zoom { transition: transform 700ms var(--ease-cine); }
 @media (hover: hover) and (pointer: fine) { .group:hover .zoom { transform: scale(1.03); } }
 
 /* ── Overlay engine (hooks/use-presence). Overlays stay mounted for their exit and are driven by transitions on
@@ -265,9 +267,9 @@ body {
 }
 
 /* Full-screen menu and search: fade with a small scale from the trigger (never from 0). */
-.ov-pop { opacity: 0; transform: scale(0.97); transform-origin: var(--ov-origin, 50% 0); filter: blur(var(--blur-soft)); transition: opacity var(--dur-exit) var(--ease-out), transform var(--dur-exit) var(--ease-out), filter var(--dur-exit) var(--ease-out); }
-.ov-pop[data-shown="true"] { opacity: 1; transform: none; filter: blur(0); transition-duration: var(--dur-panel); }
-@starting-style { .ov-pop[data-shown="true"] { opacity: 0; transform: scale(0.97); filter: blur(var(--blur-soft)); } }
+.ov-pop { opacity: 0; transform: scale(0.97); transform-origin: var(--ov-origin, 50% 0); transition: opacity var(--dur-exit) var(--ease-out), transform var(--dur-exit) var(--ease-out); }
+.ov-pop[data-shown="true"] { opacity: 1; transform: none; transition-duration: var(--dur-panel); }
+@starting-style { .ov-pop[data-shown="true"] { opacity: 0; transform: scale(0.97); } }
 
 /* Staggered children of an overlay: rise in on open, vanish together on close (no staggered exit). */
 .ov-item { opacity: 0; transform: translate3d(0, 12px, 0); transition: opacity var(--dur-exit) var(--ease-out), transform var(--dur-exit) var(--ease-out); }
@@ -345,7 +347,6 @@ body {
   }
   .reveal { opacity: 1; transform: none; }
   .scroll-reveal, .hero-media, .hero-copy, .hero-dim, .frame-open, .image-drift { animation: none !important; }
-  .ov-pop, .ov-sheet, .ov-item { filter: none !important; }
 }
 
 /* Native checkboxes: a visible edge on black (3:1 against the page) and a clear checked state. */

@@ -201,7 +201,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
               <ul className="mt-6 space-y-8">
                 {productReviews.map((r) => (
                   <li key={r.id}>
-                    <span className="flex gap-0.5 text-white" role="img" aria-label={`${r.rating} out of 5`}>
+                    <span className="flex gap-0.5 text-gold" role="img" aria-label={`${r.rating} out of 5`}>
                       {Array.from({ length: 5 }, (_, i) => <IconStar key={i} size={14} className={i < r.rating ? "" : "opacity-25"} />)}
                     </span>
                     {r.title && <p className="mt-2 text-ui font-medium text-white">{r.title}</p>}

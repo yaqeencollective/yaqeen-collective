@@ -4,6 +4,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import useEmblaCarousel from "embla-carousel-react";
 import { ViewTransition, useCallback, useEffect, useRef, useState } from "react";
 import { usePresence } from "@/lib/use-presence";
+import { useReturnFocus } from "@/lib/use-return-focus";
 import { SmartImage } from "./ui/smart-image";
 import type { ProductImage } from "@/lib/commerce/types";
 import { frameStyle, galleryOrder } from "@/lib/media-roles";
@@ -25,6 +26,7 @@ export function ProductGallery({ images: supplied, title, handle }: { images: Im
   const [start, setStart] = useState(0);
   const [origin, setOrigin] = useState("50% 50%");
   const pres = usePresence(open, 200);
+  const rf = useReturnFocus();
 
   const sync = useCallback(() => { if (api) setIndex(api.selectedScrollSnap()); }, [api]);
   useEffect(() => {
@@ -104,6 +106,8 @@ export function ProductGallery({ images: supplied, title, handle }: { images: Im
           <Dialog.Overlay data-shown={pres.shown} className="ov-fade fixed inset-0 z-[80] bg-black" />
           <Dialog.Content
             aria-describedby={undefined}
+            onOpenAutoFocus={rf.remember}
+            onCloseAutoFocus={rf.onCloseAutoFocus}
             data-shown={pres.shown}
             style={{ "--ov-origin": origin } as React.CSSProperties}
             className="ov-pop fixed inset-0 z-[81] outline-none"

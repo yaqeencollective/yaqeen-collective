@@ -204,3 +204,6 @@ Owner approvals: type roles (600 / 550 / 500, buttons 600, body 400; hero tracki
 **Shipped:** see CLAUDE.md "Step 10". Before/after: `docs/step10/*.jpg`.
 **Not changed on purpose:** Inter, black and white identity, hero, original copy, gift/Ramadan gating, quick-add icons (arrow vs plus is a convention), unbranded An-Nur/Al-Layl photos (owner photography), accessibility, type refinement and motion (own milestones).
 **Open creative question:** the brand has one memorable object (the film and the mark). A signature product moment needs new photography (worn, back, detail, fit), see `docs/PHOTOGRAPHY_BRIEF.md`.
+
+## 17. Step 13 to 15 note (Dec 2026)
+The motion layer is now part of the direction: Quiet Gallery is still by default, Precise Instrument answers inputs inside about 100ms, Editorial Cut owns the few cinematic moments (hero, collections, product morph). Specification and the Emil Kowalski references: `DESIGN.md` section 13. Verification: `tests/e2e/`.
