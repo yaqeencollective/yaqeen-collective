@@ -114,7 +114,7 @@ Verified/installed: Taste, Impeccable, emil-design-eng, animate, review-animatio
 | `37f5ce3` | Step 11: accessibility and touch-target audit fixes |
 | `69876b5` | Step 12: type, spacing and layout system (DESIGN.md section 12) |
 | `e1d6144` | Step 13/14 checkpoint 1: motion system, overlay engine, nav, bag, hero, shop, view transitions |
-| (see Step 15 below) | Step 13/14/15 checkpoint 2: states, forms, e2e suite, fixes, docs |
+| `2a645d3` | Step 13/14/15 checkpoint 2: states, forms, e2e suite, fixes, docs |
 Roll back one step: `git revert <hash>`; inspect: `git show <hash> --stat`.
 
 ## Step 5 — complete (Dec 2026)
