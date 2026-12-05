@@ -4,6 +4,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { useRef } from "react";
 import Link from "next/link";
 import { useBag } from "@/context/bag-context";
+import { useReturnFocus } from "@/lib/use-return-focus";
 import { useSiteFlags } from "@/context/site-flags";
 import { useCheckout } from "@/lib/use-checkout";
 import { formatMoney } from "@/lib/format";
@@ -23,6 +24,7 @@ import { IconClose } from "./ui/icons";
  */
 export function BagDrawer({ catalog = [], bestsellers = [] }: { catalog?: CardProduct[]; bestsellers?: string[] }) {
   const { state, dispatch } = useBag();
+  const rf = useReturnFocus();
   const { checkoutLive } = useSiteFlags();
   const { checkout, busy, error } = useCheckout(state.items);
   const sheet = useRef<HTMLDivElement>(null);
@@ -71,6 +73,8 @@ export function BagDrawer({ catalog = [], bestsellers = [] }: { catalog?: CardPr
         <Dialog.Content
           ref={sheet}
           aria-describedby={undefined}
+          onOpenAutoFocus={rf.remember}
+          onCloseAutoFocus={rf.onCloseAutoFocus}
           className="dlg-sheet fixed inset-x-0 bottom-0 z-50 flex max-h-[88dvh] flex-col overflow-hidden rounded-t-[var(--radius-sheet)] border-t border-line bg-[#0a0a0a] md:inset-y-0 md:left-auto md:right-0 md:max-h-none md:w-[460px] md:rounded-none md:border-l md:border-t-0"
         >
           <div onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} className="touch-none select-none md:touch-auto">
@@ -102,14 +106,14 @@ export function BagDrawer({ catalog = [], bestsellers = [] }: { catalog?: CardPr
                 <div className="border-t border-line px-6 py-4">
                   <p className="mb-3 text-[12.5px] text-ash">Goes well with your bag</p>
                   <div className="flex items-center gap-4">
-                    <Link href={`/products/${suggestion.handle}`} onClick={close} className="relative h-16 w-16 shrink-0 overflow-hidden bg-obsidian">
+                    <Link href={`/products/${suggestion.handle}`} onClick={close} aria-label={suggestion.title} className="relative h-16 w-16 shrink-0 overflow-hidden bg-obsidian">
                       <SmartImage src={suggestion.image?.url} alt="" fill sizes="64px" className="object-cover" />
                     </Link>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[14px] font-medium text-white">{suggestion.title}</p>
                       <p className="tabular text-[13px] text-silver">{suggestion.priceLabel}</p>
                     </div>
-                    <button type="button" onClick={() => suggestion.quick && dispatch({ type: "ADD", item: suggestion.quick })} className={btn("outline", "sm")}>Add</button>
+                    <button type="button" onClick={() => suggestion.quick && dispatch({ type: "ADD", item: suggestion.quick })} className={btn("outline", "sm", "min-h-11")}>Add</button>
                   </div>
                 </div>
               )}
@@ -124,7 +128,7 @@ export function BagDrawer({ catalog = [], bestsellers = [] }: { catalog?: CardPr
                 <CheckoutAction live={checkoutLive} items={state.items} checkout={checkout} busy={busy} error={error} className="mt-4" />
                 <div className="mt-4 flex items-center justify-between text-[12.5px] text-ash">
                   <span>{checkoutLive ? "Secure payment via Stripe" : "14-day returns on unworn items"}</span>
-                  <Link href="/cart" onClick={close} className="text-silver underline-offset-4 hover:text-white hover:underline">View full bag</Link>
+                  <Link href="/cart" onClick={close} className="-my-3 inline-flex min-h-11 items-center text-silver underline-offset-4 hover:text-white hover:underline">View full bag</Link>
                 </div>
               </div>
             </>

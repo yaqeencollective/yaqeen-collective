@@ -71,10 +71,10 @@ function FooterCol({ title, links }: { title: string; links: { label: string; hr
   return (
     <div>
       <p className="t-label !text-white">{title}</p>
-      <ul className="mt-4 space-y-3">
+      <ul className="mt-2 lg:mt-4 lg:space-y-3">
         {links.map((l) => (
           <li key={l.href}>
-            <Link href={l.href} className="text-[14px] text-silver transition-colors duration-[var(--dur-hover)] hover:text-white">
+            <Link href={l.href} className="inline-flex min-h-11 items-center text-[14px] text-silver transition-colors duration-[var(--dur-hover)] hover:text-white lg:min-h-0">
               {l.label}
             </Link>
           </li>
@@ -222,7 +222,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <FooterCol title="Help" links={HELP} />
                 <div className="col-span-2 lg:col-span-1">
                   <p className="t-label !text-white">Support</p>
-                  <a href={`mailto:${site.brand.supportEmail}`} className="mt-4 block text-[14px] text-silver transition-colors hover:text-white">
+                  <a href={`mailto:${site.brand.supportEmail}`} className="mt-2 inline-block py-2 text-[14px] text-silver transition-colors hover:text-white">
                     {site.brand.supportEmail}
                   </a>
                   <p className="mt-2.5 max-w-[16rem] text-[13px] leading-relaxed text-ash">{site.brand.supportHours}</p>

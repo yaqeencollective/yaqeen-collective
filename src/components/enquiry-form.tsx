@@ -74,7 +74,7 @@ export function EnquiryForm() {
       </label>
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] h-0 w-0 opacity-0" />
       <label className="flex cursor-pointer items-start gap-3 text-[13px] leading-snug text-silver md:col-span-2">
-        <input type="checkbox" name="marketing" className="mt-0.5 h-4 w-4 shrink-0 accent-[#c5ac80]" />
+        <input type="checkbox" name="marketing" className="mt-0.5 shrink-0" />
         <span>Optional: I&apos;d also like to receive Yaqeen Collective marketing emails. Your enquiry is handled either way.</span>
       </label>
       <div className="md:col-span-2">

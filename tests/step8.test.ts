@@ -113,3 +113,23 @@ describe("critique round (Step 10)", () => {
     expect(labels).toContain("Prayer essentials");
   });
 });
+
+describe("accessibility audit (Step 11)", () => {
+  it("search results do not nest a link inside an option", () => {
+    const src = readFileSync("src/components/search-overlay.tsx", "utf8");
+    expect(src).not.toMatch(/<li[^>]*role="option"/);
+    expect(src).toMatch(/<Link[\s\S]{0,80}role="option"/);
+  });
+  it("overlays hand focus back to what opened them", () => {
+    for (const f of ["nav", "bag-drawer", "search-overlay"]) {
+      expect(readFileSync(`src/components/${f}.tsx`, "utf8")).toMatch(/onCloseAutoFocus=\{rf\.onCloseAutoFocus\}/);
+    }
+  });
+  it("icon-only links carry an accessible name", () => {
+    expect(readFileSync("src/components/bag-drawer.tsx", "utf8")).toMatch(/aria-label=\{suggestion\.title\}/);
+  });
+  it("bag steppers and footer links meet the 44px mobile target", () => {
+    expect(readFileSync("src/components/bag-line.tsx", "utf8")).toMatch(/h-11 w-11 items-center justify-center text-silver/);
+    expect(readFileSync("src/app/layout.tsx", "utf8")).toMatch(/inline-flex min-h-11 items-center text-\[14px\]/);
+  });
+});

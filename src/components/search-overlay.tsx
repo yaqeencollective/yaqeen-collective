@@ -4,6 +4,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useReturnFocus } from "@/lib/use-return-focus";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { searchProducts, type SearchEntry } from "@/lib/search";
 import { IconArrow, IconClose, IconSearch } from "./ui/icons";
@@ -28,6 +29,7 @@ export function SearchOverlay({
 }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
+  const rf = useReturnFocus();
   const [q, setQ] = useState("");
   const [active, setActive] = useState(-1);
   const results = useMemo(() => searchProducts(entries, q, 8), [entries, q]);
@@ -68,7 +70,8 @@ export function SearchOverlay({
       <Dialog.Portal>
         <Dialog.Content
           aria-describedby={undefined}
-          onOpenAutoFocus={(e) => { e.preventDefault(); input.current?.focus(); }}
+          onOpenAutoFocus={(e) => { rf.remember(); e.preventDefault(); input.current?.focus(); }}
+          onCloseAutoFocus={rf.onCloseAutoFocus}
           className="dlg-fade fixed inset-0 z-[60] overflow-y-auto overscroll-contain bg-black"
         >
           <Dialog.Title className="sr-only">Search</Dialog.Title>
@@ -128,8 +131,11 @@ export function SearchOverlay({
                 <>
                   <ul id="search-results" role="listbox" aria-label="Results">
                     {results.map((r, i) => (
-                      <li key={r.handle} id={`sr-${i}`} role="option" aria-selected={i === active}>
+                      <li key={r.handle} role="none">
                         <Link
+                          id={`sr-${i}`}
+                          role="option"
+                          aria-selected={i === active}
                           href={`/products/${r.handle}`}
                           onClick={close}
                           className={`flex items-center gap-4 border-b border-line py-3 transition-[opacity,background-color] ${i === active ? "bg-white/[0.05]" : "hover:opacity-70"}`}

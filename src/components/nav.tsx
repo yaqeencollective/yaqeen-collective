@@ -9,6 +9,7 @@ import { useBag } from "@/context/bag-context";
 import type { Announcement, NavLink } from "@/lib/content/types";
 import type { SearchEntry } from "@/lib/search";
 import { BrandLockup } from "./logo";
+import { useReturnFocus } from "@/lib/use-return-focus";
 import { SearchOverlay } from "./search-overlay";
 import { IconBag, IconClose, IconMenu, IconSearch } from "./ui/icons";
 
@@ -25,6 +26,7 @@ const iconBtn =
 export function Nav({ links, announcement, entries }: { links: NavLink[]; announcement: Announcement; entries: SearchEntry[] }) {
   const pathname = usePathname();
   const { state, dispatch } = useBag();
+  const rf = useReturnFocus();
   const [scrolled, setScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   // the menu is only "open" for the path it was opened on, so navigating closes it without an effect
@@ -62,7 +64,7 @@ export function Nav({ links, announcement, entries }: { links: NavLink[]; announ
           }`}
         >
           <div className="wrap grid h-[var(--bar-h)] grid-cols-[1fr_auto] items-center gap-4 lg:grid-cols-[1fr_auto_1fr]">
-            <Link href="/" aria-label="Yaqeen Collective, home" className="press justify-self-start py-2 text-white">
+            <Link href="/" aria-label="Yaqeen Collective, home" className="press -mx-2.5 justify-self-start px-2.5 py-2 text-white">
               <BrandLockup />
             </Link>
 
@@ -74,7 +76,7 @@ export function Nav({ links, announcement, entries }: { links: NavLink[]; announ
                     key={l.href}
                     href={l.href}
                     aria-current={active ? "page" : undefined}
-                    className={`t-nav transition-colors duration-[var(--dur-hover)] ${active ? "text-white" : "text-white/65 hover:text-white"}`}
+                    className={`t-nav -my-2.5 py-2.5 transition-colors duration-[var(--dur-hover)] ${active ? "text-white" : "text-white/65 hover:text-white"}`}
                   >
                     {l.label}
                   </Link>
@@ -109,10 +111,10 @@ export function Nav({ links, announcement, entries }: { links: NavLink[]; announ
       {/* Full-screen menu (below desktop width) */}
       <Dialog.Root open={menuOpen} onOpenChange={(o) => setOpenAt(o ? pathname : null)}>
         <Dialog.Portal>
-          <Dialog.Content aria-describedby={undefined} className="dlg-fade fixed inset-0 z-[55] flex flex-col overflow-y-auto bg-black lg:hidden">
+          <Dialog.Content aria-describedby={undefined} onOpenAutoFocus={rf.remember} onCloseAutoFocus={rf.onCloseAutoFocus} className="dlg-fade fixed inset-0 z-[55] flex flex-col overflow-y-auto bg-black lg:hidden">
             <Dialog.Title className="sr-only">Menu</Dialog.Title>
             <div className="wrap flex h-[var(--bar-h)] shrink-0 items-center justify-between border-b border-line">
-              <Link href="/" aria-label="Yaqeen Collective, home" className="py-2 text-white"><BrandLockup /></Link>
+              <Link href="/" aria-label="Yaqeen Collective, home" className="-mx-2.5 px-2.5 py-2 text-white"><BrandLockup /></Link>
               <Dialog.Close aria-label="Close menu" className="press -mr-2 flex h-11 w-11 items-center justify-center rounded-full text-white hover:bg-white/10">
                 <IconClose size={21} />
               </Dialog.Close>

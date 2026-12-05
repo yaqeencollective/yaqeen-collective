@@ -139,3 +139,27 @@ Dual-assessment Impeccable critique (about 20/32) and fixes: honest review gatin
 - *Typography milestone:* fractional fluid sizes, rail card title balance (detector advisory).
 - *Motion milestone (Step 14):* sticky PDP image and banded Shop entrance, menu and bag choreography.
 
+## Step 11: professional audit (Dec 2026)
+Impeccable audit run on the local production build with Playwright at 390, 768 and 1440, plus axe-core 4.10 (WCAG 2.0 to 2.2 AA and best practice; run from outside the repo, no new dependency): 18 routes x 3 viewports, then dynamic states (mobile menu, search with results, bag with item, size guide, cart, image zoom, form submit). Also keyboard traversal, link crawl (33 internal pages), tap-target and overflow measurement, hero text contrast over imagery, video and reduced-motion behaviour, console.
+
+**Audit health score: about 17/20 (Good).** A11y 3, Performance (not scored here; own milestone) 3, Theming 4, Responsive 3, Integrity 4.
+
+| Priority | Issue | Status |
+|---|---|---|
+| High | Search results nested a link inside `role=option` (axe nested-interactive, serious) | fixed |
+| High | Bag "Goes well with" thumbnail link had no accessible name (axe link-name) | fixed |
+| Medium | Menu, search and bag did not return focus to the opener on close (WCAG 2.4.3) | fixed (`lib/use-return-focus.ts`) |
+| Medium | Tap targets under 44px: logo link 28px wide, footer links 17px tall, bag steppers and Remove, FAQ summaries 27px, size chips 43px, pieces count, sort select, size guide, breadcrumb, delivery facts, header nav links 23px | fixed |
+| Medium | Unchecked checkboxes were near-invisible on black | fixed (white 1.5px edge, checked = white with tick) |
+| Low | Native browser form validation messages (no inline errors) | documented |
+| Low | Card title links are 19 to 40px tall (the photo link is the 44px target) | documented |
+| Low | Size fieldset legend includes the selected size and the Size guide trigger | documented |
+
+**Verified clean:** zero axe violations on every route and viewport, and in every overlay state; no horizontal overflow at 390/768/1440; no broken internal links or anchors; no broken or alt-less images; zero console errors or warnings; visible focus on every tabbable element; skip link first; one h1 per page and ordered headings; landmarks present; hero video has a pause control, is poster-only under reduced motion; hero copy contrast 3.7 to 12.9 (large text over video 3.7, small text 5.8); honest 503 messages on all forms without Supabase.
+
+**Not changed (own milestones):** typography refinement, advanced motion, comprehensive Playwright suite, performance (LCP/bundle). The audit scripts are throwaway; the suite milestone should turn them into committed specs. Colour contrast over moving video can dip on bright frames: re-check when the 4K hero arrives.
+
+**Still outstanding (not operational, not claimed as such):** Supabase never exercised live; Stripe Checkout not connected (bag shows "Email us to order"); no genuine reviews imported (rating hidden); one poster per product (photography shoot); shipping prices provisional; Vercel preview behind Deployment Protection (owner action).
+
+Before/after: `docs/step11/`. Tests 96, lint and typecheck clean.
+

@@ -26,8 +26,8 @@ export default async function CollectionPage({ params }: PageProps<"/collections
 
   return (
     <div className="wrap top-pad pb-8">
-      <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-2 text-[13px] text-ash">
-        <Link href="/shop" className="transition-colors hover:text-white">Shop</Link>
+      <nav aria-label="Breadcrumb" className="-mt-3 mb-1 flex items-center gap-2 text-[13px] text-ash">
+        <Link href="/shop" className="inline-flex min-h-11 items-center transition-colors hover:text-white">Shop</Link>
         <span aria-hidden>/</span>
         <span className="text-silver">{data.collection.title}</span>
       </nav>

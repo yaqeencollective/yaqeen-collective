@@ -219,3 +219,20 @@ body {
   .reveal { opacity: 1; transform: none; }
   .scroll-reveal, .hero-media, .hero-copy { animation: none !important; }
 }
+
+/* Native checkboxes: a visible edge on black (3:1 against the page) and a clear checked state. */
+input[type="checkbox"]:not(.sr-only) {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 1.5px solid rgb(255 255 255 / 0.6);
+  border-radius: 4px;
+  background: transparent;
+  transition: background-color var(--dur-hover), border-color var(--dur-hover);
+}
+input[type="checkbox"]:not(.sr-only):checked {
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 8.5 3 3 6-7'/%3E%3C/svg%3E") center / 80% no-repeat;
+  border-color: #fff;
+}

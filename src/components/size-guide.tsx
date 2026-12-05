@@ -7,7 +7,7 @@ import { IconClose } from "./ui/icons";
 export function SizeGuide({ rows, product }: { rows: { height: string; size: string }[]; product: string }) {
   return (
     <Dialog.Root>
-      <Dialog.Trigger className="press text-[13px] text-silver underline underline-offset-4 transition-colors hover:text-white">Size guide</Dialog.Trigger>
+      <Dialog.Trigger className="press -my-3 inline-flex min-h-11 items-center text-[13px] text-silver underline underline-offset-4 transition-colors hover:text-white">Size guide</Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="dlg-overlay fixed inset-0 z-50 bg-black/70" />
         <Dialog.Content

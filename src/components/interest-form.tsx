@@ -42,7 +42,7 @@ export function InterestForm({ consentText }: { consentText: string }) {
       </label>
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] h-0 w-0 opacity-0" />
       <label className="flex cursor-pointer items-start gap-3 text-[13px] leading-snug text-silver">
-        <input type="checkbox" name="consent" className="mt-0.5 h-4 w-4 shrink-0 accent-[#c5ac80]" />
+        <input type="checkbox" name="consent" className="mt-0.5 shrink-0" />
         <span>Optional: {consentText}</span>
       </label>
       <div>

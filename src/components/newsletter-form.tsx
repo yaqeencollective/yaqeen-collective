@@ -86,7 +86,7 @@ export function NewsletterForm({
         </button>
       </div>
       <label className="mt-3 flex cursor-pointer items-start gap-3 text-[13px] leading-snug text-silver">
-        <input type="checkbox" name="consent" required className="mt-0.5 h-4 w-4 shrink-0 accent-[#c5ac80]" />
+        <input type="checkbox" name="consent" required className="mt-0.5 shrink-0" />
         <span>{config.consentText}</span>
       </label>
       <p role="alert" className={`mt-3 text-[13px] ${status === "error" ? "text-white" : "sr-only"}`}>{status === "error" ? message : ""}</p>

@@ -125,7 +125,7 @@ export function PurchasePanel({ product, colours = [], sizeGuide, facts = [] }: 
                   type="button"
                   aria-pressed={active}
                   onClick={() => setSelected((s) => ({ ...s, [option.name]: value }))}
-                  className={`min-w-[3.5rem] rounded-full border px-5 py-2.5 text-[14px] font-medium transition-[background-color,color,border-color] duration-[var(--dur-hover)] ease-[var(--ease-ios)] ${
+                  className={`min-h-11 min-w-[3.5rem] rounded-full border px-5 py-2.5 text-[14px] font-medium transition-[background-color,color,border-color] duration-[var(--dur-hover)] ease-[var(--ease-ios)] ${
                     active ? "border-white bg-white text-black" : "border-line-strong text-white hover:border-white"
                   } ${soldOut && !active ? "!text-ash line-through decoration-ash/60" : ""}`}
                 >
@@ -147,9 +147,9 @@ export function PurchasePanel({ product, colours = [], sizeGuide, facts = [] }: 
       </button>
 
       {facts.length > 0 && (
-        <ul className="mt-4 space-y-1.5 text-[13px] text-silver">
+        <ul className="mt-3 text-[13px] text-silver">
           {facts.map((f) => (
-            <li key={f.text}><Link href={f.href} className="transition-colors hover:text-white">{f.text}</Link></li>
+            <li key={f.text}><Link href={f.href} className="inline-block py-1.5 transition-colors hover:text-white">{f.text}</Link></li>
           ))}
         </ul>
       )}
