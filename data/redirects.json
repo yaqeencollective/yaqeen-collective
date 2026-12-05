@@ -1,0 +1,22 @@
+{
+  "_note": "Shopify to Next.js permanent redirects that are not derivable from the catalogue. Product handle changes (proposedHandle) and collection legacyHandles are generated from data/catalogue.json by src/lib/redirects.ts. Shopify system URLs with no equivalent page yet (privacy-policy, terms-of-service, legal-notice) are deliberately absent: add the page first, then the redirect.",
+  "redirects": [
+    { "source": "/collections", "destination": "/shop" },
+    { "source": "/collections/all", "destination": "/shop" },
+    { "source": "/collections/vendors", "destination": "/shop" },
+    { "source": "/collections/types", "destination": "/shop" },
+    { "source": "/pages/abous-us", "destination": "/pages/about" },
+    { "source": "/pages/about-us", "destination": "/pages/about" },
+    { "source": "/pages/contact-us", "destination": "/pages/contact" },
+    { "source": "/pages/faqs", "destination": "/pages/faq" },
+    { "source": "/pages/reviews", "destination": "/" },
+    { "source": "/policies/refund-policy", "destination": "/pages/returns" },
+    { "source": "/policies/shipping-policy", "destination": "/pages/shipping" },
+    { "source": "/policies/contact-information", "destination": "/pages/contact" },
+    { "source": "/account", "destination": "/" },
+    { "source": "/account/login", "destination": "/" },
+    { "source": "/account/register", "destination": "/" },
+    { "source": "/blogs/:path*", "destination": "/" },
+    { "source": "/cart/:path+", "destination": "/cart" }
+  ]
+}

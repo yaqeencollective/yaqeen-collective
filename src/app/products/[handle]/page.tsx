@@ -16,6 +16,7 @@ import { getCollection } from "@/lib/commerce";
 import { gbp } from "@/lib/shipping";
 import { forProduct, type Review } from "@/lib/reviews";
 import { IconStar } from "@/components/ui/icons";
+import { breadcrumbJsonLd, jsonLd, productDescription, productJsonLd, productTitle } from "@/lib/seo";
 import reviewData from "../../../../data/reviews.json";
 import site from "../../../../data/site.json";
 
@@ -26,12 +27,14 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/products/[handle]">): Promise<Metadata> {
   const product = await getProduct((await params).handle);
   if (!product) return {};
-  const title = product.subtitle ? `${product.title}, ${product.subtitle}` : product.title;
+  const title = productTitle(product);
+  const description = productDescription(product);
+  const lead = product.images[0];
   return {
     title,
-    description: product.summary,
+    description,
     alternates: { canonical: `/products/${product.handle}` },
-    openGraph: { title, description: product.summary, images: product.images.slice(0, 1).map((i) => i.url) },
+    openGraph: { title, description, url: `/products/${product.handle}`, type: "website", images: lead ? [{ url: lead.url, width: lead.width, height: lead.height, alt: lead.alt }] : undefined },
   };
 }
 
@@ -69,20 +72,10 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
     ...all.filter((p) => p.type !== product.type),
   ].slice(0, 6);
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: product.title,
-    description: product.summary,
-    image: product.images.map((i) => i.url),
-    brand: { "@type": "Brand", name: "Yaqeen Collective" },
-    offers: product.variants.map((v) => ({
-      "@type": "Offer",
-      price: v.price.amount,
-      priceCurrency: v.price.currencyCode,
-      availability: v.availableForSale ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-    })),
-  };
+  const structured = [
+    productJsonLd(product, { checkoutLive: Boolean(process.env.STRIPE_SECRET_KEY), reviews: forProduct(reviewData as Review[], product.handle) }),
+    breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Shop", path: "/shop" }, { name: productTitle(product), path: `/products/${product.handle}` }]),
+  ];
 
   const items = [
     {
@@ -162,7 +155,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
 
   return (
     <div className="pb-8">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      {structured.map((d, i) => <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(d) }} />)}
 
       <div className="pt-[calc(var(--bar-h)+var(--ann-h))] md:grid md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:items-start lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <div className={single ? "md:sticky md:top-[var(--bar-h)]" : undefined}>

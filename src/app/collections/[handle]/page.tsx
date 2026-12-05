@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getCollection, getCollections } from "@/lib/commerce";
 import { toCard } from "@/lib/card";
 import { ShopBrowser } from "@/components/shop-browser";
+import { breadcrumbJsonLd, collectionDescription, collectionJsonLd, jsonLd } from "@/lib/seo";
 
 export async function generateStaticParams() {
   return (await getCollections()).map((c) => ({ handle: c.handle }));
@@ -12,10 +13,13 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/collections/[handle]">): Promise<Metadata> {
   const data = await getCollection((await params).handle);
   if (!data) return {};
+  const description = collectionDescription(data.collection, data.products);
+  const lead = data.products[0]?.images[0];
   return {
     title: data.collection.title,
-    description: data.collection.description ?? `${data.collection.title} from Yaqeen Collective.`,
+    description,
     alternates: { canonical: `/collections/${data.collection.handle}` },
+    openGraph: { title: data.collection.title, description, url: `/collections/${data.collection.handle}`, type: "website", images: lead ? [{ url: lead.url, width: lead.width, height: lead.height, alt: lead.alt }] : undefined },
   };
 }
 
@@ -26,6 +30,10 @@ export default async function CollectionPage({ params }: PageProps<"/collections
 
   return (
     <div className="wrap top-pad pb-8">
+      {[
+        collectionJsonLd(data.collection, collectionDescription(data.collection, data.products), data.products),
+        breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Shop", path: "/shop" }, { name: data.collection.title, path: `/collections/${data.collection.handle}` }]),
+      ].map((d, i) => <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(d) }} />)}
       <nav aria-label="Breadcrumb" className="-mt-3 mb-1 flex items-center gap-2 text-meta text-ash">
         <Link href="/shop" className="inline-flex min-h-11 items-center transition-colors hover:text-white">Shop</Link>
         <span aria-hidden>/</span>

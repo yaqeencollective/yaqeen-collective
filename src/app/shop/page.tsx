@@ -5,7 +5,8 @@ import { ShopBrowser, type Group } from "@/components/shop-browser";
 
 export const metadata: Metadata = {
   title: "Shop",
-  description: "Shemaghs, Saudi thobes, Masri kufis and prayer essentials from Yaqeen Collective.",
+  description: "Shemaghs, Saudi thobes, Masri kufis and prayer essentials from Yaqeen Collective, a British Muslim lifestyle brand.",
+  alternates: { canonical: "/shop" },
 };
 
 const GROUPS: { id: string; label: string; types: string[] }[] = [

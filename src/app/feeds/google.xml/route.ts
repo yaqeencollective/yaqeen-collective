@@ -1,11 +1,12 @@
 import { getProducts } from "@/lib/commerce";
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://yaqeencollective.com";
+import { SITE_URL, absolute, productTitle } from "@/lib/seo";
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /**
  * Google Merchant Center product feed (RSS 2.0 + g: namespace), one item per variant, generated from the live catalogue.
  * Prepared, not submitted: the owner adds this URL in Merchant Center when ready. Availability reflects real stock.
+ * Deliberately NOT included until the owner confirms them: shipping rates and returns (provisional), GTIN/MPN (none exist, so
+ * identifier_exists=no), Google product category. Image links are absolute (the catalogue serves its own /media/products/ copies).
  */
 export async function GET() {
   const products = await getProducts();
@@ -15,14 +16,15 @@ export async function GET() {
       return `<item>
 <g:id>${esc(v.id)}</g:id>
 <g:item_group_id>${esc(p.handle)}</g:item_group_id>
-<title>${esc(p.variants.length > 1 ? `${p.title}, ${v.title}` : p.title)}</title>
+<title>${esc(p.variants.length > 1 ? `${productTitle(p)}, ${v.title}` : productTitle(p))}</title>
 <description>${esc(p.summary)}</description>
 <link>${SITE_URL}/products/${esc(p.handle)}</link>
-${img ? `<g:image_link>${esc(img)}</g:image_link>` : ""}
+${img ? `<g:image_link>${esc(absolute(img))}</g:image_link>` : ""}
 <g:availability>${v.availableForSale ? "in_stock" : "out_of_stock"}</g:availability>
 <g:price>${Number(v.price.amount).toFixed(2)} ${v.price.currencyCode}</g:price>
 <g:brand>Yaqeen Collective</g:brand>
 <g:condition>new</g:condition>
+<g:identifier_exists>no</g:identifier_exists>${p.specs.Colour ? `\n<g:color>${esc(p.specs.Colour)}</g:color>` : ""}${p.specs.Material ? `\n<g:material>${esc(p.specs.Material)}</g:material>` : ""}
 <g:product_type>${esc(p.type)}</g:product_type>
 </item>`;
     }),

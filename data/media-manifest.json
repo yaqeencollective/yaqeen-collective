@@ -1,0 +1,299 @@
+{
+  "files": {
+    "ED32043A-DB99-43DB-8033-77C4935C13B3.jpg": {
+      "source": "https://cdn.shopify.com/s/files/1/0953/9928/0973/files/ED32043A-DB99-43DB-8033-77C4935C13B3.jpg?v=1773920485",
+      "bytes": 174889,
+      "sha256": "1eeb74a7d4178a9a8bb22d6729754bd27d336864bd113bdeb1e379bd97aad468",
+      "height": 1212,
+      "width": 1206,
+      "usedBy": [
+        {
+          "product": "al-mukallah-royal-black",
+          "role": "front",
+          "position": 0
+        }
+      ]
+    },
+    "BF349E98-CC08-4CDD-B0E4-F2147D499BFB.jpg": {
+      "source": "https://cdn.shopify.com/s/files/1/0953/9928/0973/files/BF349E98-CC08-4CDD-B0E4-F2147D499BFB.jpg?v=1773920521",
+      "bytes": 216605,
+      "sha256": "c171aa819562733482f2be9c486b9363dd1720f81fc236b11959b1e8667e0224",
+      "height": 1203,
+      "width": 1206,
+      "usedBy": [
+        {
+          "product": "shemagh-ar-rawdah-pristine-white-with-red-cream-embroidery",
+          "role": "front",
+          "position": 0
+        }
+      ]
+    },
+    "B63283A5-B66C-4A73-9000-E90BDB31000C.jpg": {
+      "source": "https://cdn.shopify.com/s/files/1/0953/9928/0973/files/B63283A5-B66C-4A73-9000-E90BDB31000C.jpg?v=1773920413",
+      "bytes": 192588,
+      "sha256": "39c5bc892a52260f837d9ee6e884226cb4100df414efe4e82d4cc1558fc0a5d7",
+      "height": 1205,
+      "width": 1206,
+      "usedBy": [
+        {
+          "product": "al-qafsah",
+          "role": "front",
+          "position": 0
+        }
+      ]
+    },
+    "8D403FBE-DD51-4E56-BBEC-3A690D5B439F.jpg": {
+      "source": "https://cdn.shopify.com/s/files/1/0953/9928/0973/files/8D403FBE-DD51-4E56-BBEC-3A690D5B439F.jpg?v=1773920384",
+      "bytes": 230207,
+      "sha256": "8deec8db08fdebbecbfcb75db655c659a486aea0fd94d70bbadc74aa2d4223b3",
+      "height": 1211,
+      "width": 1206,
+      "usedBy": [
+        {
+          "product": "as-sayyani",
+          "role": "front",
+          "position": 0
+        }
+      ]
+    },
+    "1A73C8A1-F560-466D-9959-D13802959821.jpg": {
+      "source": "https://cdn.shopify.com/s/files/1/0953/9928/0973/files/1A73C8A1-F560-466D-9959-D13802959821.jpg?v=1773920329",
+      "bytes": 223518,
+      "sha256": "3eac7bd4670642c823cf96d85348e7c6b36edf847977566ff1742548bcb38f90",
+      "height": 1204,
+      "width": 1206,
+      "usedBy": [
+        {
+          "product": "ath-thalib",
+          "role": "front",
+          "position": 0
+        }
+      ]
+    },
+    "25426D2F-17C0-4AE3-9B53-C35F941554C3.jpg": {
+      "source": "https://cdn.shopify.com/s/files/1/0953/9928/0973/files/25426D2F-17C0-4AE3-9B53-C35F941554C3.jpg?v=1773920290",
+      "bytes": 262343,
+      "sha256": "01c4510da12c971dd6025aa197bedf737093c1d65cb586a714b82af60d2edea2",
+      "height": 1211,
+      "width": 1199,
+      "usedBy": [
+        {
+          "product": "al-bahiyyah",
+          "role": "front",
+          "position": 0
+        }
+      ]
+    },
+    "FullSizeRender.jpg": {
+      "source": "https://cdn.shopify.com/s/files/1/0953/9928/0973/files/FullSizeRender.jpg?v=1777713927",
+      "bytes": 270877,
+      "sha256": "ecdf61b5ba31438184d5eb126d4784943b47fc28c97a508c86ff77a73c6850c8",
+      "height": 1578,
+      "width": 1206,
+      "usedBy": [
+        {
+          "product": "an-nur-collection",
+          "role": "detail",
+          "position": 0
+        },
+        {
+          "product": "an-nur-collection",
+          "role": "variant",
+          "variant": "Cream"
+        }
+      ]
+    },
+    "FullSizeRender_62807020-9d95-492f-98e9-286f7f3fdfd6.jpg": {
+      "source": "https://cdn.shopify.com/s/files/1/0953/9928/0973/files/FullSizeRender_62807020-9d95-492f-98e9-286f7f3fdfd6.jpg?v=1777714072",
+      "bytes": 292025,
+      "sha256": "772c498c8cb6f8d5e84bcf566a7259f9d298563722a23b0bdd4d05e8a7813fa9",
+      "height": 1593,
+      "width": 1206,
+      "usedBy": [
+        {
+          "product": "an-nur-collection",
+          "role": "detail",
+          "position": 1
+        },
+        {
+          "product": "an-nur-collection",
+          "role": "variant",
+          "variant": "Brown"
+        }
+      ]
+    },
+    "IMG_2949.jpg": {
+      "source": "https://cdn.shopify.com/s/files/1/0953/9928/0973/files/IMG_2949.jpg?v=1777851199",
+      "bytes": 1164934,
+      "sha256": "73981e94342daeae2f472cf17f86748c9e920b19d63b6a4cfaece1e494f89308",
+      "height": 3167,
+      "width": 2376,
+      "usedBy": [
+        {
+          "product": "al-layl-collection",
+          "role": "flat",
+          "position": 0
+        },
+        {
+          "product": "al-layl-collection",
+          "role": "variant",
+          "variant": "Brown"
+        }
+      ]
+    },
+    "IMG_2948_64325fd6-8223-4b7b-81a8-486ab0ed3507.jpg": {
+      "source": "https://cdn.shopify.com/s/files/1/0953/9928/0973/files/IMG_2948_64325fd6-8223-4b7b-81a8-486ab0ed3507.jpg?v=1777848222",
+      "bytes": 1780160,
+      "sha256": "2a5429e21a273399d5fe909e5f1dbea6d4bf1e9c7a6ebae0830bd4c794ad4767",
+      "height": 3603,
+      "width": 2702,
+      "usedBy": [
+        {
+          "product": "al-layl-collection",
+          "role": "flat",
+          "position": 1
+        },
+        {
+          "product": "al-layl-collection",
+          "role": "variant",
+          "variant": "Green"
+        }
+      ]
+    },
+    "IMG_2956_6c2f8fb9-f308-462e-9da0-dbded428834a.jpg": {
+      "source": "https://cdn.shopify.com/s/files/1/0953/9928/0973/files/IMG_2956_6c2f8fb9-f308-462e-9da0-dbded428834a.jpg?v=1777848343",
+      "bytes": 1721975,
+      "sha256": "ccc37a224c2c1bf271e5df61527be02a12d5dfdbaffb2979481368b607f07389",
+      "height": 3494,
+      "width": 2621,
+      "usedBy": [
+        {
+          "product": "al-layl-collection",
+          "role": "flat",
+          "position": 2
+        },
+        {
+          "product": "al-layl-collection",
+          "role": "variant",
+          "variant": "Blue"
+        }
+      ]
+    },
+    "05DE8008-7D87-4C6E-A0E0-0DE60FCBE6DB.jpg": {
+      "source": "https://cdn.shopify.com/s/files/1/0953/9928/0973/files/05DE8008-7D87-4C6E-A0E0-0DE60FCBE6DB.jpg?v=1773739861",
+      "bytes": 153745,
+      "sha256": "f65d58923004762904fbb56f018bc23bb4982d263c989a64418126b0930dcf4c",
+      "height": 1206,
+      "width": 1206,
+      "usedBy": [
+        {
+          "product": "white-saudi-thobe-ad-daffa",
+          "role": "front",
+          "position": 0
+        }
+      ]
+    },
+    "D153C9B5-CD5D-4303-A87F-EDB14FAEFC5E.jpg": {
+      "source": "https://cdn.shopify.com/s/files/1/0953/9928/0973/files/D153C9B5-CD5D-4303-A87F-EDB14FAEFC5E.jpg?v=1773740657",
+      "bytes": 119602,
+      "sha256": "7c7858ade49004a7c3fe1f37c9f024e2ceddcf4c477a2610fabc7bc95a15c033",
+      "height": 1203,
+      "width": 1206,
+      "usedBy": [
+        {
+          "product": "black-saudi-thobe-ad-daffa",
+          "role": "front",
+          "position": 0
+        }
+      ]
+    },
+    "AA0A22DD-B60C-4548-BD57-DEF45A8299D4.jpg": {
+      "source": "https://cdn.shopify.com/s/files/1/0953/9928/0973/files/AA0A22DD-B60C-4548-BD57-DEF45A8299D4.jpg?v=1773920541",
+      "bytes": 208547,
+      "sha256": "df2a1660f52258c036267f56765c2d0227c30791963c5453b32b1624c152a47d",
+      "height": 1197,
+      "width": 1206,
+      "usedBy": [
+        {
+          "product": "masri-banded-kufi",
+          "role": "front",
+          "position": 0
+        }
+      ]
+    },
+    "7B1B21CA-1D9D-4BE4-BB55-13C50941CFD4.jpg": {
+      "source": "https://cdn.shopify.com/s/files/1/0953/9928/0973/files/7B1B21CA-1D9D-4BE4-BB55-13C50941CFD4.jpg?v=1773920264",
+      "bytes": 255770,
+      "sha256": "5605286ceaed9c3ad0341b70dc389c2bc2b81c493260951c7aba609a632c6e7e",
+      "height": 1189,
+      "width": 1206,
+      "usedBy": [
+        {
+          "product": "masri-banded-kufi-black",
+          "role": "front",
+          "position": 0
+        }
+      ]
+    },
+    "B1E48381-CBB0-4BEA-AA29-8D80C7721C5D.jpg": {
+      "source": "https://cdn.shopify.com/s/files/1/0953/9928/0973/files/B1E48381-CBB0-4BEA-AA29-8D80C7721C5D.jpg?v=1775818497",
+      "bytes": 224433,
+      "sha256": "3b01057a3aacafde1fc8d9401653156d4ba204319aea41bf5a20b6f043897830",
+      "height": 1192,
+      "width": 1206,
+      "usedBy": [
+        {
+          "product": "masri-banded-kufi-grey",
+          "role": "front",
+          "position": 0
+        }
+      ]
+    },
+    "A66657F4-09B2-4352-B5E9-223C87C212D9.jpg": {
+      "source": "https://cdn.shopify.com/s/files/1/0953/9928/0973/files/A66657F4-09B2-4352-B5E9-223C87C212D9.jpg?v=1779360603",
+      "bytes": 87153,
+      "sha256": "72156ddb6323f0d8872dde2647051fb55316d0b5a2bec09dc0f6b6557e146aa0",
+      "height": 2144,
+      "width": 1206,
+      "usedBy": [
+        {
+          "product": "untitled-may21_11-49-46",
+          "role": "flat",
+          "position": 0
+        }
+      ]
+    },
+    "24850C10-7357-4325-A7FE-66F1CC841E5B.jpg": {
+      "source": "https://cdn.shopify.com/s/files/1/0953/9928/0973/files/24850C10-7357-4325-A7FE-66F1CC841E5B.jpg?v=1779360603",
+      "bytes": 103360,
+      "sha256": "909ec2b4de986fff3e0344169b05262838ec8ac7ee73a85abf8b7cae00bb8eab",
+      "height": 2144,
+      "width": 1206,
+      "usedBy": [
+        {
+          "product": "untitled-may21_11-49-46",
+          "role": "flat",
+          "position": 1
+        }
+      ]
+    },
+    "D5AE4F9D-8C72-4033-A9B4-5274254C2FE7.jpg": {
+      "source": "https://cdn.shopify.com/s/files/1/0953/9928/0973/files/D5AE4F9D-8C72-4033-A9B4-5274254C2FE7.jpg?v=1779360603",
+      "bytes": 99081,
+      "sha256": "896396d7ded808217caba7d14abbd339a11602a32d9c1b1a9aa34a9b47198d5e",
+      "height": 2144,
+      "width": 1206,
+      "usedBy": [
+        {
+          "product": "untitled-may21_11-49-46",
+          "role": "flat",
+          "position": 2
+        }
+      ]
+    }
+  },
+  "_meta": {
+    "note": "Originals downloaded byte for byte from the Shopify CDN. Never recompress these files; responsive renditions are generated by next/image.",
+    "servedFrom": "/media/products/"
+  }
+}

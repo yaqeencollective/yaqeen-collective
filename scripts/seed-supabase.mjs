@@ -14,7 +14,9 @@ const cat = JSON.parse(readFileSync(new URL("../data/catalogue.json", import.met
 const dry = process.argv.includes("--dry");
 const handleOf = (p) => p.proposedHandle ?? p.handle;
 const handleMap = Object.fromEntries(cat.products.flatMap((p) => [[p.handle, handleOf(p)], [handleOf(p), handleOf(p)]]));
-const img = (f) => cat._meta.imageBase + f;
+const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://yaqeencollective.com";
+// the catalogue serves its own /media/products/ copies; Supabase rows need absolute URLs (swap for Storage URLs once uploaded)
+const img = (f) => (cat._meta.imageBase.startsWith("/") ? SITE : "") + cat._meta.imageBase + (typeof f === "string" ? f : f.file);
 
 const plan = cat.products
   .filter((p) => p.status === "active")

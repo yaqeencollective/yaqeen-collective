@@ -7,6 +7,8 @@ export const metadata: Metadata = {
   title: "Ramadan: register your interest",
   description: "Tell us what you'd like to see for Ramadan. Nothing here is on sale yet.",
   alternates: { canonical: "/ramadan" },
+  // Unvalidated future line: a register-your-interest page, never indexed until the owner approves a launch.
+  robots: { index: false, follow: true },
 };
 
 /** Coming-soon / reserve page. Nothing on this page is offered for sale or described as in stock. */

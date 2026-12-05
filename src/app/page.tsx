@@ -1,5 +1,9 @@
+import type { Metadata } from "next";
 import { getConfig } from "@/lib/content";
+import { jsonLd, websiteJsonLd } from "@/lib/seo";
 import { SectionView } from "@/components/sections";
+
+export const metadata: Metadata = { title: { absolute: "Yaqeen Collective | Shemaghs, Thobes & Islamic Essentials" }, alternates: { canonical: "/" } };
 
 /**
  * The homepage is an ordered list of sections defined in content config
@@ -13,6 +17,7 @@ export default async function Home() {
   const pinned = first?.type === "hero";
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(websiteJsonLd()) }} />
       {pinned && <SectionView section={first} />}
       <div className={pinned ? "relative z-10 bg-black" : undefined}>
         {(pinned ? rest : sections).map((s) => (

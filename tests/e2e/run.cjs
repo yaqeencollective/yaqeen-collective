@@ -10,6 +10,7 @@ const SUITES = {
   resilience: (b) => require("./resilience.cjs")(b),
   gesture: (b) => require("./gesture.cjs")(b),
   step17: (b) => require("./step17.cjs")(b),
+  seo: () => require("./seo.cjs")(),
 };
 
 (async () => {

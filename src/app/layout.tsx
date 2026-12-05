@@ -21,6 +21,7 @@ import { priceLabel, toCard } from "@/lib/card";
 import type { SearchEntry } from "@/lib/search";
 import site from "../../data/site.json";
 import { gbp } from "@/lib/shipping";
+import { SITE_URL, isIndexable, jsonLd, organizationJsonLd } from "@/lib/seo";
 import { IconInstagram, IconTikTok, IconYouTube } from "@/components/ui/icons";
 import "./globals.css";
 
@@ -39,7 +40,6 @@ const cormorant = Cormorant_Garamond({
   display: "swap",
 });
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://yaqeencollective.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -50,6 +50,9 @@ export const metadata: Metadata = {
   description:
     "Deen-driven British Muslim lifestyle brand. Premium shemaghs, Saudi thobes, Masri kufis and everyday salah essentials, chosen for quality, modesty and purpose.",
   openGraph: { siteName: "Yaqeen Collective", locale: "en_GB", type: "website" },
+  twitter: { card: "summary_large_image" },
+  // Only the production deployment is indexable; previews and staging are noindex (also enforced by the X-Robots-Tag header and robots.txt).
+  ...(isIndexable() ? {} : { robots: { index: false, follow: false } }),
 };
 
 export const viewport: Viewport = {
@@ -172,16 +175,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "Organization",
-              name: "Yaqeen Collective",
-              url: SITE_URL,
-              logo: `${SITE_URL}/brand/mark.png`,
-              email: site.brand.supportEmail,
-              description: site.brand.about[0],
-              ...(socialUrls.length && { sameAs: socialUrls }),
-            }).replace(/</g, "\\u003c"),
+            __html: jsonLd(organizationJsonLd({ email: site.brand.supportEmail, description: site.brand.about[0], sameAs: socialUrls })),
           }}
         />
         <a

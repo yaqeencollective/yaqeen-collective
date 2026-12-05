@@ -3,12 +3,13 @@
     "source": "Shopify storefront products.json / collections.json + Shopify admin product list",
     "capturedAt": "2026-12-01T23:12:50Z",
     "currency": "GBP",
-    "imageBase": "https://cdn.shopify.com/s/files/1/0953/9928/0973/files/",
+    "imageBase": "/media/products/",
     "notes": [
       "Stock figures are a snapshot of product-level totals from Shopify admin. Live stock must come from the commerce provider, never this file.",
       "Prices are strings in GBP, as Shopify returns them.",
       "compareAtPrice values that were invalid in Shopify (An-Nur 22.49 < 22.99; Al-Bahiyyah 0.00) are set to null here and flagged in issues."
-    ]
+    ],
+    "originalImageBase": "https://cdn.shopify.com/s/files/1/0953/9928/0973/files/"
   },
   "collections": [
     {
@@ -149,7 +150,7 @@
       ],
       "images": [
         {
-          "file": "ED32043A-DB99-43DB-8033-77C4935C13B3.jpg?v=1773920485",
+          "file": "ED32043A-DB99-43DB-8033-77C4935C13B3.jpg",
           "w": 1206,
           "h": 1212,
           "role": "front",
@@ -193,7 +194,7 @@
       ],
       "images": [
         {
-          "file": "BF349E98-CC08-4CDD-B0E4-F2147D499BFB.jpg?v=1773920521",
+          "file": "BF349E98-CC08-4CDD-B0E4-F2147D499BFB.jpg",
           "w": 1206,
           "h": 1203,
           "role": "front",
@@ -236,7 +237,7 @@
       ],
       "images": [
         {
-          "file": "B63283A5-B66C-4A73-9000-E90BDB31000C.jpg?v=1773920413",
+          "file": "B63283A5-B66C-4A73-9000-E90BDB31000C.jpg",
           "w": 1206,
           "h": 1205,
           "role": "front",
@@ -279,7 +280,7 @@
       ],
       "images": [
         {
-          "file": "8D403FBE-DD51-4E56-BBEC-3A690D5B439F.jpg?v=1773920384",
+          "file": "8D403FBE-DD51-4E56-BBEC-3A690D5B439F.jpg",
           "w": 1206,
           "h": 1211,
           "role": "front",
@@ -322,7 +323,7 @@
       ],
       "images": [
         {
-          "file": "1A73C8A1-F560-466D-9959-D13802959821.jpg?v=1773920329",
+          "file": "1A73C8A1-F560-466D-9959-D13802959821.jpg",
           "w": 1206,
           "h": 1204,
           "role": "front",
@@ -365,7 +366,7 @@
       ],
       "images": [
         {
-          "file": "25426D2F-17C0-4AE3-9B53-C35F941554C3.jpg?v=1773920290",
+          "file": "25426D2F-17C0-4AE3-9B53-C35F941554C3.jpg",
           "w": 1199,
           "h": 1211,
           "role": "front",
@@ -409,7 +410,7 @@
           "options": {
             "Colour": "Cream"
           },
-          "image": "FullSizeRender.jpg?v=1777713927"
+          "image": "FullSizeRender.jpg"
         },
         {
           "shopifyId": 53820755345741,
@@ -420,18 +421,18 @@
           "options": {
             "Colour": "Brown"
           },
-          "image": "FullSizeRender_62807020-9d95-492f-98e9-286f7f3fdfd6.jpg?v=1777714072"
+          "image": "FullSizeRender_62807020-9d95-492f-98e9-286f7f3fdfd6.jpg"
         }
       ],
       "images": [
         {
-          "file": "FullSizeRender.jpg?v=1777713927",
+          "file": "FullSizeRender.jpg",
           "w": 1206,
           "h": 1578,
           "role": "detail"
         },
         {
-          "file": "FullSizeRender_62807020-9d95-492f-98e9-286f7f3fdfd6.jpg?v=1777714072",
+          "file": "FullSizeRender_62807020-9d95-492f-98e9-286f7f3fdfd6.jpg",
           "w": 1206,
           "h": 1593,
           "role": "detail"
@@ -470,7 +471,7 @@
           "options": {
             "Colour": "Brown"
           },
-          "image": "IMG_2949.jpg?v=1777851199"
+          "image": "IMG_2949.jpg"
         },
         {
           "shopifyId": 53828299587917,
@@ -481,7 +482,7 @@
           "options": {
             "Colour": "Green"
           },
-          "image": "IMG_2948_64325fd6-8223-4b7b-81a8-486ab0ed3507.jpg?v=1777848222"
+          "image": "IMG_2948_64325fd6-8223-4b7b-81a8-486ab0ed3507.jpg"
         },
         {
           "shopifyId": 53828299620685,
@@ -492,24 +493,24 @@
           "options": {
             "Colour": "Blue"
           },
-          "image": "IMG_2956_6c2f8fb9-f308-462e-9da0-dbded428834a.jpg?v=1777848343"
+          "image": "IMG_2956_6c2f8fb9-f308-462e-9da0-dbded428834a.jpg"
         }
       ],
       "images": [
         {
-          "file": "IMG_2949.jpg?v=1777851199",
+          "file": "IMG_2949.jpg",
           "w": 2376,
           "h": 3167,
           "role": "flat"
         },
         {
-          "file": "IMG_2948_64325fd6-8223-4b7b-81a8-486ab0ed3507.jpg?v=1777848222",
+          "file": "IMG_2948_64325fd6-8223-4b7b-81a8-486ab0ed3507.jpg",
           "w": 2702,
           "h": 3603,
           "role": "flat"
         },
         {
-          "file": "IMG_2956_6c2f8fb9-f308-462e-9da0-dbded428834a.jpg?v=1777848343",
+          "file": "IMG_2956_6c2f8fb9-f308-462e-9da0-dbded428834a.jpg",
           "w": 2621,
           "h": 3494,
           "role": "flat"
@@ -595,7 +596,7 @@
       ],
       "images": [
         {
-          "file": "05DE8008-7D87-4C6E-A0E0-0DE60FCBE6DB.jpg?v=1773739861",
+          "file": "05DE8008-7D87-4C6E-A0E0-0DE60FCBE6DB.jpg",
           "w": 1206,
           "h": 1206,
           "role": "front",
@@ -682,7 +683,7 @@
       ],
       "images": [
         {
-          "file": "D153C9B5-CD5D-4303-A87F-EDB14FAEFC5E.jpg?v=1773740657",
+          "file": "D153C9B5-CD5D-4303-A87F-EDB14FAEFC5E.jpg",
           "w": 1206,
           "h": 1203,
           "role": "front",
@@ -726,7 +727,7 @@
       ],
       "images": [
         {
-          "file": "AA0A22DD-B60C-4548-BD57-DEF45A8299D4.jpg?v=1773920541",
+          "file": "AA0A22DD-B60C-4548-BD57-DEF45A8299D4.jpg",
           "w": 1206,
           "h": 1197,
           "role": "front",
@@ -769,7 +770,7 @@
       ],
       "images": [
         {
-          "file": "7B1B21CA-1D9D-4BE4-BB55-13C50941CFD4.jpg?v=1773920264",
+          "file": "7B1B21CA-1D9D-4BE4-BB55-13C50941CFD4.jpg",
           "w": 1206,
           "h": 1189,
           "role": "front",
@@ -812,7 +813,7 @@
       ],
       "images": [
         {
-          "file": "B1E48381-CBB0-4BEA-AA29-8D80C7721C5D.jpg?v=1775818497",
+          "file": "B1E48381-CBB0-4BEA-AA29-8D80C7721C5D.jpg",
           "w": 1206,
           "h": 1192,
           "role": "front",
@@ -874,7 +875,7 @@
       ],
       "images": [
         {
-          "file": "A66657F4-09B2-4352-B5E9-223C87C212D9.jpg?v=1779360603",
+          "file": "A66657F4-09B2-4352-B5E9-223C87C212D9.jpg",
           "w": 1206,
           "h": 2144,
           "role": "flat",
@@ -882,7 +883,7 @@
           "ground": "#f6f6f4"
         },
         {
-          "file": "24850C10-7357-4325-A7FE-66F1CC841E5B.jpg?v=1779360603",
+          "file": "24850C10-7357-4325-A7FE-66F1CC841E5B.jpg",
           "w": 1206,
           "h": 2144,
           "role": "flat",
@@ -890,7 +891,7 @@
           "ground": "#f7f7f5"
         },
         {
-          "file": "D5AE4F9D-8C72-4033-A9B4-5274254C2FE7.jpg?v=1779360603",
+          "file": "D5AE4F9D-8C72-4033-A9B4-5274254C2FE7.jpg",
           "w": 1206,
           "h": 2144,
           "role": "flat",
