@@ -39,29 +39,46 @@ function CtaButton({ cta, size = "lg", onMedia = false }: { cta: Cta; size?: "md
   void onMedia;
   const variant = cta.style === "outline" ? "outline" : "primary";
   return (
-    <Link href={cta.href} className={btn(variant, size)}>
+    <Link href={cta.href} className={`group ${btn(variant, size)}`}>
       {cta.label}
+      <IconArrow size={size === "lg" ? 18 : 16} className="transition-transform duration-[var(--dur-ui)] ease-[var(--ease-out)] [@media(hover:hover)]:group-hover:translate-x-1" />
     </Link>
   );
+}
+
+/** Headline that enters word by word from behind a mask (CSS only: the words are in the HTML from the first byte, so nothing waits on JS). */
+function Words({ text, start = 0 }: { text: string; start?: number }) {
+  return text.split(" ").map((w, i, all) => (
+    <span key={i}>
+      <span className="inline-block overflow-hidden pb-[0.14em] align-bottom [margin-bottom:-0.14em]">
+        <span className="inline-block [animation:word-in_var(--dur-cine)_var(--ease-cine)_both]" style={{ animationDelay: `${start + i * 75}ms` }}>
+          {w}
+        </span>
+      </span>
+      {i < all.length - 1 ? " " : ""}
+    </span>
+  ));
 }
 
 function Hero({ s }: { s: HeroSection }) {
   const center = s.align === "center";
   return (
-    <section className={`relative isolate flex min-h-[100svh] overflow-hidden bg-black ${center ? "items-center" : "items-end"}`}>
+    <section className={`sticky top-0 isolate flex min-h-[100svh] overflow-hidden bg-black ${center ? "items-center" : "items-end"}`}>
       <div className="hero-media absolute inset-0 -z-10">
-        <Media slot={s.media} alt="" priority sizes="100vw" />
+        <div className="hero-dim absolute inset-0">
+          <Media slot={s.media} alt="" priority sizes="100vw" />
+        </div>
         <div className="absolute inset-0 bg-black" style={{ opacity: Math.min(100, Math.max(0, s.overlay ?? 30)) / 100 }} />
         <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
         <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/60 to-transparent" />
       </div>
       <div className={`hero-copy wrap w-full pb-14 pt-40 md:pb-20 ${center ? "text-center" : ""}`}>
-        {s.eyebrow && <p className="animate-rise mb-5 text-ui font-medium text-white/80">{s.eyebrow}</p>}
-        <h1 className={`t-hero animate-rise text-white ${center ? "mx-auto max-w-[14ch]" : "max-w-[12ch]"}`} style={{ animationDelay: "120ms" }}>
-          {s.heading}
+        {s.eyebrow && <p className="mb-5 text-ui font-medium text-white/80 [animation:line-in_700ms_var(--ease-out)_both]">{s.eyebrow}</p>}
+        <h1 className={`t-hero text-white ${center ? "mx-auto max-w-[14ch]" : "max-w-[12ch]"}`}>
+          <Words text={s.heading} start={160} />
         </h1>
         {(s.sub || s.ctas?.length) && (
-          <div className={`animate-rise mt-7 flex flex-col gap-8 md:mt-9 ${center ? "items-center" : "md:flex-row md:items-center md:gap-10"}`} style={{ animationDelay: "320ms" }}>
+          <div className={`mt-7 flex flex-col gap-8 [animation:line-in_800ms_var(--ease-out)_both] md:mt-9 ${center ? "items-center" : "md:flex-row md:items-center md:gap-10"}`} style={{ animationDelay: `${160 + s.heading.split(" ").length * 75 + 260}ms` }}>
             {s.sub && <p className="t-lead max-w-md !text-white/80">{s.sub}</p>}
             {s.ctas && s.ctas.length > 0 && (
               <div className="flex flex-wrap gap-3">
@@ -147,8 +164,8 @@ async function Feature({ s }: { s: FeatureSection }) {
   }
   return (
     <section className="grid bg-black md:grid-cols-2 md:items-center">
-      <div className={`relative aspect-square overflow-hidden bg-obsidian ${reverse ? "md:order-2" : ""}`}>
-        <Media slot={s.media} fallbackSrc={product ? galleryOrder(product.images)[1]?.url : undefined} alt={product?.title ?? s.heading} sizes="(min-width:768px) 50vw, 100vw" />
+      <div className={`frame-open relative aspect-square overflow-hidden bg-obsidian ${reverse ? "md:order-2" : ""}`}>
+        <div className="image-drift absolute inset-0"><Media slot={s.media} fallbackSrc={product ? galleryOrder(product.images)[1]?.url : undefined} alt={product?.title ?? s.heading} sizes="(min-width:768px) 50vw, 100vw" /></div>
       </div>
       <div className="flex items-center px-[var(--pad)] py-16 md:py-24">
         <Reveal className={`w-full max-w-[34rem] ${reverse ? "md:mr-auto" : "md:ml-0"}`}>

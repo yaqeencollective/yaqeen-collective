@@ -59,6 +59,22 @@ export function HeroVideo({
     };
   }, [allowed]);
 
+  // The hero is pinned while the page slides over it: once it is fully covered, stop decoding video nobody can see.
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || !allowed) return;
+    let covered = false;
+    const onScroll = () => {
+      const now = window.scrollY > window.innerHeight * 1.05;
+      if (now === covered) return;
+      covered = now;
+      if (covered) v.pause();
+      else if (!v.dataset.userPaused) v.play().catch(() => {});
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [allowed]);
+
   const style = { "--pos": position, "--pos-m": mobilePosition } as React.CSSProperties;
   const fit = "object-cover [object-position:var(--pos-m)] md:[object-position:var(--pos)]";
   const posterDesktop = poster;
@@ -73,7 +89,7 @@ export function HeroVideo({
       {allowed && (
         <video
           ref={ref}
-          className={`absolute inset-0 h-full w-full ${fit} transition-opacity duration-1000 ease-[var(--ease-ios)] ${playing ? "opacity-100" : "opacity-0"}`}
+          className={`absolute inset-0 h-full w-full ${fit} transition-opacity duration-1000 ease-[var(--ease-out)] ${playing ? "opacity-100" : "opacity-0"}`}
           autoPlay
           muted
           loop
@@ -96,8 +112,8 @@ export function HeroVideo({
           onClick={() => {
             const v = ref.current;
             if (!v) return;
-            if (v.paused) v.play().catch(() => {});
-            else v.pause();
+            if (v.paused) { delete v.dataset.userPaused; v.play().catch(() => {}); }
+            else { v.dataset.userPaused = "1"; v.pause(); }
           }}
           aria-label={playing ? "Pause background video" : "Play background video"}
           className="glass absolute bottom-5 right-[var(--pad)] z-10 hidden h-10 w-10 items-center justify-center rounded-full text-white transition-colors hover:bg-white/25 md:flex"

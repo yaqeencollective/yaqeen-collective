@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useReturnFocus } from "@/lib/use-return-focus";
+import { usePresence } from "@/lib/use-presence";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { searchProducts, type SearchEntry } from "@/lib/search";
 import { IconArrow, IconClose, IconSearch } from "./ui/icons";
@@ -21,17 +22,23 @@ export function SearchOverlay({
   onOpenChange,
   entries,
   suggestions,
+  origin,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   entries: SearchEntry[];
   suggestions: NavLink[];
+  /** Centre of the control that opened it ("x y" in px): the overlay grows out of there. */
+  origin?: string;
 }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const rf = useReturnFocus();
   const [q, setQ] = useState("");
   const [active, setActive] = useState(-1);
+  const pres = usePresence(open, 200);
+  // Opened from the keyboard (⌘K) it appears instantly: repeated keyboard actions should never wait on an animation.
+  const [viaKey, setViaKey] = useState(false);
   const results = useMemo(() => searchProducts(entries, q, 8), [entries, q]);
   const close = () => onOpenChange(false);
 
@@ -39,6 +46,7 @@ export function SearchOverlay({
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
+        setViaKey(true);
         onOpenChange(true);
       }
     };
@@ -66,13 +74,15 @@ export function SearchOverlay({
   };
 
   return (
-    <Dialog.Root open={open} onOpenChange={(o) => { onOpenChange(o); if (!o) { setQ(""); setActive(-1); } }}>
+    <Dialog.Root open={pres.mounted} onOpenChange={(o) => { onOpenChange(o); if (!o) setViaKey(false); }}>
       <Dialog.Portal>
         <Dialog.Content
           aria-describedby={undefined}
-          onOpenAutoFocus={(e) => { rf.remember(); e.preventDefault(); input.current?.focus(); }}
+          onOpenAutoFocus={(e) => { rf.remember(); e.preventDefault(); setQ(""); setActive(-1); input.current?.focus(); }}
           onCloseAutoFocus={rf.onCloseAutoFocus}
-          className="dlg-fade fixed inset-0 z-[60] overflow-y-auto overscroll-contain bg-black"
+          data-shown={pres.shown}
+          style={{ "--ov-origin": origin ?? "100% 0" } as React.CSSProperties}
+          className={`ov-pop fixed inset-0 z-[60] overflow-y-auto overscroll-contain bg-black ${viaKey ? "ov-instant" : ""}`}
         >
           <Dialog.Title className="sr-only">Search</Dialog.Title>
           <div className="wrap pb-16">
@@ -105,18 +115,20 @@ export function SearchOverlay({
             <div className="mx-auto max-w-3xl pt-8">
               {q.trim() === "" ? (
                 <>
-                  <p className="t-label">Popular</p>
+                  <p className="t-label ov-item" style={{ "--i": 1 } as React.CSSProperties}>Popular</p>
                   <div className="mt-4 flex flex-wrap gap-2">
-                    {POPULAR.map((t) => (
-                      <button key={t} type="button" onClick={() => { setQ(t); input.current?.focus(); }} className="press rounded-full border border-line-strong px-4 py-2 text-meta font-medium text-white transition-colors hover:border-white">
-                        {t}
-                      </button>
+                    {POPULAR.map((t, i) => (
+                      <span key={t} className="ov-item" style={{ "--i": 2 + i * 0.6 } as React.CSSProperties}>
+                        <button type="button" onClick={() => { setQ(t); input.current?.focus(); }} className="press min-h-11 rounded-full border border-line-strong px-4 text-meta font-medium text-white transition-[border-color] duration-[var(--dur-hover)] hover:border-white">
+                          {t}
+                        </button>
+                      </span>
                     ))}
                   </div>
-                  <p className="t-label mt-10">Browse</p>
+                  <p className="t-label ov-item mt-10" style={{ "--i": 4 } as React.CSSProperties}>Browse</p>
                   <ul className="mt-2">
-                    {suggestions.map((l) => (
-                      <li key={l.href}>
+                    {suggestions.map((l, i) => (
+                      <li key={l.href} className="ov-item" style={{ "--i": 4.5 + i * 0.6 } as React.CSSProperties}>
                         <Link href={l.href} onClick={close} className="t-sub flex items-center justify-between border-b border-line py-4 text-white transition-opacity hover:opacity-60">
                           {l.label}
                           <IconArrow size={18} className="text-ash" />

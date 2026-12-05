@@ -28,15 +28,32 @@
   --text-ui: 0.9375rem;     --text-ui--line-height: 1.4;      /* 15  product names, nav, controls */
   --text-row: 1.0625rem;    --text-row--line-height: 1.35;    /* 17  list rows, accordion and FAQ questions */
 
-  /* motion */
-  --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  /* ── Motion system (Steps 13-14). Every animation in the product draws from these tokens. ──
+     Curves follow Emil Kowalski: UI always uses a strong ease-out (starts fast = feels instant), never ease-in. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);          /* entrances, feedback, anything responding to the user */
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);      /* things already on screen that move or morph */
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);       /* sheets and panels (iOS drawer curve) */
+  --ease-cine: cubic-bezier(0.16, 1, 0.3, 1);          /* long editorial moments: fast attack, very long settle */
+  /* Restrained springs as CSS linear() (no JS, runs on the compositor, retargets cleanly when interrupted).
+     soft = ~1.5% overshoot (small controls), sheet = ~3.8% (bag; the panel carries a bleed so overshoot never shows a gap). */
+  --ease-spring-soft: linear(0, 0.05, 0.166, 0.309, 0.455, 0.588, 0.703, 0.795, 0.867, 0.921, 0.959, 0.984, 1, 1.01, 1.014, 1.015, 1.014, 1.013, 1.011, 1.008, 1.006, 1.005, 1.003, 1.002, 1.001, 1.001, 1, 1, 1);
+  --ease-spring-sheet: linear(0, 0.051, 0.171, 0.322, 0.478, 0.621, 0.744, 0.842, 0.917, 0.97, 1.005, 1.025, 1.036, 1.038, 1.037, 1.032, 1.026, 1.02, 1.015, 1.01, 1.006, 1.003, 1.001, 1, 0.999, 0.999, 0.999, 0.999, 1);
+  /* legacy names, kept so older components still resolve */
+  --ease-ios: var(--ease-drawer);
+  --ease-out-expo: var(--ease-cine);
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
-  /* Motion tokens (Step 8). Feedback is fast, panels are a little slower, one strong ease-out for both. */
+  /* Durations. Feedback 80-150, small UI 150-250, panels 250-350 (sheets may run to ~450 while a spring settles),
+     editorial moments longer. Exits are ~25% faster than entrances: slow where the user decides, fast where the system answers. */
   --dur-press: 100ms;      /* pressed state */
   --dur-hover: 130ms;      /* hover colour / opacity / border */
-  --dur-panel-sm: 250ms;   /* image cross-fade, popovers, header state */
-  --dur-panel: 320ms;      /* sheets, menu, bag */
+  --dur-ui: 200ms;         /* selection, tabs, small state changes */
+  --dur-panel-sm: 250ms;   /* popovers, image cross-fades, header state */
+  --dur-panel: 320ms;      /* menus, overlays */
+  --dur-sheet: 460ms;      /* bag spring */
+  --dur-exit: 200ms;       /* overlays leaving */
+  --dur-cine: 1100ms;      /* hero and editorial entrances */
+  --stagger: 55ms;         /* step between siblings entering together */
+  --blur-soft: 2px;        /* the one blur: bridges a cross-fade between two states */
   --duration-fast: var(--dur-hover);
   --duration-base: var(--dur-panel);
   --duration-slow: 640ms;
@@ -166,17 +183,45 @@ body {
 @keyframes rise { from { opacity: 0; transform: translate3d(0, 18px, 0); } to { opacity: 1; transform: none; } }
 @keyframes pop { 0% { transform: scale(0.7); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 @keyframes shimmer { 0% { background-position: 150% 0; } 100% { background-position: -50% 0; } }
-@keyframes sheet-in-y { from { transform: translate3d(0, 100%, 0); } to { transform: none; } }
-@keyframes sheet-in-x { from { transform: translate3d(100%, 0, 0); } to { transform: none; } }
-@keyframes overlay-in { from { opacity: 0; } to { opacity: 1; } }
+/* Swap: new content settles in with a 2px blur that bridges old and new (Emil, tip 7). */
+@keyframes swap-in { from { opacity: 0; transform: translate3d(0, 5px, 0); filter: blur(var(--blur-soft)); } to { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes swap-up { from { opacity: 0; transform: translate3d(0, 6px, 0); } to { opacity: 1; transform: none; } }
+@keyframes swap-down { from { opacity: 0; transform: translate3d(0, -6px, 0); } to { opacity: 1; transform: none; } }
+@keyframes flash { 0% { background-color: rgb(197 172 128 / 0.16); } 100% { background-color: transparent; } }
+@keyframes card-in { from { opacity: 0; transform: translate3d(0, 10px, 0); filter: blur(var(--blur-soft)); } to { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes word-in { from { transform: translate3d(0, 108%, 0); } to { transform: none; } }
+@keyframes line-in { from { opacity: 0; transform: translate3d(0, 14px, 0); filter: blur(var(--blur-soft)); } to { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes bump { 0% { transform: scale(1); } 35% { transform: scale(1.14); } 100% { transform: scale(1); } }
+@keyframes zoom-in { from { transform: scale(0.4545); } to { transform: none; } }
+@keyframes tick { 0% { transform: scale(0.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 
-.animate-rise { animation: rise 0.9s var(--ease-out-expo) both; }
-.animate-fade { animation: fade-in 0.5s var(--ease-ios) both; }
-.animate-pop { animation: pop 0.3s var(--ease-ios) both; }
+.animate-rise { animation: rise 0.9s var(--ease-cine) both; }
+.animate-fade { animation: fade-in 0.4s var(--ease-out) both; }
+.animate-pop { animation: pop 0.34s var(--ease-spring-soft) both; }
+.animate-bump { animation: bump 420ms var(--ease-spring-soft) both; }
+.animate-swap { animation: swap-in var(--dur-ui) var(--ease-out) both; }
+.animate-card { animation: card-in 340ms var(--ease-out) both; animation-delay: calc(min(var(--i, 0), 9) * 32ms); }
 
-/* Route entrance (app/template.tsx) — short, so navigation feels instant */
-/* backwards-only fill: once finished nothing keeps the whole (very tall) page promoted to one GPU layer — avoids iOS tile-paint glitches */
-.route-in { animation: fade-in var(--dur-panel-sm) var(--ease-ios) backwards; }
+/* Route entrance (app/template.tsx): short, so navigation feels instant. backwards-only fill: nothing keeps the very tall page on one GPU layer (iOS tile-paint glitches). */
+/* Only browsers without View Transitions use it; elsewhere the page cross-fade below does the job. */
+@supports not (view-transition-name: none) {
+  .route-in { animation: fade-in var(--dur-panel-sm) var(--ease-out) backwards; }
+}
+
+/* View transitions (navigation). The header keeps its own layer so it holds still; the page cross-fades quickly;
+   shared product photographs morph with a 2px blur to hide pixel interpolation (Next.js / Emil). */
+.site-header { view-transition-name: site-header; }
+::view-transition-group(site-header) { animation-duration: var(--dur-panel-sm); }
+::view-transition-old(root) { animation: fade-out 140ms var(--ease-out) both; }
+::view-transition-new(root) { animation: fade-in 240ms var(--ease-out) 40ms both; }
+::view-transition-old(.route), ::view-transition-new(.route) { animation: none; }
+::view-transition-group(.morph) { animation-duration: 420ms; animation-timing-function: var(--ease-drawer); }
+::view-transition-image-pair(.morph) { animation-name: via-blur; }
+@keyframes via-blur { 35% { filter: blur(3px); } }
+@keyframes fade-out { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0.001ms !important; animation-delay: 0ms !important; }
+}
 
 .skeleton {
   background: linear-gradient(100deg, #0d0d0d 30%, #181818 50%, #0d0d0d 70%) 0 0 / 300% 100%;
@@ -186,16 +231,71 @@ body {
 .reveal {
   opacity: 0;
   transform: translate3d(0, 16px, 0);
-  transition: opacity 0.8s var(--ease-out-expo), transform 0.8s var(--ease-out-expo);
+  transition: opacity 0.8s var(--ease-cine), transform 0.8s var(--ease-cine);
   transition-delay: var(--d, 0ms);
 }
 .reveal[data-in="true"] { opacity: 1; transform: none; }
 
-.zoom { transition: transform 1.2s var(--ease-out-expo); }
-.group:hover .zoom { transform: scale(1.025); }
-@media (hover: none) { .group:hover .zoom { transform: none; } }
+/* Image hover: a slow, confident push-in. Only on devices that really hover (touch fires hover on tap). */
+.zoom { transition: transform 1.1s var(--ease-cine); }
+@media (hover: hover) and (pointer: fine) { .group:hover .zoom { transform: scale(1.03); } }
 
-/* Signature interactions — CSS scroll-driven (no JS, no scroll hijacking). Progressive: browsers without
+/* ── Overlay engine (hooks/use-presence). Overlays stay mounted for their exit and are driven by transitions on
+   [data-shown], so they retarget from wherever they are when the user changes their mind (no restart, no jump). ── */
+.ov-instant, .ov-instant * { transition-duration: 0ms !important; transition-delay: 0ms !important; animation-duration: 0ms !important; }
+.ov-fade { opacity: 0; transition: opacity var(--dur-exit) var(--ease-out); }
+.ov-fade[data-shown="true"] { opacity: 1; transition-duration: var(--dur-panel-sm); }
+@starting-style { .ov-fade[data-shown="true"] { opacity: 0; } }
+
+/* Bag: bottom sheet on phones, right panel from 768px. Spring on the way in, quick ease-out on the way out. */
+.ov-sheet {
+  transform: translate3d(0, 100%, 0);
+  transition: transform var(--dur-exit) var(--ease-drawer), translate 320ms var(--ease-spring-soft);
+  will-change: transform;
+}
+.ov-sheet[data-shown="true"] { transform: none; transition: transform var(--dur-sheet) var(--ease-spring-sheet), translate 320ms var(--ease-spring-soft); }
+@starting-style { .ov-sheet[data-shown="true"] { transform: translate3d(0, 100%, 0); } }
+/* spring overshoot bleed: the panel's background extends past its edge so a 4% overshoot never exposes the page */
+.ov-sheet::after { content: ""; position: absolute; inset-inline: 0; top: 100%; height: 64px; background: inherit; }
+@media (min-width: 768px) {
+  .ov-sheet { transform: translate3d(100%, 0, 0); }
+  .ov-sheet[data-shown="true"] { transform: none; }
+  @starting-style { .ov-sheet[data-shown="true"] { transform: translate3d(100%, 0, 0); } }
+  .ov-sheet::after { inset-inline: auto; left: 100%; top: 0; bottom: 0; width: 64px; height: auto; }
+}
+
+/* Full-screen menu and search: fade with a small scale from the trigger (never from 0). */
+.ov-pop { opacity: 0; transform: scale(0.97); transform-origin: var(--ov-origin, 50% 0); filter: blur(var(--blur-soft)); transition: opacity var(--dur-exit) var(--ease-out), transform var(--dur-exit) var(--ease-out), filter var(--dur-exit) var(--ease-out); }
+.ov-pop[data-shown="true"] { opacity: 1; transform: none; filter: blur(0); transition-duration: var(--dur-panel); }
+@starting-style { .ov-pop[data-shown="true"] { opacity: 0; transform: scale(0.97); filter: blur(var(--blur-soft)); } }
+
+/* Staggered children of an overlay: rise in on open, vanish together on close (no staggered exit). */
+.ov-item { opacity: 0; transform: translate3d(0, 12px, 0); transition: opacity var(--dur-exit) var(--ease-out), transform var(--dur-exit) var(--ease-out); }
+[data-shown="true"] .ov-item { opacity: 1; transform: none; transition: opacity var(--dur-panel) var(--ease-out), transform 420ms var(--ease-out); transition-delay: calc(60ms + var(--i, 0) * var(--stagger)); }
+@starting-style { [data-shown="true"] .ov-item { opacity: 0; transform: translate3d(0, 12px, 0); } }
+
+/* Origin-aware popover (sort menu). Scales from the corner it hangs off, never from zero. */
+.pop { opacity: 0; visibility: hidden; transform: scale(0.95) translate3d(0, -4px, 0); transform-origin: var(--pop-origin, 100% 0); pointer-events: none; transition: opacity 120ms var(--ease-out), transform 120ms var(--ease-out), visibility 0s linear 120ms; }
+.pop[data-open="true"] { opacity: 1; visibility: visible; transform: none; pointer-events: auto; transition: opacity var(--dur-panel-sm) var(--ease-out), transform var(--dur-panel-sm) var(--ease-out), visibility 0s; }
+
+/* Disclosure (native <details>): the panel eases open and shut where the browser supports ::details-content, and simply opens elsewhere. */
+@supports selector(::details-content) {
+  .disclosure { interpolate-size: allow-keywords; }
+  .disclosure::details-content { block-size: 0; overflow: clip; opacity: 0; transition: block-size 260ms var(--ease-out), opacity 200ms var(--ease-out), content-visibility 260ms allow-discrete; }
+  .disclosure[open]::details-content { block-size: auto; opacity: 1; }
+}
+
+/* Sliding indicator (nav underline, category tabs, option pills): one element glides to the active item. */
+.slider { transition: transform var(--dur-ui) var(--ease-out), width var(--dur-ui) var(--ease-out), height var(--dur-ui) var(--ease-out), opacity var(--dur-hover) var(--ease-out); }
+.slider[data-ready="false"] { opacity: 0; transition: none; }
+
+/* Collapse: list rows expand on arrival and fold away on removal. grid-rows animates height without measuring. */
+.fold { display: grid; grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows 260ms var(--ease-in-out), opacity 200ms var(--ease-out); }
+.fold > * { min-height: 0; overflow: hidden; }
+.fold[data-gone="true"] { grid-template-rows: 0fr; opacity: 0; }
+@starting-style { .fold { grid-template-rows: 0fr; opacity: 0; } }
+
+/* Signature interactions: CSS scroll-driven (no JS, no scroll hijacking). Progressive: browsers without
    animation-timeline simply show the finished state. */
 @keyframes reveal-clip {
   from { clip-path: inset(7% 5% 0 5%); opacity: 0.35; transform: scale(1.035); }
@@ -203,33 +303,49 @@ body {
 }
 @keyframes hero-drift { to { transform: scale(1.07) translate3d(0, 5%, 0); } }
 @keyframes hero-lift  { to { transform: translate3d(0, -48px, 0); opacity: 0; } }
+@keyframes hero-dim   { to { opacity: 0.18; } }
+@keyframes frame-open { from { clip-path: inset(9% 6% 9% 6%); } to { clip-path: inset(0 0 0 0); } }
+@keyframes image-drift { from { transform: translate3d(0, -5%, 0) scale(1.1); } to { transform: translate3d(0, 5%, 0) scale(1.1); } }
 @supports (animation-timeline: view()) {
   .scroll-reveal { animation: reveal-clip linear both; animation-timeline: view(); animation-range: entry 5% cover 32%; }
   .hero-media { animation: hero-drift linear both; animation-timeline: scroll(root); animation-range: 0 100svh; transform-origin: 50% 0; }
   .hero-copy  { animation: hero-lift linear both;  animation-timeline: scroll(root); animation-range: 0 60svh; }
+  /* the hero sits pinned while the page slides over it; light falls away as the curtain closes */
+  .hero-dim   { animation: hero-dim linear both; animation-timeline: scroll(root); animation-range: 30svh 100svh; }
+  /* an editorial frame that opens to full width as it arrives, with the picture drifting inside it */
+  .frame-open { animation: frame-open linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+  .image-drift { animation: image-drift linear both; animation-timeline: view(); }
 }
 
-/* Radix dialog states (drawers, search, menu) */
-[data-state="open"].dlg-overlay { animation: overlay-in var(--dur-panel) var(--ease-ios) both; }
-[data-state="closed"].dlg-overlay { animation: overlay-in var(--dur-panel-sm) var(--ease-ios) reverse both; }
-[data-state="open"].dlg-sheet { animation: sheet-in-y 0.38s var(--ease-ios) both; }
-[data-state="closed"].dlg-sheet { animation: sheet-in-y var(--dur-panel-sm) var(--ease-ios) reverse both; }
-@media (min-width: 768px) {
-  [data-state="open"].dlg-sheet { animation-name: sheet-in-x; }
-  [data-state="closed"].dlg-sheet { animation-name: sheet-in-x; }
+/* Press: every tappable thing answers immediately (Emil: scale 0.97 on :active). */
+@layer components {
+  .press { transition: transform var(--dur-press) var(--ease-out), opacity var(--dur-press) var(--ease-out); }
+  .press:active { transform: scale(0.97); }
 }
-[data-state="open"].dlg-fade { animation: fade-in var(--dur-panel-sm) var(--ease-ios) both; }
-[data-state="closed"].dlg-fade { animation: fade-in var(--dur-hover) var(--ease-ios) reverse both; }
 
+/* Legacy Radix dialog states (size guide, newsletter prompt, zoom): keyframe-driven, rarely interrupted. */
+@keyframes sheet-in-y { from { transform: translate3d(0, 100%, 0); } to { transform: none; } }
+@keyframes overlay-in { from { opacity: 0; } to { opacity: 1; } }
+[data-state="open"].dlg-overlay { animation: overlay-in var(--dur-panel) var(--ease-out) both; }
+[data-state="closed"].dlg-overlay { animation: overlay-in var(--dur-exit) var(--ease-out) reverse both; }
+[data-state="open"].dlg-sheet { animation: sheet-in-y var(--dur-sheet) var(--ease-drawer) both; }
+[data-state="closed"].dlg-sheet { animation: sheet-in-y var(--dur-exit) var(--ease-drawer) reverse both; }
+[data-state="open"].dlg-fade { animation: fade-in var(--dur-panel-sm) var(--ease-out) both; }
+[data-state="closed"].dlg-fade { animation: fade-in var(--dur-hover) var(--ease-out) reverse both; }
+
+/* Reduced motion: fewer and gentler, not zero. Opacity and colour changes that aid comprehension stay; movement, blur, parallax and springs go. */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+    transition-delay: 0ms !important;
   }
   .reveal { opacity: 1; transform: none; }
-  .scroll-reveal, .hero-media, .hero-copy { animation: none !important; }
+  .scroll-reveal, .hero-media, .hero-copy, .hero-dim, .frame-open, .image-drift { animation: none !important; }
+  .ov-pop, .ov-sheet, .ov-item { filter: none !important; }
 }
 
 /* Native checkboxes: a visible edge on black (3:1 against the page) and a clear checked state. */

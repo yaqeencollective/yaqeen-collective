@@ -18,6 +18,8 @@ export type CardProduct = {
   /** Lowest price as a number, for sorting. */
   price: number;
   priceLabel: string;
+  /** First sentence(s) of the catalogue summary, trimmed: shown only on a featured card. */
+  summary?: string;
   available: boolean;
   quick: Omit<BagItem, "quantity"> | null;
 };
@@ -71,6 +73,7 @@ export function toCard(p: Product): CardProduct {
     options: optionSummary(p),
     price: Number(p.priceRange.min.amount),
     priceLabel: priceLabel(p),
+    summary: p.summary ? (p.summary.length > 150 ? p.summary.slice(0, 150).replace(/\s+\S*$/, "") + "…" : p.summary) : undefined,
     available: p.availableForSale,
     quick: quickItem(p),
   };

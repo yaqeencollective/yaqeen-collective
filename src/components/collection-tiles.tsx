@@ -22,7 +22,7 @@ function Tile({ c, sizes, side = false, priority = false }: { c: CollectionRow; 
         </div>
         <span className="flex shrink-0 items-center gap-2 text-ash">
           <span className="tabular text-meta">{c.count}</span>
-          <IconArrow size={18} className="text-white transition-transform duration-[var(--dur-panel-sm)] ease-[var(--ease-ios)] group-hover:translate-x-1" />
+          <IconArrow size={18} className="text-white transition-transform duration-[var(--dur-panel-sm)] ease-[var(--ease-out)] group-hover:translate-x-1" />
         </span>
       </div>
     </Link>
@@ -72,7 +72,7 @@ function Index({ rows }: { rows: CollectionRow[] }) {
               <span className="zoom absolute inset-0"><Media slot={c.media} fallbackSrc={c.fallback} alt="" sizes="120px" /></span>
             </span>
             <span className="min-w-0">
-              <span className="t-title block transition-transform duration-[var(--dur-panel-sm)] ease-[var(--ease-ios)] group-hover:translate-x-1.5">{c.title}</span>
+              <span className="t-title block transition-transform duration-[var(--dur-panel-sm)] ease-[var(--ease-out)] group-hover:translate-x-1.5">{c.title}</span>
               {c.blurb && <span className="mt-1 block text-meta text-silver">{c.blurb}</span>}
             </span>
             <span className="flex items-center gap-3 text-ash"><span className="tabular text-meta">{c.count}</span><IconArrow size={20} className="text-white" /></span>

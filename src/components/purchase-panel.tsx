@@ -9,6 +9,7 @@ import { btn } from "./ui/button";
 import { IconCheck } from "./ui/icons";
 import { track } from "./analytics";
 import { SizeGuide } from "./size-guide";
+import { useSlider } from "./ui/slider";
 
 const isDefault = (t: string) => t === "Default" || t === "Default Title";
 
@@ -113,28 +114,15 @@ export function PurchasePanel({ product, colours = [], sizeGuide, facts = [] }: 
               {option.name === "Size" && sizeGuide && sizeGuide.length > 0 && <SizeGuide rows={sizeGuide} product={product.title} />}
             </span>
           </legend>
-          <div className="flex flex-wrap gap-2">
-            {option.values.map((value) => {
+          <OptionPills
+            values={option.values.map((value) => {
               const wanted = { ...selected, [option.name]: value };
               const match = product.variants.find((v) => Object.entries(wanted).every(([k, val]) => v.selectedOptions[k] === val));
-              const soldOut = !match || !match.availableForSale;
-              const active = selected[option.name] === value;
-              return (
-                <button
-                  key={value}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setSelected((s) => ({ ...s, [option.name]: value }))}
-                  className={`min-h-11 min-w-[3.5rem] rounded-full border px-5 py-2.5 text-meta font-medium transition-[background-color,color,border-color] duration-[var(--dur-hover)] ease-[var(--ease-ios)] ${
-                    active ? "border-white bg-white text-black" : "border-line-strong text-white hover:border-white"
-                  } ${soldOut && !active ? "!text-ash line-through decoration-ash/60" : ""}`}
-                >
-                  {value}
-                  {soldOut && <span className="sr-only"> (sold out)</span>}
-                </button>
-              );
+              return { value, soldOut: !match || !match.availableForSale };
             })}
-          </div>
+            active={selected[option.name]}
+            onPick={(value) => setSelected((s) => ({ ...s, [option.name]: value }))}
+          />
         </fieldset>
       ))}
 
@@ -142,8 +130,10 @@ export function PurchasePanel({ product, colours = [], sizeGuide, facts = [] }: 
 
       {/* CTA */}
       <button ref={cta} type="button" onClick={add} disabled={!canBuy} className={btn("primary", "lg", "mt-8 w-full")}>
-        {added && <IconCheck size={18} className="text-black" />}
-        {label}
+        <span key={label} className="animate-swap inline-flex items-center gap-2">
+          {added && <IconCheck size={18} className="text-black" />}
+          {label}
+        </span>
       </button>
 
       {facts.length > 0 && (
@@ -157,7 +147,7 @@ export function PurchasePanel({ product, colours = [], sizeGuide, facts = [] }: 
       {/* Phone: pinned buy bar once the main button has scrolled away */}
       <div
         aria-hidden={!barVisible}
-        className={`fixed inset-x-0 bottom-0 z-30 border-t border-line bg-black/90 backdrop-blur-xl md:hidden transition-transform duration-[var(--dur-panel)] ease-[var(--ease-ios)] ${
+        className={`fixed inset-x-0 bottom-0 z-30 border-t border-line bg-black/90 backdrop-blur-xl md:hidden transition-transform duration-[var(--dur-panel)] ease-[var(--ease-out)] ${
           barVisible ? "translate-y-0" : "pointer-events-none translate-y-full"
         }`}
       >
@@ -167,11 +157,41 @@ export function PurchasePanel({ product, colours = [], sizeGuide, facts = [] }: 
             <p className="truncate text-meta text-silver">{selectionText || product.title}</p>
           </div>
           <button type="button" tabIndex={barVisible ? 0 : -1} onClick={add} disabled={!canBuy} className={btn("primary", "md", "px-7")}>
-            {added && <IconCheck size={17} />}
-            {label}
+            <span key={label} className="animate-swap inline-flex items-center gap-2">
+              {added && <IconCheck size={17} />}
+              {label}
+            </span>
           </button>
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Size / option pills with one white indicator that glides to the choice. The state changes on pointer-down time (immediate); the glide is cosmetic. */
+function OptionPills({ values, active, onPick }: { values: { value: string; soldOut: boolean }[]; active: string | undefined; onPick: (v: string) => void }) {
+  const { root, ind } = useSlider<HTMLDivElement>(active ?? null);
+  return (
+    <div ref={root} className="relative flex flex-wrap gap-2">
+      <span ref={ind} aria-hidden data-ready="false" className="slider pointer-events-none absolute left-0 top-0 rounded-full bg-white" />
+      {values.map(({ value, soldOut }) => {
+        const on = active === value;
+        return (
+          <button
+            key={value}
+            type="button"
+            data-slide={value}
+            aria-pressed={on}
+            onClick={() => onPick(value)}
+            className={`press relative min-h-11 min-w-[3.5rem] rounded-full border px-5 py-2.5 text-meta font-medium transition-[color,border-color] duration-[var(--dur-ui)] ease-[var(--ease-out)] ${
+              on ? "border-white text-black" : "border-line-strong text-white [@media(hover:hover)]:hover:border-white"
+            } ${soldOut && !on ? "!text-ash line-through decoration-ash/60" : ""}`}
+          >
+            {value}
+            {soldOut && <span className="sr-only"> (sold out)</span>}
+          </button>
+        );
+      })}
     </div>
   );
 }

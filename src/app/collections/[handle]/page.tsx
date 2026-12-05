@@ -35,7 +35,7 @@ export default async function CollectionPage({ params }: PageProps<"/collections
       {data.collection.description && <p className="t-lead mt-5 max-w-xl">{data.collection.description}</p>}
 
       <div className="mt-8 md:mt-10">
-        {data.products.length ? <ShopBrowser groups={[{ id: data.collection.handle, label: data.collection.title, cards: data.products.map(toCard) }]} showTabs={false} /> : <p className="t-lead">Nothing here yet. New pieces are on their way.</p>}
+        {data.products.length ? <ShopBrowser groups={[{ id: data.collection.handle, label: data.collection.title, cards: data.products.map(toCard) }]} showTabs={false} featureFirst /> : <p className="t-lead">Nothing here yet. New pieces are on their way.</p>}
       </div>
     </div>
   );

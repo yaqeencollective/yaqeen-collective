@@ -20,7 +20,7 @@ export function QuickAdd({
   const { dispatch } = useBag();
   const [done, setDone] = useState(false);
   const cls =
-    "relative flex h-9 w-9 shrink-0 items-center after:absolute after:-inset-[5px] after:content-[''] items-center justify-center rounded-full border border-white/25 text-white transition-[transform,background-color,border-color,color] duration-[var(--dur-hover)] ease-[var(--ease-ios)] hover:border-white hover:bg-white hover:text-black active:scale-90";
+    "relative flex h-9 w-9 shrink-0 items-center after:absolute after:-inset-[5px] after:content-[''] items-center justify-center rounded-full border border-white/25 text-white transition-[transform,background-color,border-color,color] duration-[var(--dur-hover)] ease-[var(--ease-out)] [@media(hover:hover)]:hover:border-white [@media(hover:hover)]:hover:bg-white [@media(hover:hover)]:hover:text-black active:scale-90";
 
   if (soldOut) return null;
   if (!item) {
@@ -41,7 +41,7 @@ export function QuickAdd({
       }}
       className={`${cls} ${done ? "!border-gold !bg-transparent !text-gold" : ""}`}
     >
-      {done ? <IconCheck size={16} /> : <IconPlus size={16} />}
+      <span key={done ? "c" : "p"} className="animate-pop flex">{done ? <IconCheck size={16} /> : <IconPlus size={16} />}</span>
     </button>
   );
 }

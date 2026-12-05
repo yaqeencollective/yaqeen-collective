@@ -86,10 +86,10 @@ export default async function ContentPageView({ params }: PageProps<"/pages/[slu
       {page.faq && (
         <div className="mt-12 max-w-3xl divide-y divide-line border-y border-line">
           {resolveDeep(site.faq).map((f) => (
-            <details key={f.q} className="group">
+            <details key={f.q} className="disclosure group">
               <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-6 py-6 text-row font-medium tracking-[-0.02em] [&::-webkit-details-marker]:hidden">
                 {f.q}
-                <IconPlus size={20} className="shrink-0 text-silver transition-transform duration-[var(--dur-hover)] ease-[var(--ease-ios)] group-open:rotate-45" />
+                <IconPlus size={20} className="shrink-0 text-silver transition-transform duration-[var(--dur-hover)] ease-[var(--ease-out)] group-open:rotate-45" />
               </summary>
               <p className="t-body -mt-3 max-w-2xl pb-6">{f.a}</p>
             </details>
@@ -126,7 +126,7 @@ async function About() {
             <li key={pl.t}>
               <Link href={pl.href} className="group block">
                 <span className="relative block aspect-square w-full overflow-hidden bg-obsidian">
-                  <SmartImage src={pl.image?.url} alt="" fill sizes="(min-width:768px) 30vw, 100vw" className="object-cover transition-transform duration-[var(--dur-panel)] ease-[var(--ease-ios)] group-hover:scale-[1.02]" />
+                  <SmartImage src={pl.image?.url} alt="" fill sizes="(min-width:768px) 30vw, 100vw" className="object-cover transition-transform duration-[var(--dur-panel)] ease-[var(--ease-out)] group-hover:scale-[1.02]" />
                 </span>
                 <span className="mt-5 flex items-center justify-between gap-4 border-b border-line pb-4">
                   <span className="t-title">{pl.t}</span>

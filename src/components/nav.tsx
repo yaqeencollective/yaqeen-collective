@@ -3,6 +3,8 @@
 import site from "../../data/site.json";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useEffect, useState } from "react";
+import { usePresence } from "@/lib/use-presence";
+import { useSlider } from "./ui/slider";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useBag } from "@/context/bag-context";
@@ -32,9 +34,18 @@ export function Nav({ links, announcement, entries }: { links: NavLink[]; announ
   // the menu is only "open" for the path it was opened on, so navigating closes it without an effect
   const [openAt, setOpenAt] = useState<string | null>(null);
   const menuOpen = openAt === pathname;
+  const menu = usePresence(menuOpen, 220);
+  const [origin, setOrigin] = useState<{ menu?: string; search?: string }>({});
+  const originOf = (e: React.MouseEvent<HTMLElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    return `${Math.round(r.left + r.width / 2)}px ${Math.round(r.top + r.height / 2)}px`;
+  };
   const count = state.items.reduce((n, i) => n + i.quantity, 0);
   const showAnn = announcement.enabled && announcement.text.trim() !== "";
   const overHero = pathname === "/" && !scrolled;
+  const activeHref = links.find((l) => pathname === l.href || (l.href !== "/" && pathname.startsWith(l.href + "/")))?.href ?? null;
+  const { root: navRoot, ind: navInd, place } = useSlider<HTMLElement>(activeHref, "line");
+  const lastAddedN = state.lastAdded?.n ?? 0;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -46,7 +57,7 @@ export function Nav({ links, announcement, entries }: { links: NavLink[]; announ
   return (
     <>
       <header
-        className="fixed inset-x-0 top-0 z-40 transition-transform duration-[var(--dur-panel)] ease-[var(--ease-ios)]"
+        className="site-header fixed inset-x-0 top-0 z-40 transition-transform duration-[var(--dur-panel)] ease-[var(--ease-ios)]"
         style={{ transform: scrolled && showAnn ? "translateY(-2.25rem)" : "none" }}
       >
         {showAnn && (
@@ -58,34 +69,46 @@ export function Nav({ links, announcement, entries }: { links: NavLink[]; announ
             )}
           </p>
         )}
-        <div
-          className={`transition-[background-color,border-color,backdrop-filter] duration-[var(--dur-panel)] ease-[var(--ease-ios)] ${
-            overHero ? "border-b border-transparent bg-transparent" : "border-b border-line bg-black/90 backdrop-blur-xl backdrop-saturate-150"
-          }`}
-        >
-          <div className="wrap grid h-[var(--bar-h)] grid-cols-[1fr_auto] items-center gap-4 lg:grid-cols-[1fr_auto_1fr]">
+        <div className="relative">
+          {/* The bar's surface fades in as one layer (opacity only: cheap, and the backdrop blur fades with it) */}
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-0 border-b border-line bg-black/85 backdrop-blur-xl backdrop-saturate-150 transition-opacity duration-[var(--dur-panel)] ease-[var(--ease-out)]"
+            style={{ opacity: overHero ? 0 : 1 }}
+          />
+          <div className="wrap relative grid h-[var(--bar-h)] grid-cols-[1fr_auto] items-center gap-4 lg:grid-cols-[1fr_auto_1fr]">
             <Link href="/" aria-label="Yaqeen Collective, home" className="press -mx-2.5 justify-self-start px-2.5 py-2 text-white">
               <BrandLockup />
             </Link>
 
-            <nav className="hidden items-center gap-8 lg:flex" aria-label="Main">
+            <nav
+              ref={navRoot}
+              onPointerLeave={() => place(activeHref)}
+              onBlur={() => place(activeHref)}
+              className="relative hidden items-center gap-8 lg:flex"
+              aria-label="Main"
+            >
               {links.map((l) => {
-                const active = pathname === l.href || (l.href !== "/" && pathname.startsWith(l.href + "/"));
+                const active = l.href === activeHref;
                 return (
                   <Link
                     key={l.href}
                     href={l.href}
+                    data-slide={l.href}
                     aria-current={active ? "page" : undefined}
+                    onPointerEnter={(e) => e.pointerType === "mouse" && place(l.href)}
+                    onFocus={() => place(l.href)}
                     className={`t-nav -my-2.5 py-2.5 transition-colors duration-[var(--dur-hover)] ${active ? "text-white" : "text-white/65 hover:text-white"}`}
                   >
                     {l.label}
                   </Link>
                 );
               })}
+              <span ref={navInd} aria-hidden data-ready="false" className="slider pointer-events-none absolute left-0 top-0 bg-white" />
             </nav>
 
             <div className="-mr-2 flex items-center justify-self-end gap-0.5">
-              <button onClick={() => setSearchOpen(true)} aria-label="Search" className={iconBtn}>
+              <button onClick={(e) => { setOrigin((o) => ({ ...o, search: originOf(e) })); setSearchOpen(true); }} aria-label="Search" className={iconBtn}>
                 <IconSearch size={21} />
               </button>
               <button
@@ -93,14 +116,14 @@ export function Nav({ links, announcement, entries }: { links: NavLink[]; announ
                 aria-label={`Open bag${count ? `, ${count} item${count === 1 ? "" : "s"}` : ""}`}
                 className={iconBtn}
               >
-                <IconBag size={21} />
+                <span key={lastAddedN} className={lastAddedN ? "animate-bump flex" : "flex"}><IconBag size={21} /></span>
                 {count > 0 && (
                   <span key={count} className="animate-pop absolute right-1 top-1 flex h-[15px] min-w-[15px] items-center justify-center rounded-full bg-white px-[3px] text-[9.5px] font-semibold leading-none text-black">
                     {count}
                   </span>
                 )}
               </button>
-              <button onClick={() => setOpenAt(pathname)} aria-label="Open menu" aria-haspopup="dialog" className={`${iconBtn} lg:hidden`}>
+              <button onClick={(e) => { setOrigin((o) => ({ ...o, menu: originOf(e) })); setOpenAt(pathname); }} aria-label="Open menu" aria-haspopup="dialog" className={`${iconBtn} lg:hidden`}>
                 <IconMenu size={21} />
               </button>
             </div>
@@ -109,9 +132,9 @@ export function Nav({ links, announcement, entries }: { links: NavLink[]; announ
       </header>
 
       {/* Full-screen menu (below desktop width) */}
-      <Dialog.Root open={menuOpen} onOpenChange={(o) => setOpenAt(o ? pathname : null)}>
+      <Dialog.Root open={menu.mounted} onOpenChange={(o) => setOpenAt(o ? pathname : null)}>
         <Dialog.Portal>
-          <Dialog.Content aria-describedby={undefined} onOpenAutoFocus={rf.remember} onCloseAutoFocus={rf.onCloseAutoFocus} className="dlg-fade fixed inset-0 z-[55] flex flex-col overflow-y-auto bg-black lg:hidden">
+          <Dialog.Content aria-describedby={undefined} onOpenAutoFocus={rf.remember} onCloseAutoFocus={rf.onCloseAutoFocus} data-shown={menu.shown} style={{ "--ov-origin": origin.menu ?? "100% 0" } as React.CSSProperties} className="ov-pop fixed inset-0 z-[55] flex flex-col overflow-y-auto bg-black lg:hidden">
             <Dialog.Title className="sr-only">Menu</Dialog.Title>
             <div className="wrap flex h-[var(--bar-h)] shrink-0 items-center justify-between border-b border-line">
               <Link href="/" aria-label="Yaqeen Collective, home" className="-mx-2.5 px-2.5 py-2 text-white"><BrandLockup /></Link>
@@ -124,14 +147,14 @@ export function Nav({ links, announcement, entries }: { links: NavLink[]; announ
                 <Link
                   key={l.href}
                   href={l.href}
-                  className="t-display block py-1.5 text-white [animation:rise_.7s_var(--ease-out-expo)_both]"
-                  style={{ fontSize: "clamp(2.25rem, 10vw, 3.5rem)", animationDelay: `${60 + i * 45}ms` }}
+                  className="t-display ov-item block py-1.5 text-white active:opacity-60"
+                  style={{ fontSize: "clamp(2.25rem, 10vw, 3.5rem)", "--i": i } as React.CSSProperties}
                 >
                   {l.label}
                 </Link>
               ))}
             </nav>
-            <div className="wrap pb-10">
+            <div className="wrap ov-item pb-10" style={{ "--i": links.length } as React.CSSProperties}>
               <ul className="grid grid-cols-2 gap-y-1 border-t border-line pt-4 text-ui text-silver">
                 {SECONDARY.map((l) => (
                   <li key={l.href}>
@@ -155,6 +178,7 @@ export function Nav({ links, announcement, entries }: { links: NavLink[]; announ
         open={searchOpen}
         onOpenChange={setSearchOpen}
         entries={entries}
+        origin={origin.search}
         suggestions={links.filter((l) => l.href.startsWith("/collections") || l.href === "/shop")}
       />
     </>

@@ -166,7 +166,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
 
       <div className="pt-[calc(var(--bar-h)+var(--ann-h))] md:grid md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:items-start lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <div className={single ? "md:sticky md:top-[var(--bar-h)]" : undefined}>
-          <ProductGallery images={product.images} title={product.title} />
+          <ProductGallery images={product.images} title={product.title} handle={product.handle} />
         </div>
 
         <div className={`px-[var(--pad)] pb-10 pt-7 md:px-8 md:py-14 lg:px-14 lg:py-20 xl:px-24 ${single ? "" : "md:sticky md:top-[var(--bar-h)]"}`}>

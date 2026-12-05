@@ -19,7 +19,8 @@ export type BagItem = {
   quantity: number;
 };
 
-type BagState = { items: BagItem[]; isOpen: boolean };
+/** `lastAdded` lets the bag acknowledge the piece that was just added (highlight + badge); `n` changes on every ADD. */
+type BagState = { items: BagItem[]; isOpen: boolean; lastAdded?: { id: string; n: number } };
 
 export type BagAction =
   | { type: "HYDRATE"; items: BagItem[] }
@@ -44,7 +45,7 @@ export function bagReducer(state: BagState, action: BagAction): BagState {
         idx >= 0
           ? state.items.map((it, i) => (i === idx ? { ...it, quantity: Math.min(MAX_QTY, it.quantity + qty) } : it))
           : [...state.items, { ...action.item, quantity: Math.min(MAX_QTY, qty) }];
-      return { items, isOpen: true };
+      return { items, isOpen: true, lastAdded: { id: action.item.variantId, n: (state.lastAdded?.n ?? 0) + 1 } };
     }
     case "REMOVE":
       return { ...state, items: state.items.filter((i) => i.variantId !== action.variantId) };
@@ -59,7 +60,7 @@ export function bagReducer(state: BagState, action: BagAction): BagState {
     case "OPEN":
       return { ...state, isOpen: true };
     case "CLOSE":
-      return { ...state, isOpen: false };
+      return { ...state, isOpen: false, lastAdded: undefined };
     case "TOGGLE":
       return { ...state, isOpen: !state.isOpen };
     default:
