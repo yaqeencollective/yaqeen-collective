@@ -93,3 +93,21 @@ Needs owner: confirm £60 threshold and real UK shipping price (£3.95 placehold
 
 ## Step 5 — permanent dev toolkit (Dec 2026)
 Verified/installed: Taste, Impeccable, emil-design-eng, animate, review-animations, improve-animations, break-ui (all from official repos, licences checked), Figma connector (View seat), Playwright MCP 0.0.86. Persistence: committed skills + `scripts/restore-dev-toolkit.sh` + SessionStart hook. Details: `docs/THIRD_PARTY_SKILLS.md`, CLAUDE.md. Open: Vercel preview still behind Deployment Protection (owner action); Figma quota/write access unverified.
+
+## Rollback checkpoints (commit hashes on `claude/youthful-edison-vkgmg0`)
+| Hash | Milestone |
+|---|---|
+| `5aa8f62` | v6 — commerce, revenue & automation foundations |
+| `3667b96` | v7 — measurement, Complete the Look, £60 threshold, social, hero re-encode |
+| `9c94f3f` | v7.1 — variant images, reviews block, button/shop/trust/gift refinements |
+| `f3dd351` | PRODUCT.md (Impeccable init) |
+| `0ea3c1a` | Figma integration documented (CLAUDE.md) |
+| `82e1f24` | Playwright MCP pinned (`.mcp.json`) + browser workflow |
+| `2663689` | Third-party skills committed (Emil MIT, Impeccable Apache-2.0) |
+| `0cf27a9` | Dev toolkit v1 — restore script, SessionStart hook, THIRD_PARTY_SKILLS.md |
+| `dc31950` | Checkpoint wording fix |
+| `eae3c70` | Toolkit restore v2 — skip-if-pinned, SHA-256 verify, loud failures, `--check` |
+Roll back one step: `git revert <hash>`; inspect: `git show <hash> --stat`.
+
+## Step 5 — complete (Dec 2026)
+Requirements met: efficient restore (only when missing/differs), loud failure reporting, pins + checksums + licence record preserved, start-of-session verification procedure documented, checkpoints recorded, Figma optional, Playwright for visual inspection. Redesign NOT started; next: structured creative direction → design refinement stages.
