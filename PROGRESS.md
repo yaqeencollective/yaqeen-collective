@@ -112,6 +112,7 @@ Verified/installed: Taste, Impeccable, emil-design-eng, animate, review-animatio
 | `d7cbd34` | Step 8 round 2: homepage de-duplication, footer, skeletons, collection chips, 404 |
 | `a3cf9d9` | Step 10: critique-driven refinements |
 | `37f5ce3` | Step 11: accessibility and touch-target audit fixes |
+| `69876b5` | Step 12: type, spacing and layout system (DESIGN.md section 12) |
 Roll back one step: `git revert <hash>`; inspect: `git show <hash> --stat`.
 
 ## Step 5 — complete (Dec 2026)
