@@ -90,3 +90,6 @@ Not done: dashboard UI, email sending/double-opt-in (needs provider), discount i
 Built: variant image switching, product reviews block (import-driven), button polish, shop filter-row fix, trust/reviews/community spacing, gift page restructure (flow per owner reference, within our design system).
 Unverified: the iOS glyph glitch in the trust row could not be reproduced locally; `.route-in` fill-mode change is a hypothesis fix — re-check on a real phone.
 Needs owner: confirm £60 threshold and real UK shipping price (£3.95 placeholder), YouTube URL, Supabase/Stripe credentials, approval of the 10% incentive after margin check, Judge.me CSV export.
+
+## Step 5 — permanent dev toolkit (Dec 2026)
+Verified/installed: Taste, Impeccable, emil-design-eng, animate, review-animations, improve-animations, break-ui (all from official repos, licences checked), Figma connector (View seat), Playwright MCP 0.0.86. Persistence: committed skills + `scripts/restore-dev-toolkit.sh` + SessionStart hook. Details: `docs/THIRD_PARTY_SKILLS.md`, CLAUDE.md. Open: Vercel preview still behind Deployment Protection (owner action); Figma quota/write access unverified.

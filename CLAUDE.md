@@ -239,3 +239,19 @@ import type { BagItem } from "@/context/bag-context";
 - **Vercel preview is behind Deployment Protection:** `https://yaqeen-collective-git-claude-youthful-edison-vkgmg0-yaqeen13.vercel.app/` answers 302 → `vercel.com/sso-api` (Vercel login). The sandbox allows only the preview host (added to the environment's allowlist), not `vercel.com`, and we never use personal passwords, so the preview can't be opened from here until the owner supplies access (see "Actions for owner" below / PROGRESS.md). Until then inspect the local build.
 - **Actions for owner to enable preview inspection (pick one):** (a) Vercel → Project → Deployment Protection: set Vercel Authentication to off/"Only production" for previews; or (b) create a **Shareable Link** for the preview (Vercel toolbar → Share) and paste it to Claude — it sets a cookie via `?_vercel_share=…`; allow `vercel.com` is not needed for it. Do not hand over a personal login.
 - **Environment allowlist (personal env `yaqeen-collective`):** `impeccable.style`, `example.com`, and the preview host were added at the owner's approval; other hosts stay blocked by the proxy.
+
+## Permanent development toolkit (Step 5, verified Dec 2026)
+Everything below is project-level and restored automatically. **Primary design direction = `PRODUCT.md` + `DESIGN.md`; skills advise, these files decide** (e.g. Taste's stock-photo and one-section-per-screen defaults do NOT override our rules: no stock photos, no invented copy, no cards, gold as a whisper).
+
+| Capability | Where | Persistence |
+|---|---|---|
+| Taste (`design-taste-frontend`) | `.claude/skills/` (gitignored, 40 MB) | `scripts/restore-dev-toolkit.sh` @ pinned commit, run by the SessionStart hook in `.claude/settings.json` |
+| Impeccable (+ `animate` command, agents) | `.claude/skills/impeccable`, `.claude/agents` (committed) | files committed; engine binary fetched + checksum-verified; telemetry off; no hooks |
+| `emil-design-eng`, `animate`, `review-animations`, `improve-animations`, `break-ui` | `.claude/skills/` (committed) | pinned in `skills-lock.json` |
+| Figma (official connector) | claude.ai connector | see Figma section |
+| Playwright MCP | `.mcp.json` (pinned 0.0.86) | see Browser testing section |
+
+- Sources, licences and pins: `docs/THIRD_PARTY_SKILLS.md`. Skills load at **session start**; a skill restored by the hook during startup may only appear from the next session — run the script and restart if one is missing.
+- **Network:** the personal environment must allow `impeccable.style` (engine download) and github.com for the Taste restore; otherwise the script skips quietly.
+- **Checkpoints:** commit after every milestone with a clear message; tag the larger ones `checkpoint/<name>` so any can be reviewed or rolled back (`git log --oneline`, `git revert`). Keep CLAUDE.md, PRODUCT.md, DESIGN.md, PROGRESS.md current.
+- **Guardrails (unchanged):** stack stays Next.js + Vercel + Supabase + Stripe + GitHub; no Netlify, no plain-HTML rebuild. Never merge to `main`/production, change DNS, activate live payments or cancel Shopify without the owner's approval.

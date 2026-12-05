@@ -40,3 +40,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# dev toolkit: restored by scripts/restore-dev-toolkit.sh (not committed)
+.claude/skills/design-taste-frontend/
+.taste-skill/
+.playwright-mcp/
