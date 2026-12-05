@@ -109,6 +109,7 @@ Verified/installed: Taste, Impeccable, emil-design-eng, animate, review-animatio
 | `eae3c70` | Toolkit restore v2 — skip-if-pinned, SHA-256 verify, loud failures, `--check` |
 | `9bdff2f` | Step 7 benchmark findings (docs) |
 | `2ec76dd` | Step 8 implementation (type, header, media roles, collections, cards, config numbers, gifting gate) |
+| `d7cbd34` | Step 8 round 2: homepage de-duplication, footer, skeletons, collection chips, 404 |
 Roll back one step: `git revert <hash>`; inspect: `git show <hash> --stat`.
 
 ## Step 5 — complete (Dec 2026)
