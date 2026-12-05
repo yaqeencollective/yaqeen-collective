@@ -116,7 +116,7 @@ Verified/installed: Taste, Impeccable, emil-design-eng, animate, review-animatio
 | `e1d6144` | Step 13/14 checkpoint 1: motion system, overlay engine, nav, bag, hero, shop, view transitions |
 | `2a645d3` | Step 13/14/15 checkpoint 2: states, forms, e2e suite, fixes, docs |
 | `7bc3701` | PROGRESS hashes for Steps 13 to 15 |
-| (Step 16 below) | Step 16: motion finale (hero develop, morph, bag gesture, magnet, no-JS content) |
+| `ba8893b` | Step 16: motion finale (hero develop, morph, bag gesture, magnet, no-JS content) |
 Roll back one step: `git revert <hash>`; inspect: `git show <hash> --stat`.
 
 ## Step 5 — complete (Dec 2026)
