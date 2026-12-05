@@ -111,3 +111,6 @@ Roll back one step: `git revert <hash>`; inspect: `git show <hash> --stat`.
 
 ## Step 5 — complete (Dec 2026)
 Requirements met: efficient restore (only when missing/differs), loud failure reporting, pins + checksums + licence record preserved, start-of-session verification procedure documented, checkpoints recorded, Figma optional, Playwright for visual inspection. Redesign NOT started; next: structured creative direction → design refinement stages.
+
+## Step 6: creative direction (Dec 2026)
+`DIRECTION.md` written and committed: critical evaluation, three refinements (A Quiet Gallery, B Editorial Cut, C Precise Instrument), recommendation (A with C's discipline in the buying flow; variance 6, motion 4/2, density 3/4), proposed DESIGN.md amendments, stages. **Status: PROPOSED, awaiting owner approval. No visual change implemented.**

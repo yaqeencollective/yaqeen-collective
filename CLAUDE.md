@@ -257,3 +257,6 @@ Everything below is project-level and restored automatically. **Primary design d
 - **Optional vs required:** Figma is **optional** (use only for a specific design file/token read). **Playwright is the required visual-inspection tool**: judge layouts from real rendered screenshots at 390/768/1440, never from code alone.
 - **Rollback checkpoints** (every commit is one; tags can't be pushed from the sandbox): see the table in `PROGRESS.md`. Keep CLAUDE.md, PRODUCT.md, DESIGN.md, PROGRESS.md current; commit after every milestone.
 - **Guardrails (unchanged):** stack stays Next.js + Vercel + Supabase + Stripe + GitHub; no Netlify, no plain-HTML rebuild. Never merge to `main`/production, change DNS, activate live payments or cancel Shopify without the owner's approval.
+
+## Creative direction (Step 6, Dec 2026)
+`DIRECTION.md` is the creative layer above `DESIGN.md`. **Status: PROPOSED, not approved.** Do not implement a visual identity change (type weights, homepage rhythm, motion removals, DESIGN.md amendments) until the owner approves it. Hard copy rule meanwhile: no em dashes in new visible copy; British English; original motto only.
