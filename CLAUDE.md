@@ -28,7 +28,7 @@ Read this file in full before writing any code. It captures every architectural 
 
 ### Principles
 - Pure black page, crisp white type. **Gold `#c5ac80` is a whisper**: focus ring, text selection, free-delivery progress line, the "Added" tick. Never a fill, never an eyebrow colour.
-- **No cards.** Sections are seamless full-width bands separated by space and 1px hairlines (`border-line`). Photography runs edge to edge with **square corners**; only buttons/chips are pills (`rounded-full`).
+- **Cards only where functional (Step 8; see DESIGN.md section 11).** Sections are seamless full-width bands separated by space and 1px hairlines (`border-line`). Photography runs edge to edge with **square corners**; only buttons/chips are pills (`rounded-full`).
 - No decoration: no mihrab arch, lattice, Arabic glyph watermarks, glass-morphism cards, glow blobs, scroll-lit text. Placeholders are plain dark surfaces (`ui/placeholder.tsx`) with no text.
 - Simplicity, consistency, precision. One primary action per screen (white pill, black text — `btn()` in `components/ui/button.ts`); secondary = hairline outline pill.
 
@@ -64,7 +64,7 @@ Shopify cookies are **removed**. Cart lives in:
 
 1. **`src/context/bag-context.tsx`** — a tiny external store (pure `bagReducer` + localStorage `"yaqeen-bag-v2"`) read with **`useSyncExternalStore`** (server snapshot = empty bag). Do NOT go back to hydrating in a `useEffect`: it causes React #418 hydration mismatches inside Suspense boundaries. Actions: `HYDRATE | ADD | REMOVE | UPDATE_QTY | CLEAR | OPEN | CLOSE | TOGGLE`; qty capped at 10; `ADD` opens the sheet.
 2. `BagProvider` is a pass-through wrapper (kept for API stability).
-3. **`BagDrawer`** — sheet/panel, free-delivery progress (£40 from `site.json`), shared `BagLine`, Stripe checkout via `useCheckout`.
+3. **`BagDrawer`** — sheet/panel, free-delivery progress (threshold from `lib/settings.ts`, provisional), shared `BagLine`, Stripe checkout via `useCheckout`.
 
 ```ts
 export type BagItem = {
@@ -259,7 +259,7 @@ Everything below is project-level and restored automatically. **Primary design d
 - **Guardrails (unchanged):** stack stays Next.js + Vercel + Supabase + Stripe + GitHub; no Netlify, no plain-HTML rebuild. Never merge to `main`/production, change DNS, activate live payments or cancel Shopify without the owner's approval.
 
 ## Creative direction (Step 6, Dec 2026)
-`DIRECTION.md` is the creative layer above `DESIGN.md`. **Status: APPROVED (50% Quiet Gallery, 35% Precise Instrument, 15% Editorial Cut); implementation NOT started.** Step 7 benchmarking is DONE (`DIRECTION.md` section 14: measured comparison, confirmed type roles, ten actions awaiting owner approval). Sequence: owner approves the ten actions, staged implementation, then the Step 14 motion review. Standing rules from the approval: type weights by role confirmed in DIRECTION.md 14.3 (hero 600, display/title 550, sub/nav/labels 500, buttons 600, body 400); media is role-tagged data, existing genuine assets only, never stock or invented; commercial numbers (£60, £3.95) live only in config, never literal in components or copy; no standing promo banners (announcement off by default); gifting data-driven and hidden until live and validated; cards only where functional; no em dashes in visible copy. Do not start implementation until the owner says so.
+`DIRECTION.md` is the creative layer above `DESIGN.md`. **Status: APPROVED (50% Quiet Gallery, 35% Precise Instrument, 15% Editorial Cut). Step 7 benchmarking DONE (section 14) and Step 8 implementation DONE (section 15).** Next: owner review of the preview, then the Step 14 motion review. Standing rules from the approval: type weights by role confirmed in DIRECTION.md 14.3 (hero 600, display/title 550, sub/nav/labels 500, buttons 600, body 400); media is role-tagged data, existing genuine assets only, never stock or invented; commercial numbers (£60, £3.95) live only in config, never literal in components or copy; no standing promo banners (announcement off by default); gifting data-driven and hidden until live and validated; cards only where functional; no em dashes in visible copy.
 
 ## Step 8 (implemented, Dec 2026)
 The owner approved the Step 7 actions; `DESIGN.md` section 11 is authoritative where it differs from older lines above (type roles 600/550/500, 64px hero cap, 56/64px header, announcement off, motion tokens `--dur-*`, cards allowed where functional, hybrid image-led collections, role-tagged media with `framed` posters never cropped, `lib/settings.ts` for commercial numbers with `{{freeThreshold}}` tokens, hidden gifting gate via `lib/occasions.ts`). Photography brief: `docs/PHOTOGRAPHY_BRIEF.md`. Advanced motion review is still Step 14.
