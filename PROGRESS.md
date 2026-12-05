@@ -111,6 +111,7 @@ Verified/installed: Taste, Impeccable, emil-design-eng, animate, review-animatio
 | `2ec76dd` | Step 8 implementation (type, header, media roles, collections, cards, config numbers, gifting gate) |
 | `d7cbd34` | Step 8 round 2: homepage de-duplication, footer, skeletons, collection chips, 404 |
 | `a3cf9d9` | Step 10: critique-driven refinements |
+| `37f5ce3` | Step 11: accessibility and touch-target audit fixes |
 Roll back one step: `git revert <hash>`; inspect: `git show <hash> --stat`.
 
 ## Step 5 — complete (Dec 2026)
