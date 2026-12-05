@@ -19,7 +19,7 @@ const SECONDARY: NavLink[] = [
 ];
 
 const iconBtn =
-  "press relative flex h-11 w-11 items-center justify-center rounded-full text-white transition-colors duration-300 hover:bg-white/10";
+  "press relative flex h-11 w-11 items-center justify-center rounded-full text-white transition-colors duration-[var(--dur-hover)] hover:bg-white/10";
 
 export function Nav({ links, announcement, entries }: { links: NavLink[]; announcement: Announcement; entries: SearchEntry[] }) {
   const pathname = usePathname();
@@ -43,7 +43,7 @@ export function Nav({ links, announcement, entries }: { links: NavLink[]; announ
   return (
     <>
       <header
-        className="fixed inset-x-0 top-0 z-40 transition-transform duration-500 ease-[var(--ease-ios)]"
+        className="fixed inset-x-0 top-0 z-40 transition-transform duration-[var(--dur-panel)] ease-[var(--ease-ios)]"
         style={{ transform: scrolled && showAnn ? "translateY(-2.25rem)" : "none" }}
       >
         {showAnn && (
@@ -56,12 +56,12 @@ export function Nav({ links, announcement, entries }: { links: NavLink[]; announ
           </p>
         )}
         <div
-          className={`transition-[background-color,border-color,backdrop-filter] duration-500 ease-[var(--ease-ios)] ${
+          className={`transition-[background-color,border-color,backdrop-filter] duration-[var(--dur-panel)] ease-[var(--ease-ios)] ${
             overHero ? "border-b border-transparent bg-transparent" : "border-b border-line bg-black/90 backdrop-blur-xl backdrop-saturate-150"
           }`}
         >
           <div className="wrap grid h-[var(--bar-h)] grid-cols-[1fr_auto] items-center gap-4 lg:grid-cols-[1fr_auto_1fr]">
-            <Link href="/" aria-label="Yaqeen Collective — home" className="press justify-self-start py-2 text-white">
+            <Link href="/" aria-label="Yaqeen Collective, home" className="press justify-self-start py-2 text-white">
               <BrandLockup />
             </Link>
 
@@ -73,7 +73,7 @@ export function Nav({ links, announcement, entries }: { links: NavLink[]; announ
                     key={l.href}
                     href={l.href}
                     aria-current={active ? "page" : undefined}
-                    className={`t-nav transition-colors duration-300 ${active ? "text-white" : "text-white/65 hover:text-white"}`}
+                    className={`t-nav transition-colors duration-[var(--dur-hover)] ${active ? "text-white" : "text-white/65 hover:text-white"}`}
                   >
                     {l.label}
                   </Link>
@@ -111,7 +111,7 @@ export function Nav({ links, announcement, entries }: { links: NavLink[]; announ
           <Dialog.Content aria-describedby={undefined} className="dlg-fade fixed inset-0 z-[55] flex flex-col overflow-y-auto bg-black lg:hidden">
             <Dialog.Title className="sr-only">Menu</Dialog.Title>
             <div className="wrap flex h-[var(--bar-h)] shrink-0 items-center justify-between border-b border-line">
-              <Link href="/" aria-label="Yaqeen Collective — home" className="py-2 text-white"><BrandLockup /></Link>
+              <Link href="/" aria-label="Yaqeen Collective, home" className="py-2 text-white"><BrandLockup /></Link>
               <Dialog.Close aria-label="Close menu" className="press -mr-2 flex h-11 w-11 items-center justify-center rounded-full text-white hover:bg-white/10">
                 <IconClose size={21} />
               </Dialog.Close>

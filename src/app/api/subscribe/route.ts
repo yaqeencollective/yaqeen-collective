@@ -14,7 +14,7 @@ export async function POST(req: NextRequest) {
   if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
 
   if (process.env.COMMERCE_PROVIDER !== "supabase" || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    return NextResponse.json({ error: "Sign-ups are opening soon — please check back shortly." }, { status: 503 });
+    return NextResponse.json({ error: "Sign-ups are opening soon. Please check back shortly." }, { status: 503 });
   }
 
   const { newsletter } = await getConfig();

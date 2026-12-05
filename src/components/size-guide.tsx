@@ -18,7 +18,7 @@ export function SizeGuide({ rows, product }: { rows: { height: string; size: str
             <Dialog.Title className="t-sub">Size guide</Dialog.Title>
             <Dialog.Close aria-label="Close size guide" className="press -mr-2 flex h-11 w-11 items-center justify-center rounded-full hover:bg-white/10"><IconClose size={20} /></Dialog.Close>
           </div>
-          <p className="t-small mt-1">{product} — find your size by height.</p>
+          <p className="t-small mt-1">{product}: find your size by height.</p>
           <div className="mt-6 border-t border-line">
             <div className="flex justify-between border-b border-line py-3 text-[12px] text-ash"><span>Your height</span><span>Size</span></div>
             {rows.map((r) => (

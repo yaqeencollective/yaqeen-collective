@@ -4,7 +4,7 @@ import { Landing } from "@/components/landing";
 import { InterestForm } from "@/components/interest-form";
 
 export const metadata: Metadata = {
-  title: "Ramadan — register your interest",
+  title: "Ramadan: register your interest",
   description: "Tell us what you'd like to see for Ramadan. Nothing here is on sale yet.",
   alternates: { canonical: "/ramadan" },
 };
@@ -16,7 +16,7 @@ export default async function RamadanPage() {
     <Landing
       eyebrow="Coming soon"
       title="Ramadan Nights."
-      lead="We're preparing a Ramadan release — winter thobes, farwas, portable istinja bottles, prayer mats and gifting boxes. Tell us what you'd like to see and we'll let you know first. Nothing is on sale yet; registering interest doesn't reserve stock or commit you to anything."
+      lead="We're preparing a Ramadan release: winter thobes, farwas, portable istinja bottles, prayer mats and gifting boxes. Tell us what you'd like to see and we'll let you know first. Nothing is on sale yet; registering interest doesn't reserve stock or commit you to anything."
     >
       <InterestForm consentText={newsletter.consentText} />
     </Landing>

@@ -36,7 +36,7 @@ export function EnquiryForm() {
   if (state.s === "done")
     return (
       <p role="status" className="flex items-start gap-3 text-[17px] text-white">
-        <IconCheck size={20} className="mt-1 shrink-0 text-gold" /> Thank you — we&apos;ve received your enquiry and will reply by email.
+        <IconCheck size={20} className="mt-1 shrink-0 text-gold" /> Thank you. We&apos;ve received your enquiry and will reply by email.
       </p>
     );
 

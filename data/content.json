@@ -25,8 +25,8 @@
   },
   "config": {
     "announcement": {
-      "enabled": true,
-      "text": "Free UK delivery on orders over £60",
+      "enabled": false,
+      "text": "Free UK delivery on orders over {{freeThreshold}}",
       "href": "/pages/shipping"
     },
     "nav": {
@@ -172,7 +172,7 @@
         "items": [
           {
             "title": "Free UK delivery",
-            "text": "On orders over £60.",
+            "text": "On orders over {{freeThreshold}}.",
             "href": "/pages/shipping"
           },
           {
@@ -200,7 +200,7 @@
     "newsletter": {
       "enabled": true,
       "headline": "Join the Yaqeen Community.",
-      "body": "New arrivals, restocks, early access to new collections and exclusive Ramadan releases — sent sparingly.",
+      "body": "New arrivals, restocks, early access to new collections and exclusive Ramadan releases, sent sparingly.",
       "incentive": {
         "enabled": false,
         "percent": 10,

@@ -40,7 +40,7 @@
   "faq": [
     { "q": "When will my order be dispatched?", "a": "Orders are typically processed within 1–3 working days." },
     { "q": "How long does delivery take?", "a": "UK Standard delivery takes 2–5 business days after dispatch. You'll receive tracking once your order has been dispatched." },
-    { "q": "Do you ship internationally?", "a": "Yes — we ship to the EU, the US and Canada, and Australia. Pricing and delivery time depend on your location and are shown at checkout." },
+    { "q": "Do you ship internationally?", "a": "Yes, we ship to the EU, the US and Canada, and Australia. Pricing and delivery time depend on your location and are shown at checkout." },
     { "q": "Can I return my order?", "a": "Yes, within 14 days of receiving it, provided the item is unused, unworn and in its original packaging. See our Returns policy for details." },
     { "q": "What if my item arrives damaged or incorrect?", "a": "Email support@yaqeencollective.com with your order number and clear photos, and we'll resolve it as quickly as possible." },
     { "q": "Are products restocked once sold out?", "a": "Some items are restocked depending on availability. Contact us to ask about restock timelines." }
@@ -59,7 +59,7 @@
       "sections": [
         { "h": "Processing time", "p": ["Orders are processed within 1–3 business days (excluding weekends and public holidays)."] },
         { "h": "Delivery times", "p": ["UK Standard: 2–5 business days.", "International delivery times and prices are shown at checkout.", "Delivery times are estimates and may vary during busy periods such as Ramadan and Eid."] },
-        { "h": "Costs", "p": ["Shipping costs are calculated at checkout.", "Free UK shipping on orders over £60."] },
+        { "h": "Costs", "p": ["Shipping costs are calculated at checkout.", "Free UK shipping on orders over {{freeThreshold}}. Below that, UK standard delivery is {{ukStandardPrice}}."] },
         { "h": "Delays", "p": ["Yaqeen Collective is not responsible for delays caused by courier services. If your order has not arrived within the estimated timeframe, contact support@yaqeencollective.com."] }
       ]
     }

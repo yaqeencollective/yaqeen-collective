@@ -1,9 +1,9 @@
+import { shippingSettings } from "@/lib/settings";
 import { NextRequest, NextResponse } from "next/server";
 import { getProducts } from "@/lib/commerce";
 import { buildCheckoutLines } from "@/lib/commerce/checkout";
 import { getStripeServer } from "@/lib/stripe";
 import { ukShippingRate } from "@/lib/shipping";
-import site from "../../../../data/site.json";
 
 export async function POST(req: NextRequest) {
   const stripe = await getStripeServer();
@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://yaqeencollective.com";
 
   const subtotal = result.lines.reduce((s, l) => s + l.unitAmountPence * l.quantity, 0);
-  const uk = ukShippingRate(subtotal, site.shipping.freeThresholdGBP, site.shipping.ukStandardPriceGBP);
+  const uk = ukShippingRate(subtotal, shippingSettings().freeThresholdGBP, shippingSettings().ukStandardPriceGBP);
 
   try {
     const session = await stripe.checkout.sessions.create({

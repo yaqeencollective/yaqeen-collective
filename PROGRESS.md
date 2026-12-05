@@ -117,3 +117,7 @@ Requirements met: efficient restore (only when missing/differs), loud failure re
 
 ## Step 7: benchmarking (Dec 2026)
 Playwright inspection at 1440 and 390 of Apple, Linear, Stripe, The KIC, Represent, East Essence, Amsons and the Yaqeen build; computed type, buttons, headers, easing, spacing recorded. Revolut, COS, Aesop (403) and Loro Piana (502) are bot-protected and were not circumvented; Hifdh Club could not be confirmed. Findings, confirmed type roles and the ten highest-impact actions are in `DIRECTION.md` section 14. **No implementation started; awaiting owner approval of the ten actions.**
+
+## Step 8: implementation (Dec 2026)
+Approved Step 7 actions implemented: type roles and scale, compact header with larger mark, announcement off by default, motion tokens, role-tagged media (framed posters never cropped), cleaner cards with real option availability, hybrid image-led collections (chosen from rendered A/B comparison), bag duplicate removed, hidden gifting gate, config-only shipping numbers with tests, em dashes removed. Details and limitations: `DIRECTION.md` section 15, `DESIGN.md` section 11, `docs/PHOTOGRAPHY_BRIEF.md`.
+

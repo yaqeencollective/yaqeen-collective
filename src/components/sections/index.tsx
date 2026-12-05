@@ -22,6 +22,9 @@ import { btn } from "@/components/ui/button";
 import { IconArrow, IconChevron } from "@/components/ui/icons";
 import { ProductRail } from "@/components/product-card";
 import { Mark } from "@/components/logo";
+import { occasionVisible } from "@/lib/occasions";
+import { cardImage } from "@/lib/media-roles";
+import { CollectionTiles } from "@/components/collection-tiles";
 import { CommunityBlock } from "@/components/community-block";
 import { SmartImage } from "@/components/ui/smart-image";
 import { IconStar } from "@/components/ui/icons";
@@ -50,7 +53,7 @@ function Hero({ s }: { s: HeroSection }) {
         <Media slot={s.media} alt="" priority sizes="100vw" />
         <div className="absolute inset-0 bg-black" style={{ opacity: Math.min(100, Math.max(0, s.overlay ?? 30)) / 100 }} />
         <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
-        <div className="absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-black/45 to-transparent" />
+        <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/60 to-transparent" />
       </div>
       <div className={`hero-copy wrap w-full pb-14 pt-40 md:pb-20 ${center ? "text-center" : ""}`}>
         {s.eyebrow && <p className="animate-rise mb-5 text-[15px] font-medium text-white/80">{s.eyebrow}</p>}
@@ -141,8 +144,8 @@ async function Feature({ s }: { s: FeatureSection }) {
     );
   }
   return (
-    <section className="grid bg-black md:min-h-[88svh] md:grid-cols-2">
-      <div className={`relative aspect-square overflow-hidden bg-obsidian md:aspect-auto ${reverse ? "md:order-2" : ""}`}>
+    <section className="grid bg-black md:grid-cols-2 md:items-center">
+      <div className={`relative aspect-square overflow-hidden bg-obsidian ${reverse ? "md:order-2" : ""}`}>
         <Media slot={s.media} fallbackSrc={product?.images[0]?.url} alt={product?.title ?? s.heading} sizes="(min-width:768px) 50vw, 100vw" />
       </div>
       <div className="flex items-center px-[var(--pad)] py-16 md:py-24">
@@ -162,7 +165,7 @@ async function Products({ s }: { s: ProductsSection }) {
   const data = await getCollection(s.collection);
   if (!data || data.products.length === 0) return null;
   return (
-    <section className="wrap py-[clamp(4rem,9vw,8rem)]">
+    <section className="wrap py-[clamp(3rem,6vw,5.5rem)]">
       <ProductRail
         products={data.products.slice(0, s.limit ?? 8)}
         header={
@@ -185,7 +188,7 @@ async function Collections({ s }: { s: CollectionsSection }) {
   const rows = await Promise.all(
     s.items.map(async (i) => {
       const c = await getCollection(i.handle);
-      return { ...i, count: c?.products.length ?? 0, fallback: c?.products[0]?.images[0]?.url ?? null };
+      return { ...i, count: c?.products.length ?? 0, fallback: c?.products[0] ? cardImage(c.products[0].images)?.url ?? null : null };
     }),
   );
   const head = (
@@ -195,49 +198,10 @@ async function Collections({ s }: { s: CollectionsSection }) {
     </Reveal>
   );
 
-  if (s.layout === "index") {
-    return (
-      <section className="wrap section-y !pt-0">
-        {head}
-        <ul className="border-t border-line">
-          {rows.map((c) => (
-            <li key={c.handle} className="border-b border-line">
-              <Link href={`/collections/${c.handle}`} className="group grid grid-cols-[1fr_auto] items-center gap-6 py-5 md:py-7">
-                <h3 className="t-display transition-transform duration-500 ease-[var(--ease-ios)] group-hover:translate-x-3">{c.title}</h3>
-                <span className="flex items-center gap-4 text-ash"><span className="tabular text-[15px]">{c.count}</span><IconArrow size={22} className="text-white" /></span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-    );
-  }
-
-  // Tiles: photography is visible by default on every device (no hover needed).
   return (
-    <section className="wrap py-[clamp(3rem,7vw,6rem)]">
+    <section className={s.layout === "index" ? "wrap section-y !pt-0" : "wrap pb-[clamp(2rem,4vw,3.5rem)] pt-[clamp(3rem,7vw,6rem)]"}>
       {head}
-      <ul className="grid grid-cols-2 gap-x-3 gap-y-8 md:gap-x-5 lg:grid-cols-4">
-        {rows.map((c, i) => (
-          <li key={c.handle}>
-            <Link href={`/collections/${c.handle}`} className="group block">
-              <div className="scroll-reveal relative aspect-[4/5] overflow-hidden bg-obsidian" style={{ ["--i" as string]: i }}>
-                <div className="zoom absolute inset-0">
-                  <Media slot={c.media} fallbackSrc={c.fallback} alt="" sizes="(min-width:1024px) 25vw, 50vw" />
-                </div>
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-80" />
-              </div>
-              <div className="mt-4 flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <h3 className="t-sub">{c.title}</h3>
-                  {c.blurb && <p className="t-small mt-1">{c.blurb}</p>}
-                </div>
-                <IconArrow size={20} className="mt-1.5 shrink-0 text-white transition-transform duration-500 ease-[var(--ease-ios)] group-hover:translate-x-1" />
-              </div>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <CollectionTiles rows={rows} variant={s.layout === "index" ? "index" : "editorial"} />
     </section>
   );
 }
@@ -274,42 +238,27 @@ function Closing({ s }: { s: ClosingSection }) {
 async function Occasions({ s }: { s: OccasionsSection }) {
   const rows = await Promise.all(
     s.items.map(async (i) => {
-      const c = i.soon ? null : await getCollection(i.handle);
-      return { ...i, fallback: c?.products[0]?.images[0]?.url ?? null, href: i.href ?? `/collections/${i.handle}`, live: i.soon ? false : (c?.products.length ?? 0) > 0 };
+      const data = i.soon ? null : await getCollection(i.handle);
+      const visible = occasionVisible(i, data?.products ?? [], s.showComingSoon);
+      return { ...i, visible, count: data?.products.length ?? 0, fallback: data?.products[0] ? cardImage(data.products[0].images)?.url ?? null : null, href: i.href ?? `/collections/${i.handle}` };
     }),
   );
-  const shown = rows.filter((r) => r.soon || r.live);
-  if (!shown.length) return null;
+  const live = rows.filter((r) => r.visible && !r.soon);
+  const soon = rows.filter((r) => r.visible && r.soon);
+  if (!live.length && !soon.length) return null;
   return (
     <section className="wrap py-[clamp(3rem,7vw,6rem)]">
       <Reveal className="mb-8 md:mb-12">
         {s.heading && <h2 className="t-display text-white">{s.heading}</h2>}
         {s.sub && <p className="t-lead mt-3 max-w-xl">{s.sub}</p>}
       </Reveal>
-      <ul className="grid grid-cols-2 gap-x-3 gap-y-8 md:gap-x-5 lg:grid-cols-4">
-        {shown.map((c, i) => (
-          <li key={c.handle}>
-            <Link href={c.href} className="group block">
-              <div className="scroll-reveal relative aspect-[4/5] overflow-hidden bg-obsidian" style={{ ["--i" as string]: i }}>
-                {c.soon ? (
-                  <div className="absolute inset-0 flex items-end bg-[radial-gradient(120%_80%_at_50%_0%,#161616,#050505)] p-4">
-                    <span className="rounded-full border border-line-strong px-3 py-1 text-[12px] text-silver">Coming soon</span>
-                  </div>
-                ) : (
-                  <div className="zoom absolute inset-0"><Media slot={c.media} fallbackSrc={c.fallback} alt="" sizes="(min-width:1024px) 25vw, 50vw" /></div>
-                )}
-              </div>
-              <div className="mt-4 flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <h3 className="t-sub">{c.title}</h3>
-                  {c.blurb && <p className="t-small mt-1">{c.blurb}</p>}
-                </div>
-                <IconArrow size={20} className="mt-1.5 shrink-0 text-white transition-transform duration-500 ease-[var(--ease-ios)] group-hover:translate-x-1" />
-              </div>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      {live.length > 0 && <CollectionTiles rows={live} variant="grid" />}
+      {soon.map((c) => (
+        <Link key={c.handle} href={c.href} className="link mt-8 flex justify-between border-t border-line pt-5 text-[17px]">
+          <span>{c.title}<span className="ml-3 font-normal text-ash">Coming soon</span></span>
+          <IconArrow size={20} />
+        </Link>
+      ))}
     </section>
   );
 }

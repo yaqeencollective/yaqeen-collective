@@ -38,7 +38,7 @@ export default async function CollectionPage({ params }: PageProps<"/collections
               key={c.handle}
               href={c.handle ? `/collections/${c.handle}` : "/shop"}
               aria-current={on ? "page" : undefined}
-              className={`shrink-0 rounded-full border px-4 py-2 text-[13.5px] font-medium transition-[background-color,color,border-color] duration-300 ${
+              className={`shrink-0 rounded-full border px-4 py-2 text-[13.5px] font-medium transition-[background-color,color,border-color] duration-[var(--dur-hover)] ${
                 on ? "border-white bg-white text-black" : "border-line-strong text-white/80 hover:border-white hover:text-white"
               }`}
             >
@@ -49,7 +49,7 @@ export default async function CollectionPage({ params }: PageProps<"/collections
       </div>
 
       <div className="mt-8 md:mt-10">
-        {data.products.length ? <ShopBrowser groups={[{ id: data.collection.handle, label: data.collection.title, cards: data.products.map(toCard) }]} showTabs={false} /> : <p className="t-lead">Nothing here yet — new pieces are on their way.</p>}
+        {data.products.length ? <ShopBrowser groups={[{ id: data.collection.handle, label: data.collection.title, cards: data.products.map(toCard) }]} showTabs={false} /> : <p className="t-lead">Nothing here yet. New pieces are on their way.</p>}
       </div>
     </div>
   );

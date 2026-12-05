@@ -1,0 +1,82 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { cardImage, frameStyle, galleryOrder, hoverImage } from "@/lib/media-roles";
+import { occasionVisible } from "@/lib/occasions";
+import { resolveDeep, resolveTokens, shippingSettings } from "@/lib/settings";
+import { optionSummary } from "@/lib/card";
+import type { ProductImage } from "@/lib/commerce/types";
+
+const img = (url: string, extra: Partial<ProductImage> = {}): ProductImage => ({ url, alt: url, ...extra });
+
+describe("role-tagged media", () => {
+  it("orders the gallery by role and keeps supplied order within a role", () => {
+    const out = galleryOrder([img("flat", { role: "flat" }), img("detail", { role: "detail" }), img("front", { role: "front" }), img("worn", { role: "worn" }), img("untagged")]);
+    expect(out.map((i) => i.url)).toEqual(["front", "worn", "detail", "flat", "untagged"]);
+  });
+  it("leads a card with front, falling back to worn, flat then anything", () => {
+    expect(cardImage([img("d", { role: "detail" }), img("f", { role: "front" })])?.url).toBe("f");
+    expect(cardImage([img("d", { role: "detail" }), img("w", { role: "worn" })])?.url).toBe("w");
+    expect(cardImage([])).toBeUndefined();
+  });
+  it("offers a hover view only for a different, unframed worn/back/detail photograph", () => {
+    const lead = img("p", { role: "front", framed: true });
+    expect(hoverImage([lead], lead)).toBeUndefined();
+    expect(hoverImage([lead, img("q", { role: "front", framed: true })], lead)).toBeUndefined();
+    expect(hoverImage([lead, img("w", { role: "worn" })], lead)?.url).toBe("w");
+  });
+  it("never crops a framed poster, and contains tall flat-lays on their ground", () => {
+    expect(frameStyle(img("p", { framed: true, fit: "contain" })).fit).toBe("cover");
+    expect(frameStyle(img("m", { fit: "contain", ground: "#f7f7f5" }))).toMatchObject({ fit: "contain", ground: "#f7f7f5" });
+    expect(frameStyle(img("x", { focal: { x: 30, y: 70 } })).objectPosition).toBe("30% 70%");
+  });
+  it("summarises only real choices", () => {
+    const v = (o: Record<string, string>) => ({ availableForSale: true, selectedOptions: o }) as never;
+    expect(optionSummary({ options: [{ name: "Size", values: ["54", "56", "62"] }], variants: [v({ Size: "54" }), v({ Size: "56" }), v({ Size: "62" })] } as never)).toBe("Sizes 54 to 62");
+    expect(optionSummary({ options: [{ name: "Colour", values: ["White"] }], variants: [v({ Colour: "White" })] } as never)).toBeUndefined();
+  });
+});
+
+describe("gifting and occasion launch gate", () => {
+  const live = { availableForSale: true, tags: [] as string[] };
+  it("hides empty, sold-out and coming-soon entries by default", () => {
+    expect(occasionVisible({}, [])).toBe(false);
+    expect(occasionVisible({}, [{ availableForSale: false }])).toBe(false);
+    expect(occasionVisible({ soon: true }, [])).toBe(false);
+    expect(occasionVisible({ soon: true }, [], true)).toBe(true);
+  });
+  it("shows a gift entry only with a validated, available product", () => {
+    expect(occasionVisible({ gift: true }, [live])).toBe(false);
+    expect(occasionVisible({ gift: true }, [{ availableForSale: true, tags: ["validated"] }])).toBe(true);
+    expect(occasionVisible({}, [live])).toBe(true);
+  });
+});
+
+describe("commercial configuration", () => {
+  it("resolves tokens from the one settings source", () => {
+    const s = { freeThresholdGBP: 75, ukStandardPriceGBP: 4.5 };
+    expect(resolveTokens("Over {{freeThreshold}}, else {{ukStandardPrice}}", s)).toBe("Over £75, else £4.50");
+    expect(resolveDeep({ a: ["{{freeThreshold}}"] }, s)).toEqual({ a: ["£75"] });
+    expect(resolveTokens("{{unknown}}", s)).toBe("{{unknown}}");
+  });
+  it("has no literal threshold or UK price in copy or components", () => {
+    const { freeThresholdGBP: t, ukStandardPriceGBP: u } = shippingSettings();
+    const needles = [new RegExp(`£\\s?${t}(?![\\d.])`), new RegExp(`£\\s?${u.toFixed(2).replace(".", "\\.")}`), new RegExp(`\\b${t}\\s?(GBP|pounds)\\b`, "i")];
+    const files: string[] = [];
+    const walk = (d: string) => {
+      for (const n of readdirSync(d)) {
+        const p = join(d, n);
+        if (statSync(p).isDirectory()) walk(p);
+        else if (/\.(tsx?|json)$/.test(n)) files.push(p);
+      }
+    };
+    walk("src");
+    files.push("data/content.json");
+    files.push("data/site.json");
+    const offenders = files.filter((f) => {
+      const text = readFileSync(f, "utf8");
+      return needles.some((re) => re.test(text.split("\n").filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join("\n")));
+    });
+    expect(offenders).toEqual([]);
+  });
+});

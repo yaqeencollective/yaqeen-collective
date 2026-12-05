@@ -42,7 +42,7 @@ export function NewsletterForm({
       }
       setStatus("done");
       setCode(data.code ?? null);
-      setMessage(data.already ? "You're already on the list." : "Thank you — you're on the list.");
+      setMessage(data.already ? "You're already on the list." : "Thank you. You're on the list.");
       onDone?.();
     } catch {
       setStatus("error");
@@ -58,7 +58,7 @@ export function NewsletterForm({
           <p className="mt-4 text-silver">
             Your single-use code, valid for 30 days on your first order:
             <span className="tabular mt-2 block w-fit select-all rounded-full border border-line-strong px-5 py-2.5 text-[17px] font-medium tracking-[0.08em] text-white">{code}</span>
-            <span className="mt-2 block text-[13px] text-ash">Enter it at checkout. Save it now — we can&apos;t show it again.</span>
+            <span className="mt-2 block text-[13px] text-ash">Enter it at checkout. Save it now, as we can&apos;t show it again.</span>
           </p>
         )}
       </div>

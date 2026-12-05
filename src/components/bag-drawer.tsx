@@ -126,7 +126,7 @@ export function BagDrawer({ catalog = [], bestsellers = [] }: { catalog?: CardPr
                   {busy ? "Preparing secure checkout…" : "Checkout"}
                 </button>
                 <div className="mt-4 flex items-center justify-between text-[12.5px] text-ash">
-                  <span>{checkoutLive ? "Secure payment via Stripe" : "Delivery calculated at checkout"}</span>
+                  <span>{checkoutLive ? "Secure payment via Stripe" : "14-day returns on unworn items"}</span>
                   <Link href="/cart" onClick={close} className="text-silver underline-offset-4 hover:text-white hover:underline">View full bag</Link>
                 </div>
               </div>

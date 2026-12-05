@@ -4,16 +4,19 @@ import * as Dialog from "@radix-ui/react-dialog";
 import useEmblaCarousel from "embla-carousel-react";
 import { useCallback, useEffect, useState } from "react";
 import { SmartImage } from "./ui/smart-image";
+import type { ProductImage } from "@/lib/commerce/types";
+import { frameStyle, galleryOrder } from "@/lib/media-roles";
 import { IconClose } from "./ui/icons";
 
-type Img = { url: string; alt: string };
+type Img = ProductImage;
 
 /**
  * Phone: edge-to-edge swipe gallery (Embla) with a quiet counter and dots.
  * Desktop: photographs stacked edge to edge. Either way, tap/click opens a full-screen viewer (Radix Dialog)
  * where the image can be zoomed (tap to toggle 2.2×, then pan by scrolling).
  */
-export function ProductGallery({ images, title }: { images: Img[]; title: string }) {
+export function ProductGallery({ images: supplied, title }: { images: Img[]; title: string }) {
+  const images = galleryOrder(supplied);
   const slides: (Img | null)[] = images.length ? images : [null];
   const [ref, api] = useEmblaCarousel({ loop: false, align: "start" });
   const [index, setIndex] = useState(0);
@@ -38,18 +41,22 @@ export function ProductGallery({ images, title }: { images: Img[]; title: string
     return () => window.removeEventListener("yaqeen:variant-image", on);
   }, [api, images]);
 
-  const tile = (img: Img | null, i: number, idPrefix = "pg") => (
+  const tile = (img: Img | null, i: number, idPrefix = "pg") => {
+    const fr = frameStyle(img ?? undefined);
+    return (
     <button
       type="button"
       disabled={!img}
       onClick={() => setOpen(i)}
       aria-label={img ? `Zoom photo ${i + 1} of ${slides.length}` : undefined}
       id={`${idPrefix}-${i}`}
-      className="relative block aspect-square w-full scroll-mt-[var(--bar-h)] cursor-zoom-in overflow-hidden bg-obsidian lg:aspect-[4/5]"
+      className={`relative block aspect-square w-full scroll-mt-[var(--bar-h)] cursor-zoom-in overflow-hidden bg-obsidian ${img?.framed ? "" : "lg:aspect-[4/5]"}`}
+      style={fr.ground ? { background: fr.ground } : undefined}
     >
-      <SmartImage src={img?.url} alt={img?.alt ?? title} fill priority={i === 0} quality={90} sizes="(min-width:1024px) 56vw, 100vw" className="object-cover" />
+      <SmartImage src={img?.url} alt={img?.alt ?? title} fill priority={i === 0} quality={90} sizes="(min-width:1024px) 56vw, 100vw" className={fr.fit === "contain" ? "object-contain p-[6%]" : "object-cover"} style={{ objectPosition: fr.objectPosition }} />
     </button>
-  );
+    );
+  };
 
   return (
     <div className="relative">
@@ -67,7 +74,7 @@ export function ProductGallery({ images, title }: { images: Img[]; title: string
         {slides.length > 1 && (
           <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center gap-1.5" aria-hidden>
             {slides.map((_, i) => (
-              <span key={i} className={`h-1 rounded-full transition-all duration-300 ${i === index ? "w-5 bg-white" : "w-1 bg-white/40"}`} />
+              <span key={i} className={`h-1 rounded-full transition-all duration-[var(--dur-hover)] ${i === index ? "w-5 bg-white" : "w-1 bg-white/40"}`} />
             ))}
           </div>
         )}

@@ -1,16 +1,18 @@
 import catalogue from "../../../../data/catalogue.json";
-import type { Collection, CommerceProvider, Money, Product } from "../types";
+import type { Collection, CommerceProvider, ImageRole, Money, Product, ProductImage } from "../types";
 
 /**
  * Read-only provider backed by data/catalogue.json (the verified Shopify snapshot).
  * Used for local development, previews and tests. Has no live stock.
  */
 
+type RawImage = string | { file: string; w?: number; h?: number; role?: ImageRole; focal?: { x: number; y: number }; framed?: boolean; fit?: "cover" | "contain"; ground?: string };
 type RawVariant = (typeof catalogue.products)[number]["variants"][number] & { image?: string };
 type RawProduct = (typeof catalogue.products)[number] & {
   hadith?: { text: string; source: string };
   sizeGuide?: string;
   proposedHandle?: string;
+  tags?: string[];
 };
 
 const CURRENCY = catalogue._meta.currency;
@@ -18,10 +20,20 @@ const imageUrl = (file: string) => catalogue._meta.imageBase + file;
 const money = (amount: string): Money => ({ amount, currencyCode: CURRENCY });
 
 export function mapProduct(raw: RawProduct): Product {
-  const images = raw.images.map((file, i) => ({
-    url: imageUrl(file),
-    alt: `${raw.title}${raw.subtitle ? ` – ${raw.subtitle}` : ""}${i ? ` (view ${i + 1})` : ""}`,
-  }));
+  const images: ProductImage[] = (raw.images as unknown as RawImage[]).map((img, i) => {
+    const m = typeof img === "string" ? { file: img } : img;
+    return {
+      url: imageUrl(m.file),
+      alt: `${raw.title}${raw.subtitle ? `, ${raw.subtitle}` : ""}${i ? ` (view ${i + 1})` : ""}`,
+      width: m.w,
+      height: m.h,
+      role: m.role,
+      focal: m.focal,
+      framed: m.framed,
+      fit: m.fit,
+      ground: m.ground,
+    };
+  });
 
   const variants = (raw.variants as RawVariant[]).map((v) => ({
     id: `local-variant-${v.shopifyId}`,
@@ -30,7 +42,7 @@ export function mapProduct(raw: RawProduct): Product {
     compareAtPrice: v.compareAtPrice ? money(v.compareAtPrice) : null,
     availableForSale: v.availableForSale,
     selectedOptions: v.options as Record<string, string>,
-    image: v.image ? { url: imageUrl(v.image), alt: `${raw.title} – ${v.title}` } : undefined,
+    image: v.image ? { url: imageUrl(v.image), alt: `${raw.title}, ${v.title}` } : undefined,
   }));
 
   const options = raw.options.map((name) => ({
@@ -52,6 +64,7 @@ export function mapProduct(raw: RawProduct): Product {
     body: raw.body,
     specs: raw.specs as Record<string, string>,
     highlights: raw.highlights,
+    tags: raw.tags,
     hadith: raw.hadith,
     sizeGuide: raw.sizeGuide,
     sizeGuideRows: raw.sizeGuide

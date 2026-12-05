@@ -1,3 +1,4 @@
+import { resolveDeep } from "@/lib/settings";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -50,13 +51,13 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/pages/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const page = pages[slug];
+  const page = pages[slug] && resolveDeep(pages[slug]);
   return page ? { title: page.kicker === "About" ? "About us" : page.title.replace(/\.$/, ""), description: page.description, alternates: { canonical: `/pages/${slug}` } } : {};
 }
 
 export default async function ContentPageView({ params }: PageProps<"/pages/[slug]">) {
   const { slug } = await params;
-  const page = pages[slug];
+  const page = pages[slug] && resolveDeep(pages[slug]);
   if (!page) notFound();
 
   if (slug === "about") return <About />;
@@ -84,11 +85,11 @@ export default async function ContentPageView({ params }: PageProps<"/pages/[slu
 
       {page.faq && (
         <div className="mt-12 max-w-3xl divide-y divide-line border-y border-line">
-          {site.faq.map((f) => (
+          {resolveDeep(site.faq).map((f) => (
             <details key={f.q} className="group py-6">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-[18px] font-medium tracking-[-0.02em] [&::-webkit-details-marker]:hidden">
                 {f.q}
-                <IconPlus size={20} className="shrink-0 text-silver transition-transform duration-300 ease-[var(--ease-ios)] group-open:rotate-45" />
+                <IconPlus size={20} className="shrink-0 text-silver transition-transform duration-[var(--dur-hover)] ease-[var(--ease-ios)] group-open:rotate-45" />
               </summary>
               <p className="t-body mt-3 max-w-2xl">{f.a}</p>
             </details>
@@ -123,7 +124,7 @@ async function About() {
           {PILLARS.map((p) => (
             <li key={p.t} className="border-b border-line last:border-b-0 md:border-b-0 md:border-l md:first:border-l-0">
               <Link href={p.href} className="group flex items-center justify-between gap-4 py-8 md:px-8 md:py-12 md:first:pl-0">
-                <span className="t-title transition-transform duration-500 ease-[var(--ease-ios)] group-hover:translate-x-2">{p.t}</span>
+                <span className="t-title transition-transform duration-[var(--dur-panel)] ease-[var(--ease-ios)] group-hover:translate-x-2">{p.t}</span>
                 <span aria-hidden className="text-ash transition-colors group-hover:text-white">→</span>
               </Link>
             </li>

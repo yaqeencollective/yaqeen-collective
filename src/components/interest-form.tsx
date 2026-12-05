@@ -23,7 +23,7 @@ export function InterestForm({ consentText }: { consentText: string }) {
     } catch { setSt({ s: "error", msg: "Connection problem. Please try again." }); }
   }
   if (st.s === "done")
-    return <p role="status" className="flex items-start gap-3 text-[17px] text-white"><IconCheck size={20} className="mt-1 shrink-0 text-gold" /> Thank you — we&apos;ve noted what you&apos;re interested in.</p>;
+    return <p role="status" className="flex items-start gap-3 text-[17px] text-white"><IconCheck size={20} className="mt-1 shrink-0 text-gold" /> Thank you. We&apos;ve noted what you&apos;re interested in.</p>;
   return (
     <form onSubmit={submit} className="grid gap-6">
       <fieldset>

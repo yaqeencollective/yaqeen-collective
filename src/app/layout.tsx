@@ -1,3 +1,4 @@
+import { shippingSettings } from "@/lib/settings";
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -42,7 +43,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://yaqeencollective.c
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Yaqeen Collective — Shemaghs, Thobes & Islamic Essentials",
+    default: "Yaqeen Collective | Shemaghs, Thobes & Islamic Essentials",
     template: "%s | Yaqeen Collective",
   },
   description:
@@ -68,7 +69,7 @@ const MORE = [
   { label: "Partnerships & bulk orders", href: "/partnerships" },
   { label: "Jumu'ah Edit", href: "/collections/jumuah-edit" },
   { label: "Eid Collection", href: "/collections/eid-collection" },
-  { label: "Ramadan — register interest", href: "/ramadan" },
+  { label: "Ramadan: register interest", href: "/ramadan" },
 ];
 
 function FooterCol({ title, links }: { title: string; links: { label: string; href: string }[] }) {
@@ -78,7 +79,7 @@ function FooterCol({ title, links }: { title: string; links: { label: string; hr
       <ul className="mt-4 space-y-2.5">
         {links.map((l) => (
           <li key={l.href}>
-            <Link href={l.href} className="text-[14px] text-silver transition-colors duration-300 hover:text-white">
+            <Link href={l.href} className="text-[14px] text-silver transition-colors duration-[var(--dur-hover)] hover:text-white">
               {l.label}
             </Link>
           </li>
@@ -108,7 +109,7 @@ function SocialLinks() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`${label} (opens in a new tab)`}
-            className="press flex h-11 w-11 items-center justify-center rounded-full text-silver transition-colors duration-300 hover:bg-white/10 hover:text-white"
+            className="press flex h-11 w-11 items-center justify-center rounded-full text-silver transition-colors duration-[var(--dur-hover)] hover:bg-white/10 hover:text-white"
           >
             <Icon size={21} />
           </a>
@@ -236,7 +237,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 
               <div className="mt-16 flex flex-col gap-2 border-t border-line pt-6 text-[12px] text-ash sm:flex-row sm:justify-between">
                 <p>© Yaqeen Collective</p>
-                <p>{process.env.STRIPE_SECRET_KEY ? "Secure payments by Stripe" : `UK-based · Free UK delivery over ${gbp(site.shipping.freeThresholdGBP)}`}</p>
+                <p>{process.env.STRIPE_SECRET_KEY ? "Secure payments by Stripe" : `UK-based · Free UK delivery over ${gbp(shippingSettings().freeThresholdGBP)}`}</p>
               </div>
             </div>
           </footer>

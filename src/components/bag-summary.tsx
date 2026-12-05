@@ -1,11 +1,11 @@
 "use client";
 
+import { shippingSettings } from "@/lib/settings";
 import { formatMoney } from "@/lib/format";
-import site from "../../data/site.json";
 
 /** Free-delivery progress — the only "promotion" on the site, and it's functional. */
 export function DeliveryProgress({ subtotal }: { subtotal: number }) {
-  const threshold = site.shipping.freeThresholdGBP;
+  const threshold = shippingSettings().freeThresholdGBP;
   const remaining = Math.max(0, threshold - subtotal);
   const pct = Math.min(100, (subtotal / threshold) * 100);
   return (

@@ -9,7 +9,7 @@ export function Accordion({ items }: { items: { id: string; title: string; conte
         <details key={it.id} open={it.open} className="group border-b border-line">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-[16px] font-medium tracking-[-0.015em] text-white [&::-webkit-details-marker]:hidden">
             {it.title}
-            <IconPlus size={18} className="shrink-0 text-silver transition-transform duration-300 ease-[var(--ease-ios)] group-open:rotate-45" />
+            <IconPlus size={18} className="shrink-0 text-silver transition-transform duration-[var(--dur-hover)] ease-[var(--ease-ios)] group-open:rotate-45" />
           </summary>
           <div className="pb-6">{it.content}</div>
         </details>

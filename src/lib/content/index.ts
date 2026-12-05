@@ -1,3 +1,4 @@
+import { resolveDeep } from "../settings";
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import local from "../../../data/content.json";
@@ -74,5 +75,5 @@ export async function getMedia(key: string): Promise<MediaAsset | null> {
   return (await getContent()).media[key] ?? null;
 }
 export async function getConfig(): Promise<SiteConfig> {
-  return (await getContent()).config;
+  return resolveDeep((await getContent()).config);
 }

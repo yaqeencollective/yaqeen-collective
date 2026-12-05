@@ -74,7 +74,10 @@ export type OccasionsSection = Base & {
   type: "occasions";
   heading?: string;
   sub?: string;
-  items: { handle: string; title: string; blurb?: string; media?: string; soon?: boolean; href?: string }[];
+  /** Show "coming soon" entries. Off by default: nothing unlaunched appears publicly until the owner switches it on. */
+  showComingSoon?: boolean;
+  /** `gift: true` items render only when the collection holds at least one available product tagged "validated". */
+  items: { handle: string; title: string; blurb?: string; media?: string; soon?: boolean; gift?: boolean; href?: string }[];
 };
 /** Prominent social proof. Aggregate from site.json; individual reviews only from an imported Judge.me export. */
 export type ReviewsSection = Base & { type: "reviews"; heading?: string; limit?: number };

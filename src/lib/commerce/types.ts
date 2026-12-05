@@ -5,7 +5,23 @@
 
 export type Money = { amount: string; currencyCode: string };
 
-export type ProductImage = { url: string; alt: string; width?: number; height?: number };
+/** What a photograph shows. Layouts choose by role, so better photography slots in with no code change. */
+export type ImageRole = "front" | "back" | "detail" | "worn" | "flat" | "film";
+
+export type ProductImage = {
+  url: string;
+  alt: string;
+  width?: number;
+  height?: number;
+  role?: ImageRole;
+  /** Focal point (percent) used when the frame crops the photograph. */
+  focal?: { x: number; y: number };
+  /** Supplied campaign poster with branding or a frame baked in: shown whole, never cropped. */
+  framed?: boolean;
+  /** "contain" shows the whole product on `ground` instead of cropping it (tall flat-lays). */
+  fit?: "cover" | "contain";
+  ground?: string;
+};
 
 export type ProductVariant = {
   id: string;

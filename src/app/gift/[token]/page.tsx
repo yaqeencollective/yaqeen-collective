@@ -33,7 +33,7 @@ async function Gift({ params }: { params: Promise<{ token: string }> }) {
   const { createServerClient } = await import("@/lib/supabase/server");
   const { data: inv } = await createServerClient().from("gift_invites").select("status,expires_at,allowed_handles").eq("token_hash", await hashToken(token)).maybeSingle();
   const state = inviteState(inv);
-  if (state === "claimed") return <Message title="This gift has been claimed." text="Thank you — it's being prepared. Questions? support@yaqeencollective.com" />;
+  if (state === "claimed") return <Message title="This gift has been claimed." text="Thank you. It's being prepared. Questions? support@yaqeencollective.com" />;
   if (state === "expired") return <Message title="This invitation has expired." text="Reply to our email and we'll be happy to help." />;
   if (state !== "ok" || !inv) return invalid;
 
@@ -41,13 +41,13 @@ async function Gift({ params }: { params: Promise<{ token: string }> }) {
   const choices: GiftChoice[] = products
     .map((p) => ({ handle: p.handle, title: p.title, image: p.images[0]?.url, variants: p.variants.filter((v) => v.availableForSale).map((v) => ({ id: v.id, title: v.title })) }))
     .filter((c) => c.variants.length > 0);
-  if (!choices.length) return <Message title="Your gift is being restocked." text="Nothing is available to choose right now — we'll be in touch." />;
+  if (!choices.length) return <Message title="Your gift is being restocked." text="Nothing is available to choose right now. We'll be in touch." />;
 
   return (
     <div className="mx-auto max-w-5xl">
       <Mark metal className="h-16" />
       <h1 className="t-hero mt-8">A gift from Yaqeen.</h1>
-      <p className="t-lead mt-5 max-w-xl">Thank you for the work you do. Choose a piece below — it&apos;s yours, with our compliments.</p>
+      <p className="t-lead mt-5 max-w-xl">Thank you for the work you do. Choose a piece below. It&apos;s yours, with our compliments.</p>
       <p className="t-small mb-12 mt-4 max-w-xl">
         If you do choose to share it, please make clear that it was a gift (for example #gifted or #ad), as UK advertising rules ask. Your address is used only to send this gift.
       </p>

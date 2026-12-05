@@ -1,6 +1,6 @@
 # DIRECTION.md: Yaqeen creative direction
 
-**Status: DIRECTION APPROVED by the owner (with the modifications in section 4). Step 7 benchmarking DONE (section 14). Implementation NOT started.** Next: owner approves the ten actions in section 14, then staged implementation, then the Step 14 motion review.
+**Status: DIRECTION APPROVED by the owner (with the modifications in section 4). Step 7 benchmarking DONE (section 14). Step 8 implementation DONE (section 15).** Next: owner review of the preview, then the Step 14 motion review.
 Inputs: `PRODUCT.md`, `DESIGN.md`, the Taste skill (`design-taste-frontend` 2.5.1), Playwright inspection of the current build, and the owner's brief. `DESIGN.md` stays the system reference; this file is the creative layer above it. Where this file proposes a change to `DESIGN.md`, it is listed in section 7 and applied only after approval.
 
 ## 1. Critical evaluation of the current direction
@@ -180,3 +180,17 @@ Not recommended after comparison: any standing promotion banner, popup or widget
 
 ### 14.7 Owner decisions this unlocks
 Approve the ten actions (or edit the list); confirm weights 600 / 550 / 500 as above; a photography brief (clean front, back, detail and worn views per hero product, consistent ratio) would lift actions 4 to 6 more than any code change; provide Vercel preview access so the same render checks can run on the deployed build.
+
+## 15. Step 8: implemented (approved refinements, Dec 2026)
+Owner approvals: type roles (600 / 550 / 500, buttons 600, body 400; hero tracking and 64px cap as starting points, compared visually); announcement off, header 64 / 56px with a prominent mark; faster feedback tokens; role-tagged media with no destructive cropping; cleaner cards that keep the information a buyer needs; bag as a conversion surface; hidden gifting architecture; config-only commercial numbers; no em dashes.
+
+**Collections: rendered comparison (390 and 1440), then a hybrid.**
+| Approach | Phone | Desktop | Verdict |
+|---|---|---|---|
+| A. Typographic index, thumbnail always visible | clear, fast to scan, but 72px thumbnails make the posters unreadable | tidy, but large empty field; the product is small | best for navigation, weakest for "what do you sell" |
+| B. Editorial image-led, lead plus 3-up | strongest picture, but the 3-up row wraps titles badly | lead at scale is premium, but a 2 x 2 beside it leaves a hole with three items | right idea, wrong mobile and desktop details |
+| **Hybrid (shipped)** | 2 x 2 uncropped squares: all four collections visible in one screen, no hover or swipe | lead collection at scale beside three large-picture rows | strongest discovery and presentation; index kept as `layout: "index"` |
+
+**What shipped:** type roles and scale; 56/64px header, 44/52px mark, stronger hero scrim; motion tokens applied to buttons, links, quick-add, header, dialogs; role-tagged media model, local and Supabase mapping, `006_image_roles.sql`; framed posters never cropped (cards, collection tiles, gallery, feature band); card hover view, option summary, 44px quick-add target; hybrid collections; bag duplicate "Delivery calculated at checkout" removed (returns note instead); gifting/occasion launch gate with Ramadan tile hidden; `lib/settings.ts` plus token copy plus no-literal test; em dashes removed from customer copy. Tests 87 and growing; see `tests/step8.test.ts`.
+
+**Remaining limitations:** photography is still one square poster per product (so no worn/back/detail yet; see `docs/PHOTOGRAPHY_BRIEF.md`); Vercel preview is behind Deployment Protection so verification was local; prices, threshold and UK shipping are provisional; no real reviews imported; Supabase and Stripe unexercised live; Step 14 owns advanced motion; the six-section homepage consolidation (trust plus community) is not yet done.

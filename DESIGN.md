@@ -81,3 +81,15 @@ Black canvas, hairline tables, pill buttons, no charts of invented data. Destruc
 | Inputs 12px radius, 56px | ➖ ours are 48px pills to match the button family; revisit if forms get dense. |
 | 88–120px section bands | ✅ equivalent via `clamp(4rem, 9vw, 8rem)` (64→128px). |
 | Hero 80–136px | ❌ deliberately smaller (40→72px): owner asked for proportionate, not oversized, headings. |
+
+## 11. Step 8 amendments (approved by the owner, Dec 2026; these supersede earlier lines where they differ)
+- **Type roles** (Inter variable): hero 600, display and title 550, sub/nav/labels 500, buttons 600, body 400, product title/price 500 tabular. Hero tracking -0.028em, lh 1.05, desktop cap 64px (`--fs-hero` 40 to 64); display cap 40px; title cap 36px. Starting values, compared visually, not rigid.
+- **Header:** 56px phone, 64px desktop. Mark 44px / 52px tall. Announcement strip is off by default (`config.announcement.enabled=false`); the free-delivery meter lives in the bag.
+- **Motion tokens** (`globals.css`): `--dur-press` 100ms, `--dur-hover` 130ms, `--dur-panel-sm` 250ms, `--dur-panel` 320ms; hover/press use `--ease-standard`, panels `--ease-ios`. Advanced motion review stays in Step 14.
+- **Cards are allowed where functional** (product cards, bag suggestion, gift choice, forms). Editorial photography stays square-edged.
+- **Collections:** image-led. Phone: 2 x 2 of uncropped squares (everything sold visible at once). Desktop: lead collection at scale beside large-picture rows (`components/collection-tiles.tsx`). The typographic index remains available as `layout: "index"` with an always-visible thumbnail. No essential image sits behind hover.
+- **Photography is role-tagged data** (`front, back, detail, worn, flat, film`, plus `focal`, `framed`, `fit`, `ground`): `lib/media-roles.ts`. Cards lead with front/worn/flat; a hover view appears only for a different unframed worn/back/detail photo; gallery orders by role. **Supplied posters have branding and a frame baked in: `framed: true` means never crop** (tiles, cards and the gallery are square for them). Tall flat-lays use `fit: contain` on their ground colour. Supabase: migration `006_image_roles.sql`.
+- **Product cards:** title 15/500, subtitle, tabular price, only real choices ("Sizes 54 to 62", "3 colours"), 44px quick-add hit area.
+- **Commercial numbers are config:** `lib/settings.ts` is the only reader of the free-delivery threshold and UK price; copy uses `{{freeThreshold}}` / `{{ukStandardPrice}}`; a test fails on a literal amount. Values are provisional.
+- **Gifting and occasions:** an entry renders only when its collection has an available product (gift entries: one tagged `validated`); "coming soon" entries need `showComingSoon`. Nothing unlaunched is public. Gift audiences (men, women, couples, Nikah, Ramadan, Eid, other) are data.
+- **No em dashes** in customer-facing copy (en dashes in numeric ranges are fine).

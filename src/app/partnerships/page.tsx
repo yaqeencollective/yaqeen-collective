@@ -4,7 +4,7 @@ import { EnquiryForm } from "@/components/enquiry-form";
 
 export const metadata: Metadata = {
   title: "Partnerships & bulk orders",
-  description: "Bulk and partnership orders for masjids, schools, societies, events and retailers — Yaqeen Collective.",
+  description: "Bulk and partnership orders for masjids, schools, societies, events and retailers. Yaqeen Collective.",
   alternates: { canonical: "/partnerships" },
 };
 

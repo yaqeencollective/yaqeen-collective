@@ -1,3 +1,4 @@
+import { shippingSettings } from "@/lib/settings";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -23,7 +24,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/products/[handle]">): Promise<Metadata> {
   const product = await getProduct((await params).handle);
   if (!product) return {};
-  const title = product.subtitle ? `${product.title} – ${product.subtitle}` : product.title;
+  const title = product.subtitle ? `${product.title}, ${product.subtitle}` : product.title;
   return {
     title,
     description: product.summary,
@@ -52,7 +53,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
 
   const sizeGuide = product.sizeGuideRows ?? null;
   const facts = [
-    { text: `Free UK delivery over ${gbp(site.shipping.freeThresholdGBP)}`, href: "/pages/shipping" },
+    { text: `Free UK delivery over ${gbp(shippingSettings().freeThresholdGBP)}`, href: "/pages/shipping" },
     { text: `Dispatched in ${site.shipping.processing.split(" (")[0].replace("business", "working")}`, href: "/pages/shipping" },
     { text: "14-day returns on unworn items", href: "/pages/returns" },
   ];
@@ -147,7 +148,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
       content: (
         <div>
           <div className={row}><span className="text-silver">UK standard</span><span className="text-white">{site.shipping.ukStandard}</span></div>
-          <div className={row}><span className="text-silver">Free UK delivery</span><span className="text-white">Over {gbp(site.shipping.freeThresholdGBP)}</span></div>
+          <div className={row}><span className="text-silver">Free UK delivery</span><span className="text-white">Over {gbp(shippingSettings().freeThresholdGBP)}</span></div>
           <div className={row}><span className="text-silver">Dispatch</span><span className="text-white">{site.shipping.processing.split(" (")[0]}</span></div>
           <div className={row}><span className="text-silver">Returns</span><span className="text-white">14 days, unworn</span></div>
         </div>

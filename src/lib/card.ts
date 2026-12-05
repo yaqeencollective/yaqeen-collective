@@ -1,5 +1,6 @@
 import { formatMoney } from "./format";
-import type { Product } from "./commerce/types";
+import type { Product, ProductImage } from "./commerce/types";
+import { cardImage, hoverImage } from "./media-roles";
 import type { BagItem } from "@/context/bag-context";
 
 /** Slim, serialisable product summary used by every grid / rail / search surface (safe for client components). */
@@ -9,7 +10,11 @@ export type CardProduct = {
   title: string;
   subtitle?: string;
   type: string;
-  image?: { url: string; alt: string };
+  image?: ProductImage;
+  /** Optional second view (worn, back, detail) for the desktop hover cross-fade. Never framed posters. */
+  hoverImage?: ProductImage;
+  /** Short availability line a buyer needs at a glance, e.g. "3 colours" or "Sizes 54 to 62". */
+  options?: string;
   /** Lowest price as a number, for sorting. */
   price: number;
   priceLabel: string;
@@ -33,18 +38,37 @@ export function quickItem(p: Product): CardProduct["quick"] {
     productTitle: p.title,
     variantTitle: v.title !== "Default" && v.title !== "Default Title" ? v.title : undefined,
     price: v.price,
-    image: v.image ?? p.images[0],
+    image: (() => { const i = v.image ?? cardImage(p.images); return i ? { url: i.url, alt: i.alt } : undefined; })(),
   };
 }
 
+/** "3 colours", "Sizes 54 to 62": only what the catalogue really offers, and only when it is more than one choice. */
+export function optionSummary(p: Pick<Product, "options" | "variants">): string | undefined {
+  const parts: string[] = [];
+  for (const o of p.options) {
+    const n = o.name.toLowerCase();
+    const live = o.values.filter((v) => p.variants.some((x) => x.availableForSale && x.selectedOptions[o.name] === v));
+    if (live.length < 2) continue;
+    if (n === "colour" || n === "color") parts.push(`${live.length} colours`);
+    else if (n === "size") {
+      const nums = live.map(Number);
+      parts.push(nums.every((x) => Number.isFinite(x)) ? `Sizes ${Math.min(...nums)} to ${Math.max(...nums)}` : `${live.length} sizes`);
+    }
+  }
+  return parts.length ? parts.join(" · ") : undefined;
+}
+
 export function toCard(p: Product): CardProduct {
+  const lead = cardImage(p.images);
   return {
     id: p.id,
     handle: p.handle,
     title: p.title,
     subtitle: p.subtitle,
     type: p.type,
-    image: p.images[0],
+    image: lead,
+    hoverImage: hoverImage(p.images, lead),
+    options: optionSummary(p),
     price: Number(p.priceRange.min.amount),
     priceLabel: priceLabel(p),
     available: p.availableForSale,

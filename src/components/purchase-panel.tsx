@@ -73,7 +73,7 @@ export function PurchasePanel({ product, colours = [], sizeGuide, facts = [] }: 
     <div>
       {/* Price */}
       <div className="flex items-baseline gap-3" aria-live="polite">
-        <p className="tabular text-[1.5rem] font-medium tracking-[-0.025em] text-white">{variant ? formatMoney(variant.price) : "—"}</p>
+        <p className="tabular text-[1.5rem] font-medium tracking-[-0.025em] text-white">{variant ? formatMoney(variant.price) : ""}</p>
         {variant?.compareAtPrice && <s className="tabular text-base text-ash">{formatMoney(variant.compareAtPrice)}</s>}
       </div>
 
@@ -125,7 +125,7 @@ export function PurchasePanel({ product, colours = [], sizeGuide, facts = [] }: 
                   type="button"
                   aria-pressed={active}
                   onClick={() => setSelected((s) => ({ ...s, [option.name]: value }))}
-                  className={`min-w-[3.5rem] rounded-full border px-5 py-2.5 text-[14px] font-medium transition-[background-color,color,border-color] duration-300 ease-[var(--ease-ios)] ${
+                  className={`min-w-[3.5rem] rounded-full border px-5 py-2.5 text-[14px] font-medium transition-[background-color,color,border-color] duration-[var(--dur-hover)] ease-[var(--ease-ios)] ${
                     active ? "border-white bg-white text-black" : "border-line-strong text-white hover:border-white"
                   } ${soldOut && !active ? "!text-ash line-through decoration-ash/60" : ""}`}
                 >
@@ -157,13 +157,13 @@ export function PurchasePanel({ product, colours = [], sizeGuide, facts = [] }: 
       {/* Phone: pinned buy bar once the main button has scrolled away */}
       <div
         aria-hidden={!barVisible}
-        className={`fixed inset-x-0 bottom-0 z-30 border-t border-line bg-black/90 backdrop-blur-xl lg:hidden transition-transform duration-500 ease-[var(--ease-ios)] ${
+        className={`fixed inset-x-0 bottom-0 z-30 border-t border-line bg-black/90 backdrop-blur-xl lg:hidden transition-transform duration-[var(--dur-panel)] ease-[var(--ease-ios)] ${
           barVisible ? "translate-y-0" : "pointer-events-none translate-y-full"
         }`}
       >
         <div className="safe-bottom flex items-center gap-4 px-[var(--pad)] pt-3 pb-3">
           <div className="min-w-0 flex-1">
-            <p className="tabular text-[16px] font-medium leading-tight text-white">{variant ? formatMoney(variant.price) : "—"}</p>
+            <p className="tabular text-[16px] font-medium leading-tight text-white">{variant ? formatMoney(variant.price) : ""}</p>
             <p className="truncate text-[12.5px] text-silver">{selectionText || product.title}</p>
           </div>
           <button type="button" tabIndex={barVisible ? 0 : -1} onClick={add} disabled={!canBuy} className={btn("primary", "md", "px-7")}>

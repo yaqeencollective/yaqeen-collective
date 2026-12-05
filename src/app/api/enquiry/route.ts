@@ -6,7 +6,7 @@ import { dbReady } from "@/lib/db-ready";
 export async function POST(req: NextRequest) {
   const parsed = parseEnquiry(await req.json().catch(() => null));
   if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
-  if (!dbReady()) return NextResponse.json({ error: "Our enquiry form is opening soon — please email support@yaqeencollective.com in the meantime." }, { status: 503 });
+  if (!dbReady()) return NextResponse.json({ error: "Our enquiry form is opening soon. Please email support@yaqeencollective.com in the meantime." }, { status: 503 });
   const e = parsed.value;
   try {
     const { createServerClient } = await import("@/lib/supabase/server");

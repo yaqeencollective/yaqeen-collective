@@ -37,7 +37,7 @@ export function ShopBrowser({ groups, showTabs = true }: { groups: Group[]; show
                     role="tab"
                     aria-selected={on}
                     onClick={() => setTab(t.id)}
-                    className={`press shrink-0 rounded-full border px-4 py-2 text-[14px] font-medium transition-[background-color,color,border-color] duration-300 ${
+                    className={`press shrink-0 rounded-full border px-4 py-2 text-[14px] font-medium transition-[background-color,color,border-color] duration-[var(--dur-hover)] ${
                       on ? "border-white bg-white text-black" : "border-line-strong text-white/80 hover:border-white hover:text-white"
                     }`}
                   >
@@ -77,7 +77,7 @@ export function ShopBrowser({ groups, showTabs = true }: { groups: Group[]; show
         {shown.length ? (
           <div key={`${current.id}-${sort}-${inStock}`} className="animate-fade"><CardGrid cards={shown} /></div>
         ) : (
-          <p className="t-lead">Nothing matches — try turning off the stock filter.</p>
+          <p className="t-lead">Nothing matches. Try turning off the stock filter.</p>
         )}
       </div>
     </>

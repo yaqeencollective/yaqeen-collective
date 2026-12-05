@@ -28,7 +28,7 @@ export function Mark({ className = "", metal = false }: { className?: string; me
 export function BrandLockup({ className = "", label = "Yaqeen Collective" }: { className?: string; label?: string }) {
   return (
     <span role="img" aria-label={label} className={`inline-flex items-center ${className}`}>
-      <Mark metal className="h-[46px] md:h-[56px]" />
+      <Mark metal className="h-[44px] md:h-[52px]" />
     </span>
   );
 }

@@ -15,7 +15,7 @@ export async function GET() {
       return `<item>
 <g:id>${esc(v.id)}</g:id>
 <g:item_group_id>${esc(p.handle)}</g:item_group_id>
-<title>${esc(p.variants.length > 1 ? `${p.title} — ${v.title}` : p.title)}</title>
+<title>${esc(p.variants.length > 1 ? `${p.title}, ${v.title}` : p.title)}</title>
 <description>${esc(p.summary)}</description>
 <link>${SITE_URL}/products/${esc(p.handle)}</link>
 ${img ? `<g:image_link>${esc(img)}</g:image_link>` : ""}

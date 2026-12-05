@@ -14,7 +14,7 @@ export async function POST(req: NextRequest) {
   if (!EMAIL_RE.test(email) || email.length > 254) return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
   const interests = (Array.isArray(b.interests) ? b.interests : []).filter((x): x is string => typeof x === "string" && OPTIONS.includes(x));
   if (!interests.length) return NextResponse.json({ error: "Choose at least one thing you're interested in." }, { status: 400 });
-  if (!dbReady()) return NextResponse.json({ error: "Registration is opening soon — please check back shortly." }, { status: 503 });
+  if (!dbReady()) return NextResponse.json({ error: "Registration is opening soon. Please check back shortly." }, { status: 503 });
   try {
     const { createServerClient } = await import("@/lib/supabase/server");
     const db = createServerClient();

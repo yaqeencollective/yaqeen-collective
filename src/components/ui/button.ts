@@ -3,8 +3,8 @@ type Size = "sm" | "md" | "lg";
 
 const common =
   "inline-flex select-none items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap tracking-[-0.011em] " +
-  "transition-[transform,background-color,color,opacity,border-color] duration-300 ease-[var(--ease-ios)] " +
-  "active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40";
+  "transition-[transform,background-color,color,opacity,border-color] duration-[var(--dur-hover)] ease-[var(--ease-standard)] " +
+  "active:scale-[0.98] active:duration-[var(--dur-press)] disabled:pointer-events-none disabled:opacity-40";
 
 const variants: Record<Variant, string> = {
   /** White pill, black text — the one primary action on any screen. */

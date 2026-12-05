@@ -26,8 +26,13 @@
   --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
-  --duration-fast: 160ms;
-  --duration-base: 320ms;
+  /* Motion tokens (Step 8). Feedback is fast, panels are a little slower, one strong ease-out for both. */
+  --dur-press: 100ms;      /* pressed state */
+  --dur-hover: 130ms;      /* hover colour / opacity / border */
+  --dur-panel-sm: 250ms;   /* image cross-fade, popovers, header state */
+  --dur-panel: 320ms;      /* sheets, menu, bag */
+  --duration-fast: var(--dur-hover);
+  --duration-base: var(--dur-panel);
   --duration-slow: 640ms;
 
   /* radii: square photography, pill controls, one soft radius for sheets & inputs */
@@ -37,23 +42,23 @@
 
 :root {
   color-scheme: dark;
-  --bar-h: 60px;        /* header */
+  --bar-h: 56px;        /* header: 56 phone, 64 desktop (Apple 44, Linear 73) */
   --ann-h: 0px;         /* announcement strip (set from config) */
   --pad: 20px;          /* gutter */
   --max: 1440px;
 
   /* Fluid type — calibrated against the original Shopify theme (h1 56/700, h3 32/700, h4 24/700, body 14/1.6)
      and the Apple / Revolut scale: confident, not enormous. Checked at 390 / 768 / 1440 / 1920. */
-  --fs-hero:    clamp(2.5rem, 1.6rem + 3.6vw, 4.5rem);         /* 40 → 72 */
-  --fs-display: clamp(1.75rem, 1.2rem + 1.9vw, 2.75rem);        /* 28 → 44 */
-  --fs-title:   clamp(1.625rem, 1.25rem + 1.5vw, 2.5rem);      /* 26 → 40 */
+  --fs-hero:    clamp(2.5rem, 1.7rem + 3vw, 4rem);             /* 40 → 64 (Step 7: Linear 64, Apple 56) */
+  --fs-display: clamp(1.75rem, 1.25rem + 1.6vw, 2.5rem);        /* 28 → 40 */
+  --fs-title:   clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);        /* 24 → 36 */
   --fs-sub:     clamp(1.1875rem, 1.05rem + 0.6vw, 1.5rem);     /* 19 → 24 */
   --fs-lead:    clamp(1rem, 0.93rem + 0.34vw, 1.25rem);        /* 16 → 20 */
   --fs-body:    clamp(0.9375rem, 0.9rem + 0.15vw, 1.0625rem);  /* 15 → 17 */
   --fs-nav:     0.9375rem;                                      /* 15 */
 }
 @media (min-width: 768px) {
-  :root { --bar-h: 68px; --pad: 40px; }
+  :root { --bar-h: 64px; --pad: 40px; }
 }
 @media (min-width: 1280px) {
   :root { --pad: 56px; }
@@ -88,10 +93,10 @@ body {
 :focus:not(:focus-visible) { outline: none; }
 
 /* ── Type scale ──────────────────────────────────────────────────────────────── */
-.t-hero    { font-size: var(--fs-hero);    font-weight: 700; letter-spacing: -0.035em; line-height: 1.02; text-wrap: balance; }
-.t-display { font-size: var(--fs-display); font-weight: 650; letter-spacing: -0.03em; line-height: 1.08; text-wrap: balance; }
-.t-title   { font-size: var(--fs-title);   font-weight: 650; letter-spacing: -0.026em; line-height: 1.12; text-wrap: balance; }
-.t-sub     { font-size: var(--fs-sub);     font-weight: 600; letter-spacing: -0.018em; line-height: 1.25; text-wrap: balance; }
+.t-hero    { font-size: var(--fs-hero);    font-weight: 600; letter-spacing: -0.028em; line-height: 1.05; text-wrap: balance; }
+.t-display { font-size: var(--fs-display); font-weight: 550; letter-spacing: -0.026em; line-height: 1.1; text-wrap: balance; }
+.t-title   { font-size: var(--fs-title);   font-weight: 550; letter-spacing: -0.022em; line-height: 1.15; text-wrap: balance; }
+.t-sub     { font-size: var(--fs-sub);     font-weight: 500; letter-spacing: -0.016em; line-height: 1.25; text-wrap: balance; }
 .t-lead    { font-size: var(--fs-lead);    font-weight: 400; letter-spacing: -0.01em; line-height: 1.45; text-wrap: pretty; color: var(--color-silver); }
 .t-body    { font-size: var(--fs-body);    line-height: 1.6; letter-spacing: -0.004em; color: var(--color-silver); text-wrap: pretty; }
 .t-small   { font-size: 0.875rem; line-height: 1.45; color: var(--color-silver); }
@@ -113,12 +118,12 @@ body {
     gap: 0.4em;
     font-weight: 500;
     color: var(--color-snow);
-    transition: opacity var(--duration-base) var(--ease-ios);
+    transition: opacity var(--dur-hover) var(--ease-standard);
   }
   .link:hover { opacity: 0.6; }
 
   /* Press feedback for anything tappable that isn't a .btn */
-  .press { transition: transform var(--duration-fast) var(--ease-ios), opacity var(--duration-fast); }
+  .press { transition: transform var(--dur-press) var(--ease-standard), opacity var(--dur-press); }
   .press:active { transform: scale(0.96); opacity: 0.85; }
 
   /* Colour a vector asset from CSS (logo mark) without inlining its path in JS */
@@ -159,7 +164,7 @@ body {
 
 /* Route entrance (app/template.tsx) — short, so navigation feels instant */
 /* backwards-only fill: once finished nothing keeps the whole (very tall) page promoted to one GPU layer — avoids iOS tile-paint glitches */
-.route-in { animation: fade-in 0.35s var(--ease-ios) backwards; }
+.route-in { animation: fade-in var(--dur-panel-sm) var(--ease-ios) backwards; }
 
 .skeleton {
   background: linear-gradient(100deg, #0d0d0d 30%, #181818 50%, #0d0d0d 70%) 0 0 / 300% 100%;
@@ -193,16 +198,16 @@ body {
 }
 
 /* Radix dialog states (drawers, search, menu) */
-[data-state="open"].dlg-overlay { animation: overlay-in 0.35s var(--ease-ios) both; }
-[data-state="closed"].dlg-overlay { animation: overlay-in 0.25s var(--ease-ios) reverse both; }
-[data-state="open"].dlg-sheet { animation: sheet-in-y 0.55s var(--ease-ios) both; }
-[data-state="closed"].dlg-sheet { animation: sheet-in-y 0.35s var(--ease-ios) reverse both; }
+[data-state="open"].dlg-overlay { animation: overlay-in var(--dur-panel) var(--ease-ios) both; }
+[data-state="closed"].dlg-overlay { animation: overlay-in var(--dur-panel-sm) var(--ease-ios) reverse both; }
+[data-state="open"].dlg-sheet { animation: sheet-in-y 0.38s var(--ease-ios) both; }
+[data-state="closed"].dlg-sheet { animation: sheet-in-y var(--dur-panel-sm) var(--ease-ios) reverse both; }
 @media (min-width: 768px) {
   [data-state="open"].dlg-sheet { animation-name: sheet-in-x; }
   [data-state="closed"].dlg-sheet { animation-name: sheet-in-x; }
 }
-[data-state="open"].dlg-fade { animation: fade-in 0.3s var(--ease-ios) both; }
-[data-state="closed"].dlg-fade { animation: fade-in 0.2s var(--ease-ios) reverse both; }
+[data-state="open"].dlg-fade { animation: fade-in var(--dur-panel-sm) var(--ease-ios) both; }
+[data-state="closed"].dlg-fade { animation: fade-in var(--dur-hover) var(--ease-ios) reverse both; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

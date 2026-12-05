@@ -1,3 +1,4 @@
+import { resolveDeep } from "@/lib/settings";
 import { describe, expect, it } from "vitest";
 import { checkIncentive, incentiveActive, makeCode } from "@/lib/incentive";
 import { parseEnquiry } from "@/lib/enquiry";
@@ -139,12 +140,13 @@ describe("free-delivery threshold", () => {
     expect(ukShippingRate(6000, 60, 3.95)).toMatchObject({ free: true, amountPence: 0 });
     expect(ukShippingRate(5999, 60, 3.95)).toMatchObject({ free: false, amountPence: 395 });
   });
-  it("every customer-facing mention matches data/site.json", () => {
+  it("every customer-facing mention is a token resolved from data/site.json", () => {
     const t = `£${site.shipping.freeThresholdGBP}`;
-    expect(content.config.announcement.text).toContain(t);
-    expect(JSON.stringify(content.config.sections)).toContain(`On orders over ${t}.`);
-    expect(JSON.stringify(site.policies)).toContain(`over ${t}`);
-    expect(JSON.stringify(content.config.sections)).not.toMatch(/£40/);
+    expect(content.config.announcement.text).toContain("{{freeThreshold}}");
+    expect(resolveDeep(content.config.announcement.text)).toContain(t);
+    expect(JSON.stringify(resolveDeep(content.config.sections))).toContain(`On orders over ${t}.`);
+    expect(JSON.stringify(resolveDeep(site.policies))).toContain(`over ${t}`);
+    expect(JSON.stringify(content.config.sections)).not.toMatch(/£\d/);
   });
 });
 

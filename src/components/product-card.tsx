@@ -4,15 +4,18 @@ import { toCard, type CardProduct } from "@/lib/card";
 import { SmartImage } from "./ui/smart-image";
 import { QuickAdd } from "./quick-add";
 import { Rail } from "./rail";
+import { frameStyle } from "@/lib/media-roles";
 
 export { priceLabel, quickItem } from "@/lib/card";
 
-/** Photograph first, then name, variant and price. No card chrome. Works in server and client trees. */
+/** Photograph first, then name, price and only the choices a buyer needs. No card chrome. Works in server and client trees. */
 export function ProductCard({ card, priority = false, as: Heading = "h3" }: { card: CardProduct; priority?: boolean; as?: "h2" | "h3" }) {
   const href = `/products/${card.handle}`;
+  const f = frameStyle(card.image);
+  const contain = f.fit === "contain";
   return (
     <article className="group">
-      <Link href={href} className="relative block aspect-square overflow-hidden bg-obsidian">
+      <Link href={href} className="relative block aspect-square overflow-hidden bg-obsidian" style={contain && f.ground ? { background: f.ground } : undefined}>
         <SmartImage
           src={card.image?.url}
           alt={card.image?.alt ?? card.title}
@@ -20,8 +23,20 @@ export function ProductCard({ card, priority = false, as: Heading = "h3" }: { ca
           priority={priority}
           quality={85}
           sizes="(min-width:1280px) 25vw, (min-width:768px) 33vw, 50vw"
-          className="zoom object-cover"
+          className={`zoom ${contain ? "object-contain p-[6%]" : "object-cover"}`}
+          style={{ objectPosition: f.objectPosition }}
         />
+        {card.hoverImage && (
+          <SmartImage
+            src={card.hoverImage.url}
+            alt=""
+            fill
+            quality={80}
+            sizes="(min-width:1280px) 25vw, (min-width:768px) 33vw, 50vw"
+            className="object-cover opacity-0 transition-opacity duration-[var(--dur-panel-sm)] ease-[var(--ease-standard)] [@media(hover:hover)]:group-hover:opacity-100"
+            style={{ objectPosition: frameStyle(card.hoverImage).objectPosition }}
+          />
+        )}
         {!card.available && <span className="absolute left-3 top-3 bg-black/70 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-sm">Sold out</span>}
       </Link>
       <div className="mt-3.5 flex items-start justify-between gap-3">
@@ -30,7 +45,10 @@ export function ProductCard({ card, priority = false, as: Heading = "h3" }: { ca
             <Link href={href}>{card.title}</Link>
           </Heading>
           {card.subtitle && <p className="mt-0.5 truncate text-[13px] text-silver">{card.subtitle}</p>}
-          <p className="tabular mt-1 text-[14px] text-silver">{card.priceLabel}</p>
+          <p className="tabular mt-1 text-[14px] text-white/90">
+            {card.priceLabel}
+            {card.options && <span className="font-normal text-ash"> · {card.options}</span>}
+          </p>
         </div>
         <QuickAdd item={card.quick} href={href} soldOut={!card.available} label={card.title} />
       </div>

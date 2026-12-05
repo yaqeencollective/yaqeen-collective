@@ -20,7 +20,18 @@ export function storageUrl(bucket: string, path: string, base = process.env.NEXT
 
 const imageOf = (img: Row, title: string, i: number): ProductImage | null => {
   const url = img.url ?? (img.storage_path ? storageUrl("product-images", img.storage_path) : null);
-  return url ? { url, alt: img.alt || `${title}${i ? ` (view ${i + 1})` : ""}` } : null;
+  if (!url) return null;
+  return {
+    url,
+    alt: img.alt || `${title}${i ? ` (view ${i + 1})` : ""}`,
+    width: img.width ?? undefined,
+    height: img.height ?? undefined,
+    role: img.role ?? undefined,
+    focal: img.focal_x != null && img.focal_y != null ? { x: Number(img.focal_x), y: Number(img.focal_y) } : undefined,
+    framed: img.framed ?? undefined,
+    fit: img.fit ?? undefined,
+    ground: img.ground ?? undefined,
+  };
 };
 
 /** Pure row → Product mapping (unit-tested). `sizeGuides` maps size_guides.key → rows. */
