@@ -21,32 +21,18 @@ export async function generateMetadata({ params }: PageProps<"/collections/[hand
 
 export default async function CollectionPage({ params }: PageProps<"/collections/[handle]">) {
   const { handle } = await params;
-  const [data, all] = await Promise.all([getCollection(handle), getCollections()]);
+  const data = await getCollection(handle);
   if (!data) notFound();
-  const siblings = all.filter((c) => c.handle !== "bestsellers" && (!c.occasion || c.handle === handle));
 
   return (
     <div className="wrap top-pad pb-8">
+      <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-2 text-[13px] text-ash">
+        <Link href="/shop" className="transition-colors hover:text-white">Shop</Link>
+        <span aria-hidden>/</span>
+        <span className="text-silver">{data.collection.title}</span>
+      </nav>
       <h1 className="t-display">{data.collection.title}</h1>
       {data.collection.description && <p className="t-lead mt-5 max-w-xl">{data.collection.description}</p>}
-
-      <div className="no-scrollbar -mx-[var(--pad)] mt-8 flex gap-2 overflow-x-auto px-[var(--pad)] md:mt-10">
-        {[{ handle: "", title: "All" }, ...siblings].map((c) => {
-          const on = c.handle === data.collection.handle;
-          return (
-            <Link
-              key={c.handle}
-              href={c.handle ? `/collections/${c.handle}` : "/shop"}
-              aria-current={on ? "page" : undefined}
-              className={`shrink-0 rounded-full border px-4 py-2 text-[13.5px] font-medium transition-[background-color,color,border-color] duration-[var(--dur-hover)] ${
-                on ? "border-white bg-white text-black" : "border-line-strong text-white/80 hover:border-white hover:text-white"
-              }`}
-            >
-              {c.title}
-            </Link>
-          );
-        })}
-      </div>
 
       <div className="mt-8 md:mt-10">
         {data.products.length ? <ShopBrowser groups={[{ id: data.collection.handle, label: data.collection.title, cards: data.products.map(toCard) }]} showTabs={false} /> : <p className="t-lead">Nothing here yet. New pieces are on their way.</p>}

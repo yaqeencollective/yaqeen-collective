@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useBag } from "@/context/bag-context";
 import { useSiteFlags } from "@/context/site-flags";
+import { CheckoutAction } from "@/components/checkout-action";
 import { useCheckout } from "@/lib/use-checkout";
 import { formatMoney } from "@/lib/format";
 import { BagLine } from "@/components/bag-line";
@@ -19,7 +20,7 @@ export function ClientCart() {
   if (state.items.length === 0) {
     return (
       <div className="mt-12">
-        <p className="t-lead max-w-sm">Pieces chosen for quality, modesty and purpose are waiting.</p>
+        <p className="t-lead">Nothing in your bag yet.</p>
         <Link href="/shop" className={btn("primary", "lg", "mt-8")}>Explore the collection</Link>
       </div>
     );
@@ -46,10 +47,7 @@ export function ClientCart() {
           <span className="text-[15px] text-silver">Total</span>
           <span className="tabular text-[1.75rem] font-medium tracking-[-0.03em]">{formatMoney({ amount: subtotal.toFixed(2), currencyCode: currency })}</span>
         </div>
-        {error && <p role="alert" className="mt-4 text-[13px] text-red-300">{error}</p>}
-        <button onClick={checkout} disabled={busy} className={btn("primary", "lg", "mt-6 w-full")}>
-          {busy ? "Preparing secure checkout…" : "Checkout"}
-        </button>
+        <CheckoutAction live={checkoutLive} items={state.items} checkout={checkout} busy={busy} error={error} className="mt-6" />
         <p className="mt-4 text-center text-[12.5px] text-ash">{checkoutLive ? "Secure payment via Stripe · " : ""}14-day returns</p>
       </aside>
     </div>

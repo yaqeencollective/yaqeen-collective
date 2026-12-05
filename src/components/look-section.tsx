@@ -27,20 +27,22 @@ export function LookSection({ pieces }: { pieces: CardProduct[] }) {
 
   return (
     <section className="wrap pt-20 md:pt-28" aria-labelledby="look-h">
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4 md:mb-10">
-        <h2 id="look-h" className="t-title">Complete the look</h2>
-        {oneTap ? (
-          <button type="button" onClick={addAll} className={btn("outline", "md")}>
-            {done && <IconCheck size={16} className="text-gold" />}
-            {done ? "Added" : `Add both · ${formatMoney({ amount: total.toFixed(2), currencyCode: "GBP" })}`}
-          </button>
-        ) : null}
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-x-14">
+        <div className="mb-8 lg:mb-0">
+          <h2 id="look-h" className="t-title">Complete the look</h2>
+          {oneTap ? (
+            <button type="button" onClick={addAll} className={btn("outline", "md", "mt-6")}>
+              {done && <IconCheck size={16} className="text-gold" />}
+              {done ? "Added" : `Add both · ${formatMoney({ amount: total.toFixed(2), currencyCode: "GBP" })}`}
+            </button>
+          ) : null}
+        </div>
+        <ul className="grid max-w-3xl grid-cols-2 gap-x-3 gap-y-10 md:gap-x-5">
+          {pieces.map((p) => (
+            <li key={p.id}><ProductCard card={p} /></li>
+          ))}
+        </ul>
       </div>
-      <ul className="grid grid-cols-2 gap-x-3 gap-y-10 md:max-w-3xl md:gap-x-5">
-        {pieces.map((p) => (
-          <li key={p.id}><ProductCard card={p} /></li>
-        ))}
-      </ul>
     </section>
   );
 }

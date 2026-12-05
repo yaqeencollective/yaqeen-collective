@@ -9,6 +9,7 @@ import { Accordion } from "@/components/accordion";
 import { ProductRail } from "@/components/product-card";
 import { LookSection } from "@/components/look-section";
 import { toCard } from "@/lib/card";
+import { galleryOrder } from "@/lib/media-roles";
 import { completeTheLook } from "@/lib/look";
 import { getCollection } from "@/lib/commerce";
 import { gbp } from "@/lib/shipping";
@@ -51,6 +52,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
     .map((p) => ({ handle: p.handle, label: labelOf(p), hex: HEX[labelOf(p).toLowerCase()] ?? "", active: p.handle === product.handle }))
     .filter((c) => c.hex);
 
+  const single = galleryOrder(product.images).length <= 1;
   const sizeGuide = product.sizeGuideRows ?? null;
   const facts = [
     { text: `Free UK delivery over ${gbp(shippingSettings().freeThresholdGBP)}`, href: "/pages/shipping" },
@@ -125,6 +127,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
           {
             id: "size",
             title: "Size guide",
+            open: true,
             content: (
               <div>
                 <div className={`${row} text-[12px] text-ash`}>
@@ -160,22 +163,26 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
     <div className="pb-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
 
-      <div className="pt-[calc(var(--bar-h)+var(--ann-h))] lg:grid lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-start">
-        <ProductGallery images={product.images} title={product.title} />
+      <div className="pt-[calc(var(--bar-h)+var(--ann-h))] md:grid md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:items-start lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        <div className={single ? "md:sticky md:top-[var(--bar-h)]" : undefined}>
+          <ProductGallery images={product.images} title={product.title} />
+        </div>
 
-        <div className="px-[var(--pad)] py-10 lg:sticky lg:top-[var(--bar-h)] lg:px-14 lg:py-20 xl:px-24">
-          <nav aria-label="Breadcrumb" className="mb-6 hidden items-center gap-2 text-[13px] text-ash lg:flex">
+        <div className={`px-[var(--pad)] pb-10 pt-7 md:px-8 md:py-14 lg:px-14 lg:py-20 xl:px-24 ${single ? "" : "md:sticky md:top-[var(--bar-h)]"}`}>
+          <nav aria-label="Breadcrumb" className="mb-6 hidden items-center gap-2 text-[13px] text-ash md:flex">
             <Link href="/shop" className="transition-colors hover:text-white">Shop</Link>
             <span aria-hidden>/</span>
             <span className="text-silver">{product.type}</span>
           </nav>
           <h1 className="t-title text-white">{product.title}</h1>
           {product.subtitle && <p className="mt-2 text-[17px] text-silver">{product.subtitle}</p>}
-          <p className="t-small mt-3 flex items-center gap-1.5">
-            <span className="text-gold" aria-hidden>★</span>
-            <span className="tabular text-white">{site.reviews.average}</span>
-            {productReviews.length > 0 ? <a href="#reviews" className="underline-offset-4 hover:underline">· {site.reviews.count} verified store reviews</a> : <span>· {site.reviews.count} verified store reviews</span>}
-          </p>
+          {(reviewData as Review[]).length > 0 && (
+            <p className="t-small mt-3 flex items-center gap-1.5">
+              <span className="text-gold" aria-hidden>★</span>
+              <span className="tabular text-white">{site.reviews.average}</span>
+              {productReviews.length > 0 ? <a href="#reviews" className="underline-offset-4 hover:underline">· {site.reviews.count} verified store reviews</a> : <span>· {site.reviews.count} verified store reviews</span>}
+            </p>
+          )}
 
           <div className="mt-6">
             <PurchasePanel product={product} colours={colours} sizeGuide={sizeGuide} facts={facts} />

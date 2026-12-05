@@ -94,3 +94,22 @@ describe("homepage refinement (round 2)", () => {
     expect(flagged.every((c) => !["signature-shemaghs", "saudi-thobes", "kufis"].includes(c.handle))).toBe(true);
   });
 });
+
+describe("critique round (Step 10)", () => {
+  it("shows no review aggregate unless genuine reviews are imported", () => {
+    const sections = readFileSync("src/components/sections/index.tsx", "utf8");
+    const pdp = readFileSync("src/app/products/[handle]/page.tsx", "utf8");
+    expect(sections).toMatch(/if \(!all\.length\) return null/);
+    expect(pdp).toMatch(/\(reviewData as Review\[\]\)\.length > 0 &&/);
+  });
+  it("offers an email order path instead of a failing button when checkout is not live", () => {
+    const src = readFileSync("src/components/checkout-action.tsx", "utf8");
+    expect(src).toMatch(/if \(!live\)/);
+    expect(src).toMatch(/mailto:/);
+  });
+  it("lists every category in the primary navigation", () => {
+    const c = JSON.parse(readFileSync("data/content.json", "utf8"));
+    const labels = c.config.nav.links.map((l: { label: string }) => l.label);
+    expect(labels).toContain("Prayer essentials");
+  });
+});

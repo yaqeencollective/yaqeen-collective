@@ -13,6 +13,7 @@ import type { CardProduct } from "@/lib/card";
 import { SmartImage } from "./ui/smart-image";
 import { DeliveryProgress } from "./bag-summary";
 import { btn } from "./ui/button";
+import { CheckoutAction } from "./checkout-action";
 import { IconClose } from "./ui/icons";
 
 /**
@@ -87,7 +88,6 @@ export function BagDrawer({ catalog = [], bestsellers = [] }: { catalog?: CardPr
           {state.items.length === 0 ? (
             <div className="flex flex-1 flex-col items-start justify-center gap-4 px-6 py-16">
               <p className="t-title">Your bag is empty.</p>
-              <p className="t-body max-w-[18rem]">Pieces chosen for quality, modesty and purpose are waiting.</p>
               <Link href="/shop" onClick={close} className={btn("primary", "md", "mt-2")}>Explore the collection</Link>
             </div>
           ) : (
@@ -121,10 +121,7 @@ export function BagDrawer({ catalog = [], bestsellers = [] }: { catalog?: CardPr
                   </span>
                 </div>
                 <p className="mt-1 text-[12.5px] text-ash">Delivery and taxes are calculated at checkout.</p>
-                {error && <p role="alert" className="mt-3 text-[13px] text-red-300">{error}</p>}
-                <button onClick={checkout} disabled={busy} className={btn("primary", "lg", "mt-4 w-full")}>
-                  {busy ? "Preparing secure checkout…" : "Checkout"}
-                </button>
+                <CheckoutAction live={checkoutLive} items={state.items} checkout={checkout} busy={busy} error={error} className="mt-4" />
                 <div className="mt-4 flex items-center justify-between text-[12.5px] text-ash">
                   <span>{checkoutLive ? "Secure payment via Stripe" : "14-day returns on unworn items"}</span>
                   <Link href="/cart" onClick={close} className="text-silver underline-offset-4 hover:text-white hover:underline">View full bag</Link>

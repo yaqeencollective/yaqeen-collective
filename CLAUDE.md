@@ -116,7 +116,7 @@ NEXT_PUBLIC_SITE_URL=https://yaqeencollective.com
 - No Stripe/Supabase secret keys with `NEXT_PUBLIC_` prefix.
 - `.env*` files are git-ignored except `.env.example`.
 - Preview deployments are `noindex`.
-- Never hard-code review text — only aggregate stats from `site.json`. Actual reviews via Judge.me API only.
+- Never hard-code review text. **No rating is shown until genuine reviews are imported** (Step 10): the home reviews band and the PDP star line render only when `data/reviews.json` is non-empty; `site.json` aggregates are then the headline. Reviews come from Judge.me only.
 
 ---
 
@@ -169,7 +169,7 @@ import type { BagItem } from "@/context/bag-context";
 - Do not use serif (Cormorant) outside hadith/scripture, and do not set heading sizes by hand — use the `.t-*` scale.
 - Do not use `new Date()` in server components (causes prerender warning). Use static values or client components.
 - Do not commit `.env.local` or any file containing real keys.
-- Do not hard-code review content (ratings/text) — only `site.json` aggregate stats.
+- Do not hard-code review content (ratings/text); do not show the `site.json` aggregate while `data/reviews.json` is empty.
 - Do not declare success because code compiles — verify in the browser.
 
 
@@ -263,3 +263,6 @@ Everything below is project-level and restored automatically. **Primary design d
 
 ## Step 8 (implemented, Dec 2026)
 The owner approved the Step 7 actions; `DESIGN.md` section 11 is authoritative where it differs from older lines above (type roles 600/550/500, 64px hero cap, 56/64px header, announcement off, motion tokens `--dur-*`, cards allowed where functional, hybrid image-led collections, role-tagged media with `framed` posters never cropped, `lib/settings.ts` for commercial numbers with `{{freeThreshold}}` tokens, hidden gifting gate via `lib/occasions.ts`). Photography brief: `docs/PHOTOGRAPHY_BRIEF.md`. Advanced motion review is still Step 14.
+
+## Step 10 (critique round, Dec 2026)
+Independent Impeccable critique (dual assessment, rendered at 390/768/1440; scored about 20/32 "Acceptable", with a strong hero and bag and a template-like middle). Implemented: no unsupported rating (see Security rules); bag/cart show "Email us to order" (prefilled with the bag) instead of a failing Checkout when payments are not live (`components/checkout-action.tsx`); short rails fill the desktop width and hide dead arrows; PDP two-column from 768px with a sticky single image; Shop "All" is banded by category; collection pages drop the divergent chip row for a breadcrumb; About pillars carry real product photography; Prayer essentials in the primary nav; mobile menu carries contact and social; footer signup also hidden on `/pages/` and `/collections/`. Details: `DIRECTION.md` section 16, open items in `PROGRESS.md`.

@@ -1,5 +1,6 @@
 "use client";
 
+import site from "../../data/site.json";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -116,7 +117,7 @@ export function Nav({ links, announcement, entries }: { links: NavLink[]; announ
                 <IconClose size={21} />
               </Dialog.Close>
             </div>
-            <nav className="wrap flex flex-1 flex-col justify-center gap-0.5 py-8" aria-label="Menu">
+            <nav className="wrap flex flex-1 flex-col justify-center gap-0.5 py-6" aria-label="Menu">
               {links.map((l, i) => (
                 <Link
                   key={l.href}
@@ -136,6 +137,13 @@ export function Nav({ links, announcement, entries }: { links: NavLink[]; announ
                   </li>
                 ))}
               </ul>
+              <div className="mt-4 flex items-center justify-between border-t border-line pt-5 text-[14px] text-silver">
+                <a href="mailto:support@yaqeencollective.com" className="transition-colors hover:text-white">support@yaqeencollective.com</a>
+                <span className="flex gap-4">
+                  {site.social.instagram && <a href={site.social.instagram} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-white">Instagram</a>}
+                  {site.social.tiktok && <a href={site.social.tiktok} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-white">TikTok</a>}
+                </span>
+              </div>
             </div>
           </Dialog.Content>
         </Dialog.Portal>

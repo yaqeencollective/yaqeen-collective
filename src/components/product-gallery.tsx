@@ -34,7 +34,7 @@ export function ProductGallery({ images: supplied, title }: { images: Img[]; tit
     const on = (e: Event) => {
       const i = images.findIndex((m) => m.url === (e as CustomEvent<string>).detail);
       if (i < 0) return;
-      if (window.matchMedia("(min-width: 1024px)").matches) document.getElementById(`pgd-${i}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (window.matchMedia("(min-width: 768px)").matches) document.getElementById(`pgd-${i}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
       else api?.scrollTo(i);
     };
     window.addEventListener("yaqeen:variant-image", on);
@@ -50,10 +50,10 @@ export function ProductGallery({ images: supplied, title }: { images: Img[]; tit
       onClick={() => setOpen(i)}
       aria-label={img ? `Zoom photo ${i + 1} of ${slides.length}` : undefined}
       id={`${idPrefix}-${i}`}
-      className={`relative block aspect-square w-full scroll-mt-[var(--bar-h)] cursor-zoom-in overflow-hidden bg-obsidian ${img?.framed ? "" : "lg:aspect-[4/5]"}`}
+      className={`relative block aspect-square w-full scroll-mt-[var(--bar-h)] cursor-zoom-in overflow-hidden bg-obsidian ${img?.framed ? "" : "md:aspect-[4/5]"}`}
       style={fr.ground ? { background: fr.ground } : undefined}
     >
-      <SmartImage src={img?.url} alt={img?.alt ?? title} fill priority={i === 0} quality={90} sizes="(min-width:1024px) 56vw, 100vw" className={fr.fit === "contain" ? "object-contain p-[6%]" : "object-cover"} style={{ objectPosition: fr.objectPosition }} />
+      <SmartImage src={img?.url} alt={img?.alt ?? title} fill priority={i === 0} quality={90} sizes="(min-width:1024px) 56vw, (min-width:768px) 52vw, 100vw" className={fr.fit === "contain" ? "object-contain p-[6%]" : "object-cover"} style={{ objectPosition: fr.objectPosition }} />
     </button>
     );
   };
@@ -61,7 +61,7 @@ export function ProductGallery({ images: supplied, title }: { images: Img[]; tit
   return (
     <div className="relative">
       {/* phone / tablet: carousel */}
-      <div className="lg:hidden">
+      <div className="md:hidden">
         <div ref={ref} className="overflow-hidden" role="region" aria-roledescription="carousel" aria-label={`${title} photographs`}>
           <ul className="flex touch-pan-y">
             {slides.map((img, i) => (
@@ -81,7 +81,7 @@ export function ProductGallery({ images: supplied, title }: { images: Img[]; tit
       </div>
 
       {/* desktop: stacked */}
-      <ul className="hidden lg:grid lg:grid-cols-1 lg:gap-0.5">
+      <ul className="hidden md:grid md:grid-cols-1 md:gap-0.5">
         {slides.map((img, i) => <li key={img?.url ?? i}>{tile(img, i, "pgd")}</li>)}
       </ul>
 

@@ -126,3 +126,15 @@ Approved Step 7 actions implemented: type roles and scale, compact header with l
 
 ## Step 8 round 2: professional refinement (Dec 2026)
 Audit-driven polish: homepage de-duplication, compact footer, signup hidden on commerce pages, collection chips fixed, loading skeletons, richer 404. Playwright-verified at 390/768/1440; before/after in `docs/step8/round2-*.jpg`; 89 tests, lint and typecheck clean. Still open: Vercel preview access, photography shoot (one poster per product), real reviews, Supabase/Stripe live, final shipping values, Step 14 motion.
+
+## Step 10: independent critique (Dec 2026)
+Dual-assessment Impeccable critique (about 20/32) and fixes: honest review gating, email-order bag state, rails, PDP two-column and sticky image, banded Shop, collection breadcrumb, About photography, nav and menu, footer signup scope. Before/after in `docs/step10/`; 92 tests, lint, typecheck and detector clean. See `DIRECTION.md` section 16.
+
+**Outstanding, by milestone**
+- *Commercial / owner:* import the Judge.me CSV (`scripts/import-judgeme.mjs`) so the rating returns; supply fit, fabric, composition and care copy for the Details accordion (none is invented); photography shoot (worn, back, detail, fit per product; An-Nur and Al-Layl are unbranded supplier shots); final shipping values (still provisional); gift supplier validation and the Ramadan decision; YouTube URL; 10% incentive approval.
+- *Integration:* Supabase and Stripe credentials, then exercise `/api/checkout`, webhook, welcome codes and forms live; the bag then switches from "Email us to order" to Checkout automatically (`STRIPE_SECRET_KEY`); Vercel preview access for owner review; Merchant feed submission.
+- *Colour and size on cards:* colour variants are separate products, so cards show no swatches; decide whether to merge variants into one product (Supabase model) before launch.
+- *Accessibility milestone:* signup checkbox contrast on black, 44px targets for footer and nav links, card title link size.
+- *Typography milestone:* fractional fluid sizes, rail card title balance (detector advisory).
+- *Motion milestone (Step 14):* sticky PDP image and banded Shop entrance, menu and bag choreography.
+

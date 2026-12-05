@@ -28,7 +28,7 @@ export function BagLine({
       <div className="flex min-w-0 flex-1 flex-col justify-between">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <Link href={`/products/${item.productHandle}`} onClick={onNavigate} className="block truncate text-[15px] font-medium tracking-[-0.011em] text-white">
+            <Link href={`/products/${item.productHandle}`} onClick={onNavigate} className="line-clamp-2 text-[15px] font-medium tracking-[-0.011em] text-white">
               {item.productTitle}
             </Link>
             {item.variantTitle && <p className="mt-0.5 text-[13px] text-silver">{item.variantTitle}</p>}

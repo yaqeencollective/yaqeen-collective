@@ -277,6 +277,7 @@ const Stars = ({ n }: { n: number }) => (
  */
 function Reviews({ s }: { s: ReviewsSection }) {
   const all = reviewData as Review[];
+  if (!all.length) return null; // no unsupported ratings: the band appears only once genuine reviews are imported
   const agg = summarise(all, site.reviews);
   const list = [...all].sort((a, b) => b.photos.length - a.photos.length || b.rating - a.rating).slice(0, s.limit ?? 6);
   return (

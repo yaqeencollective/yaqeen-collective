@@ -56,12 +56,12 @@ export function ProductCard({ card, priority = false, as: Heading = "h3" }: { ca
   );
 }
 
-export function CardGrid({ cards }: { cards: CardProduct[] }) {
+export function CardGrid({ cards, as = "h2" }: { cards: CardProduct[]; as?: "h2" | "h3" }) {
   return (
     <ul className="grid grid-cols-2 gap-x-3 gap-y-10 md:grid-cols-3 md:gap-x-5 md:gap-y-14 xl:grid-cols-4">
       {cards.map((c, i) => (
         <li key={c.id}>
-          <ProductCard card={c} priority={i < 4} as="h2" />
+          <ProductCard card={c} priority={i < 4} as={as} />
         </li>
       ))}
     </ul>
@@ -75,10 +75,11 @@ export function ProductGrid({ products }: { products: Product[] }) {
 /** Horizontal rail with drag, momentum and prev/next controls (Embla). */
 export function ProductRail({ products, header }: { products: Product[]; header?: React.ReactNode }) {
   const cards = products.map(toCard);
+  const fill = cards.length <= 3; // a short rail fills the desktop width instead of leaving a void
   return (
-    <Rail header={header}>
+    <Rail header={header} fill={fill}>
       {cards.map((c) => (
-        <div key={c.id} className="w-[64vw] max-w-[400px] shrink-0 pr-3 sm:w-[40vw] md:pr-5 lg:w-[27vw]">
+        <div key={c.id} className={`w-[64vw] max-w-[400px] shrink-0 pr-3 sm:w-[40vw] md:pr-5 ${fill ? "lg:w-auto lg:max-w-none lg:pr-0" : "lg:w-[27vw]"}`}>
           <ProductCard card={c} />
         </div>
       ))}

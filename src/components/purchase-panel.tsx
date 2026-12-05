@@ -157,7 +157,7 @@ export function PurchasePanel({ product, colours = [], sizeGuide, facts = [] }: 
       {/* Phone: pinned buy bar once the main button has scrolled away */}
       <div
         aria-hidden={!barVisible}
-        className={`fixed inset-x-0 bottom-0 z-30 border-t border-line bg-black/90 backdrop-blur-xl lg:hidden transition-transform duration-[var(--dur-panel)] ease-[var(--ease-ios)] ${
+        className={`fixed inset-x-0 bottom-0 z-30 border-t border-line bg-black/90 backdrop-blur-xl md:hidden transition-transform duration-[var(--dur-panel)] ease-[var(--ease-ios)] ${
           barVisible ? "translate-y-0" : "pointer-events-none translate-y-full"
         }`}
       >

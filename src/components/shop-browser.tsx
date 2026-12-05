@@ -23,6 +23,9 @@ export function ShopBrowser({ groups, showTabs = true }: { groups: Group[]; show
     return sortCards(base, sort);
   }, [current, sort, inStock]);
 
+  // Featured order on "All": one calm band per category (heading + count) instead of one undifferentiated wall of posters.
+  const banded = current.id === "all" && groups.length > 1 && sort === "featured" && !inStock;
+
   return (
     <>
       <div className="-mx-[var(--pad)] border-b border-line bg-black px-[var(--pad)] sm:sticky sm:top-[var(--bar-h)] sm:z-20 sm:bg-black/90 sm:backdrop-blur-xl">
@@ -74,7 +77,19 @@ export function ShopBrowser({ groups, showTabs = true }: { groups: Group[]; show
       </div>
 
       <div className="pt-8 md:pt-12" aria-live="polite">
-        {shown.length ? (
+        {banded ? (
+          <div className="space-y-16 md:space-y-24">
+            {groups.filter((g) => g.cards.length).map((g) => (
+              <section key={g.id} aria-labelledby={`band-${g.id}`}>
+                <div className="mb-6 flex items-baseline justify-between gap-4 border-b border-line pb-3 md:mb-8">
+                  <h2 id={`band-${g.id}`} className="t-sub text-white">{g.label}</h2>
+                  <button type="button" onClick={() => { setTab(g.id); window.scrollTo({ top: 0 }); }} className="tabular press text-[13px] text-silver transition-colors hover:text-white">{g.cards.length} {g.cards.length === 1 ? "piece" : "pieces"}</button>
+                </div>
+                <CardGrid cards={sortCards(g.cards, "featured")} as="h3" />
+              </section>
+            ))}
+          </div>
+        ) : shown.length ? (
           <div key={`${current.id}-${sort}-${inStock}`} className="animate-fade"><CardGrid cards={shown} /></div>
         ) : (
           <p className="t-lead">Nothing matches. Try turning off the stock filter.</p>

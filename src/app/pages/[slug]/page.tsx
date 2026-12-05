@@ -2,13 +2,13 @@ import { resolveDeep } from "@/lib/settings";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { btn } from "@/components/ui/button";
 import { IconPlus } from "@/components/ui/icons";
 import { SmartImage } from "@/components/ui/smart-image";
 import { Mark } from "@/components/logo";
 import { Reveal } from "@/components/ui/reveal";
 import { ProductRail } from "@/components/product-card";
 import { getCollection } from "@/lib/commerce";
+import { cardImage } from "@/lib/media-roles";
 import site from "../../../../data/site.json";
 
 type Section = { h?: string; p: string[] };
@@ -40,9 +40,9 @@ const pages: Record<string, ContentPage> = {
 
 /** The three words from the original brand copy: "chosen around quality, modesty and purpose". */
 const PILLARS = [
-  { t: "Quality", href: "/collections/signature-shemaghs" },
-  { t: "Modesty", href: "/collections/saudi-thobes" },
-  { t: "Purpose", href: "/shop" },
+  { t: "Quality", href: "/collections/signature-shemaghs", handle: "signature-shemaghs" },
+  { t: "Modesty", href: "/collections/saudi-thobes", handle: "saudi-thobes" },
+  { t: "Purpose", href: "/collections/prayer-essentials", handle: "prayer-essentials" },
 ];
 
 export function generateStaticParams() {
@@ -103,6 +103,7 @@ export default async function ContentPageView({ params }: PageProps<"/pages/[slu
 /** Our story — only the brand's own words, set large, over the brand film's first frame. */
 async function About() {
   const best = await getCollection("bestsellers");
+  const pillars = await Promise.all(PILLARS.map(async (pl) => ({ ...pl, image: cardImage((await getCollection(pl.handle))?.products[0]?.images ?? []) })));
   return (
     <article>
       <header className="relative isolate flex min-h-[78svh] items-end overflow-hidden bg-black">
@@ -120,23 +121,27 @@ async function About() {
           <p className="t-display max-w-[26ch]">{site.brand.about[0]}</p>
           <p className="t-lead mt-8 max-w-xl">{site.brand.about[1]}</p>
         </Reveal>
-        <ul className="mt-16 grid border-y border-line md:mt-24 md:grid-cols-3">
-          {PILLARS.map((p) => (
-            <li key={p.t} className="border-b border-line last:border-b-0 md:border-b-0 md:border-l md:first:border-l-0">
-              <Link href={p.href} className="group flex items-center justify-between gap-4 py-8 md:px-8 md:py-12 md:first:pl-0">
-                <span className="t-title transition-transform duration-[var(--dur-panel)] ease-[var(--ease-ios)] group-hover:translate-x-2">{p.t}</span>
-                <span aria-hidden className="text-ash transition-colors group-hover:text-white">→</span>
+        <ul className="mt-16 grid gap-x-5 gap-y-10 md:mt-24 md:grid-cols-3">
+          {pillars.map((pl) => (
+            <li key={pl.t}>
+              <Link href={pl.href} className="group block">
+                <span className="relative block aspect-square w-full overflow-hidden bg-obsidian">
+                  <SmartImage src={pl.image?.url} alt="" fill sizes="(min-width:768px) 30vw, 100vw" className="object-cover transition-transform duration-[var(--dur-panel)] ease-[var(--ease-ios)] group-hover:scale-[1.02]" />
+                </span>
+                <span className="mt-5 flex items-center justify-between gap-4 border-b border-line pb-4">
+                  <span className="t-title">{pl.t}</span>
+                  <span aria-hidden className="text-ash transition-colors group-hover:text-white">→</span>
+                </span>
               </Link>
             </li>
           ))}
         </ul>
       </section>
 
-      <section className="flex min-h-[60svh] flex-col items-center justify-center px-[var(--pad)] py-24 text-center">
+      <section className="flex flex-col items-center justify-center border-t border-line px-[var(--pad)] py-[clamp(4rem,9vw,7rem)] text-center">
         <Reveal className="flex flex-col items-center">
-          <Mark metal className="h-[clamp(7rem,18vw,12rem)]" />
-          <p className="t-sub mt-10 max-w-[24ch]">Designed with intention. Worn with Yaqeen.</p>
-          <Link href="/shop" className={btn("primary", "lg", "mt-10")}>Shop the collection</Link>
+          <Mark metal className="h-[clamp(5rem,12vw,8rem)]" />
+          <p className="t-sub mt-8 max-w-[24ch]">Designed with intention. Worn with Yaqeen.</p>
         </Reveal>
       </section>
 
