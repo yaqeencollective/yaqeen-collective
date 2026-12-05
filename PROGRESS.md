@@ -114,3 +114,6 @@ Requirements met: efficient restore (only when missing/differs), loud failure re
 
 ## Step 6: creative direction (Dec 2026)
 `DIRECTION.md` written and committed: critical evaluation, three refinements (A Quiet Gallery, B Editorial Cut, C Precise Instrument), recommendation (A with C's discipline in the buying flow; variance 6, motion 4/2, density 3/4), proposed DESIGN.md amendments, stages. **Status: direction APPROVED by the owner with modifications (50/35/15 blend, weights 500 to 600, selective cards, config-only shipping numbers, gifting hidden until validated). No visual change implemented. Next: Step 7 benchmarking.**
+
+## Step 7: benchmarking (Dec 2026)
+Playwright inspection at 1440 and 390 of Apple, Linear, Stripe, The KIC, Represent, East Essence, Amsons and the Yaqeen build; computed type, buttons, headers, easing, spacing recorded. Revolut, COS, Aesop (403) and Loro Piana (502) are bot-protected and were not circumvented; Hifdh Club could not be confirmed. Findings, confirmed type roles and the ten highest-impact actions are in `DIRECTION.md` section 14. **No implementation started; awaiting owner approval of the ten actions.**

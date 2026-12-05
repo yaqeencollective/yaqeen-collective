@@ -1,6 +1,6 @@
 # DIRECTION.md: Yaqeen creative direction
 
-**Status: DIRECTION APPROVED by the owner (with the modifications in section 4). Implementation NOT started.** Next: Step 7 benchmarking with Playwright, then staged implementation, then the Step 14 motion review.
+**Status: DIRECTION APPROVED by the owner (with the modifications in section 4). Step 7 benchmarking DONE (section 14). Implementation NOT started.** Next: owner approves the ten actions in section 14, then staged implementation, then the Step 14 motion review.
 Inputs: `PRODUCT.md`, `DESIGN.md`, the Taste skill (`design-taste-frontend` 2.5.1), Playwright inspection of the current build, and the owner's brief. `DESIGN.md` stays the system reference; this file is the creative layer above it. Where this file proposes a change to `DESIGN.md`, it is listed in section 7 and applied only after approval.
 
 ## 1. Critical evaluation of the current direction
@@ -67,8 +67,8 @@ Owner balance (guidelines, not rigid): **50% Quiet Gallery, 35% Precise Instrume
 | 35% Precise Instrument | seamless interaction and effortless buying | search, navigation, variants, bag, delivery, checkout, wholesale enquiry |
 | 15% Editorial Cut | distinctive storytelling, campaign layouts | Our Story, occasion and gift pages, one cinematic homepage chapter, using existing assets only |
 
-## 5. Typography (to be confirmed after Step 7)
-Weight 600 is a starting point, not a rule. Inter variable, 500 to 600 by role, never thin, never heavy:
+## 5. Typography (confirmed by Step 7, final values in section 14.3)
+Weight 600 was a starting point, not a rule. Inter variable, 500 to 600 by role, never thin, never heavy:
 
 | Role | Start | Notes |
 |---|---|---|
@@ -121,3 +121,62 @@ Weight roles (section 5); cards allowed where functional (replaces the no-cards 
 
 ## 13. Open owner items
 Final shipping strategy; gift suppliers and product validation; Ramadan tile launch; YouTube URL; product photography; Vercel preview access (Deployment Protection).
+
+## 14. Step 7: benchmark findings (Playwright, Dec 2026)
+
+### 14.1 What was and was not measured
+Real Chromium renders at 1440x900 and 390x844, computed styles read from the live DOM, screenshots at load and after a 1100px scroll. Screenshots stay in `/tmp`, not git.
+
+| Accessible, measured | Blocked by bot protection (not circumvented) | Not confirmed |
+|---|---|---|
+| Apple, Linear, Stripe, The KIC, Represent, East Essence, Amsons, Yaqeen (current build) | Revolut 403, COS 403, Aesop 403, Loro Piana 502 | Hifdh Club (no site found, excluded) |
+
+Limits, stated plainly: homepage and first scroll only (product pages, search and bag of competitors were not inspected); Represent's images were blocked by the sandbox so only its type and controls were read; Linear's hero animates in, so its first screenshot is empty, though its type was measured; Revolut, COS, Aesop and Loro Piana principles come from the owner's Revolut `design.md` and general knowledge, and are not evidenced here. No claim below about those four rests on a render.
+
+### 14.2 Measured comparison (desktop 1440 / mobile 390)
+| Site | Hero type | Weight | Tracking | Header | Buttons |
+|---|---|---|---|---|---|
+| **Yaqeen now** | 72 / 40px, lh 1.02 | **700** (h2 650) | **-0.035em** | **105px** (strip + bar) | 52px pill, 16/600, hover 300ms |
+| Apple (light) | 56 / 32px, lh 1.07 | 600 | -0.005em | 44px, translucent | 44px pill, 17/400, no transition |
+| Linear (dark) | 64 / 38px, lh 1.0 | **510** | -0.022em | 73px, blur 20px | 32px pill nav, 13px, **0.1s** |
+| Stripe | 48 / 34px, lh 1.15 | **300** | -0.02em | 76px | 40 to 48px, radius 4px, 0.3s |
+| The KIC | 207 / 64px | 600 | -0.034em | 76px solid | 44px square, yellow fill, 0.2s |
+| Represent | h2 32 / 24px | 500 | -0.05em | promo strip + bar | 52px pill, 16/400 |
+| East Essence | 46 / 38px serif | 400 | -0.025em | 88px | 50px pill, 12px caps |
+| Amsons | h2 28 / 22px caps | 600 | +0.08em | 78px | 42 to 48px pill, 12 to 16/600 |
+
+Section rhythm: Yaqeen averages 90px (desktop) and 46px (mobile) vertical padding; Apple separates tiles with 12px gaps and lets the product fill the band; East Essence runs about 30px.
+
+### 14.3 Principles, by what the leaders do exceptionally well
+1. **Weight is lower on dark, tighter on light.** Light text on black reads heavier (irradiation). Linear, the dark reference, holds 510 at 64px; Apple on white uses 600. Yaqeen is the heaviest and tightest in the set (700, -0.035em). **Confirmed type roles** (Inter variable): hero 600; display and title 550; sub, nav, labels 500; buttons 600 (black on white looks lighter, so it can carry weight); product title and price 500 tabular; body 400. Tracking -0.025em at display sizes, easing to -0.01em by 24px. Hero line-height 1.05. Hero desktop cap 64px (from 72).
+2. **Scale restraint.** Apple's headline is 56px with a 28px lead; Linear's is 64px. Only The KIC shouts (207px), and it works because it is one image, one sentence. Yaqeen's 72px at 700 is bolder than all but the KIC for a brand whose positioning is quiet.
+3. **Hover is fast, panels are slower.** Linear hovers at 100ms; Stripe and Represent at 300ms on one strong ease-out curve. Yaqeen uses 300ms on a button hover, which feels sticky. Target: hover and press 100 to 150ms, panels and sheets 250 to 350ms, one curve token (the current `cubic-bezier(0.32, 0.72, 0, 1)` is right for panels).
+4. **The object is the page.** Apple gives the product 60 to 70% of the first screen, centred on a flat ground, with one filled and one outline pill under two lines of text. East Essence leads with worn product on a real model. Yaqeen's collection tiles are posters with name and calligraphy baked in, so the garment is never the subject.
+5. **Chrome is small.** Apple's bar is 44px, Linear's 73. Yaqeen's 105px (announcement plus bar) takes 12% of a 900px viewport before the hero starts.
+6. **Calm is the gap in this category.** East Essence opens with a sale hero, a 15% popup, a support widget and a customiser button; Represent with a countdown strip, a 15% banner and a car giveaway; Amsons with a countdown and caps headings. All three are promo-first. Premium references (Apple, Linear, Stripe) carry no standing discounts. This is Yaqeen's clearest differentiation and costs nothing.
+7. **Specific facts beat adjectives.** Amsons states "order ready within 2 hours"; East Essence "secure checkout, no account required". A concrete, true fact near the buy button converts; Yaqeen may only state facts that are operational (conditional flags already exist).
+
+### 14.4 What generic e-commerce does poorly (and Yaqeen avoids or must avoid)
+Promo banners stacked above the header; chat, popup and reward widgets over content; all-caps 12px buttons; hero images that are sale graphics; serif display on a sans UI (East Essence); caps headings with wide tracking (Amsons); 9 to 11 nav items. Yaqeen's seven-item bar, one-action hero and no widgets already win here; the risk is drifting into it (incentive popups, announcement strip).
+
+### 14.5 How Yaqeen differentiates
+The Arabic mark as the only logo, the owner's own film as the hero, pure black with gold as a whisper, an honest UI that states nothing unlaunched, and original copy ("Designed with intention. Worn with Yaqeen."). None of the Islamic e-commerce competitors has a dark, film-led, restrained front door; the KIC is closest in mood but is an institution, not a shop.
+
+### 14.6 The ten highest-impact improvements (each adapts a principle, copies no design or asset)
+| # | Action | Evidence | Where |
+|---|---|---|---|
+| 1 | Recalibrate type: hero 600, display and title 550, tracking -0.025em, hero cap 64px | 14.2 row 1 vs Linear 510 and Apple 600 | `globals.css` `.t-*` |
+| 2 | One motion token set: hover and press 100 to 150ms, panels 250 to 350ms | Linear 0.1s; Yaqeen 0.3s on buttons | `ui/button.ts`, nav, bag |
+| 3 | Announcement off by default; bar 64px desktop, 56px mobile | Apple 44, Linear 73, Yaqeen 105 | `layout.tsx`, `content.json` |
+| 4 | Collections as a typographic index with a clean image on hover and tap; remove the posters-with-baked-text grid and the 250px dead band under it | Apple object scale; screenshot shows empty gap | `sections/index.tsx`, `content.json` |
+| 5 | Role-tagged media (`front`, `detail`, `worn`, `flat`) with layouts chosen by what exists; hero and cards prefer `worn` or `front` | East Essence and Apple lead with the object | `catalogue.json`, `lib/card.ts`, `purchase-panel` |
+| 6 | Product cards: title 15/500, tabular price 500, swatch count, one-tap quick add, no text on the image | Apple and Linear keep chrome to one line | `product-card.tsx` |
+| 7 | Facts at the buy button: delivery and returns as conditional config-driven lines beside the CTA, genuine reviews only from `reviews.json` | Amsons and East Essence specific claims | `purchase-panel.tsx`, `site.json` |
+| 8 | Bag as the conversion surface: free-delivery meter, one in-stock suggestion, remove the duplicate "Delivery calculated at checkout" line | Owner's Revolut spec; known defect | `bag-drawer.tsx` |
+| 9 | Gifting front door driven by `status` and `validated`; hidden until a gift product exists | Section 8 | `content.json`, nav |
+| 10 | Copy and number hygiene: no em dashes in visible copy; £60 and £3.95 only from `site.json`, with a test that fails on a literal | About 21 em dashes found | `content.json`, tsx, tests |
+
+Not recommended after comparison: any standing promotion banner, popup or widget; thin (300) display weights (Stripe's look needs a serif-like sohne and daylight); oversized hero type (KIC scale) for a product brand; copying any competitor's layout, copy or imagery.
+
+### 14.7 Owner decisions this unlocks
+Approve the ten actions (or edit the list); confirm weights 600 / 550 / 500 as above; a photography brief (clean front, back, detail and worn views per hero product, consistent ratio) would lift actions 4 to 6 more than any code change; provide Vercel preview access so the same render checks can run on the deployed build.
