@@ -45,3 +45,4 @@ next-env.d.ts
 .claude/skills/design-taste-frontend/
 .taste-skill/
 .playwright-mcp/
+.claude/.toolkit-status

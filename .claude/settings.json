@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/scripts/restore-dev-toolkit.sh\" >/dev/null 2>&1 || true",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/scripts/restore-dev-toolkit.sh\" 2>&1 || true",
             "timeout": 150
           }
         ]
