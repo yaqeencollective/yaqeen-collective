@@ -17,11 +17,11 @@ function Tile({ c, sizes, side = false, priority = false }: { c: CollectionRow; 
       </div>
       <div className={`mt-3.5 flex items-baseline justify-between gap-3 ${side ? "lg:mt-0 lg:flex-1 lg:items-center" : ""}`}>
         <div className="min-w-0">
-          <h3 className={`text-[17px] font-medium leading-tight tracking-[-0.014em] text-white md:text-[19px] ${side ? "lg:text-[26px] lg:font-semibold lg:tracking-[-0.02em]" : ""}`}>{c.title}</h3>
-          {c.blurb && <p className="mt-1 text-[13.5px] leading-snug text-silver">{c.blurb}</p>}
+          <h3 className={`text-row font-medium leading-tight tracking-[-0.014em] text-white md:text-[1.1875rem] lg:text-[1.375rem] ${side ? "lg:text-[1.5rem] lg:tracking-[-0.018em]" : ""}`}>{c.title}</h3>
+          {c.blurb && <p className="mt-1 text-meta leading-snug text-silver">{c.blurb}</p>}
         </div>
         <span className="flex shrink-0 items-center gap-2 text-ash">
-          <span className="tabular text-[13px]">{c.count}</span>
+          <span className="tabular text-meta">{c.count}</span>
           <IconArrow size={18} className="text-white transition-transform duration-[var(--dur-panel-sm)] ease-[var(--ease-ios)] group-hover:translate-x-1" />
         </span>
       </div>
@@ -73,9 +73,9 @@ function Index({ rows }: { rows: CollectionRow[] }) {
             </span>
             <span className="min-w-0">
               <span className="t-title block transition-transform duration-[var(--dur-panel-sm)] ease-[var(--ease-ios)] group-hover:translate-x-1.5">{c.title}</span>
-              {c.blurb && <span className="mt-1 block text-[14px] text-silver">{c.blurb}</span>}
+              {c.blurb && <span className="mt-1 block text-meta text-silver">{c.blurb}</span>}
             </span>
-            <span className="flex items-center gap-3 text-ash"><span className="tabular text-[14px]">{c.count}</span><IconArrow size={20} className="text-white" /></span>
+            <span className="flex items-center gap-3 text-ash"><span className="tabular text-meta">{c.count}</span><IconArrow size={20} className="text-white" /></span>
           </Link>
         </li>
       ))}

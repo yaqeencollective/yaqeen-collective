@@ -39,16 +39,16 @@ export function ClientCart() {
         <div className="mt-6">
           <DeliveryProgress subtotal={subtotal} />
         </div>
-        <dl className="mt-8 space-y-3 text-[15px]">
+        <dl className="mt-8 space-y-3 text-ui">
           <div className="flex justify-between"><dt className="text-silver">Subtotal</dt><dd className="tabular text-white">{formatMoney({ amount: subtotal.toFixed(2), currencyCode: currency })}</dd></div>
           <div className="flex justify-between"><dt className="text-silver">Delivery</dt><dd className="text-white">Calculated at checkout</dd></div>
         </dl>
         <div className="mt-6 flex items-baseline justify-between border-t border-line pt-6">
-          <span className="text-[15px] text-silver">Total</span>
+          <span className="text-ui text-silver">Total</span>
           <span className="tabular text-[1.75rem] font-medium tracking-[-0.03em]">{formatMoney({ amount: subtotal.toFixed(2), currencyCode: currency })}</span>
         </div>
         <CheckoutAction live={checkoutLive} items={state.items} checkout={checkout} busy={busy} error={error} className="mt-6" />
-        <p className="mt-4 text-center text-[12.5px] text-ash">{checkoutLive ? "Secure payment via Stripe · " : ""}14-day returns</p>
+        <p className="mt-4 text-center text-meta text-ash">{checkoutLive ? "Secure payment via Stripe · " : ""}14-day returns</p>
       </aside>
     </div>
   );

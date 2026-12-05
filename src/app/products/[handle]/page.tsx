@@ -8,6 +8,7 @@ import { ProductGallery } from "@/components/product-gallery";
 import { Accordion } from "@/components/accordion";
 import { ProductRail } from "@/components/product-card";
 import { LookSection } from "@/components/look-section";
+import { Nb } from "@/components/ui/nb";
 import { toCard } from "@/lib/card";
 import { galleryOrder } from "@/lib/media-roles";
 import { completeTheLook } from "@/lib/look";
@@ -40,7 +41,7 @@ const LEAD = /^(white|black|grey|gray)\s+/i;
 const familyOf = (p: { title: string; type: string }) => `${p.type}|${p.title.replace(LEAD, "").toLowerCase()}`;
 const labelOf = (p: { title: string; subtitle?: string }) => (LEAD.test(p.title) ? p.title.match(LEAD)![1] : p.subtitle ?? "");
 
-const row = "flex items-center justify-between gap-6 border-b border-line py-3 text-[14px] last:border-0";
+const row = "flex items-center justify-between gap-6 border-b border-line py-3 text-meta last:border-0";
 
 export default async function ProductPage({ params }: PageProps<"/products/[handle]">) {
   const { handle } = await params;
@@ -94,7 +95,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
           {product.highlights.length > 0 && (
             <ul className="space-y-2.5">
               {product.highlights.map((h) => (
-                <li key={h} className="flex gap-3 text-[15px] text-white">
+                <li key={h} className="flex gap-3 text-ui text-white">
                   <span className="mt-[10px] h-px w-3 shrink-0 bg-white/40" />
                   {h}
                 </li>
@@ -130,7 +131,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
             open: true,
             content: (
               <div>
-                <div className={`${row} text-[12px] text-ash`}>
+                <div className={`${row} text-fine text-ash`}>
                   <span>Your height</span>
                   <span>Size</span>
                 </div>
@@ -169,13 +170,13 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
         </div>
 
         <div className={`px-[var(--pad)] pb-10 pt-7 md:px-8 md:py-14 lg:px-14 lg:py-20 xl:px-24 ${single ? "" : "md:sticky md:top-[var(--bar-h)]"}`}>
-          <nav aria-label="Breadcrumb" className="mb-6 hidden items-center gap-2 text-[13px] text-ash md:flex">
+          <nav aria-label="Breadcrumb" className="mb-6 hidden items-center gap-2 text-meta text-ash md:flex">
             <Link href="/shop" className="transition-colors hover:text-white">Shop</Link>
             <span aria-hidden>/</span>
             <span className="text-silver">{product.type}</span>
           </nav>
-          <h1 className="t-title text-white">{product.title}</h1>
-          {product.subtitle && <p className="mt-2 text-[17px] text-silver">{product.subtitle}</p>}
+          <h1 className="t-title text-white"><Nb text={product.title} /></h1>
+          {product.subtitle && <p className="mt-1.5 text-ui text-silver">{product.subtitle}</p>}
           {(reviewData as Review[]).length > 0 && (
             <p className="t-small mt-3 flex items-center gap-1.5">
               <span className="text-gold" aria-hidden>★</span>
@@ -184,7 +185,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
             </p>
           )}
 
-          <div className="mt-6">
+          <div className="mt-5">
             <PurchasePanel product={product} colours={colours} sizeGuide={sizeGuide} facts={facts} />
           </div>
 
@@ -203,7 +204,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
                     <span className="flex gap-0.5 text-white" role="img" aria-label={`${r.rating} out of 5`}>
                       {Array.from({ length: 5 }, (_, i) => <IconStar key={i} size={14} className={i < r.rating ? "" : "opacity-25"} />)}
                     </span>
-                    {r.title && <p className="mt-2 text-[15px] font-semibold text-white">{r.title}</p>}
+                    {r.title && <p className="mt-2 text-ui font-medium text-white">{r.title}</p>}
                     <p className="t-body mt-1.5 !text-white/80">{r.body}</p>
                     <p className="t-small mt-2">{r.name} · Verified buyer</p>
                   </li>
@@ -217,7 +218,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
               <blockquote className="font-serif text-[1.5rem] italic leading-snug text-white">
                 &ldquo;{product.hadith.text}&rdquo;
               </blockquote>
-              <figcaption className="mt-3 text-[13px] text-silver">{product.hadith.source}</figcaption>
+              <figcaption className="mt-3 text-meta text-silver">{product.hadith.source}</figcaption>
             </figure>
           )}
         </div>

@@ -18,7 +18,7 @@ export default function NotFound() {
       <ul className="mt-14 max-w-md border-t border-line">
         {QUICK.map((q) => (
           <li key={q.href} className="border-b border-line">
-            <Link href={q.href} className="link flex justify-between py-4 text-[17px]">{q.label}<span aria-hidden>&rarr;</span></Link>
+            <Link href={q.href} className="link flex justify-between py-4 text-row">{q.label}<span aria-hidden>&rarr;</span></Link>
           </li>
         ))}
       </ul>

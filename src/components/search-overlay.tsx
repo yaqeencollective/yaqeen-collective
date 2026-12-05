@@ -108,7 +108,7 @@ export function SearchOverlay({
                   <p className="t-label">Popular</p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     {POPULAR.map((t) => (
-                      <button key={t} type="button" onClick={() => { setQ(t); input.current?.focus(); }} className="press rounded-full border border-line-strong px-4 py-2 text-[14px] font-medium text-white transition-colors hover:border-white">
+                      <button key={t} type="button" onClick={() => { setQ(t); input.current?.focus(); }} className="press rounded-full border border-line-strong px-4 py-2 text-meta font-medium text-white transition-colors hover:border-white">
                         {t}
                       </button>
                     ))}
@@ -144,15 +144,15 @@ export function SearchOverlay({
                             {r.image && <Image src={r.image} alt="" fill sizes="64px" className="object-cover" />}
                           </span>
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate text-[15px] font-medium text-white">{r.title}</span>
-                            <span className="block truncate text-[13px] text-silver">{r.subtitle ?? r.type}</span>
+                            <span className="block truncate text-ui font-medium text-white">{r.title}</span>
+                            <span className="block truncate text-meta text-silver">{r.subtitle ?? r.type}</span>
                           </span>
-                          <span className="tabular shrink-0 text-[14px] text-silver">{r.available ? r.price : "Sold out"}</span>
+                          <span className="tabular shrink-0 text-meta text-silver">{r.available ? r.price : "Sold out"}</span>
                         </Link>
                       </li>
                     ))}
                   </ul>
-                  <button type="submit" onClick={go} className="link mt-6 text-[15px]">
+                  <button type="submit" onClick={go} className="link mt-6 text-ui">
                     See all results <IconArrow size={16} />
                   </button>
                 </>

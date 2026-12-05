@@ -95,3 +95,28 @@ Black canvas, hairline tables, pill buttons, no charts of invented data. Destruc
 - **No em dashes** in customer-facing copy (en dashes in numeric ranges are fine).
 - **Round 2 rules:** one picture, one place on the homepage (occasions band off by default; Feature needs its own distinct photo); occasion collections are not category chips; the footer signup is hidden on product, bag, search and checkout routes (`HideOn prefixes`); footer links only to launched pages; loading states are quiet skeletons (`ui/skeleton.tsx`), never spinners over empty pages.
 - **Step 10 rules:** a rating appears only with imported reviews; the bag's primary action is honest (Checkout only when payments are live, otherwise an email order carrying the bag); one category vocabulary (nav, shop bands, collection breadcrumb); rails of three or fewer fill the desktop grid; PDP is two columns from 768px and the image is sticky when there is a single photograph.
+
+## 12. Final type, spacing and layout standards (Step 12, Dec 2026)
+This section is the working standard for every future page, gifting collection and founder-dashboard surface. Tokens live in `src/app/globals.css`; nothing below is hand-sized in a component.
+
+**Type roles.** One family (Inter, optical size) plus Cormorant italic for scripture only. Display roles are fluid; UI roles are fixed Tailwind tokens.
+| Role | Token / class | Size (390 to 1440) | Weight | Use |
+|---|---|---|---|---|
+| Hero | `.t-hero` | 40 to 64 | 600 | one per page |
+| Display | `.t-display` | 28 to 40 | 550 | section titles |
+| Title | `.t-title` | 24 to 36 | 550 | product title, sub-sections |
+| Sub | `.t-sub` | 19 to 24 | 500 | list-row titles, price on the PDP is 20 to 22/500 |
+| Lead | `.t-lead` | 16 to 20 | 400 | one intro line under a heading |
+| Body | `.t-body` | 15 to 17, lh 1.62, tracking 0 | 400 | descriptions |
+| Row | `text-row` | 17 | 500 | accordion and FAQ questions, collection rows |
+| UI | `text-ui` | 15 (16 on desktop cards) | 500 | product names, nav, controls |
+| Meta | `text-meta` | 14 | 400 or 500 | every secondary line: subtitles, prices, options, counts, form help. Never smaller on content |
+| Fine | `text-fine` | 13 | 400 | legal line, counters, captions, badges only |
+Rules: weight 600 is for buttons and the hero only; list and card text is 500 or 400. Light-on-dark body gets line-height 1.62 and neutral tracking (no negative tracking below display size). Prices are 500 white, tabular; options and unit text are ash. Hyphenated product names never split (`ui/nb.tsx`); card titles `text-wrap: balance`, body `pretty`. Primary text white, secondary `silver` (74%), tertiary `ash` (56%, 4.5:1 on black).
+
+**Spacing roles** (`:root`): `--space-section` 56 to 104px between sections (one value, `.section-y` / `.section-pt`); `--space-head` 24 to 44px from a section heading to its content; `--space-block` 32 to 56px between blocks inside a section. Gutter `--pad` 20 / 40 / 56px; max width 1440. A section carries padding on one side (top) so adjacent sections never double up; hairline-bordered sections carry both.
+
+**Layout.** Section header = heading plus its one link on a shared baseline (Bestsellers, "Shop all"), never a link stacked below. Rails of three or fewer items fill the desktop grid. Product grid: 2 columns phone, 3 tablet, 4 desktop, 12 to 20px column gap, 40 to 56px row gap, no card chrome. Collections: 2 x 2 on phone, lead plus rows on desktop. PDP: two columns from 768px, image sticky when single; buy column order is title, subtitle, price, colour, size, action, facts. Footer: brand block compact (mark, tagline, social), link rows are 44px on touch.
+
+**Evaluated and kept:** Inter over a second display face (Loro Piana and COS lean on a single quiet grotesque; Step 7 could not inspect their sites, so this rests on the documented Revolut, Apple, Linear and KIC findings only); weights 600/550/500/400; 64px hero cap; negative tracking at display sizes only.
+

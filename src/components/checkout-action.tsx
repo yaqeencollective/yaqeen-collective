@@ -17,14 +17,14 @@ export function CheckoutAction({ live, items, checkout, busy, error, className =
     const href = `mailto:${SUPPORT}?subject=${encodeURIComponent("Order enquiry")}&body=${encodeURIComponent(`Hello Yaqeen Collective,\n\nI would like to order:\n${lines}\n`)}`;
     return (
       <div className={className}>
-        <p className="mb-3 text-[13px] leading-snug text-silver">Online checkout is opening soon. Your bag is saved on this device, and you can order by email in the meantime.</p>
+        <p className="mb-3 text-meta leading-snug text-silver">Online checkout is opening soon. Your bag is saved on this device, and you can order by email in the meantime.</p>
         <a href={href} className={btn("primary", "lg", "w-full")}>Email us to order</a>
       </div>
     );
   }
   return (
     <div className={className}>
-      {error && <p role="alert" className="mb-3 text-[13px] text-silver">{error}</p>}
+      {error && <p role="alert" className="mb-3 text-meta text-silver">{error}</p>}
       <button onClick={checkout} disabled={busy} className={btn("primary", "lg", "w-full")}>
         {busy ? "Preparing secure checkout…" : "Checkout"}
       </button>

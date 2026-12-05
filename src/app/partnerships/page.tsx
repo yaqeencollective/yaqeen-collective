@@ -19,7 +19,7 @@ export default function PartnershipsPage() {
       aside={
         <aside>
           <h2 className="t-sub">Who we work with</h2>
-          <ul className="mt-5 space-y-3 text-[15px] text-silver">
+          <ul className="mt-5 space-y-3 text-ui text-silver">
             {WHO.map((w) => <li key={w}>{w}</li>)}
           </ul>
           <p className="t-small mt-8 max-w-xs">Quantities from 10. Colours, sizes and delivery dates are agreed with you before anything is confirmed. We reply by email.</p>

@@ -81,7 +81,7 @@ export function BagDrawer({ catalog = [], bestsellers = [] }: { catalog?: CardPr
             <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-white/20 md:hidden" aria-hidden />
             <div className="flex items-center justify-between px-6 pb-3 pt-4 md:pt-6">
               <Dialog.Title className="t-sub text-white">
-                Bag{qty > 0 && <span className="tabular ml-2 text-[15px] font-normal text-silver">({qty})</span>}
+                Bag{qty > 0 && <span className="tabular ml-2 text-ui font-normal text-silver">({qty})</span>}
               </Dialog.Title>
               <Dialog.Close aria-label="Close bag" className="press -mr-2 flex h-11 w-11 items-center justify-center rounded-full text-white hover:bg-white/10">
                 <IconClose size={20} />
@@ -104,14 +104,14 @@ export function BagDrawer({ catalog = [], bestsellers = [] }: { catalog?: CardPr
               </ul>
               {suggestion?.quick && (
                 <div className="border-t border-line px-6 py-4">
-                  <p className="mb-3 text-[12.5px] text-ash">Goes well with your bag</p>
+                  <p className="mb-3 text-meta text-ash">Goes well with your bag</p>
                   <div className="flex items-center gap-4">
                     <Link href={`/products/${suggestion.handle}`} onClick={close} aria-label={suggestion.title} className="relative h-16 w-16 shrink-0 overflow-hidden bg-obsidian">
                       <SmartImage src={suggestion.image?.url} alt="" fill sizes="64px" className="object-cover" />
                     </Link>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[14px] font-medium text-white">{suggestion.title}</p>
-                      <p className="tabular text-[13px] text-silver">{suggestion.priceLabel}</p>
+                      <p className="truncate text-meta font-medium text-white">{suggestion.title}</p>
+                      <p className="tabular text-meta text-silver">{suggestion.priceLabel}</p>
                     </div>
                     <button type="button" onClick={() => suggestion.quick && dispatch({ type: "ADD", item: suggestion.quick })} className={btn("outline", "sm", "min-h-11")}>Add</button>
                   </div>
@@ -119,14 +119,14 @@ export function BagDrawer({ catalog = [], bestsellers = [] }: { catalog?: CardPr
               )}
               <div className="safe-bottom border-t border-line px-6 pb-6 pt-5">
                 <div className="flex items-baseline justify-between">
-                  <span className="text-[15px] text-silver">Subtotal</span>
+                  <span className="text-ui text-silver">Subtotal</span>
                   <span className="tabular text-[1.25rem] font-medium tracking-[-0.02em] text-white">
                     {formatMoney({ amount: subtotal.toFixed(2), currencyCode: currency })}
                   </span>
                 </div>
-                <p className="mt-1 text-[12.5px] text-ash">Delivery and taxes are calculated at checkout.</p>
+                <p className="mt-1 text-meta text-ash">Delivery and taxes are calculated at checkout.</p>
                 <CheckoutAction live={checkoutLive} items={state.items} checkout={checkout} busy={busy} error={error} className="mt-4" />
-                <div className="mt-4 flex items-center justify-between text-[12.5px] text-ash">
+                <div className="mt-4 flex items-center justify-between text-meta text-ash">
                   <span>{checkoutLive ? "Secure payment via Stripe" : "14-day returns on unworn items"}</span>
                   <Link href="/cart" onClick={close} className="-my-3 inline-flex min-h-11 items-center text-silver underline-offset-4 hover:text-white hover:underline">View full bag</Link>
                 </div>

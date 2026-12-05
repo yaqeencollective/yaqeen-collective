@@ -74,7 +74,7 @@ function FooterCol({ title, links }: { title: string; links: { label: string; hr
       <ul className="mt-2 lg:mt-4 lg:space-y-3">
         {links.map((l) => (
           <li key={l.href}>
-            <Link href={l.href} className="inline-flex min-h-11 items-center text-[14px] text-silver transition-colors duration-[var(--dur-hover)] hover:text-white lg:min-h-0">
+            <Link href={l.href} className="inline-flex min-h-11 items-center text-meta text-silver transition-colors duration-[var(--dur-hover)] hover:text-white lg:min-h-0">
               {l.label}
             </Link>
           </li>
@@ -96,7 +96,7 @@ function SocialLinks() {
   const live = SOCIALS.filter((s) => site.social[s.key]);
   if (!live.length) return null;
   return (
-    <ul className="mt-6 -ml-2.5 flex items-center" aria-label="Follow Yaqeen Collective">
+    <ul className="mt-3 -ml-2.5 flex items-center" aria-label="Follow Yaqeen Collective">
       {live.map(({ key, label, Icon }) => (
         <li key={key}>
           <a
@@ -185,7 +185,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-black"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-meta focus:font-medium focus:text-black"
         >
           Skip to content
         </a>
@@ -201,12 +201,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <main id="main">{children}</main>
 
           <footer className="border-t border-line">
-            <div className="wrap pb-10 pt-14 md:pt-20">
+            <div className="wrap pb-8 pt-12 md:pt-[var(--space-section)]">
               <Suspense><FooterSignup /></Suspense>
               <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[1.5fr_1fr_1fr_1.2fr] lg:gap-12">
                 <div className="col-span-2 lg:col-span-1">
                   <BrandLockup />
-                  <p className="mt-5 max-w-xs text-[14px] leading-relaxed text-silver">{site.brand.tagline}</p>
+                  <p className="mt-4 max-w-xs text-meta leading-relaxed text-silver">{site.brand.tagline}</p>
                   <SocialLinks />
                 </div>
                 <FooterCol
@@ -222,14 +222,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <FooterCol title="Help" links={HELP} />
                 <div className="col-span-2 lg:col-span-1">
                   <p className="t-label !text-white">Support</p>
-                  <a href={`mailto:${site.brand.supportEmail}`} className="mt-2 inline-block py-2 text-[14px] text-silver transition-colors hover:text-white">
+                  <a href={`mailto:${site.brand.supportEmail}`} className="mt-2 inline-block py-2 text-meta text-silver transition-colors hover:text-white">
                     {site.brand.supportEmail}
                   </a>
-                  <p className="mt-2.5 max-w-[16rem] text-[13px] leading-relaxed text-ash">{site.brand.supportHours}</p>
+                  <p className="mt-2.5 max-w-xs text-meta leading-relaxed text-ash">{site.brand.supportHours}</p>
                 </div>
               </div>
 
-              <div className="mt-16 flex flex-col gap-2 border-t border-line pt-6 text-[12px] text-ash sm:flex-row sm:justify-between">
+              <div className="mt-12 flex flex-col gap-2 border-t border-line pt-6 text-fine text-ash sm:flex-row sm:justify-between">
                 <p>© Yaqeen Collective</p>
                 <p>{process.env.STRIPE_SECRET_KEY ? "Secure payments by Stripe" : `UK-based · Free UK delivery over ${gbp(shippingSettings().freeThresholdGBP)}`}</p>
               </div>

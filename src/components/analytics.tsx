@@ -55,7 +55,7 @@ export function Analytics() {
   if (!ENABLED || !ask) return null;
   return (
     <aside role="dialog" aria-label="Analytics preferences" className="fixed inset-x-3 bottom-3 z-[45] rounded-[var(--radius-sheet)] border border-line-strong bg-black/95 p-5 backdrop-blur-xl safe-bottom sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-[24rem]">
-      <p className="text-[14px] text-white">Help us improve Yaqeen?</p>
+      <p className="text-meta text-white">Help us improve Yaqeen?</p>
       <p className="t-small mt-1.5">With your OK we count visits and which products are viewed, to make the shop better. No advertising trackers, no selling data.</p>
       <div className="mt-4 flex gap-2">
         <button type="button" onClick={() => decide(true)} className={btn("primary", "md", "flex-1")}>Accept</button>

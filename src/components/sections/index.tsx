@@ -56,7 +56,7 @@ function Hero({ s }: { s: HeroSection }) {
         <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/60 to-transparent" />
       </div>
       <div className={`hero-copy wrap w-full pb-14 pt-40 md:pb-20 ${center ? "text-center" : ""}`}>
-        {s.eyebrow && <p className="animate-rise mb-5 text-[15px] font-medium text-white/80">{s.eyebrow}</p>}
+        {s.eyebrow && <p className="animate-rise mb-5 text-ui font-medium text-white/80">{s.eyebrow}</p>}
         <h1 className={`t-hero animate-rise text-white ${center ? "mx-auto max-w-[14ch]" : "max-w-[12ch]"}`} style={{ animationDelay: "120ms" }}>
           {s.heading}
         </h1>
@@ -84,7 +84,7 @@ function Brand({ s }: { s: BrandSection }) {
         <Mark metal className="h-[clamp(11rem,34vw,22rem)]" />
         {s.text && <p className="t-sub mt-12 max-w-[26ch] text-white md:mt-16">{s.text}</p>}
         {s.cta && (
-          <Link href={s.cta.href} className="link mt-12 text-[18px]">
+          <Link href={s.cta.href} className="link mt-12 text-row">
             {s.cta.label} <IconChevron size={18} />
           </Link>
         )}
@@ -100,7 +100,7 @@ function Statement({ s }: { s: StatementSection }) {
         {s.eyebrow && <p className="t-label mb-6">{s.eyebrow}</p>}
         <p className="t-display max-w-[20ch] text-white">{s.text}</p>
         {s.cta && (
-          <Link href={s.cta.href} className="link mt-10 text-[17px]">
+          <Link href={s.cta.href} className="link mt-10 text-row">
             {s.cta.label} <IconChevron size={18} />
           </Link>
         )}
@@ -122,7 +122,7 @@ async function Feature({ s }: { s: FeatureSection }) {
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
         </div>
         <div className="wrap w-full pb-12 pt-32 md:pb-16">
-          {s.eyebrow && <p className="mb-4 text-[15px] font-medium text-white/80">{s.eyebrow}</p>}
+          {s.eyebrow && <p className="mb-4 text-ui font-medium text-white/80">{s.eyebrow}</p>}
           <h2 className="t-display max-w-[14ch] text-white">{s.heading}</h2>
           {body && <p className="t-lead mt-5 max-w-md !text-white/80">{body}</p>}
           {s.cta && <div className="mt-8"><CtaButton cta={s.cta} onMedia /></div>}
@@ -155,7 +155,7 @@ async function Feature({ s }: { s: FeatureSection }) {
           {s.eyebrow && <p className="t-label mb-5">{s.eyebrow}</p>}
           <h2 className="t-display text-white">{s.heading}</h2>
           {body && <p className="t-lead mt-6 max-w-md">{body}</p>}
-          {product && <p className="tabular mt-6 text-[17px] text-white">{formatMoney(product.priceRange.min)}</p>}
+          {product && <p className="tabular mt-6 text-row text-white">{formatMoney(product.priceRange.min)}</p>}
           {s.cta && <div className="mt-8"><CtaButton cta={s.cta} /></div>}
         </Reveal>
       </div>
@@ -167,18 +167,20 @@ async function Products({ s }: { s: ProductsSection }) {
   const data = await getCollection(s.collection);
   if (!data || data.products.length === 0) return null;
   return (
-    <section className="wrap py-[clamp(3rem,6vw,5.5rem)]">
+    <section className="wrap section-pt">
       <ProductRail
         products={data.products.slice(0, s.limit ?? 8)}
         header={
           <Reveal>
-            {s.eyebrow && <p className="t-label mb-4">{s.eyebrow}</p>}
-            <h2 className="t-display max-w-[18ch] text-white">{s.heading}</h2>
-            {s.cta && (
-              <Link href={s.cta.href} className="link mt-5 text-[17px]">
-                {s.cta.label} <IconChevron size={18} />
-              </Link>
-            )}
+            {s.eyebrow && <p className="t-label mb-3">{s.eyebrow}</p>}
+            <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
+              <h2 className="t-display text-white">{s.heading}</h2>
+              {s.cta && (
+                <Link href={s.cta.href} className="link -my-2 py-2 text-ui">
+                  {s.cta.label} <IconChevron size={16} />
+                </Link>
+              )}
+            </div>
           </Reveal>
         }
       />
@@ -194,14 +196,14 @@ async function Collections({ s }: { s: CollectionsSection }) {
     }),
   );
   const head = (
-    <Reveal className="mb-8 md:mb-12">
+    <Reveal className="mb-[var(--space-head)]">
       {s.heading && <h2 className="t-display text-white">{s.heading}</h2>}
       {s.sub && <p className="t-lead mt-3 max-w-xl">{s.sub}</p>}
     </Reveal>
   );
 
   return (
-    <section className={s.layout === "index" ? "wrap section-y !pt-0" : "wrap pb-[clamp(2rem,4vw,3.5rem)] pt-[clamp(3rem,7vw,6rem)]"}>
+    <section className={s.layout === "index" ? "wrap section-pt" : "wrap section-pt"}>
       {head}
       <CollectionTiles rows={rows} variant={s.layout === "index" ? "index" : "editorial"} />
     </section>
@@ -210,12 +212,12 @@ async function Collections({ s }: { s: CollectionsSection }) {
 
 function Values({ s }: { s: ValuesSection }) {
   return (
-    <section className="wrap pb-[clamp(4rem,8vw,7rem)] pt-4">
+    <section className="wrap section-y">
       <ul className="grid grid-cols-2 gap-x-6 gap-y-10 border-t border-line pt-10 lg:grid-cols-4">
         {s.items.map((v) => (
           <li key={v.title}>
-            <h3 className="text-[15px] font-medium text-white">{v.title}</h3>
-            <p className="mt-1.5 max-w-[16rem] text-[14px] leading-snug text-silver">{v.text}</p>
+            <h3 className="text-ui font-medium text-white">{v.title}</h3>
+            <p className="mt-1.5 max-w-[16rem] text-meta leading-snug text-silver">{v.text}</p>
           </li>
         ))}
       </ul>
@@ -249,14 +251,14 @@ async function Occasions({ s }: { s: OccasionsSection }) {
   const soon = rows.filter((r) => r.visible && r.soon);
   if (!live.length && !soon.length) return null;
   return (
-    <section className="wrap py-[clamp(3rem,7vw,6rem)]">
-      <Reveal className="mb-8 md:mb-12">
+    <section className="wrap section-y">
+      <Reveal className="mb-[var(--space-head)]">
         {s.heading && <h2 className="t-display text-white">{s.heading}</h2>}
         {s.sub && <p className="t-lead mt-3 max-w-xl">{s.sub}</p>}
       </Reveal>
       {live.length > 0 && <CollectionTiles rows={live} variant="grid" />}
       {soon.map((c) => (
-        <Link key={c.handle} href={c.href} className="link mt-8 flex justify-between border-t border-line pt-5 text-[17px]">
+        <Link key={c.handle} href={c.href} className="link mt-8 flex justify-between border-t border-line pt-5 text-row">
           <span>{c.title}<span className="ml-3 font-normal text-ash">Coming soon</span></span>
           <IconArrow size={20} />
         </Link>
@@ -305,7 +307,7 @@ function Reviews({ s }: { s: ReviewsSection }) {
                   </div>
                 )}
                 <Stars n={r.rating} />
-                {r.title && <h3 className="mt-3 text-[16px] font-semibold text-white">{r.title}</h3>}
+                {r.title && <h3 className="mt-3 text-ui font-medium text-white">{r.title}</h3>}
                 <p className="t-body mt-2 !text-white/80">{r.body}</p>
                 <p className="t-small mt-4">{r.name}{r.verified ? " · Verified buyer" : ""}</p>
               </li>
@@ -322,13 +324,13 @@ function Trust({ s }: { s: TrustSection }) {
   const checkoutLive = Boolean(process.env.STRIPE_SECRET_KEY);
   const items = s.items.filter((i) => i.needs !== "checkout" || checkoutLive);
   return (
-    <section className="wrap pb-[clamp(3rem,6vw,5rem)]">
+    <section className="wrap section-y">
       <ul className="border-t border-line sm:grid sm:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] sm:gap-x-8 sm:pt-8">
         {items.map((v) => {
           const inner = (
             <>
-              <h3 className="text-[15px] font-semibold text-white">{v.title}</h3>
-              <p className="mt-1 text-[14px] leading-snug text-silver">{v.text}</p>
+              <h3 className="text-ui font-medium text-white">{v.title}</h3>
+              <p className="mt-1 text-meta leading-snug text-silver">{v.text}</p>
             </>
           );
           return (

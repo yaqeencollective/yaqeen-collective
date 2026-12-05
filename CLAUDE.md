@@ -270,3 +270,6 @@ Independent Impeccable critique (dual assessment, rendered at 390/768/1440; scor
 ## Step 11 (audit, Dec 2026)
 Zero axe violations across 18 routes x 3 viewports and all overlay states. Standing rules from the audit: overlays use `useReturnFocus` (opened from state, so Radix cannot restore focus itself); search results are `role="option"` links inside `li role="none"`; interactive targets are at least 44px on touch (hit area may come from padding or a pseudo-element, as in quick-add); checkboxes use the global styled rule (`:not(.sr-only)`); never nest an interactive element inside an option or button. Axe-core is run from outside the repo (`npm i axe-core` in a scratch folder, inject with Playwright `addScriptTag`); no dependency was added.
 
+## Step 12 (type and layout system, Dec 2026)
+`DESIGN.md` section 12 is the final standard: type roles use `.t-*` (display) and `text-fine/meta/ui/row` (UI); spacing uses `--space-section/head/block`; no hand-sized text, nothing under 14px on content, weight 600 only for buttons and hero, product names through `<Nb>`. Tests in `tests/step8.test.ts` enforce it.
+

@@ -5,6 +5,7 @@ import { SmartImage } from "./ui/smart-image";
 import { QuickAdd } from "./quick-add";
 import { Rail } from "./rail";
 import { frameStyle } from "@/lib/media-roles";
+import { Nb } from "./ui/nb";
 
 export { priceLabel, quickItem } from "@/lib/card";
 
@@ -37,16 +38,16 @@ export function ProductCard({ card, priority = false, as: Heading = "h3" }: { ca
             style={{ objectPosition: frameStyle(card.hoverImage).objectPosition }}
           />
         )}
-        {!card.available && <span className="absolute left-3 top-3 bg-black/70 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-sm">Sold out</span>}
+        {!card.available && <span className="absolute left-3 top-3 bg-black/70 px-2.5 py-1 text-fine font-medium text-white backdrop-blur-sm">Sold out</span>}
       </Link>
       <div className="mt-3.5 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <Heading className="text-[15px] font-medium leading-snug tracking-[-0.011em] text-white">
-            <Link href={href}>{card.title}</Link>
+          <Heading className="text-ui font-medium leading-snug tracking-[-0.011em] text-white [text-wrap:balance] md:text-[1rem]">
+            <Link href={href}><Nb text={card.title} /></Link>
           </Heading>
-          {card.subtitle && <p className="mt-0.5 truncate text-[13px] text-silver">{card.subtitle}</p>}
-          <p className="tabular mt-1 text-[14px] text-white/90">
-            {card.priceLabel}
+          {card.subtitle && <p className="mt-1 truncate text-meta text-silver">{card.subtitle}</p>}
+          <p className="tabular mt-1.5 text-meta text-white">
+            <span className="font-medium">{card.priceLabel}</span>
             {card.options && <span className="font-normal text-ash"> · {card.options}</span>}
           </p>
         </div>

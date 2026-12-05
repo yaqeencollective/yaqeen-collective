@@ -40,24 +40,24 @@ export function ShopBrowser({ groups, showTabs = true }: { groups: Group[]; show
                     role="tab"
                     aria-selected={on}
                     onClick={() => setTab(t.id)}
-                    className={`press min-h-11 shrink-0 rounded-full border px-4 py-2 text-[14px] font-medium sm:min-h-0 transition-[background-color,color,border-color] duration-[var(--dur-hover)] ${
+                    className={`press min-h-11 shrink-0 rounded-full border px-4 py-2 text-meta font-medium sm:min-h-0 transition-[background-color,color,border-color] duration-[var(--dur-hover)] ${
                       on ? "border-white bg-white text-black" : "border-line-strong text-white/80 hover:border-white hover:text-white"
                     }`}
                   >
                     {t.label}
-                    <span className={`tabular ml-1.5 text-xs ${on ? "text-black/60" : "text-ash"}`}>{t.cards.length}</span>
+                    <span className={`tabular ml-1.5 text-fine ${on ? "text-black/60" : "text-ash"}`}>{t.cards.length}</span>
                   </button>
                 );
               })}
             </div>
           )}
           <div className={`flex shrink-0 items-center justify-between gap-2 ${tabs.length > 1 ? "" : "sm:ml-auto"}`}>
-            <p className="tabular text-[13px] text-ash sm:hidden" aria-hidden>{shown.length} {shown.length === 1 ? "piece" : "pieces"}</p>
+            <p className="tabular text-meta text-ash sm:hidden" aria-hidden>{shown.length} {shown.length === 1 ? "piece" : "pieces"}</p>
             <button
               type="button"
               aria-pressed={inStock}
               onClick={() => setInStock((v) => !v)}
-              className={`press hidden rounded-full border px-4 py-2 text-[14px] font-medium transition-colors sm:block ${inStock ? "border-white bg-white text-black" : "border-line-strong text-white/80 hover:border-white hover:text-white"}`}
+              className={`press hidden rounded-full border px-4 py-2 text-meta font-medium transition-colors sm:block ${inStock ? "border-white bg-white text-black" : "border-line-strong text-white/80 hover:border-white hover:text-white"}`}
             >
               In stock
             </button>
@@ -66,7 +66,7 @@ export function ShopBrowser({ groups, showTabs = true }: { groups: Group[]; show
               <select
                 value={sort}
                 onChange={(e) => setSort(e.target.value as SortKey)}
-                className="press h-11 appearance-none sm:h-[38px] rounded-full border border-line-strong bg-transparent pl-4 pr-9 text-[14px] font-medium text-white transition-colors hover:border-white [&>option]:bg-black"
+                className="press h-11 appearance-none sm:h-[38px] rounded-full border border-line-strong bg-transparent pl-4 pr-9 text-meta font-medium text-white transition-colors hover:border-white [&>option]:bg-black"
               >
                 {SORTS.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
               </select>
@@ -83,7 +83,7 @@ export function ShopBrowser({ groups, showTabs = true }: { groups: Group[]; show
               <section key={g.id} aria-labelledby={`band-${g.id}`}>
                 <div className="mb-6 flex items-baseline justify-between gap-4 border-b border-line pb-3 md:mb-8">
                   <h2 id={`band-${g.id}`} className="t-sub text-white">{g.label}</h2>
-                  <button type="button" onClick={() => { setTab(g.id); window.scrollTo({ top: 0 }); }} className="tabular press -my-3 inline-flex min-h-11 items-center text-[13px] text-silver transition-colors hover:text-white">{g.cards.length} {g.cards.length === 1 ? "piece" : "pieces"}</button>
+                  <button type="button" onClick={() => { setTab(g.id); window.scrollTo({ top: 0 }); }} className="tabular press -my-3 inline-flex min-h-11 items-center text-meta text-silver transition-colors hover:text-white">{g.cards.length} {g.cards.length === 1 ? "piece" : "pieces"}</button>
                 </div>
                 <CardGrid cards={sortCards(g.cards, "featured")} as="h3" />
               </section>

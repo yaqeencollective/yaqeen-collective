@@ -10,7 +10,7 @@ export function DeliveryProgress({ subtotal }: { subtotal: number }) {
   const pct = Math.min(100, (subtotal / threshold) * 100);
   return (
     <div>
-      <p className="text-[13.5px] text-silver">
+      <p className="text-meta text-silver">
         {remaining > 0 ? (
           <>
             Add <span className="font-medium text-white">{formatMoney({ amount: remaining.toFixed(2), currencyCode: "GBP" })}</span> for free UK delivery

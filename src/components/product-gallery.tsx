@@ -141,7 +141,7 @@ function Viewer({ images, start, title }: { images: Img[]; start: number; title:
           ))}
         </ul>
       </div>
-      <p className="tabular py-4 text-center text-[13px] text-silver" aria-live="polite">{cur + 1} / {images.length}</p>
+      <p className="tabular py-4 text-center text-meta text-silver" aria-live="polite">{cur + 1} / {images.length}</p>
     </div>
   );
 }

@@ -17,8 +17,8 @@ const variants: Record<Variant, string> = {
   onLight: "bg-black text-white hover:bg-black/80",
 };
 const sizes: Record<Size, string> = {
-  sm: "h-9 px-4 text-[13px]",
-  md: "h-12 px-7 text-[15px]",
+  sm: "h-9 px-4 text-meta",
+  md: "h-12 px-7 text-ui",
   lg: "h-[52px] px-8 text-[16px]",
 };
 

@@ -73,14 +73,14 @@ export function PurchasePanel({ product, colours = [], sizeGuide, facts = [] }: 
     <div>
       {/* Price */}
       <div className="flex items-baseline gap-3" aria-live="polite">
-        <p className="tabular text-[1.5rem] font-medium tracking-[-0.025em] text-white">{variant ? formatMoney(variant.price) : ""}</p>
+        <p className="tabular text-[1.25rem] font-medium tracking-[-0.02em] text-white md:text-[1.375rem]">{variant ? formatMoney(variant.price) : ""}</p>
         {variant?.compareAtPrice && <s className="tabular text-base text-ash">{formatMoney(variant.compareAtPrice)}</s>}
       </div>
 
       {/* Colour — sibling products of the same design */}
       {colours.length > 1 && (
-        <div className="mt-8">
-          <p className="mb-3 flex justify-between text-[14px]">
+        <div className="mt-7">
+          <p className="mb-3 flex justify-between text-meta">
             <span className="font-medium text-white">Colour</span>
             <span className="text-silver">{colours.find((c) => c.active)?.label}</span>
           </p>
@@ -106,7 +106,7 @@ export function PurchasePanel({ product, colours = [], sizeGuide, facts = [] }: 
       {/* Options */}
       {product.options.map((option) => (
         <fieldset key={option.name} className="mt-8">
-          <legend className="mb-3 flex w-full items-baseline justify-between text-[14px]">
+          <legend className="mb-3 flex w-full items-baseline justify-between text-meta">
             <span className="font-medium text-white">{option.name}</span>
             <span className="flex items-baseline gap-4 text-silver">
               {selected[option.name]}
@@ -125,7 +125,7 @@ export function PurchasePanel({ product, colours = [], sizeGuide, facts = [] }: 
                   type="button"
                   aria-pressed={active}
                   onClick={() => setSelected((s) => ({ ...s, [option.name]: value }))}
-                  className={`min-h-11 min-w-[3.5rem] rounded-full border px-5 py-2.5 text-[14px] font-medium transition-[background-color,color,border-color] duration-[var(--dur-hover)] ease-[var(--ease-ios)] ${
+                  className={`min-h-11 min-w-[3.5rem] rounded-full border px-5 py-2.5 text-meta font-medium transition-[background-color,color,border-color] duration-[var(--dur-hover)] ease-[var(--ease-ios)] ${
                     active ? "border-white bg-white text-black" : "border-line-strong text-white hover:border-white"
                   } ${soldOut && !active ? "!text-ash line-through decoration-ash/60" : ""}`}
                 >
@@ -138,7 +138,7 @@ export function PurchasePanel({ product, colours = [], sizeGuide, facts = [] }: 
         </fieldset>
       ))}
 
-      {low && <p className="mt-6 text-[14px] text-white" role="status">Only {low} left in this size</p>}
+      {low && <p className="mt-6 text-meta text-white" role="status">Only {low} left in this size</p>}
 
       {/* CTA */}
       <button ref={cta} type="button" onClick={add} disabled={!canBuy} className={btn("primary", "lg", "mt-8 w-full")}>
@@ -147,7 +147,7 @@ export function PurchasePanel({ product, colours = [], sizeGuide, facts = [] }: 
       </button>
 
       {facts.length > 0 && (
-        <ul className="mt-3 text-[13px] text-silver">
+        <ul className="mt-3 text-meta text-silver">
           {facts.map((f) => (
             <li key={f.text}><Link href={f.href} className="inline-block py-1.5 transition-colors hover:text-white">{f.text}</Link></li>
           ))}
@@ -164,7 +164,7 @@ export function PurchasePanel({ product, colours = [], sizeGuide, facts = [] }: 
         <div className="safe-bottom flex items-center gap-4 px-[var(--pad)] pt-3 pb-3">
           <div className="min-w-0 flex-1">
             <p className="tabular text-[16px] font-medium leading-tight text-white">{variant ? formatMoney(variant.price) : ""}</p>
-            <p className="truncate text-[12.5px] text-silver">{selectionText || product.title}</p>
+            <p className="truncate text-meta text-silver">{selectionText || product.title}</p>
           </div>
           <button type="button" tabIndex={barVisible ? 0 : -1} onClick={add} disabled={!canBuy} className={btn("primary", "md", "px-7")}>
             {added && <IconCheck size={17} />}

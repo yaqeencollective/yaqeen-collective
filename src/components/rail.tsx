@@ -27,7 +27,7 @@ export function Rail({ children, header, fill }: { children: ReactNode; header?:
   const ctl = "press flex h-11 w-11 items-center justify-center rounded-full border border-line-strong text-white transition-[opacity,border-color] hover:border-white disabled:pointer-events-none disabled:opacity-30";
   return (
     <div>
-      <div className="mb-8 flex items-end justify-between gap-6 md:mb-12">
+      <div className="mb-[var(--space-head)] flex items-end justify-between gap-6">
         <div className="min-w-0">{header}</div>
         <div className={`hidden shrink-0 gap-2 ${can.prev || can.next ? "md:flex" : ""}`}>
           <button type="button" aria-label="Previous" disabled={!can.prev} onClick={() => api?.scrollPrev()} className={ctl}><IconArrow size={18} className="rotate-180" /></button>

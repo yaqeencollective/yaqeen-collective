@@ -7,7 +7,7 @@ import { IconClose } from "./ui/icons";
 export function SizeGuide({ rows, product }: { rows: { height: string; size: string }[]; product: string }) {
   return (
     <Dialog.Root>
-      <Dialog.Trigger className="press -my-3 inline-flex min-h-11 items-center text-[13px] text-silver underline underline-offset-4 transition-colors hover:text-white">Size guide</Dialog.Trigger>
+      <Dialog.Trigger className="press -my-3 inline-flex min-h-11 items-center text-meta text-silver underline underline-offset-4 transition-colors hover:text-white">Size guide</Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="dlg-overlay fixed inset-0 z-50 bg-black/70" />
         <Dialog.Content
@@ -20,9 +20,9 @@ export function SizeGuide({ rows, product }: { rows: { height: string; size: str
           </div>
           <p className="t-small mt-1">{product}: find your size by height.</p>
           <div className="mt-6 border-t border-line">
-            <div className="flex justify-between border-b border-line py-3 text-[12px] text-ash"><span>Your height</span><span>Size</span></div>
+            <div className="flex justify-between border-b border-line py-3 text-fine text-ash"><span>Your height</span><span>Size</span></div>
             {rows.map((r) => (
-              <div key={r.size} className="flex justify-between border-b border-line py-3.5 text-[15px] last:border-0">
+              <div key={r.size} className="flex justify-between border-b border-line py-3.5 text-ui last:border-0">
                 <span className="text-silver">{r.height}</span>
                 <span className="font-medium text-white">{r.size}</span>
               </div>

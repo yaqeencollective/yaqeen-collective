@@ -52,13 +52,13 @@ export function NewsletterForm({
 
   if (status === "done") {
     return (
-      <div role="status" className="text-[15px] text-white">
+      <div role="status" className="text-ui text-white">
         <p className="flex items-center gap-2"><IconCheck size={18} className="text-gold" /> {message}</p>
         {code && (
           <p className="mt-4 text-silver">
             Your single-use code, valid for 30 days on your first order:
-            <span className="tabular mt-2 block w-fit select-all rounded-full border border-line-strong px-5 py-2.5 text-[17px] font-medium tracking-[0.08em] text-white">{code}</span>
-            <span className="mt-2 block text-[13px] text-ash">Enter it at checkout. Save it now, as we can&apos;t show it again.</span>
+            <span className="tabular mt-2 block w-fit select-all rounded-full border border-line-strong px-5 py-2.5 text-row font-medium tracking-[0.08em] text-white">{code}</span>
+            <span className="mt-2 block text-meta text-ash">Enter it at checkout. Save it now, as we can&apos;t show it again.</span>
           </p>
         )}
       </div>
@@ -85,11 +85,11 @@ export function NewsletterForm({
           {status === "loading" ? "Joining…" : config.cta}
         </button>
       </div>
-      <label className="mt-3 flex cursor-pointer items-start gap-3 text-[13px] leading-snug text-silver">
+      <label className="mt-3 flex cursor-pointer items-start gap-3 text-meta leading-snug text-silver">
         <input type="checkbox" name="consent" required className="mt-0.5 shrink-0" />
         <span>{config.consentText}</span>
       </label>
-      <p role="alert" className={`mt-3 text-[13px] ${status === "error" ? "text-white" : "sr-only"}`}>{status === "error" ? message : ""}</p>
+      <p role="alert" className={`mt-3 text-meta ${status === "error" ? "text-white" : "sr-only"}`}>{status === "error" ? message : ""}</p>
     </form>
   );
 }

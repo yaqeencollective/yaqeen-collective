@@ -130,6 +130,27 @@ describe("accessibility audit (Step 11)", () => {
   });
   it("bag steppers and footer links meet the 44px mobile target", () => {
     expect(readFileSync("src/components/bag-line.tsx", "utf8")).toMatch(/h-11 w-11 items-center justify-center text-silver/);
-    expect(readFileSync("src/app/layout.tsx", "utf8")).toMatch(/inline-flex min-h-11 items-center text-\[14px\]/);
+    expect(readFileSync("src/app/layout.tsx", "utf8")).toMatch(/inline-flex min-h-11 items-center text-meta/);
+  });
+});
+
+describe("type and spacing system (Step 12)", () => {
+  const all: string[] = [];
+  const walk = (d: string) => { for (const n of readdirSync(d)) { const p = join(d, n); if (statSync(p).isDirectory()) walk(p); else if (/\.tsx$/.test(n)) all.push(p); } };
+  walk("src");
+  it("hand-sizes no text below 14px outside the named roles", () => {
+    const bad = all.filter((f) => /text-\[(9|1[0-3])(\.\d)?px\]/.test(readFileSync(f, "utf8")) && !f.endsWith("nav.tsx"));
+    expect(bad).toEqual([]); // the bag-count badge in nav.tsx is the only numeric exception
+  });
+  it("uses weight 600 only for buttons and the hero, never for list or card text", () => {
+    const offenders = all.filter((f) => /font-(semibold|bold)/.test(readFileSync(f, "utf8")) && !/(button\.ts|sections\/index|logo|nav\.tsx)/.test(f));
+    expect(offenders).toEqual([]);
+  });
+  it("defines the spacing and type role tokens", () => {
+    const css = readFileSync("src/app/globals.css", "utf8");
+    for (const t of ["--space-section", "--space-head", "--space-block", "--text-meta", "--text-ui", "--text-row", "--text-fine"]) expect(css).toContain(t);
+  });
+  it("keeps hyphenated product names whole", () => {
+    expect(readFileSync("src/components/ui/nb.tsx", "utf8")).toMatch(/whitespace-nowrap/);
   });
 });

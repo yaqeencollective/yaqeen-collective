@@ -87,7 +87,7 @@ export default async function ContentPageView({ params }: PageProps<"/pages/[slu
         <div className="mt-12 max-w-3xl divide-y divide-line border-y border-line">
           {resolveDeep(site.faq).map((f) => (
             <details key={f.q} className="group">
-              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-6 py-6 text-[18px] font-medium tracking-[-0.02em] [&::-webkit-details-marker]:hidden">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-6 py-6 text-row font-medium tracking-[-0.02em] [&::-webkit-details-marker]:hidden">
                 {f.q}
                 <IconPlus size={20} className="shrink-0 text-silver transition-transform duration-[var(--dur-hover)] ease-[var(--ease-ios)] group-open:rotate-45" />
               </summary>

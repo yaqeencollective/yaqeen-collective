@@ -164,3 +164,11 @@ Impeccable audit run on the local production build with Playwright at 390, 768 a
 
 Before/after: `docs/step11/`. Tests 96, lint and typecheck clean.
 
+## Step 12: layout and typography (Dec 2026)
+Rendered review at 390/768/1440 plus a computed font inventory (19 distinct sizes down to 13, from 12 to 17 ad-hoc steps) drove a consolidation, not a redesign.
+- **Type system:** named tokens `text-fine/meta/ui/row` replace about 130 hand-sized values; nothing on content is under 14px; weight 600 limited to buttons and hero (trust, review and collection titles moved to 500); body tracking neutral and line-height 1.62 for light-on-dark; prices 500 white tabular with ash options; hyphenated names stay whole ("Ad-Daffa"); PDP price reduced so title leads.
+- **Spacing system:** `--space-section/head/block` replace ten ad-hoc clamps; homepage is about 8% shorter on phone (3895 to about 3600px) with an even rhythm; Bestsellers heading and "Shop all" share a baseline; footer brand block compacted.
+- **Kept:** Inter, black and white identity, hero, copy, commercial behaviour, Step 11 targets/focus/contrast.
+- **Checks:** 100 tests (new: no sub-14px content text, weight rule, token presence, name wrapping), lint and typecheck clean, zero axe violations across 18 routes x 3 viewports and all overlays, no overflow at three widths, no console errors. Before/after in `docs/step12/`. Standards recorded in `DESIGN.md` section 12.
+- **Still outstanding:** same commercial list (Supabase, Stripe, reviews, photography, provisional shipping, protected preview). Type for the 4K hero and real worn photography should be re-judged when they arrive; motion remains Step 14.
+
