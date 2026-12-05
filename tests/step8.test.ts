@@ -80,3 +80,17 @@ describe("commercial configuration", () => {
     expect(offenders).toEqual([]);
   });
 });
+
+describe("homepage refinement (round 2)", () => {
+  it("keeps the occasions band off by default so collection imagery is not repeated", () => {
+    const c = JSON.parse(readFileSync("data/content.json", "utf8"));
+    const occ = c.config.sections.find((s: { type: string }) => s.type === "occasions");
+    expect(occ?.enabled).toBe(false);
+  });
+  it("flags occasion collections so they stay out of category chips", () => {
+    const cat = JSON.parse(readFileSync("data/catalogue.json", "utf8"));
+    const flagged = (cat.collections as { handle: string; occasion?: boolean }[]).filter((c) => c.occasion);
+    expect(flagged.length).toBeGreaterThan(0);
+    expect(flagged.every((c) => !["signature-shemaghs", "saudi-thobes", "kufis"].includes(c.handle))).toBe(true);
+  });
+});

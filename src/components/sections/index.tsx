@@ -23,7 +23,7 @@ import { IconArrow, IconChevron } from "@/components/ui/icons";
 import { ProductRail } from "@/components/product-card";
 import { Mark } from "@/components/logo";
 import { occasionVisible } from "@/lib/occasions";
-import { cardImage } from "@/lib/media-roles";
+import { cardImage, galleryOrder } from "@/lib/media-roles";
 import { CollectionTiles } from "@/components/collection-tiles";
 import { CommunityBlock } from "@/components/community-block";
 import { SmartImage } from "@/components/ui/smart-image";
@@ -132,7 +132,9 @@ async function Feature({ s }: { s: FeatureSection }) {
   }
 
   const reverse = layout === "split-reverse";
-  const hasPicture = Boolean(product?.images[0]?.url) || Boolean(s.media && (await getMedia(s.media)));
+  // A feature never repeats a photograph the page already shows: it needs its own slot asset, or a second view of the product.
+  const hasPicture = Boolean(s.media && (await getMedia(s.media))) || (product?.images.length ?? 0) > 1;
+  if (!hasPicture && s.product) return null; // no second photograph yet: the Bestsellers rail already shows this piece
   if (!hasPicture) {
     return (
       <section className="wrap section-y">
@@ -146,7 +148,7 @@ async function Feature({ s }: { s: FeatureSection }) {
   return (
     <section className="grid bg-black md:grid-cols-2 md:items-center">
       <div className={`relative aspect-square overflow-hidden bg-obsidian ${reverse ? "md:order-2" : ""}`}>
-        <Media slot={s.media} fallbackSrc={product?.images[0]?.url} alt={product?.title ?? s.heading} sizes="(min-width:768px) 50vw, 100vw" />
+        <Media slot={s.media} fallbackSrc={product ? galleryOrder(product.images)[1]?.url : undefined} alt={product?.title ?? s.heading} sizes="(min-width:768px) 50vw, 100vw" />
       </div>
       <div className="flex items-center px-[var(--pad)] py-16 md:py-24">
         <Reveal className={`w-full max-w-[34rem] ${reverse ? "md:mr-auto" : "md:ml-0"}`}>

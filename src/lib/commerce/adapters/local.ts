@@ -93,6 +93,7 @@ export const handleMap: Record<string, string> = Object.fromEntries(
 const collections: Collection[] = catalogue.collections.map((c) => ({
   handle: c.handle,
   title: c.title,
+  occasion: (c as { occasion?: boolean }).occasion ?? false,
   productHandles: c.products.map((h) => handleMap[h] ?? h),
 }));
 

@@ -5,7 +5,7 @@ import local from "../data/content.json";
 describe("normalizeSections", () => {
   it("keeps every default homepage section", () => {
     const out = normalizeSections(local.config.sections);
-    expect(out).toHaveLength(local.config.sections.length);
+    expect(out).toHaveLength(local.config.sections.filter((s: { enabled?: boolean }) => s.enabled !== false).length);
     expect(out[0].type).toBe("hero");
   });
   it("drops unknown types, disabled sections and entries missing required fields", () => {

@@ -1,6 +1,13 @@
 import Link from "next/link";
 import { btn } from "@/components/ui/button";
 
+const QUICK = [
+  { label: "Shemaghs", href: "/collections/signature-shemaghs" },
+  { label: "Thobes", href: "/collections/saudi-thobes" },
+  { label: "Kufis", href: "/collections/kufis" },
+  { label: "Prayer essentials", href: "/collections/prayer-essentials" },
+];
+
 export default function NotFound() {
   return (
     <div className="wrap top-pad pb-24 pt-16">
@@ -8,6 +15,13 @@ export default function NotFound() {
       <h1 className="t-display mt-4">Page not found.</h1>
       <p className="t-lead mt-5 max-w-sm">The page you&apos;re looking for has moved or no longer exists.</p>
       <Link href="/shop" className={btn("primary", "lg", "mt-10")}>Browse the shop</Link>
+      <ul className="mt-14 max-w-md border-t border-line">
+        {QUICK.map((q) => (
+          <li key={q.href} className="border-b border-line">
+            <Link href={q.href} className="link flex justify-between py-4 text-[17px]">{q.label}<span aria-hidden>&rarr;</span></Link>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

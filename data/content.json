@@ -158,7 +158,8 @@
             "soon": true,
             "href": "/ramadan"
           }
-        ]
+        ],
+        "enabled": false
       },
       {
         "id": "reviews",

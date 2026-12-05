@@ -62,6 +62,8 @@ export type Collection = {
   handle: string;
   title: string;
   description?: string;
+  /** Merchandising or gift grouping (Jumu'ah, Eid, gifting): not a product category, so it never appears in category filters. */
+  occasion?: boolean;
   productHandles: string[];
 };
 

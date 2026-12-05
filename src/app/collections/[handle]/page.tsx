@@ -23,7 +23,7 @@ export default async function CollectionPage({ params }: PageProps<"/collections
   const { handle } = await params;
   const [data, all] = await Promise.all([getCollection(handle), getCollections()]);
   if (!data) notFound();
-  const siblings = all.filter((c) => c.handle !== "bestsellers");
+  const siblings = all.filter((c) => c.handle !== "bestsellers" && (!c.occasion || c.handle === handle));
 
   return (
     <div className="wrap top-pad pb-8">

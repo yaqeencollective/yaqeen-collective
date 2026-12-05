@@ -123,3 +123,5 @@ Playwright inspection at 1440 and 390 of Apple, Linear, Stripe, The KIC, Represe
 ## Step 8: implementation (Dec 2026)
 Approved Step 7 actions implemented: type roles and scale, compact header with larger mark, announcement off by default, motion tokens, role-tagged media (framed posters never cropped), cleaner cards with real option availability, hybrid image-led collections (chosen from rendered A/B comparison), bag duplicate removed, hidden gifting gate, config-only shipping numbers with tests, em dashes removed. Details and limitations: `DIRECTION.md` section 15, `DESIGN.md` section 11, `docs/PHOTOGRAPHY_BRIEF.md`.
 
+## Step 8 round 2: professional refinement (Dec 2026)
+Audit-driven polish: homepage de-duplication, compact footer, signup hidden on commerce pages, collection chips fixed, loading skeletons, richer 404. Playwright-verified at 390/768/1440; before/after in `docs/step8/round2-*.jpg`; 89 tests, lint and typecheck clean. Still open: Vercel preview access, photography shoot (one poster per product), real reviews, Supabase/Stripe live, final shipping values, Step 14 motion.

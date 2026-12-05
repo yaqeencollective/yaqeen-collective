@@ -64,19 +64,14 @@ const HELP = [
   { label: "Returns", href: "/pages/returns" },
   { label: "Contact", href: "/pages/contact" },
   { label: "Join the community", href: "/community" },
-];
-const MORE = [
   { label: "Partnerships & bulk orders", href: "/partnerships" },
-  { label: "Jumu'ah Edit", href: "/collections/jumuah-edit" },
-  { label: "Eid Collection", href: "/collections/eid-collection" },
-  { label: "Ramadan: register interest", href: "/ramadan" },
 ];
 
 function FooterCol({ title, links }: { title: string; links: { label: string; href: string }[] }) {
   return (
     <div>
       <p className="t-label !text-white">{title}</p>
-      <ul className="mt-4 space-y-2.5">
+      <ul className="mt-4 space-y-3">
         {links.map((l) => (
           <li key={l.href}>
             <Link href={l.href} className="text-[14px] text-silver transition-colors duration-[var(--dur-hover)] hover:text-white">
@@ -142,7 +137,7 @@ async function FooterSignup() {
   if (!n.enabled) return null;
   const view = resolveSignup(n, issuanceReady());
   return (
-    <HideOn paths={["/", "/community"]}>
+    <HideOn paths={["/", "/community"]} prefixes={["/products/", "/cart", "/search", "/checkout"]}>
       <div id="footer-signup" className="mb-14 grid gap-6 border-b border-line pb-14 md:grid-cols-2 md:items-end">
         <div>
           <h2 className="t-title">{view.headline}</h2>
@@ -206,12 +201,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <main id="main">{children}</main>
 
           <footer className="border-t border-line">
-            <div className="wrap pb-10 pt-16 md:pt-20">
+            <div className="wrap pb-10 pt-14 md:pt-20">
               <Suspense><FooterSignup /></Suspense>
-              <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1.2fr]">
-                <div>
+              <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[1.5fr_1fr_1fr_1.2fr] lg:gap-12">
+                <div className="col-span-2 lg:col-span-1">
                   <BrandLockup />
-                  <p className="mt-6 max-w-xs text-[14px] leading-relaxed text-silver">{site.brand.tagline}</p>
+                  <p className="mt-5 max-w-xs text-[14px] leading-relaxed text-silver">{site.brand.tagline}</p>
                   <SocialLinks />
                 </div>
                 <FooterCol
@@ -225,8 +220,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   ]}
                 />
                 <FooterCol title="Help" links={HELP} />
-                <FooterCol title="More" links={MORE} />
-                <div>
+                <div className="col-span-2 lg:col-span-1">
                   <p className="t-label !text-white">Support</p>
                   <a href={`mailto:${site.brand.supportEmail}`} className="mt-4 block text-[14px] text-silver transition-colors hover:text-white">
                     {site.brand.supportEmail}
