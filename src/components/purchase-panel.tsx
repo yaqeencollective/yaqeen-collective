@@ -94,8 +94,10 @@ export function PurchasePanel({ product, colours = [], sizeGuide, facts = [] }: 
                   scroll={false}
                   aria-label={c.label}
                   aria-current={c.active ? "true" : undefined}
-                  className={`press block h-11 w-11 rounded-full border p-[3px] transition-colors ${c.active ? "border-white" : "border-line-strong hover:border-white/70"}`}
+                  className="press relative block h-11 w-11 rounded-full border border-line-strong p-[3px] transition-colors hover:border-white/70"
                 >
+                  {/* the selection ring draws in on the newly chosen swatch (a shared-element travel does not run across Next navigations) */}
+                  {c.active && <span aria-hidden className="ring-in pointer-events-none absolute -inset-px rounded-full border border-white" />}
                   <span className="block h-full w-full rounded-full border border-white/15" style={{ background: c.hex }} />
                 </Link>
               </li>

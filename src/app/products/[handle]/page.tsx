@@ -8,7 +8,7 @@ import { ProductGallery } from "@/components/product-gallery";
 import { Accordion } from "@/components/accordion";
 import { ProductRail } from "@/components/product-card";
 import { LookSection } from "@/components/look-section";
-import { Nb } from "@/components/ui/nb";
+import { Words } from "@/components/ui/words";
 import { toCard } from "@/lib/card";
 import { galleryOrder } from "@/lib/media-roles";
 import { completeTheLook } from "@/lib/look";
@@ -175,8 +175,8 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
             <span aria-hidden>/</span>
             <span className="text-silver">{product.type}</span>
           </nav>
-          <h1 className="t-title text-white"><Nb text={product.title} /></h1>
-          {product.subtitle && <p className="mt-1.5 text-ui text-silver">{product.subtitle}</p>}
+          <h1 className="t-title text-white [text-wrap:balance]"><Words text={product.title} start={110} step={55} duration="620ms" /></h1>
+          {product.subtitle && <p className="pdp-in mt-1.5 text-ui text-silver" style={{ "--i": 1 } as React.CSSProperties}>{product.subtitle}</p>}
           {(reviewData as Review[]).length > 0 && (
             <p className="t-small mt-3 flex items-center gap-1.5">
               <span className="text-gold" aria-hidden>★</span>
@@ -185,11 +185,11 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
             </p>
           )}
 
-          <div className="mt-5">
+          <div className="pdp-in mt-5" style={{ "--i": 2 } as React.CSSProperties}>
             <PurchasePanel product={product} colours={colours} sizeGuide={sizeGuide} facts={facts} />
           </div>
 
-          <p className="t-body mt-10 max-w-lg">{product.summary}</p>
+          <p className="t-body pdp-in mt-10 max-w-lg" style={{ "--i": 4 } as React.CSSProperties}>{product.summary}</p>
 
           <div className="mt-10">
             <Accordion items={items} />

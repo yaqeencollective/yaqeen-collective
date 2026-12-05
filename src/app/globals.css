@@ -339,6 +339,40 @@ body {
 .link svg { transition: translate var(--dur-ui) var(--ease-out); }
 @media (hover: hover) and (pointer: fine) { .link:hover svg:last-child { translate: 3px 0; } }
 
+
+/* ---- Step 17: cursor, scroll and reflow choreography ---- */
+
+/* Cursor-aware photograph (ui/pan.tsx): parallax lean + push-in; the individual `translate`/`scale` properties keep it independent of any transform on the image. */
+@layer components {
+  .pan { translate: var(--px, 0px) var(--py, 0px); scale: 1; transition: translate 600ms var(--ease-out), scale 900ms var(--ease-cine); }
+  .pan[data-live="true"] { scale: 1.045; transition: translate 220ms var(--ease-out), scale 900ms var(--ease-cine); }
+}
+
+/* Masked headings scrubbed by scroll (ui/words.tsx ScrollWords): each word climbs out of its clip line as the heading enters. Progressive; reduced motion shows the finished state. */
+@supports (animation-timeline: view()) {
+  .scroll-mask { view-timeline: --sw block; }
+  .scroll-word {
+    animation: word-in linear both;
+    animation-timeline: --sw;
+    animation-range: entry calc(var(--i, 0) * 6%) entry calc(62% + var(--i, 0) * 6%);
+  }
+  /* Layered depth between the lead collection and the rows beside it: they drift at opposite rates (blocks move, photographs are never re-cropped). */
+  @media (min-width: 1024px) {
+    .depth-a { animation: depth-a linear both; animation-timeline: view(); }
+    .depth-b { animation: depth-b linear both; animation-timeline: view(); }
+  }
+}
+@keyframes depth-a { from { translate: 0 28px; } to { translate: 0 -28px; } }
+@keyframes depth-b { from { translate: 0 -18px; } to { translate: 0 18px; } }
+
+/* Product page information arrives while the photograph is still travelling (stagger via --i). */
+@keyframes pdp-in { from { opacity: 0; transform: translate3d(0, 14px, 0); } to { opacity: 1; transform: none; } }
+.pdp-in { animation: pdp-in 520ms var(--ease-out) both; animation-delay: calc(120ms + var(--i, 0) * 55ms); }
+
+/* The newly selected colour's ring draws in (opacity + scale 0.86 -> 1, never from 0). */
+@keyframes ring-in { from { opacity: 0; transform: scale(0.86); } to { opacity: 1; transform: none; } }
+.ring-in { animation: ring-in var(--dur-panel-sm) var(--ease-out) both; }
+
 /* Press: every tappable thing answers immediately (Emil: scale 0.97 on :active). */
 @layer components {
   .press { transition: transform var(--dur-press) var(--ease-out), opacity var(--dur-press) var(--ease-out); }
@@ -366,7 +400,8 @@ body {
     transition-delay: 0ms !important;
   }
   .reveal { opacity: 1; transform: none; }
-  .scroll-reveal, .hero-media, .hero-copy, .hero-dim, .frame-open, .image-drift, .hero-settle, .hero-veil { animation: none !important; }
+  .scroll-reveal, .hero-media, .hero-copy, .hero-dim, .frame-open, .image-drift, .hero-settle, .hero-veil, .scroll-word, .depth-a, .depth-b, .ring-in { animation: none !important; }
+  .pan { translate: none; scale: 1; }
   .hero-veil { display: none; }
   .magnet { translate: none; }
 }

@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { SignupView } from "@/lib/signup";
 import { NewsletterForm } from "./newsletter-form";
 import { Reveal } from "./ui/reveal";
+import { ScrollWords } from "./ui/words";
 
 /** Community sign-up band (homepage section + /community landing). Copy comes from config.newsletter via resolveSignup(). */
 export function CommunityBlock({ view, source, as: H = "h2" }: { view: SignupView; source: "home" | "landing" | "footer"; as?: "h1" | "h2" }) {
@@ -10,7 +11,7 @@ export function CommunityBlock({ view, source, as: H = "h2" }: { view: SignupVie
       <div className="wrap grid gap-10 py-[var(--space-section)] md:grid-cols-2 md:items-center md:gap-16">
         <Reveal>
           {view.offer && <p className="t-label mb-4 !text-white">{view.offer}</p>}
-          <H className="t-display max-w-[14ch] text-white">{view.headline}</H>
+          <H className="t-display max-w-[14ch] text-white"><ScrollWords text={view.headline} /></H>
           <p className="t-lead mt-5 max-w-lg">{view.body}</p>
         </Reveal>
         <Reveal>

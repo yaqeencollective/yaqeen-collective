@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useSlider } from "./ui/slider";
 import { CardGrid } from "./product-card";
 import { sortCards, SORTS, type CardProduct, type SortKey } from "@/lib/card";
@@ -17,9 +17,23 @@ export function ShopBrowser({ groups, showTabs = true, featureFirst = false }: {
   const [tab, setTab] = useState("all");
   const [sort, setSort] = useState<SortKey>("featured");
   const [inStock, setInStock] = useState(false);
-  // Cards stagger in only after the shopper has changed something: the first paint is never held back by motion.
-  const [touched, setTouched] = useState(false);
-  const pick = <T,>(set: (v: T) => void) => (v: T) => { setTouched(true); set(v); };
+  // Filtering and sorting are layout-aware (FLIP): measure every card, apply the change, then play each card from where it was to where it is.
+  // Cards that were not on screen rise in; nothing is ever held back, and reduced motion swaps instantly.
+  const grid = useRef<HTMLDivElement>(null);
+  const before = useRef<Map<string, DOMRect> | null>(null);
+  const measure = () => {
+    const m = new Map<string, DOMRect>();
+    grid.current?.querySelectorAll<HTMLElement>("[data-flip]").forEach((el) => {
+      const r = el.getBoundingClientRect();
+      m.set(el.dataset.flip!, new DOMRect(r.left + window.scrollX, r.top + window.scrollY, r.width, r.height));
+    });
+    return m;
+  };
+  const change = (fn: () => void) => {
+    if (typeof matchMedia !== "undefined" && !matchMedia("(prefers-reduced-motion: reduce)").matches) before.current = measure();
+    fn();
+  };
+  const pick = <T,>(set: (v: T) => void) => (v: T) => change(() => set(v));
 
   const current = tabs.find((t) => t.id === tab) ?? tabs[0];
   const shown = useMemo(() => {
@@ -30,6 +44,28 @@ export function ShopBrowser({ groups, showTabs = true, featureFirst = false }: {
   // Featured order on "All": one calm band per category (heading + count) instead of one undifferentiated wall of posters.
   const { root: tabRoot, ind: tabInd } = useSlider<HTMLDivElement>(current.id);
   const banded = current.id === "all" && groups.length > 1 && sort === "featured" && !inStock;
+
+  useLayoutEffect(() => {
+    const prev = before.current;
+    before.current = null;
+    if (!prev || !grid.current) return;
+    let i = 0;
+    grid.current.querySelectorAll<HTMLElement>("[data-flip]").forEach((el) => {
+      const was = prev.get(el.dataset.flip!);
+      const r = el.getBoundingClientRect();
+      const now = { x: r.left + window.scrollX, y: r.top + window.scrollY };
+      const dx = was ? was.left - now.x : 0;
+      const dy = was ? was.top - now.y : 0;
+      const near = was && Math.abs(dy) < 520 && Math.abs(dx) < 900;
+      if (near && Math.abs(dx) < 1 && Math.abs(dy) < 1) return; // did not move
+      el.animate(
+        near
+          ? [{ transform: `translate3d(${dx}px, ${dy}px, 0)` }, { transform: "none" }]
+          : [{ opacity: 0, transform: "translate3d(0, 18px, 0) scale(0.975)" }, { opacity: 1, transform: "none" }],
+        { duration: near ? 480 : 420, easing: near ? "cubic-bezier(0.32, 0.72, 0, 1)" : "cubic-bezier(0.23, 1, 0.32, 1)", delay: near ? 0 : Math.min(i++, 8) * 28, fill: "backwards" },
+      );
+    });
+  });
 
   return (
     <>
@@ -68,7 +104,7 @@ export function ShopBrowser({ groups, showTabs = true, featureFirst = false }: {
             <button
               type="button"
               aria-pressed={inStock}
-              onClick={() => { setTouched(true); setInStock((v) => !v); }}
+              onClick={() => change(() => setInStock((v) => !v))}
               className={`press hidden rounded-full border px-4 py-2 text-meta font-medium transition-colors sm:block ${inStock ? "border-white bg-white text-black" : "border-line-strong text-white/80 hover:border-white hover:text-white"}`}
             >
               In stock
@@ -90,21 +126,21 @@ export function ShopBrowser({ groups, showTabs = true, featureFirst = false }: {
         </div>
       </div>
 
-      <div className="pt-8 md:pt-12" aria-live="polite">
+      <div ref={grid} className="pt-8 md:pt-12" aria-live="polite">
         {banded ? (
           <div className="space-y-16 md:space-y-24">
             {groups.filter((g) => g.cards.length).map((g) => (
               <section key={g.id} aria-labelledby={`band-${g.id}`}>
                 <div className="mb-6 flex items-baseline justify-between gap-4 border-b border-line pb-3 md:mb-8">
                   <h2 id={`band-${g.id}`} className="t-sub text-white">{g.label}</h2>
-                  <button type="button" onClick={() => { setTouched(true); setTab(g.id); window.scrollTo({ top: 0 }); }} className="tabular press -my-3 inline-flex min-h-11 items-center text-meta text-silver transition-colors hover:text-white">{g.cards.length} {g.cards.length === 1 ? "piece" : "pieces"}</button>
+                  <button type="button" onClick={() => { change(() => setTab(g.id)); window.scrollTo({ top: 0 }); }} className="tabular press -my-3 inline-flex min-h-11 items-center text-meta text-silver transition-colors hover:text-white">{g.cards.length} {g.cards.length === 1 ? "piece" : "pieces"}</button>
                 </div>
-                <CardGrid cards={sortCards(g.cards, "featured")} as="h3" animate={touched} />
+                <CardGrid cards={sortCards(g.cards, "featured")} as="h3" animate={false} />
               </section>
             ))}
           </div>
         ) : shown.length ? (
-          <div key={`${current.id}-${sort}-${inStock}`}><CardGrid cards={shown} animate={touched} featureFirst={featureFirst && sort === "featured" && !inStock && current.id !== "all"} /></div>
+          <div><CardGrid cards={shown} animate={false} featureFirst={featureFirst && sort === "featured" && !inStock && current.id !== "all"} /></div>
         ) : (
           <p className="t-lead">Nothing matches. Try turning off the stock filter.</p>
         )}

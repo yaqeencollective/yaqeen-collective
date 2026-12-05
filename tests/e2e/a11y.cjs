@@ -1,6 +1,5 @@
 /* axe-core on every route at three representative widths, plus each overlay state. */
 const fs = require("fs");
-const path = require("path");
 const { VIEWPORTS, ROUTES, THOBE, check, open, go } = require("./lib.cjs");
 
 const axeSrc = fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");

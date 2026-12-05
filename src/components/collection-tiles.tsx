@@ -37,11 +37,11 @@ function Editorial({ rows }: { rows: CollectionRow[] }) {
   if (!lead) return null;
   return (
     <ul className="grid grid-cols-2 gap-x-3 gap-y-8 md:gap-x-5 lg:grid-cols-12 lg:gap-x-10 lg:gap-y-0">
-      <li className="min-w-0 lg:col-span-6 lg:row-span-3">
+      <li className="depth-a min-w-0 lg:col-span-6 lg:row-span-3">
         <Tile c={lead} sizes="(min-width:1024px) 50vw, 50vw" priority />
       </li>
       {rest.map((c) => (
-        <li key={c.handle} className="min-w-0 lg:col-span-6 lg:py-0 lg:[&:not(:last-child)]:pb-6">
+        <li key={c.handle} className="depth-b min-w-0 lg:col-span-6 lg:py-0 lg:[&:not(:last-child)]:pb-6">
           <Tile c={c} side sizes="(min-width:1024px) 200px, 50vw" />
         </li>
       ))}

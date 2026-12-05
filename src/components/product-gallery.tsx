@@ -5,6 +5,7 @@ import useEmblaCarousel from "embla-carousel-react";
 import { ViewTransition, useCallback, useEffect, useRef, useState } from "react";
 import { usePresence } from "@/lib/use-presence";
 import { useReturnFocus } from "@/lib/use-return-focus";
+import { Pan } from "./ui/pan";
 import { SmartImage } from "./ui/smart-image";
 import type { ProductImage } from "@/lib/commerce/types";
 import { frameStyle, galleryOrder } from "@/lib/media-roles";
@@ -65,7 +66,9 @@ export function ProductGallery({ images: supplied, title, handle }: { images: Im
       className={`group relative block aspect-square w-full scroll-mt-[var(--bar-h)] cursor-zoom-in overflow-hidden bg-obsidian ${img?.framed ? "" : "md:aspect-[4/5]"}`}
       style={fr.ground ? { background: fr.ground } : undefined}
     >
-      <SmartImage src={img?.url} alt={img?.alt ?? title} fill priority={i === 0} quality={90} sizes="(min-width:1024px) 56vw, (min-width:768px) 52vw, 100vw" className={`transition-transform duration-[900ms] ease-[var(--ease-cine)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.025] ${fr.fit === "contain" ? "object-contain p-[6%]" : "object-cover"}`} style={{ objectPosition: fr.objectPosition }} />
+      <Pan className="md:[&:not([data-live])]:transition-[translate,scale]">
+      <SmartImage src={img?.url} alt={img?.alt ?? title} fill priority={i === 0} quality={90} sizes="(min-width:1024px) 56vw, (min-width:768px) 52vw, 100vw" className={fr.fit === "contain" ? "object-contain p-[6%]" : "object-cover"} style={{ objectPosition: fr.objectPosition }} />
+      </Pan>
     </button>
     );
     // the lead photograph is the other end of the card's shared-element morph

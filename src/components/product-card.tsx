@@ -7,6 +7,7 @@ import { QuickAdd } from "./quick-add";
 import { Rail } from "./rail";
 import { frameStyle } from "@/lib/media-roles";
 import { Nb } from "./ui/nb";
+import { Pan } from "./ui/pan";
 
 export { priceLabel, quickItem } from "@/lib/card";
 
@@ -16,10 +17,11 @@ export function ProductCard({ card, priority = false, as: Heading = "h3", featur
   const f = frameStyle(card.image);
   const contain = f.fit === "contain";
   return (
-    <article className={`group ${featured ? "md:grid md:grid-cols-2 md:items-end md:gap-5" : ""}`}>
+    <article data-flip={card.handle} className={`group ${featured ? "md:grid md:grid-cols-2 md:items-end md:gap-5" : ""}`}>
       {/* the photograph carries its identity into the product page (shared-element morph, Chromium 125+/Safari 18+; elsewhere a plain cut) */}
       <ViewTransition name={`product-${card.handle}`} share="morph" default="none">
       <Link href={href} className="relative block aspect-square overflow-hidden bg-obsidian" style={contain && f.ground ? { background: f.ground } : undefined}>
+        <Pan>
         <SmartImage
           src={card.image?.url}
           alt={card.image?.alt ?? card.title}
@@ -27,7 +29,7 @@ export function ProductCard({ card, priority = false, as: Heading = "h3", featur
           priority={priority}
           quality={85}
           sizes="(min-width:1280px) 25vw, (min-width:768px) 33vw, 50vw"
-          className={`zoom ${contain ? "object-contain p-[6%]" : "object-cover"}`}
+          className={contain ? "object-contain p-[6%]" : "object-cover"}
           style={{ objectPosition: f.objectPosition }}
         />
         {card.hoverImage && (
@@ -41,6 +43,7 @@ export function ProductCard({ card, priority = false, as: Heading = "h3", featur
             style={{ objectPosition: frameStyle(card.hoverImage).objectPosition }}
           />
         )}
+        </Pan>
         {!card.available && <span className="absolute left-3 top-3 bg-black/70 px-2.5 py-1 text-fine font-medium text-white backdrop-blur-sm">Sold out</span>}
       </Link>
       </ViewTransition>

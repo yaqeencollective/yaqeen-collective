@@ -20,6 +20,7 @@ import { Media } from "@/components/ui/media";
 import { Reveal } from "@/components/ui/reveal";
 import { btn } from "@/components/ui/button";
 import { Magnet } from "@/components/ui/magnet";
+import { Words, ScrollWords } from "@/components/ui/words";
 import { IconArrow, IconChevron } from "@/components/ui/icons";
 import { ProductRail } from "@/components/product-card";
 import { Mark } from "@/components/logo";
@@ -47,20 +48,6 @@ function CtaButton({ cta, size = "lg", onMedia = false }: { cta: Cta; size?: "md
       </Link>
     </Magnet>
   );
-}
-
-/** Headline that enters word by word from behind a mask (CSS only: the words are in the HTML from the first byte, so nothing waits on JS). */
-function Words({ text, start = 0 }: { text: string; start?: number }) {
-  return text.split(" ").map((w, i, all) => (
-    <span key={i}>
-      <span className="inline-block overflow-hidden pb-[0.14em] align-bottom [margin-bottom:-0.14em]">
-        <span className="inline-block [animation:word-in_var(--dur-cine)_var(--ease-cine)_both]" style={{ animationDelay: `${start + i * 75}ms` }}>
-          {w}
-        </span>
-      </span>
-      {i < all.length - 1 ? " " : ""}
-    </span>
-  ));
 }
 
 function Hero({ s }: { s: HeroSection }) {
@@ -146,7 +133,7 @@ async function Feature({ s }: { s: FeatureSection }) {
         </div>
         <div className="wrap w-full pb-12 pt-32 md:pb-16">
           {s.eyebrow && <p className="mb-4 text-ui font-medium text-white/80">{s.eyebrow}</p>}
-          <h2 className="t-display max-w-[14ch] text-white">{s.heading}</h2>
+          <h2 className="t-display max-w-[14ch] text-white"><ScrollWords text={s.heading} /></h2>
           {body && <p className="t-lead mt-5 max-w-md !text-white/80">{body}</p>}
           {s.cta && <div className="mt-8"><CtaButton cta={s.cta} onMedia /></div>}
         </div>
@@ -162,7 +149,7 @@ async function Feature({ s }: { s: FeatureSection }) {
     return (
       <section className="wrap section-y">
         {s.eyebrow && <p className="t-label mb-5">{s.eyebrow}</p>}
-        <h2 className="t-display max-w-[16ch] text-white">{s.heading}</h2>
+        <h2 className="t-display max-w-[16ch] text-white"><ScrollWords text={s.heading} /></h2>
         {body && <p className="t-lead mt-6 max-w-md">{body}</p>}
         {s.cta && <div className="mt-8"><CtaButton cta={s.cta} /></div>}
       </section>
@@ -176,7 +163,7 @@ async function Feature({ s }: { s: FeatureSection }) {
       <div className="flex items-center px-[var(--pad)] py-16 md:py-24">
         <Reveal className={`w-full max-w-[34rem] ${reverse ? "md:mr-auto" : "md:ml-0"}`}>
           {s.eyebrow && <p className="t-label mb-5">{s.eyebrow}</p>}
-          <h2 className="t-display text-white">{s.heading}</h2>
+          <h2 className="t-display text-white"><ScrollWords text={s.heading} /></h2>
           {body && <p className="t-lead mt-6 max-w-md">{body}</p>}
           {product && <p className="tabular mt-6 text-row text-white">{formatMoney(product.priceRange.min)}</p>}
           {s.cta && <div className="mt-8"><CtaButton cta={s.cta} /></div>}
@@ -197,7 +184,7 @@ async function Products({ s }: { s: ProductsSection }) {
           <Reveal>
             {s.eyebrow && <p className="t-label mb-3">{s.eyebrow}</p>}
             <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
-              <h2 className="t-display text-white">{s.heading}</h2>
+              <h2 className="t-display text-white"><ScrollWords text={s.heading} /></h2>
               {s.cta && (
                 <Link href={s.cta.href} className="link -my-3 inline-flex min-h-11 items-center text-ui">
                   {s.cta.label} <IconChevron size={16} />
@@ -220,7 +207,7 @@ async function Collections({ s }: { s: CollectionsSection }) {
   );
   const head = (
     <Reveal className="mb-[var(--space-head)]">
-      {s.heading && <h2 className="t-display text-white">{s.heading}</h2>}
+      {s.heading && <h2 className="t-display text-white"><ScrollWords text={s.heading} /></h2>}
       {s.sub && <p className="t-lead mt-3 max-w-xl">{s.sub}</p>}
     </Reveal>
   );
@@ -276,7 +263,7 @@ async function Occasions({ s }: { s: OccasionsSection }) {
   return (
     <section className="wrap section-y">
       <Reveal className="mb-[var(--space-head)]">
-        {s.heading && <h2 className="t-display text-white">{s.heading}</h2>}
+        {s.heading && <h2 className="t-display text-white"><ScrollWords text={s.heading} /></h2>}
         {s.sub && <p className="t-lead mt-3 max-w-xl">{s.sub}</p>}
       </Reveal>
       {live.length > 0 && <CollectionTiles rows={live} variant="grid" />}
@@ -310,7 +297,7 @@ function Reviews({ s }: { s: ReviewsSection }) {
       <div className={`wrap pt-[clamp(4rem,9vw,8rem)] ${list.length ? "pb-[clamp(4rem,9vw,8rem)]" : "pb-[clamp(2rem,5vw,3.5rem)]"}`}>
         <Reveal className="grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
           <div>
-            {s.heading && <h2 className="t-display text-white">{s.heading}</h2>}
+            {s.heading && <h2 className="t-display text-white"><ScrollWords text={s.heading} /></h2>}
             <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
               <span className="tabular text-[clamp(2.5rem,6vw,4rem)] font-bold leading-none tracking-[-0.04em] text-white">{agg.average.toFixed(2)}</span>
               <div>

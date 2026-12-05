@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Inter, Cormorant_Garamond } from "next/font/google";
 import { Nav } from "@/components/nav";
+import { ScrollMemory } from "@/components/scroll-memory";
 import { BrandLockup } from "@/components/logo";
 import { BagProvider } from "@/context/bag-context";
 import { NewsletterForm } from "@/components/newsletter-form";
@@ -199,6 +200,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Suspense><PromptGate /></Suspense>
           <Suspense><Analytics /></Suspense>
           <main id="main">{children}</main>
+          <Suspense><ScrollMemory /></Suspense>
 
           <footer className="border-t border-line">
             <div className="wrap pb-8 pt-12 md:pt-[var(--space-section)]">
