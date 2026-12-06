@@ -10,7 +10,7 @@ const DAY = 86_400_000;
 export async function GET(req: Request) {
   return withAdmin(req, async ({ db }) => {
     const since30 = new Date(Date.now() - 30 * DAY).toISOString();
-    const [orders, review, unfulfilled, variants, incoming, waitlist, subs, msgs, whole, integrity, products] = await Promise.all([
+    const [orders, review, unfulfilled, variants, incoming, waitlist, subs, msgs, whole, integrity, products, mailFailed, mailQueued, hooksFailed] = await Promise.all([
       db.from("orders").select("total_pence,refunded_pence,payment_status,created_at,order_number").in("payment_status", ["paid", "partially_refunded", "refunded"]).gte("created_at", since30).limit(5000),
       db.from("orders").select("order_number,review_reason", { count: "exact" }).eq("needs_review", true).limit(20),
       db.from("orders").select("order_number,created_at,customer_name", { count: "exact" }).in("payment_status", ["paid", "partially_refunded"]).in("fulfilment_status", ["unfulfilled", "packed"]).order("created_at").limit(20),
@@ -22,6 +22,9 @@ export async function GET(req: Request) {
       db.from("wholesale_enquiries").select("id", { count: "exact", head: true }).eq("status", "new"),
       db.rpc("inventory_integrity"),
       db.from("products").select("handle", { count: "exact", head: true }),
+      db.from("email_outbox").select("id", { count: "exact", head: true }).eq("status", "failed"),
+      db.from("email_outbox").select("id", { count: "exact", head: true }).eq("status", "queued"),
+      db.from("webhook_events").select("id", { count: "exact", head: true }).in("status", ["failed", "dead"]),
     ]);
     const paid = (orders.data ?? []) as { total_pence: number; refunded_pence: number; payment_status: string }[];
     const gross = paid.reduce((s, o) => s + o.total_pence, 0);
@@ -40,6 +43,7 @@ export async function GET(req: Request) {
       people: { waitlistActive: waitlist.count ?? 0, subscribers: subs.count ?? 0, newMessages: msgs.count ?? 0, newWholesale: whole.count ?? 0 },
       integrity: (integrity.data ?? []).filter((r: { n: number }) => r.n > 0),
       products: products.count ?? 0,
+      systems: { emailFailed: mailFailed.count ?? 0, emailQueued: mailQueued.count ?? 0, webhookFailed: hooksFailed.count ?? 0 },
       unavailable: ["Website visitors and conversion rate (analytics is not switched on)", "Advertising spend and return (no ad accounts connected)", "Profit per order (needs supplier costs entered under Ramadan Launch)"],
     });
   });

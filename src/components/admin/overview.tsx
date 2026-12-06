@@ -12,6 +12,7 @@ type Overview = {
   incoming: { shipments: number; units: number; nextEta: string | null };
   people: { waitlistActive: number; subscribers: number; newMessages: number; newWholesale: number };
   integrity: { severity: string; check_name: string; n: number }[]; products: number; unavailable: string[];
+  systems: { emailFailed: number; emailQueued: number; webhookFailed: number };
 };
 
 const LABEL: Record<string, string> = { negative_stock: "Negative stock", reserved_exceeds_stock: "More held than in stock", stale_holds: "Old checkout holds not released", paid_order_without_items: "Paid order missing its lines", orders_needing_review: "Orders needing review", sellable_variant_untracked_stock: "On sale without a stock count", sellable_variant_without_sku: "On sale without a SKU" };
@@ -39,6 +40,8 @@ export function OverviewScreen({ token }: { token: string }) {
               <Stat label="Orders to review" value={d.needsReview.count} tone={d.needsReview.count ? "warn" : undefined} sub="Paid, but something did not match" />
               <Stat label="New messages" value={d.people.newMessages} />
               <Stat label="New trade enquiries" value={d.people.newWholesale} />
+              <Stat label="Payment events failed" value={d.systems.webhookFailed} tone={d.systems.webhookFailed ? "warn" : undefined} sub="Stripe to site; resend from Stripe" />
+              <Stat label="Emails failed" value={d.systems.emailFailed} tone={d.systems.emailFailed ? "warn" : undefined} sub={d.systems.emailQueued ? `${d.systems.emailQueued} waiting to send (not sent until email is set up)` : "None waiting"} />
             </div>
             {d.toFulfil.orders.length > 0 && (
               <div className="mt-8"><Table caption="Orders waiting to be sent" head={["Order", "Placed", "Customer"]}>
