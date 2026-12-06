@@ -64,8 +64,18 @@ Hero video drift + copy lift (CSS scroll-driven) · clip-path reveal on collecti
 ## 8. Accessibility & performance gates
 axe 0 violations on key pages · visible focus (gold) · labels on every input · `aria-pressed` on toggles · reduced-motion respected · mobile hero ≤ ~3 MB (WebM first, MP4 fallback) · images via `next/image` AVIF/WebP · no layout shift (aspect boxes) · search/prompt never block purchase.
 
-## 9. Admin (`/admin`, planned) uses the same system
+## 9. Founder dashboard (`/admin`, built in Part 4) uses the same system
 Black canvas, hairline tables, pill buttons, no charts of invented data. Destructive/approval actions are explicit (named button, confirmation sentence). Agent drafts appear as a queue with Approve / Edit / Reject — never auto-send.
+
+Standards for every dashboard screen (`src/components/admin/*`, `src/app/admin/*`):
+- **Real data or an honest gap.** Numbers come from the database only. Anything not measured (visitors, conversion, ad spend, profit before costs are entered) is listed under `unavailable` and shown as "not tracked", never estimated. Registrations are never counted as purchases. Revenue is labelled "before refunds / before costs and card fees".
+- **Needs you first.** The overview leads with what requires a human (orders to pack, orders flagged for review, failed payment events, failed emails, new messages), then money, then stock, then people.
+- **One screen, one job.** Orders, Stock, Products, Photography, People, Settings, Ramadan Launch. Reuse `Stat`, `Table`, `Td`, `money`, `dateShort` from `components/admin/ui`; no new visual primitives.
+- **Explicit writes.** A write is a named button, calls an `/api/admin/*` route wrapped in `withAdmin` (bearer token + `admins` allow-list) and is recorded in `audit_log`. Stock changes go through `adjust_inventory` (reason + actor); shipping/commercial values through `config.shipping` and are only live after "approved". Refunds are made in Stripe, not here.
+- **Tone.** Warn states use `tone="warn"` (gold whisper) and a text label; severity is never colour alone. Copy is plain, no urgency, no emoji.
+- **Responsive.** Tables become stacked lists on phones; no page may exceed the viewport width (the browser suite compares against `vp.width`). Scrollable regions have `tabIndex=0 role="region" aria-label`; action columns have an `sr-only` header.
+- **Accessibility and motion** per sections 8 and 13; axe is run on every dashboard route in `tests/e2e/admin.cjs`.
+- **Privacy.** Customer data is shown only on the screen that needs it; exports go to the owner, never to git; `/admin` is `noindex` and disallowed in robots.
 
 ## 10. Benchmark mapping — Revolut DESIGN.md spec (reviewed Dec 2026)
 | Revolut rule | Yaqeen decision |
