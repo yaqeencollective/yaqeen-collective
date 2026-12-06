@@ -11,8 +11,6 @@ import site from "../../../../../data/site.json";
  * is read; processing is idempotent per event and per payment (see lib/stripe-events.ts). Answers 503 until STRIPE_SECRET_KEY,
  * STRIPE_WEBHOOK_SECRET and a database are all configured; a failed step answers 500 so Stripe retries (it retries for up to three days).
  */
-export const runtime = "nodejs";
-
 export async function POST(req: NextRequest) {
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
   const stripe = await getStripeServer();

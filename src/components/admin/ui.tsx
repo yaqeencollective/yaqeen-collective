@@ -27,10 +27,10 @@ export function Stat({ label, value, sub, tone }: { label: string; value: ReactN
 
 export function Table({ head, children, caption }: { head: string[]; children: ReactNode; caption?: string }) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[640px] border-collapse text-left text-meta">
+    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={caption ?? "Table"}>
+      <table className="w-full border-collapse text-left text-meta">
         {caption && <caption className="sr-only">{caption}</caption>}
-        <thead><tr className="border-b border-line text-fine text-ash">{head.map((h) => <th key={h} scope="col" className="whitespace-nowrap px-3 py-2.5 font-medium first:pl-0">{h}</th>)}</tr></thead>
+        <thead><tr className="border-b border-line text-fine text-ash">{head.map((h, i) => <th key={`${h}-${i}`} scope="col" className="whitespace-nowrap px-3 py-2.5 font-medium first:pl-0">{h || <span className="sr-only">Actions</span>}</th>)}</tr></thead>
         <tbody className="divide-y divide-line">{children}</tbody>
       </table>
     </div>

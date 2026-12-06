@@ -1,0 +1,137 @@
+/* Founder dashboard, against a production build with a FAKE Supabase URL (NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54399) on :3102.
+ * A fabricated signed-in session is placed in localStorage and every /api/admin/* call is answered from fixtures in the browser, so this checks
+ * the screens, their states and the exact requests they make. It does NOT check the server routes against a database (see tests/pg and
+ * tests/admin-commerce.test.ts) and it cannot prove real Supabase sign-in. Build:
+ *   NEXT_DIST_DIR=.next-admin NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54399 NEXT_PUBLIC_SUPABASE_ANON_KEY=test npx next build
+ *   NEXT_DIST_DIR=.next-admin npx next start -p 3102          then   npm run e2e -- admin */
+const fs = require("fs");
+const { chromium } = require("playwright");
+const { VIEWPORTS, check } = require("./lib.cjs");
+
+const ADMIN = process.env.E2E_ADMIN_BASE || "http://localhost:3102";
+const axeSrc = fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
+const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
+const ID = "123e4567-e89b-42d3-a456-426614174000";
+const V1 = "223e4567-e89b-42d3-a456-426614174001";
+
+const order = { id: ID, order_number: 1042, created_at: "2026-12-01T10:00:00Z", customer_name: "Test Buyer", email: "playwright-test@example.invalid", total_pence: 6393, refunded_pence: 0, payment_status: "paid", fulfilment_status: "unfulfilled", needs_review: true, review_reason: "oversold", shipping_country: "GB" };
+const FIX = {
+  "/api/admin/overview": { window: "last 30 days", orders: { paid: 3, grossPence: 15000, refundedPence: 1000, netPence: 14000 }, needsReview: { count: 1, orders: [{ order_number: 1042, review_reason: "oversold" }] }, toFulfil: { count: 1, orders: [{ order_number: 1042, created_at: "2026-12-01T10:00:00Z", customer_name: "Test Buyer" }] }, lowStock: [{ id: V1, product: "Cotton Kufi", handle: "k", variant: "Default", sku: "KUF-1", stock: 2 }], incoming: { shipments: 1, units: 20, nextEta: "2027-01-10" }, people: { waitlistActive: 7, subscribers: 4, newMessages: 2, newWholesale: 1 }, integrity: [{ severity: "warn", check_name: "sellable_variant_without_sku", n: 2 }], products: 18, unavailable: ["Website visitors and conversion rate (analytics is not switched on)"] },
+  "/api/admin/orders": { orders: [order], total: 1 },
+  "/api/admin/orders?id": { order: { ...order, phone: null, shipping_address: { line1: "1 Test Street", city: "London", postal_code: "N1 1AA", country: "GB" }, shipping_pence: 395, discount_pence: 0, tracking_carrier: null, tracking_number: null, tracking_url: null, internal_notes: null }, items: [{ title: "Cotton Kufi", variant_title: "Default", sku: "KUF-1", quantity: 2, unit_pence: 2499, bundle_id: null }], bundles: [{ id: "b1", box_id: "medium", copies: 1, message: "Eid Mubarak", components: [{ title: "Prayer mat", quantity: 1 }] }] },
+  "/api/admin/inventory": { variants: [{ id: V1, product: "Cotton Kufi", handle: "k", variant: "Default", sku: "KUF-1", lifecycle: "live", sellable: true, onHand: 12, reserved: 2, available: 10, threshold: 3 }], incoming: [{ id: ID, variant_id: V1, quantity: 20, eta: "2027-01-10", supplier: "Test Supplier", reference: "PO-1" }] },
+  "/api/admin/catalogue": { products: [{ handle: "k", title: "Cotton Kufi", subtitle: null, summary: "A kufi.", body: null, status: "active", kind: "product", featured: false, lifecycle: "live", purchasable: true, product_variants: [{ id: V1, title: "Default", sku: "KUF-1", price_amount: 24.99, compare_at_price: null, inventory_quantity: 12 }], product_images: [{ id: "i1", url: "/icon.png", role: "front", position: 0 }] }] },
+  "/api/admin/media": { images: [{ id: "i1", product_id: "p", url: "/icon.png", alt: "Front view", role: "front", position: 0, original_path: "k/a.jpg", products: { handle: "k", title: "Cotton Kufi" } }], roles: [] },
+  "/api/admin/settings": { shipping: { freeThresholdGBP: 60, ukStandardPriceGBP: 3.95, countries: ["GB"], internationalPriceGBP: null, deliveryDays: null, approved: false }, announcement: { enabled: false, text: "", href: null } },
+  "/api/admin/launch": { entries: [], items: [], settings: null, products: [], gifts: { purchasingEnabled: false, messageMax: 200, boxes: [], categories: [], tiers: [], presets: [] } },
+  "/api/admin/people": { rows: [{ id: ID, name: "Test", email: "playwright-test@example.invalid", topic: "order", order_ref: "1042", message: "Where is my order?", status: "new", created_at: "2026-12-02T10:00:00Z" }], total: 1 },
+};
+
+async function session(browser, vp) {
+  const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: !!vp.mobile, hasTouch: !!vp.mobile });
+  await ctx.addInitScript(() => {
+    const exp = Math.floor(Date.now() / 1000) + 86400 * 30;
+    localStorage.setItem("sb-127-auth-token", JSON.stringify({ access_token: "fake.access.token", refresh_token: "fake", token_type: "bearer", expires_in: 86400 * 30, expires_at: exp, user: { id: "11111111-1111-4111-8111-111111111111", email: "playwright-test@example.invalid", aud: "authenticated", app_metadata: {}, user_metadata: {}, created_at: "2026-01-01T00:00:00Z" } }));
+  });
+  const page = await ctx.newPage();
+  const errors = []; const calls = [];
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.route("**/api/admin/**", async (route) => {
+    const req = route.request(); const u = new URL(req.url());
+    calls.push({ method: req.method(), path: u.pathname + u.search, body: req.postData() });
+    if (req.method() !== "GET") return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
+    const key = u.searchParams.has("id") && u.pathname.endsWith("/orders") ? "/api/admin/orders?id" : u.pathname;
+    const body = key === "/api/admin/inventory" && u.searchParams.has("ledger") ? { ledger: [{ id: 1, before_qty: 10, after_qty: 12, delta: 2, reason: "received", note: null, actor: "admin:x", created_at: "2026-12-01T09:00:00Z" }] } : FIX[key];
+    return route.fulfill({ status: body ? 200 : 404, contentType: "application/json", body: JSON.stringify(body ?? { error: "x" }) });
+  });
+  return { ctx, page, errors, calls };
+}
+const axe = async (page) => { await page.addScriptTag({ content: axeSrc }); return page.evaluate((tags) => axe.run(document, { runOnly: { type: "tag", values: tags } }), TAGS); };
+const fmt = (r) => r.violations.map((v) => `${v.id}(${v.nodes.length}): ${v.nodes[0].target.join(" ").slice(0, 70)}`).join(" | ");
+
+module.exports = async function admin(browser) {
+  // 1. Signed out: nothing is shown but the sign-in form, and the API refuses.
+  {
+    const ctx = await browser.newContext(); const page = await ctx.newPage();
+    await page.goto(ADMIN + "/admin/orders", { waitUntil: "load" }); await page.waitForTimeout(800);
+    const t = await page.locator("main").innerText();
+    check("admin", "signed out: sign-in form only, no order data", /Sign in/.test(t) && !/#1042|Test Buyer/.test(t));
+    check("admin", "signed out: dashboard pages are noindex", /noindex/.test((await page.locator('meta[name="robots"]').getAttribute("content")) || ""));
+    for (const p of ["/api/admin/orders", "/api/admin/overview", "/api/admin/inventory", "/api/admin/people?kind=subscribers", "/api/admin/settings", "/api/admin/catalogue", "/api/admin/media"]) {
+      const r = await page.request.get(ADMIN + p);
+      const b = await r.text();
+      check("admin", `GET ${p} without a token is refused and leaks nothing`, [401, 403, 503].includes(r.status()) && !/order_number|email|rows|variants/.test(b), `${r.status()} ${b.slice(0, 80)}`);
+    }
+    for (const [m, p] of [["PATCH", "/api/admin/orders"], ["POST", "/api/admin/inventory"], ["PUT", "/api/admin/settings"], ["POST", "/api/admin/media"], ["PATCH", "/api/admin/catalogue"], ["DELETE", "/api/admin/media?id=" + ID]]) {
+      const r = await page.request.fetch(ADMIN + p, { method: m, data: {}, headers: { Authorization: "Bearer not-a-real-token" } });
+      check("admin", `${m} ${p} with a bogus token is refused`, [401, 403, 503].includes(r.status()), String(r.status()));
+    }
+    await ctx.close();
+  }
+
+  // 2. Signed in (fixtures): every screen renders, is accessible, and fits the viewport.
+  const pages = [["/admin", /Paid orders/, "Overview"], ["/admin/orders", /#1042/, "Orders"], ["/admin/inventory", /Cotton Kufi/, "Stock"], ["/admin/products", /Cotton Kufi/, "Products"], ["/admin/media", null, "Photography"], ["/admin/people", /Where is my order/, "People"], ["/admin/settings", /Delivery/, "Settings"], ["/admin/launch", null, "Ramadan Launch"]];
+  for (const vp of [VIEWPORTS[1], VIEWPORTS[3], VIEWPORTS[5]]) {
+    const S = `admin ${vp.width}`;
+    const { ctx, page, errors } = await session(browser, vp);
+    const bad = [], overflow = [], missing = [];
+    for (const [route, expect, name] of pages) {
+      await page.goto(ADMIN + route, { waitUntil: "load" }); await page.waitForTimeout(900);
+      if (route === "/admin/media") { await page.locator("select").first().selectOption("k"); await page.waitForTimeout(500); }
+      const text = await page.locator("main").innerText();
+      if (expect && !expect.test(text)) missing.push(`${route}: ${text.slice(0, 60).replace(/\n/g, " ")}`);
+      if (route === "/admin/media" && !/Front view|front/.test(await page.locator("main").innerHTML())) missing.push("/admin/media image");
+      if (await page.evaluate((w) => document.documentElement.scrollWidth > w + 1, vp.width)) overflow.push(route);
+      const r = await axe(page); if (r.violations.length) bad.push(`${route} -> ${fmt(r)}`);
+    }
+    check(S, "all dashboard screens render their data", missing.length === 0, missing.join(" ;; "));
+    check(S, "axe: 0 violations on every dashboard screen", bad.length === 0, bad.slice(0, 3).join(" ;; "));
+    check(S, "no horizontal page overflow on any screen", overflow.length === 0, overflow.join(","));
+    check(S, "no console errors", errors.length === 0, errors.slice(0, 2).join(" | "));
+    await ctx.close();
+  }
+
+  // 3. Requests the screens make.
+  {
+    const { ctx, page, calls } = await session(browser, VIEWPORTS[5]);
+    await page.goto(ADMIN + "/admin/orders", { waitUntil: "load" }); await page.waitForTimeout(700);
+    await page.getByRole("button", { name: "Open", exact: true }).first().click(); await page.waitForTimeout(600);
+    let t = await page.locator("main").innerText();
+    check("admin flows", "order detail shows items, gift box contents and message, address, and the review warning", /Prayer mat/.test(t) && /Eid Mubarak/.test(t) && /1 Test Street/.test(t) && /Needs your review/.test(t));
+    check("admin flows", "fulfilment offers only the allowed next steps", (await page.locator("select").last().locator("option").allInnerTexts()).join() === "Choose…,packed,shipped,cancelled");
+    await page.getByLabel("New status").selectOption("shipped");
+    await page.getByLabel("Carrier").fill("Royal Mail"); await page.getByLabel("Tracking number").fill("AB123");
+    await page.getByLabel("Tracking link").fill("https://track.example/AB123");
+    await page.getByRole("button", { name: "Save status" }).click(); await page.waitForTimeout(500);
+    const patch = calls.find((c) => c.method === "PATCH" && c.path === "/api/admin/orders");
+    check("admin flows", "shipping sends status, tracking and the notify flag, never prices or totals", patch && /"action":"fulfil"/.test(patch.body) && /"status":"shipped"/.test(patch.body) && /AB123/.test(patch.body) && /"notify":true/.test(patch.body) && !/total|price/i.test(patch.body), patch?.body);
+
+    await page.goto(ADMIN + "/admin/inventory", { waitUntil: "load" }); await page.waitForTimeout(700);
+    await page.getByRole("button", { name: "Adjust" }).click();
+    const f = page.locator("table form");
+    await f.getByLabel("Units").fill("-3"); await f.getByLabel("Change").selectOption("delta"); await f.getByLabel("Reason").selectOption("damaged");
+    await f.getByRole("button", { name: "Save", exact: true }).click(); await page.waitForTimeout(500);
+    const inv = calls.find((c) => c.method === "POST" && c.path === "/api/admin/inventory");
+    check("admin flows", "stock adjustment sends mode, signed units and a reason", inv && /"op":"adjust"/.test(inv.body) && /"mode":"delta"/.test(inv.body) && /"value":-3/.test(inv.body) && /"reason":"damaged"/.test(inv.body), inv?.body);
+    await page.getByRole("button", { name: "History" }).click(); await page.waitForTimeout(500);
+    check("admin flows", "stock history lists the ledger", /received/.test(await page.locator("main").innerText()));
+
+    await page.goto(ADMIN + "/admin/settings", { waitUntil: "load" }); await page.waitForTimeout(700);
+    await page.getByRole("checkbox", { name: "FR", exact: true }).check();
+    check("admin flows", "enabling another country without an international price warns", /Set an international price/.test(await page.locator("main").innerText()));
+    await page.getByLabel("International delivery (£)").fill("9.5");
+    await page.getByRole("button", { name: "Save delivery settings" }).click(); await page.waitForTimeout(500);
+    const put = calls.find((c) => c.method === "PUT" && /shipping/.test(c.body || ""));
+    check("admin flows", "delivery settings save sends the config key with countries and prices", put && /"key":"config.shipping"/.test(put.body) && /"FR"/.test(put.body) && /"internationalPriceGBP":9.5/.test(put.body), put?.body);
+
+    await page.goto(ADMIN + "/admin/products", { waitUntil: "load" }); await page.waitForTimeout(700);
+    await page.getByRole("button", { name: /Cotton Kufi/ }).click();
+    await page.getByLabel("Price for Default", { exact: true }).fill("26.5"); await page.getByLabel("SKU for Default", { exact: true }).fill("KUF-2");
+    await page.getByRole("button", { name: "Save product" }).click(); await page.waitForTimeout(500);
+    const prod = calls.find((c) => c.method === "PATCH" && c.path === "/api/admin/catalogue");
+    check("admin flows", "product edit sends the handle, title and variant price/SKU but never stock or availability", prod && /"handle":"k"/.test(prod.body) && /"price":"26.5"/.test(prod.body) && /KUF-2/.test(prod.body) && !/purchasable|lifecycle|inventory/.test(prod.body), prod?.body);
+    await ctx.close();
+  }
+};
+module.exports.session = session; module.exports.ADMIN = ADMIN;

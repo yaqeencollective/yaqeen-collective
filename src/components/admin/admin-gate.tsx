@@ -38,7 +38,7 @@ export function AdminGate({ configured, children }: { configured: boolean; child
       <form className="grid max-w-sm gap-4" onSubmit={async (e) => {
         e.preventDefault(); setErr("");
         const { createClient } = await import("@/lib/supabase/client");
-        const { error } = await createClient().auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: `${location.origin}/admin/launch` } });
+        const { error } = await createClient().auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: `${location.origin}${location.pathname.startsWith("/admin") ? location.pathname : "/admin"}` } });
         if (error) setErr("Could not send the link. Check the address and try again."); else setSent(true);
       }}>
         <h2 className="t-sub">Sign in</h2>
