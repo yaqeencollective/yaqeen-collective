@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { dbReady } from "@/lib/db-ready";
 import { getProducts } from "@/lib/commerce";
-import { giftConfig } from "@/lib/gifts/config";
+import { loadGiftConfig } from "@/lib/gifts/load";
 import { validateWaitlist } from "@/lib/waitlist";
 import { getConfig } from "@/lib/content";
 import { deliver, waitlistConfirmation } from "@/lib/email";
@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
   try { b = JSON.parse(raw) as Record<string, unknown>; } catch { /* handled below */ }
   if (!b || typeof b !== "object" || (typeof b.website === "string" && b.website)) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
 
-  const [products, gifts] = await Promise.all([getProducts(), giftConfig()]);
+  const [products, gifts] = await Promise.all([getProducts(), loadGiftConfig()]);
   const result = validateWaitlist(b, products, gifts);
   if (!result.ok) return NextResponse.json({ error: result.error }, { status: 400 });
   if (!dbReady()) return NextResponse.json({ error: "Early access registration is opening soon. Please check back shortly." }, { status: 503 });

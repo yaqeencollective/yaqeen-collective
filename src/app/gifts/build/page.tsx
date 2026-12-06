@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getProducts } from "@/lib/commerce";
 import { getConfig } from "@/lib/content";
-import { giftConfig } from "@/lib/gifts/config";
+import { cachedGiftConfig } from "@/lib/gifts/load";
 import { presetToSelection } from "@/lib/gifts/engine";
 import { slimProduct } from "@/lib/gifts/slim";
 import { GiftBuilder, type BuilderPreset } from "@/components/gift-builder";
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 async function Builder({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const [sp, all, { newsletter }] = await Promise.all([searchParams, getProducts(), getConfig()]);
-  const config = giftConfig();
+  const config = await cachedGiftConfig();
   const products = all.filter((p) => p.giftCategory).map(slimProduct);
   const presets: BuilderPreset[] = config.presets.map((pr) => {
     const { selection, unresolved } = presetToSelection(pr, products);

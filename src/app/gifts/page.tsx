@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getProducts } from "@/lib/commerce";
-import { giftConfig } from "@/lib/gifts/config";
+import { cachedGiftConfig } from "@/lib/gifts/load";
 import { evaluateSelection, presetToSelection } from "@/lib/gifts/engine";
 import { formatMoney } from "@/lib/format";
 import { btn } from "@/components/ui/button";
@@ -22,7 +22,7 @@ const STEPS = [
 ] as const;
 
 export default async function GiftsPage() {
-  const [all, config] = [await getProducts(), giftConfig()];
+  const [all, config] = await Promise.all([getProducts(), cachedGiftConfig()]);
   const products = all.filter((p) => p.giftCategory);
   const rows = config.presets.map((pr) => {
     const { selection, unresolved } = presetToSelection(pr, products);

@@ -4,14 +4,14 @@ import { getProducts } from "@/lib/commerce";
 import { buildCheckoutLines } from "@/lib/commerce/checkout";
 import { getStripeServer } from "@/lib/stripe";
 import { ukShippingRate } from "@/lib/shipping";
-import { giftConfig } from "@/lib/gifts/config";
+import { loadGiftConfig } from "@/lib/gifts/load";
 import { dbReady } from "@/lib/db-ready";
 import { holdStock, releaseHold } from "@/lib/stock-hold";
 
 export async function POST(req: NextRequest) {
   // Validate and re-price from the catalogue first: a malformed or tampered request is a 400 whether or not payments are connected.
   const body = (await req.json().catch(() => null)) as { items?: unknown; bundles?: unknown } | null;
-  const result = buildCheckoutLines(body?.items, await getProducts(), { bundles: body?.bundles, gifts: giftConfig() });
+  const result = buildCheckoutLines(body?.items, await getProducts(), { bundles: body?.bundles, gifts: await loadGiftConfig() });
   if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.status ?? 400 });
 
   const stripe = await getStripeServer();

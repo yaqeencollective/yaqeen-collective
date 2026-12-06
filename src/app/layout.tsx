@@ -145,7 +145,7 @@ async function FooterSignup() {
   if (!n.enabled) return null;
   const view = resolveSignup(n, issuanceReady());
   return (
-    <HideOn paths={["/", "/community"]} prefixes={["/winter", "/gifts", "/products/", "/cart", "/search", "/checkout", "/pages/", "/collections/"]}>
+    <HideOn paths={["/", "/community"]} prefixes={["/admin", "/winter", "/gifts", "/products/", "/cart", "/search", "/checkout", "/pages/", "/collections/"]}>
       <div id="footer-signup" className="mb-14 grid gap-6 border-b border-line pb-14 md:grid-cols-2 md:items-end">
         <div>
           <h2 className="t-title">{view.headline}</h2>
