@@ -74,3 +74,15 @@ Yaqeen is **not VAT-registered**; nothing below registers it or turns tax on. Fu
 | V5 | Apply migration `009_vat_monitoring.sql` | Supabase SQL Editor | Needed for the VAT page's sales ledger and the VAT-per-unit cost fields. Ask Claude to do it with the connector once you approve |
 | V6 | Feed the VAT monitor | `/admin/vat` | Add TikTok, wholesale, in-person and other sales monthly; import Shopify history (`scripts/shopify-import.mjs orders`); enter your 30-day expectation when you have one |
 | V7 | Ask an accountant | | Which turnover figure counts for TikTok Shop, whether the thresholds changed, and when to register |
+
+
+## Connected services: what is left for you (6 Dec 2026)
+Supabase, Vercel and the Stripe sandbox are connected and configured as far as the connectors allow (`PROGRESS.md`, Part 4B-2). Five things need you, in this order:
+
+1. **Three secrets into Vercel** (Project, Settings, Environment Variables, tick *Preview* only, mark *Sensitive*): `SUPABASE_SERVICE_ROLE_KEY` (Supabase, Settings, API Keys), `STRIPE_SECRET_KEY` (the `sk_test_` key), `STRIPE_WEBHOOK_SECRET` (Stripe Dashboard, test mode, Developers, Webhooks, the Yaqeen endpoint, reveal the signing secret). Never paste them in chat. Tell Claude when done.
+2. **Admin sign-in:** Supabase, Authentication, Users, invite your own email; Authentication, URL Configuration: set Site URL and Redirect URLs to the preview address. Then Claude adds you to the `admins` allow-list.
+3. **Reconnect Resend** (full access, not sending-only) **and Shopify** (sign in again) at claude.ai, Settings, Connectors, then start a new session.
+4. **Approve** adding `checkout.stripe.com` to this environment's network allowlist when Claude asks, and provide real stock per variant (or approve a labelled TEST count that is reset afterwards).
+5. **Decide:** whether exact stock counts may be public (`docs/DATABASE.md`), the shipping figures, and a second Supabase project for production.
+
+Do not add production keys, change DNS or cancel Shopify at this stage.

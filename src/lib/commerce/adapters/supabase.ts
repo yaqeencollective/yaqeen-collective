@@ -118,22 +118,28 @@ async function loadProducts(): Promise<Product[]> {
   return (data ?? []).map((r: Row) => mapSupabaseProduct(r, guides)).filter((p) => p.variants.length > 0);
 }
 
-async function loadCollections(products: Product[]): Promise<Collection[]> {
-  const { data, error } = await createServerClient()
-    .from("collections")
-    .select("handle,title,description,position,collection_products(position,product_id)")
-    .order("position");
-  if (error) throw new Error(`Supabase collections: ${error.message}`);
-  const byId = new Map(products.map((p) => [p.id, p.handle]));
-  return (data ?? []).map((c: Row) => ({
+/** Pure row → Collection mapping (unit-tested). `byId` maps product id → handle. */
+export function mapSupabaseCollection(c: Row, byId: Map<string, string>): Collection {
+  return {
     handle: c.handle,
     title: c.title,
     description: c.description ?? undefined,
+    occasion: c.occasion === true,
     productHandles: [...(c.collection_products ?? [])]
       .sort((a: Row, b: Row) => (a.position ?? 0) - (b.position ?? 0))
       .map((cp: Row) => byId.get(cp.product_id))
       .filter((h): h is string => Boolean(h)),
-  }));
+  };
+}
+
+async function loadCollections(products: Product[]): Promise<Collection[]> {
+  const { data, error } = await createServerClient()
+    .from("collections")
+    .select("handle,title,description,occasion,position,collection_products(position,product_id)")
+    .order("position");
+  if (error) throw new Error(`Supabase collections: ${error.message}`);
+  const byId = new Map(products.map((p) => [p.id, p.handle]));
+  return (data ?? []).map((c: Row) => mapSupabaseCollection(c, byId));
 }
 
 export const supabaseProvider: CommerceProvider = {

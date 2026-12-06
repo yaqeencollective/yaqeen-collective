@@ -1,6 +1,6 @@
 # Database runbook (Supabase / PostgreSQL)
 
-Status: migrations 001-009 exist and run cleanly **in order on a stock PostgreSQL cluster** with minimal stand-ins for Supabase's `auth` and `storage` schemas and the `anon` / `authenticated` / `service_role` roles (`tests/db/supabase-stubs.sql`). They have **not** been applied to a live Supabase project (no credentials exist in the build environment). That is the first thing to do and it is safe to do on a brand-new, empty project.
+Status (6 Dec 2026): migrations 001-011 run cleanly **in order on a stock PostgreSQL cluster** (`tests/db/supabase-stubs.sql` stands in for Supabase's `auth`/`storage` schemas and roles) **and have been applied to a real Supabase project** (London, ref `pfeabqpmnkjlfrkwynpc`, created for this purpose and empty beforehand) through the official Supabase connector. On that project: security advisor clean apart from two accepted warnings (below), RLS and admin permissions checked by role simulation, `inventory_integrity()` clean, catalogue seeded add-only (17 products, 48 variants, 19 images, 13 collections, no stock numbers). **Not yet verified through the running app** (real sign-in, service-role reads/writes from the deployed site): the service-role key has not been given to Vercel.
 
 ## What the tests do and do not prove
 
@@ -26,9 +26,18 @@ Run each file in the Supabase **SQL Editor**, one at a time, in this order, read
 | 006_image_roles.sql | image roles |
 | 007_winter_gifting_launch.sql | waiting list, gift boxes, `reserve_stock` / `commit_reservation` / `release_reservation`, checkout holds, order bundles, email outbox, launch planning |
 | 008_independent_commerce.sql | order lifecycle, order items, customers, stock ledger, incoming stock, refunds, reviews, contact messages, rate limits, private `media-originals` bucket, `inventory_integrity()` |
-| 009_vat_monitoring.sql | `sales_ledger` (non-website sales for the VAT turnover monitor, admin-only RLS) and per-unit supplier VAT / import VAT columns on `launch_items`. Re-runnable, additive, touches no existing data. **Not applied to any live project; needs the owner's approval** |
+| 009_vat_monitoring.sql | `sales_ledger` (non-website sales for the VAT turnover monitor, admin-only RLS) and per-unit supplier VAT / import VAT columns on `launch_items`. Re-runnable, additive, touches no existing data. Applied to the Supabase project above |
+| 010_function_search_path.sql | Pins `search_path = public` on the 17 stock/order/webhook/rate-limit functions (the security advisor's mutable-search-path warning). Leaves `is_admin()` alone on purpose |
+| 011_collection_occasion.sql | `collections.occasion boolean default false` (the catalogue and adapter already had it; the schema did not, so occasion collections would have been lost on the Supabase provider) |
 
 Nothing in any migration switches purchasing on.
+
+### Live-project notes (6 Dec 2026)
+- **Advisor warnings accepted:** two `SECURITY DEFINER` warnings on `is_admin()`. It must run as definer to read the `admins` table inside RLS policies; it returns only a boolean for the caller's own `auth.uid()`. Every other function is service-role only (execute revoked from `anon` and `authenticated`).
+- **Public variant stock:** `variants_public_read` lets the public read `product_variants`, including `inventory_quantity`. That is how "Only N left" works and it is what the storefront already shows, but it also means anyone can read exact stock counts through the API. If exact counts should be private, serve stock through a view or the server only. Decision for the owner; nothing changed.
+- **Stock is unset:** the seed writes no stock and no SKUs, so every variant is "untracked" (sellable if flagged available). Real counts come from the owner via the dashboard or `adjust_inventory`; none were invented.
+- **Image URLs are relative** (`/media/products/...`) because the site serves them itself; there is no upload in the connector, so nothing is in Storage yet (`docs/SHOPIFY_EXIT.md`, media step).
+- **One project for now:** preview and production would share this project. Production env vars are deliberately empty; create a second project at launch (the free tier allows two) rather than pointing production here.
 
 ### 008 pre-flight (only matters if the project already holds data)
 

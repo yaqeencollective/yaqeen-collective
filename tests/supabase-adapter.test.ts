@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mapSupabaseProduct, storageUrl } from "@/lib/commerce/adapters/supabase";
+import { mapSupabaseCollection, mapSupabaseProduct, storageUrl } from "@/lib/commerce/adapters/supabase";
 import { mergeContentRows } from "@/lib/content";
 
 const row = {
@@ -48,6 +48,28 @@ describe("supabase row → Product mapping", () => {
 
   it("builds public storage URLs", () => {
     expect(storageUrl("site-media", "a/b.mp4", "https://x.supabase.co")).toBe("https://x.supabase.co/storage/v1/object/public/site-media/a/b.mp4");
+  });
+});
+
+describe("supabase row → Collection mapping", () => {
+  const byId = new Map([["p1", "thobe"], ["p2", "kufi"]]);
+  it("carries the occasion flag (false unless explicitly true) and orders members", () => {
+    const c = mapSupabaseCollection(
+      { handle: "eid", title: "Eid", description: null, occasion: true, collection_products: [{ position: 1, product_id: "p2" }, { position: 0, product_id: "p1" }, { position: 2, product_id: "gone" }] },
+      byId,
+    );
+    expect(c.occasion).toBe(true);
+    expect(c.description).toBeUndefined();
+    expect(c.productHandles).toEqual(["thobe", "kufi"]);
+    expect(mapSupabaseCollection({ handle: "a", title: "A" }, byId).occasion).toBe(false);
+    expect(mapSupabaseCollection({ handle: "a", title: "A", occasion: null }, byId).occasion).toBe(false);
+  });
+});
+
+describe("supabase image rows keep their presentation fields", () => {
+  it("maps role, framed, fit and ground", () => {
+    const p = mapSupabaseProduct({ ...row, product_images: [{ url: "/media/products/a.jpg", alt: "A", position: 0, width: 800, height: 1000, role: "front", framed: true, fit: "contain", ground: "#111" }] });
+    expect(p.images[0]).toMatchObject({ role: "front", framed: true, fit: "contain", ground: "#111", width: 800, height: 1000 });
   });
 });
 

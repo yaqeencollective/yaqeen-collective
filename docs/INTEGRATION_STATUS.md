@@ -73,3 +73,22 @@ A separate staging Supabase project for preview is recommended so previews can n
 
 ## Stripe review (6 Dec 2026)
 Checked against a real Stripe test-mode sandbox through the official Stripe MCP server: Checkout Session creation accepted (GBP, hosted URL, `livemode: false`). Fixed `payment_method_types` (removed by Stripe), pinned Adaptive Pricing off, added a session idempotency key and optional Stripe Tax behind `STRIPE_AUTOMATIC_TAX`. Webhook not yet exercised against Stripe; Tax not enabled. **Update (6 Dec 2026):** founder confirmed Yaqeen is not VAT-registered, so Tax stays dormant (`docs/VAT.md`); payment methods are restricted in code to cards (Apple Pay, Google Pay), Link and Revolut Pay; Checkout branding is applied (black, white, mark); `stripe` SDK upgraded to 23.2.0. Hosted-page appearance, Google Pay and the webhook remain unverified. Details and owner decisions: `docs/STRIPE.md`.
+
+
+## Part 4B-2 update (6 Dec 2026): what is now genuinely connected
+
+The Part 4B audit above described a session with no connectors. That has changed. Current state, each with its verification level:
+
+| Platform | Connected now | What was done | Verified how | Still needed |
+|---|---|---|---|---|
+| **Supabase** | Yes (official connector) | Project created (London, approved), migrations 001-011 applied, advisor run, RLS/admin/inventory checks, catalogue seeded add-only | Real project; SQL role simulation (rolled back). **Not** through the running app | Service-role key into Vercel; admin Auth user; Auth URL config |
+| **Vercel** | Yes (official connector) | Preview env vars set, automation bypass secret created, latest preview confirmed built (200, home) | Real deployment fetched through the connector | Three secrets; flip `COMMERCE_PROVIDER` to supabase; production env stays empty until a second project exists |
+| **Stripe** | Yes (sandbox, official connector) | Test webhook registered for the preview; account is test mode only | Registration confirmed by the API; no event delivered, no payment made | Reveal `whsec_` and give it to Vercel; `sk_test_` to Vercel; allow `checkout.stripe.com` for a browser test |
+| **Resend** | Connected but under-permissioned | `list-domains` refused ("requires additional permissions") | n/a | Reconnect with full access (creating and verifying a domain needs more than sending-only). DNS records are yours to add at the DNS host; Google Workspace records must be left untouched |
+| **Shopify** | Needs sign-in again | `store_info` asked to re-authenticate | n/a | Re-authenticate, then exports run read-only (products, customers, orders, reviews via CSV) into `/private-exports/` (git-ignored) with dry-run import |
+| **Figma** | Yes | not needed for this step | whoami earlier | none |
+
+### Security facts worth knowing
+- Sensitive Vercel variables cannot be read back by anyone, including Claude; that is why the secrets are owner entries.
+- Preview and production currently share one Supabase project, so Production env vars are intentionally empty. Create a second project before launch.
+- Nothing was purchased, no DNS changed, no live payments, no email sent, Shopify untouched, `main` untouched.

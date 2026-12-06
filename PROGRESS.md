@@ -393,3 +393,30 @@ Founder decisions: **not VAT-registered**; Stripe Tax stays off; cards, Apple Pa
 
 ### Owner actions
 Switch off Klarna, Amazon Pay, Bacs and SEPA in the Stripe Dashboard (the sandbox default still has Klarna and Amazon Pay on; the code blocks them regardless); set `STRIPE_CHECKOUT_LOGO_URL`; approve applying migration 009; feed the ledger; enter a 30-day estimate when relevant; ask an accountant about thresholds and the TikTok Shop turnover figure. `docs/FOUNDER_SETUP.md` V1-V7.
+
+
+## Part 4B-2 (6 Dec 2026): Supabase and Vercel connected, Stripe webhook registered
+Connectors now available in the session: **Supabase, Vercel, Stripe (sandbox), Figma**. **Resend** answered "requires additional permissions" (reconnect with full access; sending-only cannot create or verify domains). **Shopify** answered "sign in again". Details and levels: `docs/INTEGRATION_STATUS.md` (Part 4B-2).
+
+### Done (verification level in brackets)
+- **Supabase project created** (London, with approval) and **migrations 001-011 applied** [real Supabase project]. Two new migrations came out of it: `010_function_search_path.sql` (advisor warning) and `011_collection_occasion.sql` (schema gap found by comparing the catalogue with the adapter).
+- **Security** [real project, SQL role simulation in rolled-back transactions, nothing left behind]: advisor re-run leaves only the two accepted `is_admin()` warnings; anon and signed-in non-admins cannot read or write private tables; a seeded admin can; service-role-only functions are not callable by anon or authenticated; `inventory_integrity()` clean.
+- **Catalogue seeded** add-only [real project]: 17 products, 48 variants, 19 images (role, framed, fit, ground preserved), 13 collections (occasion flag preserved), size guides. No stock, no SKUs, nothing purchasable that was not already.
+- **Provider parity fixed** [unit tests]: Supabase adapter now maps collection `occasion` (extracted `mapSupabaseCollection`, tested); seed script keeps image presentation fields and tags.
+- **Vercel** [real project via connector]: project found; Preview env set (public Supabase URL and anon key, site URL, alert email, rate-limit salt); an automation-bypass secret exists for protected previews; the latest preview deployment built and answers 200 with the expected content (home only, fetched through the connector).
+- **Stripe test webhook registered** (`we_1UjnnUHVbnK0DpH7sDXfLlFb`, sandbox) [real Stripe sandbox, registration only]. VAT/Tax untouched, GBP only.
+- `npx vitest run`: 26 files, 344 passed, 63 skipped; `npx tsc --noEmit` clean; real-Postgres chain `bash scripts/pg-test.sh`: 63 passed (applies 001-011).
+
+### Not done and why
+- **Preview still runs the old environment** (local catalogue, no checkout): `SUPABASE_SERVICE_ROLE_KEY`, `STRIPE_SECRET_KEY` (sk_test) and `STRIPE_WEBHOOK_SECRET` are not in Vercel. The connectors cannot read the service-role key and Stripe redacts the webhook secret, so these are owner entries (as sensitive variables).
+- **End-to-end test purchase, order creation, stock decrement, dashboard visibility:** blocked on the three secrets above, `checkout.stripe.com` being outside the sandbox allowlist, and real stock counts. Not attempted, not claimed.
+- **Real admin sign-in:** no Auth user exists yet (the connector cannot create one); Supabase Auth Site URL and redirect URLs must include the preview URL.
+- **Resend** domain and test emails; **Shopify** exports (see above).
+- **Storage uploads:** the connector has no file upload; images are served by the site.
+
+### Minimum owner actions
+1. Vercel, Project, Settings, Environment Variables (Preview, mark Sensitive): `SUPABASE_SERVICE_ROLE_KEY` (Supabase, Settings, API), `STRIPE_SECRET_KEY` (sk_test), `STRIPE_WEBHOOK_SECRET` (reveal in Stripe Dashboard, Developers, Webhooks, the endpoint above). Then tell Claude; it sets `COMMERCE_PROVIDER=supabase`, redeploys and verifies.
+2. Supabase, Authentication: add your admin user (invite by email) and set Site URL and Redirect URLs to the preview address. Then Claude adds the `admins` row.
+3. Reconnect Resend with full access and re-authenticate Shopify at claude.ai, Settings, Connectors; start a new session if the tools do not appear.
+4. Approve allowlisting `checkout.stripe.com` when asked, and give real per-variant stock (or approve a clearly labelled TEST count on one variant that is reset afterwards).
+5. Decisions still open: public stock visibility (`docs/DATABASE.md`), shipping figures and approval, second Supabase project for production.

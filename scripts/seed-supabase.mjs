@@ -14,7 +14,7 @@
  *   node scripts/seed-supabase.mjs --apply --propose-skus       # fill EMPTY sku fields with proposed codes (editable in the dashboard)
  *   node scripts/seed-supabase.mjs --apply --with-stock         # set stock counts from the catalogue ONLY for variants with no count yet
  *
- * Needs migrations 001 to 008 applied, NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (environment only, never a file in git).
+ * Needs migrations 001 to 011 applied, NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (environment only, never a file in git).
  * The target project is printed before anything is written; check it is the project you mean.
  */
 import { readFileSync } from "node:fs";
@@ -42,14 +42,15 @@ function proposeSku(handle, title, taken) {
 
 const plan = cat.products.filter((p) => p.status === "active").map((p, position) => ({
   handle: handleOf(p),
-  copy: { title: p.title, subtitle: p.subtitle ?? null, type: p.type, summary: p.summary, body: p.body, specs: p.specs ?? {}, highlights: p.highlights ?? [], hadith: p.hadith ?? null, size_guide: p.sizeGuide ?? null },
+  copy: { title: p.title, subtitle: p.subtitle ?? null, type: p.type, summary: p.summary, body: p.body, specs: p.specs ?? {}, highlights: p.highlights ?? [], hadith: p.hadith ?? null, size_guide: p.sizeGuide ?? null, tags: p.tags ?? [] },
   // Written ONLY when the product is created. After that the owner controls these in the dashboard.
   launch: { status: "active", position, lifecycle: p.lifecycle ?? "live", purchasable: p.purchasable ?? true, preorder_enabled: p.preorderEnabled ?? false, low_stock_threshold: p.lowStockThreshold ?? 3, preview: p.preview ?? false, provisional_price: p.provisionalPrice ? { min: p.provisionalPrice.min, max: p.provisionalPrice.max } : null, gift_category: p.giftCategory ?? null, pack_units: p.packUnits ?? null },
   variants: p.variants.map((v, i) => ({ title: variantTitle(v), price_amount: Number(v.price), compare_at_price: v.compareAtPrice ? Number(v.compareAtPrice) : null, options: v.options ?? {}, available: v.availableForSale, position: i, stock: v.inventory ?? null })),
   options: (p.options ?? []).map((name, i) => ({ name, position: i, values: [...new Set(p.variants.map((v) => v.options?.[name]).filter(Boolean))] })),
-  images: p.images.map((f, i) => ({ url: img(f), alt: `${p.title}${p.subtitle ? ` – ${p.subtitle}` : ""}${i ? ` (view ${i + 1})` : ""}`, position: i })),
+  // Role, size, `framed` (a poster with branding baked in: never cropped), fit and ground come from the catalogue so the live site renders photographs exactly as the local one does.
+  images: p.images.map((f, i) => ({ url: img(f), alt: `${p.title}${p.subtitle ? ` – ${p.subtitle}` : ""}${i ? ` (view ${i + 1})` : ""}`, position: i, ...(typeof f === "string" ? {} : { width: f.w ?? null, height: f.h ?? null, role: f.role ?? null, framed: f.framed ?? false, fit: f.fit ?? null, ground: f.ground ?? null }) })),
 }));
-const collections = cat.collections.map((c, position) => ({ handle: c.handle, title: c.title, position, description: c.description ?? null, products: c.products.map((h) => handleMap[h] ?? h) }));
+const collections = cat.collections.map((c, position) => ({ handle: c.handle, title: c.title, position, description: c.description ?? null, occasion: c.occasion === true, products: c.products.map((h) => handleMap[h] ?? h) }));
 const sizeGuides = Object.entries(cat.sizeGuides ?? {}).map(([key, rows]) => ({ key, rows }));
 
 console.log(`Catalogue: ${plan.length} products, ${plan.reduce((n, p) => n + p.variants.length, 0)} variants, ${plan.reduce((n, p) => n + p.images.length, 0)} images, ${collections.length} collections, ${sizeGuides.length} size guide(s).`);
@@ -120,7 +121,7 @@ for (const c of collections) {
   if (cur) continue;   // existing collections (and their order) belong to the owner
   say(`add collection ${c.handle} (${c.products.length} products)`);
   if (!APPLY) continue;
-  const row = must(await db.from("collections").insert({ handle: c.handle, title: c.title, position: c.position, description: c.description }).select("id").single(), `collection ${c.handle}`);
+  const row = must(await db.from("collections").insert({ handle: c.handle, title: c.title, position: c.position, description: c.description, occasion: c.occasion }).select("id").single(), `collection ${c.handle}`);
   const members = c.products.filter((h) => ids[h]).map((h, position) => ({ collection_id: row.id, product_id: ids[h], position }));
   if (members.length) must(await db.from("collection_products").insert(members), `members ${c.handle}`);
 }
