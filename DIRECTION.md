@@ -207,3 +207,7 @@ Owner approvals: type roles (600 / 550 / 500, buttons 600, body 400; hero tracki
 
 ## 17. Step 13 to 15 note (Dec 2026)
 The motion layer is now part of the direction: Quiet Gallery is still by default, Precise Instrument answers inputs inside about 100ms, Editorial Cut owns the few cinematic moments (hero, collections, product morph). Specification and the Emil Kowalski references: `DESIGN.md` section 13. Verification: `tests/e2e/`.
+
+
+## 18. Part 4 note (Dec 2026)
+No storefront redesign. The founder dashboard follows `DESIGN.md` section 9 (same black canvas, hairlines, pills, motion tokens). Delivery, price and policy wording are data-driven from the dashboard settings so copy can never outrun what the owner has approved.

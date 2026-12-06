@@ -304,3 +304,49 @@ Brief: the heavyweight Moroccan hooded djellaba (Winter Collection), a Build You
 - **Email provider** choice (Resend is what the adapter speaks).
 - **Migration 007 changes** to the `orders` table and to `002` (admin write policies); review before running on a live project.
 - Whether to commission concept imagery (it would always be labelled "Concept preview", never confirmed stock).
+
+
+## Part 4 (Steps 22-23): independent commerce, founder dashboard, Shopify exit (Dec 2026)
+Branch `claude/youthful-edison-vkgmg0`. Nothing was purchased, no live payment, order, email, DNS or Shopify change was made, and purchasing switches are all still off.
+
+### Checkpoints
+| Hash | Milestone |
+|---|---|
+| `433654f` | Migration 008 + real-PostgreSQL concurrency and RLS suites |
+| `396e324` | Stripe checkout + webhook (idempotent), shipping config, rate limits, email templates |
+| `69e9fef` | Founder dashboard (overview, orders, stock, products, photography, people, settings) |
+| `16530f1` | Live shipping settings drive all copy; contact flow; safe seed; Shopify import tooling; DB-backed reviews |
+| `9065c2b` `60912aa` | Health check; Shopify exit, founder setup, database, domain, costs, policy, operations docs |
+| `ec9f411` | Overview shows failed payment events and email status |
+| `c9e9a58` | CLAUDE.md and DESIGN.md Part 4 standards |
+
+### Test results on the final code (measured this session)
+| Level | Result |
+|---|---|
+| `tsc --noEmit` | clean |
+| `eslint` | 0 errors, 24 warnings (test files only) |
+| Unit (`npx vitest run`) | 22 files, **292 passed**, 56 skipped (the real-Postgres files, which need `PG_TEST_URL`) |
+| Real local PostgreSQL (`bash scripts/pg-test.sh --mutate`) | **56/56** (concurrency, RLS as real roles, webhook idempotency); mutation check: removing the `reserve_stock` row lock makes the concurrency tests fail |
+| Browser, local production build, no database/Stripe (`npm run e2e -- journey layout a11y motion resilience gesture step17 winter seo hero`) | **430/430** |
+| Browser, fixture builds (`admin` on :3102 with a fake Supabase URL and fabricated session; `stress-*` on :3101 plus real catalogue) | **219/219** |
+| `npm run health` (no credentials) | 0 errors; database layer reported as skipped, not passed |
+Not run: Firefox/WebKit (not installed here); real iPhone/Android; Vercel preview (behind login); anything against live Supabase, Stripe or Resend. **No Safari or iPhone compatibility is claimed.**
+
+### Verification levels, per area
+| Area | Verified at | Not verified |
+|---|---|---|
+| Stock and orders SQL, concurrency | Real local Postgres, parallel connections | Supabase's own Postgres build; populated-data upgrade 007→008 |
+| Webhook handler | Real Postgres + synthetic Stripe events, signature path unit-tested | Real Stripe delivery, test-mode run |
+| Checkout validation, shipping, gift bundles | Unit + route tests, local browser | Stripe Checkout session creation with real keys |
+| Dashboard | Unit (parsers), fixture-backed browser (screens, a11y, mobile fit), RLS tests | Real Supabase Auth sign-in; real data |
+| Email | Templates unit-tested; outbox behaviour; Resend adapter by contract | Any real send; SPF/DKIM/DMARC; deliverability |
+| Shopify import and seed | Unit tests on synthetic CSVs; dry-run default | Run on the real exports |
+| Media independence | 19/19 images local, sha256 verified (`npm run health`) | Supabase Storage upload |
+| Policies | Consistency audit (`docs/POLICY_AUDIT.md`) | Legal review (owner) |
+
+### Outstanding (owner or later), none is silently assumed done
+1. Owner: Shopify exports, Supabase project and migrations 001-008, admin user, Stripe test keys and webhook, email domain (`docs/FOUNDER_SETUP.md`, in order).
+2. Owner: Privacy policy and Terms text; confirm returns/shipping wording (`docs/POLICY_AUDIT.md` P1-P11); real shipping price, threshold, delivery estimate (`/admin/settings`); real stock counts and SKUs.
+3. Dev after 1: dry-run migrations on a staging project, test-mode order end to end (`docs/OPERATIONS.md` section 3), populated-data upgrade test, add privacy/terms pages, scheduled `npm run health`.
+4. Still placeholders: gift capacities (10/16/22) and £0 box price; djellaba price/colours; £60 / £3.95.
+5. Real-device pass (`docs/DEVICE_CHECKLIST.md`); Firefox/WebKit run if available.

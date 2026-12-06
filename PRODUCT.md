@@ -51,3 +51,7 @@ Yaqeen Collective is a Deen-driven British Muslim lifestyle brand creating thoug
 
 ## Accessibility & Inclusion
 Contrast AA on the dark theme; honour `prefers-reduced-motion`; keyboard-visible focus; touch targets at least 44px; usable on phones and with Data Saver. Arabic text appears in brand imagery. **(inferred)** Right-to-left support is not currently required by the repo.
+
+
+## Commerce independence (Part 4, Dec 2026)
+The shop is being made independent of Shopify: own catalogue, orders, stock, dashboard and transactional email on Next.js, Vercel, Supabase and Stripe. The owner is a founder running the business alone, so the dashboard leads with what needs a human, shows only real data, and never implies a promise (delivery time, stock, discounts, reviews) the business has not approved. Owner checklist: `docs/FOUNDER_SETUP.md`.
