@@ -420,3 +420,34 @@ Connectors now available in the session: **Supabase, Vercel, Stripe (sandbox), F
 3. Reconnect Resend with full access and re-authenticate Shopify at claude.ai, Settings, Connectors; start a new session if the tools do not appear.
 4. Approve allowlisting `checkout.stripe.com` when asked, and give real per-variant stock (or approve a clearly labelled TEST count on one variant that is reset afterwards).
 5. Decisions still open: public stock visibility (`docs/DATABASE.md`), shipping figures and approval, second Supabase project for production.
+
+## Part 4B-3 (6 Dec 2026): connected infrastructure verified through the deployed preview
+Preview URL: `https://yaqeen-collective-git-claude-youthful-edison-vkgmg0-yaqeen13.vercel.app` (Deployment Protection stays on; a share link or the bypass is needed). Checkpoints: `0a8affc` (private stock), `e6d3ce4` (generic stock message, migration 013, Shopify export docs), plus the commit that carries this section. Verification levels: **deployed preview + real Supabase + Stripe sandbox**, unless stated.
+
+### Done and externally verified
+- **Vercel:** the three secrets are present as branch-scoped Preview entries (sensitive, unreadable); branch-scoped `COMMERCE_PROVIDER=supabase` added; production-targeted entries untouched and empty; `main` not redeployed. Duplicate general-Preview copies of the secrets exist and cannot be deleted by the connector (owner clean-up, see `docs/FOUNDER_SETUP.md`). The `sb_secret_` key works with supabase-js 2.120 and `scripts/lib/env-check.mjs` now fails if a publishable key is pasted as the service key.
+- **Supabase connectivity:** the deployed product page rendered a TEST product that exists only in the database; collections, variants, availability read from Supabase; `inventory_integrity()` clean (two accepted warnings: untracked stock and missing SKUs on 27 real variants, expected until the founder enters stock).
+- **Exact stock is private** (migration 012): column privileges over the real REST API (anon and customer get "permission denied" for `inventory_quantity`, `sku`, `stripe_price_id`, and for `select *`), redacted product-page payload (no `inventory` key), copy "Low stock in this size", and the checkout over-quantity message no longer states a count (live-verified).
+- **Admin boundary:** admin 200, non-admin 403, no token or bad token 401, on `/api/admin/*`; admin price, stock and media writes and image upload worked; originals bucket private; anon upload denied.
+- **Stripe test purchase through the deployed site** (hosted Checkout, official test cards): decline recorded (`card_declined`); 4242 payment `paid`; **genuine webhook** `processed` on attempt 1; order #1001 created by the webhook only; stock 5 to 4; hold `completed`; reservation `committed`; order visible via the admin API. Server re-pricing proven (UI GBP 1.00, charged GBP 1.50 plus GBP 3.95 shipping); GBP only; no tax line; methods card, Link, Revolut Pay; branding rendered (black, white pill button, Inter).
+- **Cancel:** the hosted Checkout back link lands on `/cart`; the hold is kept until the session expires (by design).
+- **Duplicate protection:** replaying the real event id returns `duplicate`; a second `commit_checkout` is `idempotent` (no second order, stock unchanged). This is a database-level proof; Stripe's API cannot redeliver an event.
+- **Gating:** coming-soon products refused (400), gift boxes refused (409 "not on sale yet"), unknown or tampered variants refused (400), over-quantity refused (409) with no count.
+- **Waiting list:** accepted (200), duplicate answered identically and stored once, honeypot refused, a live product refused, no subscriber created without the separate consent tick. The confirmation email is recorded in `email_outbox` as `skipped: No email provider configured` (honest; nothing sent).
+- **Shopify (read-only):** customers (19, consent as recorded), orders (4), products and inventory, collections, discounts, policies, pages, shipping rates, analytics (sales, sessions, sources, countries) exported to the git-ignored `/private-exports/shopify/` and archived in the private bucket `private-exports` (migration 013; admin-only, verified). No customer email, no stock change, no write to Shopify. See `docs/SHOPIFY_EXIT.md` for the one consolidated checklist.
+- **Design preserved:** home hero and product page at 390 px on the Supabase provider rendered correctly (screenshots viewed).
+- Tests: `npx tsc --noEmit` clean; `npx vitest run` 348 passed, 64 skipped; `bash scripts/pg-test.sh` 64 passed on real Postgres (applies 001 to 013).
+
+### Findings worth the owner's attention
+1. **Shopify's own settings conflict:** free UK shipping is "over GBP 40" in the policy text and GBP 50 in the delivery profile; the FAQ promises international shipping while the policy says UK only. The new site is provisionally GBP 3.95, free over GBP 60, UK only. These are commercial decisions.
+2. **Shopify holds real stock** (for example 15 Al-Mukallah, 270 pocket prayer mats); the database has none. Enter stock from a physical count before any real order.
+3. Shopify's `YAQEENREVIEW15` code is active (50 uses allowed, 0 used): do not rely on it after cancelling; it is not recreated.
+4. Sessions: about 1,500 in 2026, 44% US and 29% UK, conversion under 0.5%; four orders, GBP 102.44.
+
+### Not done, and why (no claim beyond this)
+- **Real founder sign-in:** the owner's Auth user does not exist (needs the admin email) and the Supabase Auth Site URL and redirect list cannot be edited through any connector. Magic-link delivery is therefore **untested**; the admin boundary was proven with a test admin only.
+- **Resend:** still "requires additional permissions". No domain, DNS records, or test emails. Order, waiting-list and contact emails are queued in the outbox and skipped honestly.
+- **Judge.me review texts, payouts, finance reports, Shopify billing invoices:** outside the connector's scopes; manual steps are in the checklist.
+- **Stripe event types not exercised from Stripe:** `charge.refunded` and async payment events (no refund was made). The expiry path is recorded below.
+- **Second Supabase project:** recommended before the first real order (free tier allows two); not created (no purchase or paid project without approval). Preview and production stay separate because Production env vars are empty.
+- Apple Pay and Google Pay on the hosted page, real phones and Safari: not verified (Chromium only).

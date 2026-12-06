@@ -76,13 +76,14 @@ Yaqeen is **not VAT-registered**; nothing below registers it or turns tax on. Fu
 | V7 | Ask an accountant | | Which turnover figure counts for TikTok Shop, whether the thresholds changed, and when to register |
 
 
-## Connected services: what is left for you (6 Dec 2026)
-Supabase, Vercel and the Stripe sandbox are connected and configured as far as the connectors allow (`PROGRESS.md`, Part 4B-2). Five things need you, in this order:
+## Connected services: what is left for you (updated 6 Dec 2026, after Part 4B-3)
+Done by Claude and verified on the deployed preview: the three secrets are in Vercel and work, the preview runs on Supabase, a real test purchase and webhook succeeded, exact stock is private, `checkout.stripe.com` is allowlisted, the Shopify history is exported and archived privately. What is left for you, in order:
 
-1. **Three secrets into Vercel** (Project, Settings, Environment Variables, tick *Preview* only, mark *Sensitive*): `SUPABASE_SERVICE_ROLE_KEY` (Supabase, Settings, API Keys), `STRIPE_SECRET_KEY` (the `sk_test_` key), `STRIPE_WEBHOOK_SECRET` (Stripe Dashboard, test mode, Developers, Webhooks, the Yaqeen endpoint, reveal the signing secret). Never paste them in chat. Tell Claude when done.
-2. **Admin sign-in:** Supabase, Authentication, Users, invite your own email; Authentication, URL Configuration: set Site URL and Redirect URLs to the preview address. Then Claude adds you to the `admins` allow-list.
-3. **Reconnect Resend** (full access, not sending-only) **and Shopify** (sign in again) at claude.ai, Settings, Connectors, then start a new session.
-4. **Approve** adding `checkout.stripe.com` to this environment's network allowlist when Claude asks, and provide real stock per variant (or approve a labelled TEST count that is reset afterwards).
-5. **Decide:** whether exact stock counts may be public (`docs/DATABASE.md`), the shipping figures, and a second Supabase project for production.
+1. **Tell Claude your admin email** (the address you want to sign in with, for example your support address). It will create your Auth user and add you to the `admins` allow-list in one step. The dashboard signs in with an emailed magic link, so you then only click the link.
+2. **Supabase, Authentication, URL Configuration:** set Site URL to the preview address and add `https://yaqeen-collective-git-claude-youthful-edison-vkgmg0-yaqeen13.vercel.app/**` to Redirect URLs (no connector can edit this setting). Without it the magic link will not land on the dashboard.
+3. **Reconnect Resend with full access** (claude.ai, Settings, Connectors; sending-only cannot create or verify a domain), then start a new session. Claude then creates the domain, prints the DNS records for you to add (Resend records only; the Google Workspace MX/SPF/DKIM records stay as they are), verifies, and sends a test to an address you name.
+4. **Judge.me CSV, payouts, billing PDFs** from Shopify admin (one checklist in `docs/SHOPIFY_EXIT.md`, about 20 minutes). Then you decide about cancelling.
+5. **Decide:** opening stock per variant after a physical count (enter in `/admin/inventory`; do not switch purchasing on before), shipping figures (Shopify: 4.99, free over 50, express 6.99; site: 3.95, free over 60), and a second Supabase project for production (free tier allows two; do it before the first real order).
+6. **Vercel clean-up:** there are older general Preview copies of the three secrets alongside the branch-scoped ones; the connector cannot delete variables, so remove the duplicates in Vercel, Settings, Environment Variables.
 
-Do not add production keys, change DNS or cancel Shopify at this stage.
+Do not add production keys, change DNS, switch purchasing on or cancel Shopify until the items above are ticked.

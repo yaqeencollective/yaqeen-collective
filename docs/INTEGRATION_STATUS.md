@@ -92,3 +92,16 @@ The Part 4B audit above described a session with no connectors. That has changed
 - Sensitive Vercel variables cannot be read back by anyone, including Claude; that is why the secrets are owner entries.
 - Preview and production currently share one Supabase project, so Production env vars are intentionally empty. Create a second project before launch.
 - Nothing was purchased, no DNS changed, no live payments, no email sent, Shopify untouched, `main` untouched.
+
+## Part 4B-3 update (6 Dec 2026): verified through the deployed preview
+
+| Platform | State | Verified how |
+|---|---|---|
+| **Vercel** | Preview on the Supabase provider; branch-scoped secrets set; latest branch redeployed; production untouched and empty | Real deployment; a TEST product that exists only in the database rendered on the deployed product page |
+| **Supabase** | App connected with the new `sb_secret_` key (works with supabase-js 2.120); migrations 001-013 applied; exact stock private (012); private exports bucket (013) | Real project, real REST API as anon, customer and admin; advisor re-run; `inventory_integrity()` clean |
+| **Stripe (sandbox)** | Hosted Checkout works from the deployed site; genuine webhook delivered and processed; order and stock committed | Real sandbox, official test cards (decline and success) |
+| **Resend** | Still "requires additional permissions" | `list-domains` refused again; nothing configured |
+| **Shopify** | Signed in; read-only export complete except Judge.me texts, payouts, finance reports and invoices (outside the connector's scopes) | Store counts reconcile with exports and the sales report |
+| **Founder sign-in** | Admin API and RLS proven with a test admin; the owner's real account is not created yet (needs the admin email and the Auth URL setting) | Test admin 200, non-admin 403, no or bad token 401 |
+
+Test data from this session (a TEST product, two example-domain users, order #1001, holds, a waiting-list row) is labelled and removed at the end of the session; see `PROGRESS.md`.
