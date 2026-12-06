@@ -1,5 +1,6 @@
 import type { Collection, Product } from "./commerce/types";
 import type { Review } from "./reviews";
+import { isUpcomingProduct, variantAvailability } from "./availability";
 
 /**
  * Search metadata and structured data, all derived from genuine catalogue data. Pure functions (unit-tested in tests/seo.test.ts).
@@ -102,7 +103,7 @@ export function productJsonLd(p: Product, opts: { checkoutLive: boolean; reviews
     category: p.type,
     ...(p.specs.Material && { material: p.specs.Material }),
     ...(p.specs.Colour && { color: p.specs.Colour }),
-    ...(opts.checkoutLive && {
+    ...(opts.checkoutLive && !isUpcomingProduct(p) && {
       offers: p.variants.map((v) => ({
         "@type": "Offer",
         ...(multi && { name: v.title }),
@@ -110,7 +111,7 @@ export function productJsonLd(p: Product, opts: { checkoutLive: boolean; reviews
         price: Number(v.price.amount).toFixed(2),
         priceCurrency: v.price.currencyCode,
         itemCondition: "https://schema.org/NewCondition",
-        availability: v.availableForSale ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+        availability: ({ in_stock: "https://schema.org/InStock", low_stock: "https://schema.org/LimitedAvailability", sold_out: "https://schema.org/OutOfStock", preorder: "https://schema.org/PreOrder", coming_soon: "https://schema.org/OutOfStock", launching_soon: "https://schema.org/OutOfStock" } as const)[variantAvailability(p, v).state],
         seller: { "@id": `${SITE_URL}/#organization` },
       })),
     }),

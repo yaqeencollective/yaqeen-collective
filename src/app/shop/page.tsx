@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getProducts } from "@/lib/commerce";
+import { isUpcomingProduct } from "@/lib/availability";
 import { toCard } from "@/lib/card";
 import { ShopBrowser, type Group } from "@/components/shop-browser";
 
@@ -17,7 +18,8 @@ const GROUPS: { id: string; label: string; types: string[] }[] = [
 ];
 
 export default async function ShopPage() {
-  const products = await getProducts();
+  // Upcoming products live on /winter, /gifts and their own pages until the owner launches them.
+  const products = (await getProducts()).filter((p) => !isUpcomingProduct(p));
   const known = new Set(GROUPS.flatMap((g) => g.types));
   const groups: Group[] = GROUPS.map((g) => ({ id: g.id, label: g.label, cards: products.filter((p) => g.types.includes(p.type)).map(toCard) })).filter((g) => g.cards.length);
   // Any product type added later via the dashboard still appears under "All".

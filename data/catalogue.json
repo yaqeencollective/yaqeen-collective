@@ -122,6 +122,50 @@
       ],
       "description": "Heavyweight Moroccan hooded djellabas. Coming soon.",
       "occasion": true
+    },
+    {
+      "handle": "yaqeen-clothing",
+      "title": "Yaqeen Clothing",
+      "shopifyId": 0,
+      "products": [
+        "white-saudi-thobe-ad-daffa",
+        "black-saudi-thobe-ad-daffa",
+        "heavyweight-moroccan-djellaba"
+      ],
+      "description": "Thobes, winter djellabas and eventually abayas",
+      "range": true
+    },
+    {
+      "handle": "yaqeen-essentials",
+      "title": "Yaqeen Essentials",
+      "shopifyId": 0,
+      "products": [
+        "portable-pocket-prayer-mat",
+        "premium-hardcover-quran-medium",
+        "turkish-prayer-mat"
+      ],
+      "description": "Qurans, prayer mats and practical accessories",
+      "range": true
+    },
+    {
+      "handle": "yaqeen-heritage",
+      "title": "Yaqeen Heritage",
+      "shopifyId": 0,
+      "products": [
+        "al-mukallah-royal-black",
+        "ar-rawdah",
+        "al-qafsah",
+        "as-sayyani",
+        "ath-thalib",
+        "al-bahiyyah",
+        "an-nur-collection",
+        "al-layl-collection",
+        "masri-banded-kufi-white",
+        "masri-banded-kufi-black",
+        "masri-banded-kufi-grey"
+      ],
+      "description": "Premium shemaghs and kufis",
+      "range": true
     }
   ],
   "products": [

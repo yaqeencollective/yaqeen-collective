@@ -5,6 +5,7 @@ import { getProducts } from "@/lib/commerce";
 import { ProductGrid } from "@/components/product-card";
 import { searchProducts } from "@/lib/search";
 import { priceLabel } from "@/lib/card";
+import { productAvailability } from "@/lib/availability";
 import { IconSearch } from "@/components/ui/icons";
 
 export const metadata: Metadata = { title: "Search", robots: { index: false } };
@@ -15,7 +16,7 @@ async function Results({ searchParams }: { searchParams: Promise<{ q?: string }>
   const products = await getProducts();
   const entries = products.map((p) => ({
     handle: p.handle, title: p.title, subtitle: p.subtitle, type: p.type, tags: p.tags ?? [],
-    summary: p.summary, price: priceLabel(p), available: p.availableForSale,
+    summary: p.summary, price: priceLabel(p), available: productAvailability(p).canPurchase,
   }));
   const hits = searchProducts(entries, query, 48);
   const byHandle = new Map(products.map((p) => [p.handle, p]));

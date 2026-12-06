@@ -2,6 +2,7 @@ import { formatMoney } from "./format";
 import type { Product, ProductImage } from "./commerce/types";
 import { cardImage, hoverImage } from "./media-roles";
 import type { BagItem } from "@/context/bag-context";
+import { productAvailability, type AvailabilityState } from "./availability";
 
 /** Slim, serialisable product summary used by every grid / rail / search surface (safe for client components). */
 export type CardProduct = {
@@ -21,16 +22,26 @@ export type CardProduct = {
   /** First sentence(s) of the catalogue summary, trimmed: shown only on a featured card. */
   summary?: string;
   available: boolean;
+  /** Availability state and its customer-facing label ("Coming soon", "Sold out", ...). */
+  state: AvailabilityState;
+  stateLabel: string;
+  /** Price is provisional (product not yet sourced). */
+  provisional?: boolean;
   quick: Omit<BagItem, "quantity"> | null;
 };
 
-export function priceLabel(p: Pick<Product, "priceRange">) {
+export function priceLabel(p: Pick<Product, "priceRange" | "provisionalPrice">) {
+  if (p.provisionalPrice) {
+    const { min, max } = p.provisionalPrice;
+    return min.amount === max.amount ? `${formatMoney(min)} provisional` : `${formatMoney(min)} to ${formatMoney(max)} provisional`;
+  }
   const { min, max } = p.priceRange;
   return min.amount === max.amount ? formatMoney(min) : `From ${formatMoney(min)}`;
 }
 
 /** One-tap add is only offered for single-variant, purchasable products. */
 export function quickItem(p: Product): CardProduct["quick"] {
+  if (!productAvailability(p).canPurchase) return null;
   const sellable = p.variants.filter((v) => v.availableForSale);
   if (sellable.length !== 1 || p.variants.length !== 1) return null;
   const v = sellable[0];
@@ -61,6 +72,7 @@ export function optionSummary(p: Pick<Product, "options" | "variants">): string 
 }
 
 export function toCard(p: Product): CardProduct {
+  const a = productAvailability(p);
   const lead = cardImage(p.images);
   return {
     id: p.id,
@@ -74,7 +86,10 @@ export function toCard(p: Product): CardProduct {
     price: Number(p.priceRange.min.amount),
     priceLabel: priceLabel(p),
     summary: p.summary ? (p.summary.length > 150 ? p.summary.slice(0, 150).replace(/\s+\S*$/, "") + "…" : p.summary) : undefined,
-    available: p.availableForSale,
+    available: a.canPurchase,
+    state: a.state,
+    stateLabel: a.label,
+    provisional: p.provisionalPrice ? true : undefined,
     quick: quickItem(p),
   };
 }

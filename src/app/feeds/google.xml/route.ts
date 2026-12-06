@@ -1,4 +1,5 @@
 import { getProducts } from "@/lib/commerce";
+import { isUpcomingProduct, variantAvailability } from "@/lib/availability";
 import { SITE_URL, absolute, productTitle } from "@/lib/seo";
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -9,7 +10,8 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
  * identifier_exists=no), Google product category. Image links are absolute (the catalogue serves its own /media/products/ copies).
  */
 export async function GET() {
-  const products = await getProducts();
+  // Upcoming products (coming soon, or purchasing not switched on) are never advertised.
+  const products = (await getProducts()).filter((p) => !isUpcomingProduct(p));
   const items = products.flatMap((p) =>
     p.variants.map((v) => {
       const img = v.image?.url ?? p.images[0]?.url;
@@ -20,7 +22,7 @@ export async function GET() {
 <description>${esc(p.summary)}</description>
 <link>${SITE_URL}/products/${esc(p.handle)}</link>
 ${img ? `<g:image_link>${esc(absolute(img))}</g:image_link>` : ""}
-<g:availability>${v.availableForSale ? "in_stock" : "out_of_stock"}</g:availability>
+<g:availability>${({ in_stock: "in_stock", low_stock: "in_stock", sold_out: "out_of_stock", preorder: "preorder", coming_soon: "out_of_stock", launching_soon: "out_of_stock" } as const)[variantAvailability(p, v).state]}</g:availability>
 <g:price>${Number(v.price.amount).toFixed(2)} ${v.price.currencyCode}</g:price>
 <g:brand>Yaqeen Collective</g:brand>
 <g:condition>new</g:condition>

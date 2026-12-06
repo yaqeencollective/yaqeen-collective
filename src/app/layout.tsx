@@ -19,6 +19,7 @@ import { BagDrawer } from "@/components/bag-drawer";
 import { getProducts, getCollection } from "@/lib/commerce";
 import { getConfig } from "@/lib/content";
 import { priceLabel, toCard } from "@/lib/card";
+import { productAvailability } from "@/lib/availability";
 import type { SearchEntry } from "@/lib/search";
 import site from "../../data/site.json";
 import { gbp } from "@/lib/shipping";
@@ -131,7 +132,8 @@ async function Chrome() {
     summary: p.summary,
     image: p.images[0]?.url,
     price: priceLabel(p),
-    available: p.availableForSale,
+    available: productAvailability(p).canPurchase,
+    label: productAvailability(p).canPurchase ? undefined : productAvailability(p).label,
   }));
   return <Nav links={config.nav.links} announcement={config.announcement} entries={entries} />;
 }

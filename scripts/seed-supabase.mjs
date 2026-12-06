@@ -25,11 +25,18 @@ const plan = cat.products
       handle: handleOf(p), title: p.title, subtitle: p.subtitle ?? null, type: p.type, summary: p.summary, body: p.body,
       specs: p.specs ?? {}, highlights: p.highlights ?? [], hadith: p.hadith ?? null, size_guide: p.sizeGuide ?? null,
       status: "active", position,
+      // Lifecycle and gifting attributes (migration 007). Absent in the catalogue = live, as before.
+      lifecycle: p.lifecycle ?? "live", purchasable: p.purchasable ?? true, preorder_enabled: p.preorderEnabled ?? false,
+      low_stock_threshold: p.lowStockThreshold ?? 3, preview: p.preview ?? false,
+      provisional_price: p.provisionalPrice ? { min: p.provisionalPrice.min, max: p.provisionalPrice.max } : null,
+      gift_category: p.giftCategory ?? null, pack_units: p.packUnits ?? null,
     },
     variants: p.variants.map((v, i) => ({
       title: v.title === "Default Title" ? "Default" : v.title, price_amount: Number(v.price),
       compare_at_price: v.compareAtPrice ? Number(v.compareAtPrice) : null, options: v.options ?? {},
       available: v.availableForSale, position: i,
+      // Only written when the catalogue states a figure. NOTE: this script rebuilds variants, so re-running it on a live shop resets stock.
+      ...(v.inventory !== undefined && v.inventory !== null ? { inventory_quantity: v.inventory } : {}),
     })),
     options: (p.options ?? []).map((name, i) => ({
       name, position: i,
@@ -39,7 +46,7 @@ const plan = cat.products
   }));
 
 const collections = cat.collections.map((c, position) => ({
-  handle: c.handle, title: c.title, position,
+  handle: c.handle, title: c.title, position, description: c.description ?? null,
   products: c.products.map((h) => handleMap[h] ?? h),
 }));
 const sizeGuides = Object.entries(cat.sizeGuides ?? {}).map(([key, rows]) => ({ key, rows }));
@@ -71,7 +78,7 @@ for (const p of plan) {
   console.log(`✓ ${p.product.handle}`);
 }
 for (const c of collections) {
-  const row = must(await db.from("collections").upsert({ handle: c.handle, title: c.title, position: c.position }, { onConflict: "handle" }).select("id").single(), `collection ${c.handle}`);
+  const row = must(await db.from("collections").upsert({ handle: c.handle, title: c.title, position: c.position, description: c.description ?? null }, { onConflict: "handle" }).select("id").single(), `collection ${c.handle}`);
   must(await db.from("collection_products").delete().eq("collection_id", row.id), "clear collection_products");
   const members = c.products.filter((h) => ids[h]).map((h, position) => ({ collection_id: row.id, product_id: ids[h], position }));
   if (members.length) must(await db.from("collection_products").insert(members), `members ${c.handle}`);

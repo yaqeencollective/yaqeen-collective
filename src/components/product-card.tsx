@@ -44,7 +44,7 @@ export function ProductCard({ card, priority = false, as: Heading = "h3", featur
           />
         )}
         </Pan>
-        {!card.available && <span className="absolute left-3 top-3 bg-black/70 px-2.5 py-1 text-fine font-medium text-white backdrop-blur-sm">Sold out</span>}
+        {!card.available && <span className="absolute left-3 top-3 bg-black/70 px-2.5 py-1 text-fine font-medium text-white backdrop-blur-sm">{card.stateLabel}</span>}
       </Link>
       </ViewTransition>
       <div className={`mt-3.5 flex items-start justify-between gap-3 ${featured ? "md:mt-0 md:pb-1" : ""}`}>

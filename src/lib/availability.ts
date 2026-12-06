@@ -75,3 +75,6 @@ export function productAvailability(product: Product): Availability {
 }
 
 export const isUpcoming = (a: Availability) => a.state === "coming_soon" || a.state === "launching_soon";
+
+/** A product that has not launched (or whose purchasing the owner has not switched on). Kept out of /shop, the feed, the sitemap and offers. */
+export const isUpcomingProduct = (p: Pick<Product, "lifecycle" | "purchasable">) => (p.lifecycle ?? "live") !== "live" || p.purchasable === false;

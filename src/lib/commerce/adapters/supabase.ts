@@ -63,6 +63,13 @@ export function mapSupabaseProduct(row: Row, sizeGuides: Record<string, { height
 
   const prices = variants.map((v) => Number(v.price.amount));
   const cur = variants[0]?.price.currencyCode ?? "GBP";
+  // Absent column = a pre-007 product = live. An unrecognised value is never treated as live.
+  const lifecycle = row.lifecycle == null ? "live" : (["concept", "coming_soon", "launching_soon", "live"] as const).find((l) => l === row.lifecycle) ?? "coming_soon";
+  const purchasable = row.purchasable !== false;
+  // A product that is not live and purchasable can never be sold, whatever its variant flags say.
+  const sellable = lifecycle === "live" && purchasable;
+  if (!sellable) for (const v of variants) v.availableForSale = false;
+  const pp = row.provisional_price as { min?: string | number; max?: string | number } | null;
 
   return {
     id: row.id,
@@ -83,6 +90,14 @@ export function mapSupabaseProduct(row: Row, sizeGuides: Record<string, { height
     images,
     priceRange: { min: money(Math.min(...prices), cur), max: money(Math.max(...prices), cur) },
     availableForSale: variants.some((v) => v.availableForSale),
+    lifecycle,
+    purchasable,
+    preorderEnabled: row.preorder_enabled === true,
+    lowStockThreshold: typeof row.low_stock_threshold === "number" ? row.low_stock_threshold : undefined,
+    provisionalPrice: pp && pp.min != null && pp.max != null ? { min: money(pp.min, cur), max: money(pp.max, cur) } : undefined,
+    preview: row.preview === true ? true : undefined,
+    giftCategory: row.gift_category ?? undefined,
+    packUnits: row.pack_units != null ? Number(row.pack_units) : undefined,
   };
 }
 

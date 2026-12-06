@@ -3,6 +3,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProduct, getProducts } from "@/lib/commerce";
+import { UpcomingPanel } from "@/components/upcoming-panel";
+import { isUpcomingProduct } from "@/lib/availability";
+import { getConfig } from "@/lib/content";
 import { PurchasePanel, type Colour } from "@/components/purchase-panel";
 import { ProductGallery } from "@/components/product-gallery";
 import { Accordion } from "@/components/accordion";
@@ -34,6 +37,8 @@ export async function generateMetadata({ params }: PageProps<"/products/[handle]
     title,
     description,
     alternates: { canonical: `/products/${product.handle}` },
+    // A product that is not on sale is not advertised to search engines until it launches.
+    ...(isUpcomingProduct(product) && { robots: { index: false, follow: true } }),
     openGraph: { title, description, url: `/products/${product.handle}`, type: "website", images: lead ? [{ url: lead.url, width: lead.width, height: lead.height, alt: lead.alt }] : undefined },
   };
 }
@@ -56,6 +61,8 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
     .map((p) => ({ handle: p.handle, label: labelOf(p), hex: HEX[labelOf(p).toLowerCase()] ?? "", active: p.handle === product.handle }))
     .filter((c) => c.hex);
 
+  const upcoming = isUpcomingProduct(product);
+  const { newsletter } = await getConfig();
   const single = galleryOrder(product.images).length <= 1;
   const sizeGuide = product.sizeGuideRows ?? null;
   const facts = [
@@ -66,11 +73,12 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
   const allReviews = loadReviews();
   const productReviews = forProduct(allReviews, product.handle).slice(0, 3);
   const bestsellers = (await getCollection("bestsellers"))?.products.map((p) => p.handle) ?? [];
-  const look = completeTheLook(toCard(product), all.map(toCard), { bestsellers });
+  const look = upcoming ? [] : completeTheLook(toCard(product), all.map(toCard), { bestsellers });
 
+  const buyable = all.filter((p) => !isUpcomingProduct(p));
   const related = [
-    ...all.filter((p) => p.type === product.type && p.handle !== product.handle),
-    ...all.filter((p) => p.type !== product.type),
+    ...buyable.filter((p) => p.type === product.type && p.handle !== product.handle),
+    ...buyable.filter((p) => p.type !== product.type && p.handle !== product.handle),
   ].slice(0, 6);
 
   const structured = [
@@ -140,7 +148,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
           },
         ]
       : []),
-    {
+    ...(upcoming ? [] : [{
       id: "delivery",
       title: "Delivery",
       content: (
@@ -151,7 +159,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
           <div className={row}><span className="text-silver">Returns</span><span className="text-white">14 days, unworn</span></div>
         </div>
       ),
-    },
+    }]),
   ];
 
   return (
@@ -165,7 +173,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
 
         <div className={`px-[var(--pad)] pb-10 pt-7 md:px-8 md:py-14 lg:px-14 lg:py-20 xl:px-24 ${single ? "" : "md:sticky md:top-[var(--bar-h)]"}`}>
           <nav aria-label="Breadcrumb" className="mb-6 hidden items-center gap-2 text-meta text-ash md:flex">
-            <Link href="/shop" className="transition-colors hover:text-white">Shop</Link>
+            <Link href={upcoming && product.type === "Djellaba" ? "/winter" : "/shop"} className="transition-colors hover:text-white">{upcoming && product.type === "Djellaba" ? "Winter" : "Shop"}</Link>
             <span aria-hidden>/</span>
             <span className="text-silver">{product.type}</span>
           </nav>
@@ -180,7 +188,12 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
           )}
 
           <div className="pdp-in mt-5" style={{ "--i": 2 } as React.CSSProperties}>
-            <PurchasePanel product={product} colours={colours} sizeGuide={sizeGuide} facts={facts} />
+            {upcoming ? (
+              <UpcomingPanel product={product} consentText={newsletter.consentText} source={product.type === "Djellaba" ? "winter" : "product"} />
+            ) : (
+              <PurchasePanel product={product} colours={colours} sizeGuide={sizeGuide} facts={facts} />
+            )}
+            {upcoming && product.preview && product.images.length > 0 && <p className="mt-5 text-meta text-ash">Concept preview. Not the confirmed product.</p>}
           </div>
 
           <p className="t-body pdp-in mt-10 max-w-lg" style={{ "--i": 4 } as React.CSSProperties}>{product.summary}</p>

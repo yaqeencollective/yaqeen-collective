@@ -96,7 +96,7 @@ import { completeTheLook, suggestForBag, colourOf } from "@/lib/look";
 import type { CardProduct } from "@/lib/card";
 
 const card = (handle: string, type: string, title: string, o: Partial<CardProduct> = {}): CardProduct => ({
-  id: handle, handle, title, type, price: 20, priceLabel: "£20", available: true,
+  id: handle, handle, title, type, price: 20, priceLabel: "£20", available: true, state: "in_stock", stateLabel: "In stock",
   quick: { variantId: handle, productHandle: handle, productTitle: title, price: { amount: "20", currencyCode: "GBP" } }, ...o,
 });
 const CAT = [

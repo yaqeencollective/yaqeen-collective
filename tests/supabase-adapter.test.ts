@@ -115,3 +115,33 @@ describe("site content merge", () => {
     expect(base.config.announcement.text).toBe("Old");
   });
 });
+
+describe("lifecycle mapping (migration 007)", () => {
+  const upcoming = { ...row, id: "p9", handle: "djellaba", lifecycle: "coming_soon", purchasable: false, preview: true, provisional_price: { min: "54.99", max: "59.99" }, gift_category: "djellaba", pack_units: "9.0", low_stock_threshold: 3 };
+  it("rows without lifecycle columns stay live (existing products unchanged)", () => {
+    const p = mapSupabaseProduct(row);
+    expect(p.lifecycle).toBe("live");
+    expect(p.purchasable).toBe(true);
+    expect(p.preorderEnabled).toBe(false);
+    expect(p.variants.some((v) => v.availableForSale)).toBe(true);
+  });
+  it("a coming-soon product can never be for sale, whatever its variant flags say", () => {
+    const p = mapSupabaseProduct(upcoming);
+    expect(p.lifecycle).toBe("coming_soon");
+    expect(p.variants.every((v) => !v.availableForSale)).toBe(true);
+    expect(p.availableForSale).toBe(false);
+    expect(p.provisionalPrice).toEqual({ min: { amount: "54.99", currencyCode: "GBP" }, max: { amount: "59.99", currencyCode: "GBP" } });
+    expect(p.giftCategory).toBe("djellaba");
+    expect(p.packUnits).toBe(9);
+    expect(p.preview).toBe(true);
+  });
+  it("a live product with purchasable=false is not for sale either", () => {
+    const p = mapSupabaseProduct({ ...row, lifecycle: "live", purchasable: false });
+    expect(p.availableForSale).toBe(false);
+  });
+  it("an unrecognised lifecycle value is never treated as live", () => {
+    const p = mapSupabaseProduct({ ...row, lifecycle: "weird" });
+    expect(p.lifecycle).toBe("coming_soon");
+    expect(p.availableForSale).toBe(false);
+  });
+});

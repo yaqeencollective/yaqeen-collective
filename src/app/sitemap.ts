@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getCollection, getCollections, getProducts } from "@/lib/commerce";
+import { isUpcomingProduct } from "@/lib/availability";
 import { occasionVisible } from "@/lib/occasions";
 import { SITE_URL, absolute } from "@/lib/seo";
 import catalogue from "../../data/catalogue.json";
@@ -21,6 +22,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...pages.map((p) => ({ url: `${SITE_URL}${p}`, priority: p === "" ? 1 : 0.5 })),
     ...visible.map((c) => ({ url: `${SITE_URL}/collections/${c.handle}`, lastModified, priority: 0.8 })),
-    ...products.map((p) => ({ url: `${SITE_URL}/products/${p.handle}`, lastModified, priority: 0.9, images: p.images.slice(0, 3).map((i) => absolute(i.url)) })),
+    ...products.filter((p) => !isUpcomingProduct(p)).map((p) => ({ url: `${SITE_URL}/products/${p.handle}`, lastModified, priority: 0.9, images: p.images.slice(0, 3).map((i) => absolute(i.url)) })),
   ];
 }

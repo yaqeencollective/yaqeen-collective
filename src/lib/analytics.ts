@@ -5,7 +5,7 @@
  * Events carry a random first-party id — no fingerprinting, no third-party scripts, no email.
  * Purchases are recorded server-side from the Stripe webhook (planned), never trusted from the browser.
  */
-export const EVENT_NAMES = ["page_view", "product_view", "add_to_bag", "checkout_start", "signup", "enquiry", "gift_claim"] as const;
+export const EVENT_NAMES = ["page_view", "product_view", "add_to_bag", "checkout_start", "signup", "enquiry", "gift_claim", "waitlist_join"] as const;
 export type EventName = (typeof EVENT_NAMES)[number];
 
 export type Attribution = { source?: string; medium?: string; campaign?: string; creator?: string };

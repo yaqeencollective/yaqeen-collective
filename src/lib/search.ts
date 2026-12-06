@@ -10,6 +10,8 @@ export type SearchEntry = {
   image?: string;
   price: string;
   available: boolean;
+  /** Why it cannot be bought today ("Coming soon", "Sold out"); absent when it can. */
+  label?: string;
 };
 
 const norm = (s: string) =>
