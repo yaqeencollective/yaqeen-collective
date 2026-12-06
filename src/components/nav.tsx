@@ -167,8 +167,8 @@ export function Nav({ links, announcement, entries }: { links: NavLink[]; announ
                   </li>
                 ))}
               </ul>
-              <div className="mt-4 flex items-center justify-between border-t border-line pt-5 text-meta text-silver">
-                <a href="mailto:support@yaqeencollective.com" className="transition-colors hover:text-white">support@yaqeencollective.com</a>
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line pt-5 text-meta text-silver">
+                <a href="mailto:support@yaqeencollective.com" className="min-w-0 break-all transition-colors hover:text-white">support@yaqeencollective.com</a>
                 <span className="flex gap-4">
                   {site.social.instagram && <a href={site.social.instagram} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-white">Instagram</a>}
                   {site.social.tiktok && <a href={site.social.tiktok} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-white">TikTok</a>}

@@ -11,6 +11,11 @@ const SUITES = {
   gesture: (b) => require("./gesture.cjs")(b),
   step17: (b) => require("./step17.cjs")(b),
   seo: () => require("./seo.cjs")(),
+  "stress-content": (b) => require("./stress.cjs").content(b),
+  "stress-bag": (b) => require("./stress.cjs").bag(b),
+  "stress-interaction": (b) => require("./stress.cjs").interaction(b),
+  "stress-failures": (b) => require("./stress.cjs").failures(b),
+  "stress-compat": (b) => require("./stress.cjs").compat(b),
 };
 
 (async () => {

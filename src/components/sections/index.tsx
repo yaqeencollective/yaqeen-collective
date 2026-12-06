@@ -33,8 +33,8 @@ import { IconStar } from "@/components/ui/icons";
 import { getConfig } from "@/lib/content";
 import { resolveSignup } from "@/lib/signup";
 import { issuanceReady } from "@/lib/welcome-code";
-import { summarise, type Review } from "@/lib/reviews";
-import reviewData from "../../../data/reviews.json";
+import { summarise } from "@/lib/reviews";
+import { loadReviews } from "@/lib/reviews-source";
 import site from "../../../data/site.json";
 
 function CtaButton({ cta, size = "lg", onMedia = false }: { cta: Cta; size?: "md" | "lg"; onMedia?: boolean }) {
@@ -65,7 +65,7 @@ function Hero({ s }: { s: HeroSection }) {
         <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
         <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/60 to-transparent" />
       </div>
-      <div className={`hero-copy wrap w-full pb-14 pt-40 md:pb-20 ${center ? "text-center" : ""}`}>
+      <div className={`hero-copy wrap w-full pb-14 pt-40 md:pb-20 [@media(max-height:480px)]:pb-8 [@media(max-height:480px)]:pt-24 ${center ? "text-center" : ""}`}>
         {s.eyebrow && <p className="mb-5 text-ui font-medium text-white/80 [animation:line-in_700ms_var(--ease-out)_both]">{s.eyebrow}</p>}
         <h1 className={`t-hero text-white ${center ? "mx-auto max-w-[14ch]" : "max-w-[12ch]"}`}>
           <Words text={s.heading} start={160} />
@@ -288,7 +288,7 @@ const Stars = ({ n }: { n: number }) => (
  * imported Judge.me export (data/reviews.json) and are shown verbatim — nothing is written or edited here.
  */
 function Reviews({ s }: { s: ReviewsSection }) {
-  const all = reviewData as Review[];
+  const all = loadReviews();
   if (!all.length) return null; // no unsupported ratings: the band appears only once genuine reviews are imported
   const agg = summarise(all, site.reviews);
   const list = [...all].sort((a, b) => b.photos.length - a.photos.length || b.rating - a.rating).slice(0, s.limit ?? 6);

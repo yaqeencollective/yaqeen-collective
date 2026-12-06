@@ -15,7 +15,7 @@ const eslintConfig = defineConfig([
   ]),
   // Browser regression suite: plain CommonJS Node scripts run by `npm run e2e`.
   {
-    files: ["tests/e2e/**/*.cjs"],
+    files: ["tests/e2e/**/*.cjs", "tests/fixtures/**/*.cjs"],
     rules: { "@typescript-eslint/no-require-imports": "off" },
   },
 ]);

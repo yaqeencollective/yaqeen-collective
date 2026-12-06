@@ -7,6 +7,7 @@
 #   hero-desktop.mp4   1920×1080 H.264 High, ~CRF 19, faststart, no audio   → media.home.hero.url
 #   hero-desktop.webm  1920×1080 VP9 (optional, smaller on supported browsers)
 #   hero-mobile.mp4    720×1280 portrait centre-crop (override with CROP_X), H.264 → mediaUrl "mobileUrl"
+#   hero-desktop-2160.mp4/.webm  3840×2160, ONLY when the master is genuinely ≥3600px wide → media.home.hero.url4k / webm4kUrl
 #   hero-poster.jpg    2400px-wide still, q=2 (near-lossless)                  → "poster"
 #   hero-poster-mobile.jpg 1080×1920 still                                      → "mobilePoster"
 #
@@ -22,6 +23,23 @@ CROP_X="${CROP_X:-0.5}"
 POSTER_AT="${POSTER_AT:-1}"
 mkdir -p "$OUT"
 T=(); [ -n "$DUR" ] && T=(-t "$DUR")
+
+# 4K is produced ONLY from a genuine 4K master. A 1080p source is never upscaled: that would be bigger, not sharper.
+SRC_W="$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 "$SRC" | head -1)"
+if [ "${SRC_W:-0}" -ge 3600 ]; then
+  echo "→ 4K master detected (${SRC_W}px wide): also encoding hero-desktop-2160 renditions"
+  ffmpeg -v error -y -i "$SRC" "${T[@]}" -an \
+    -vf "scale=3840:2160:force_original_aspect_ratio=increase:flags=lanczos,crop=3840:2160,format=yuv420p" \
+    -c:v libx264 -profile:v high -preset slow -crf 20 -maxrate 20M -bufsize 40M -movflags +faststart \
+    "$OUT/hero-desktop-2160.mp4"
+  ffmpeg -v error -y -i "$SRC" "${T[@]}" -an \
+    -vf "scale=3840:2160:force_original_aspect_ratio=increase:flags=lanczos,crop=3840:2160,format=yuv420p" \
+    -c:v libvpx-vp9 -b:v 0 -crf 32 -row-mt 1 -deadline good -cpu-used 2 \
+    "$OUT/hero-desktop-2160.webm" || echo "  (VP9 encoder unavailable, skipped)"
+  echo "  → set media.home.hero.url4k / webm4kUrl (served only to landscape screens 2200px+ wide)"
+else
+  echo "→ source is ${SRC_W:-?}px wide: no 4K rendition made (a 1080p source is never upscaled)"
+fi
 
 echo "→ desktop mp4"
 ffmpeg -v error -y -i "$SRC" "${T[@]}" -an \

@@ -1,6 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import { localProvider } from "./adapters/local";
+import { readFileSync } from "node:fs";
+import { localProvider, makeLocalProvider } from "./adapters/local";
 import type { CommerceProvider } from "./types";
 
 export type * from "./types";
@@ -12,6 +13,10 @@ export type * from "./types";
 async function provider(): Promise<CommerceProvider> {
   if (process.env.COMMERCE_PROVIDER === "supabase") {
     return (await import("./adapters/supabase")).supabaseProvider;
+  }
+  // Isolated stress-test catalogue (tests/fixtures). Refused on the production deployment, so it can never serve real shoppers.
+  if (process.env.COMMERCE_PROVIDER === "fixture" && process.env.COMMERCE_FIXTURE && process.env.VERCEL_ENV !== "production") {
+    return makeLocalProvider(JSON.parse(readFileSync(process.env.COMMERCE_FIXTURE, "utf8")));
   }
   return localProvider;
 }

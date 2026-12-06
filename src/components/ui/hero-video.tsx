@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { getImageProps } from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { IconPause, IconPlay } from "./icons";
 import { Placeholder } from "./placeholder";
@@ -14,11 +14,15 @@ import { Placeholder } from "./placeholder";
  *  • Muted, looped, inline autoplay; falls back to the poster for reduced-motion, Data Saver
  *    and slow (≤3G) connections. A pause control satisfies WCAG 2.2.2.
  */
+const UHD_MIN_WIDTH = 2200;
+
 export function HeroVideo({
   src,
   mobileSrc,
   webmSrc,
   mobileWebmSrc,
+  src4k,
+  webm4kSrc,
   poster,
   mobilePoster,
   position,
@@ -29,6 +33,9 @@ export function HeroVideo({
   mobileSrc?: string;
   webmSrc?: string;
   mobileWebmSrc?: string;
+  /** Genuine 4K cuts for very large landscape screens (2200px+). Absent until a real 4K master exists. */
+  src4k?: string;
+  webm4kSrc?: string;
   poster?: string;
   mobilePoster?: string;
   position: string;
@@ -84,7 +91,8 @@ export function HeroVideo({
     const mq = window.matchMedia("(orientation: portrait)");
     const abs = (u: string) => new URL(u, location.href).href;
     const apply = () => {
-      const want = (mq.matches ? [mobileWebmSrc, mobileSrc] : [webmSrc, src]).filter((u): u is string => !!u);
+      const uhd = !mq.matches && window.innerWidth >= UHD_MIN_WIDTH;
+      const want = (mq.matches ? [mobileWebmSrc, mobileSrc] : uhd ? [webm4kSrc, src4k, webmSrc, src] : [webmSrc, src]).filter((u): u is string => !!u);
       if (!want.length || (mq.matches && !mobileSrc && !mobileWebmSrc)) return;
       if (v.currentSrc && want.some((u) => abs(u) === v.currentSrc)) return;
       const playable = want.filter((u) => v.canPlayType(u.endsWith(".webm") ? 'video/webm; codecs="vp9"' : "video/mp4"));
@@ -99,18 +107,28 @@ export function HeroVideo({
       v.removeEventListener("loadstart", apply);
       mq.removeEventListener("change", apply);
     };
-  }, [allowed, src, mobileSrc, webmSrc, mobileWebmSrc]);
+  }, [allowed, src, mobileSrc, webmSrc, mobileWebmSrc, src4k, webm4kSrc]);
 
   const style = { "--pos": position, "--pos-m": mobilePosition } as React.CSSProperties;
   const fit = "object-cover [object-position:var(--pos-m)] landscape:[object-position:var(--pos)]";
   const posterDesktop = poster;
   const posterMobile = mobilePoster ?? poster;
+  const art = { alt: "", fill: true, quality: 90, sizes: "100vw" } as const;
+  const posterSources = {
+    mobileProps: posterMobile ? getImageProps({ ...art, src: posterMobile }).props : undefined,
+    desktop: posterDesktop ? getImageProps({ ...art, src: posterDesktop }).props.srcSet : undefined,
+  };
 
   return (
     <div className="absolute inset-0" style={style}>
       <Placeholder variant="hero" />
-      {posterMobile && <Image src={posterMobile} alt="" fill priority quality={90} sizes="100vw" className={`${fit} landscape:hidden`} />}
-      {posterDesktop && <Image src={posterDesktop} alt="" fill priority quality={90} sizes="100vw" className={`${fit} hidden landscape:block`} />}
+      {posterMobile && (
+        <picture>
+          {/* One poster per orientation, chosen by the browser: a phone no longer downloads the desktop frame as well. */}
+          {posterDesktop && <source media="(orientation: landscape)" srcSet={posterSources.desktop} sizes="100vw" />}
+          <img {...posterSources.mobileProps!} alt="" className={fit} fetchPriority="high" loading="eager" decoding="async" />
+        </picture>
+      )}
 
       {allowed && (
         <video
@@ -127,6 +145,8 @@ export function HeroVideo({
         >
           {mobileWebmSrc && <source src={mobileWebmSrc} type="video/webm" media="(orientation: portrait)" />}
           {mobileSrc && <source src={mobileSrc} type="video/mp4" media="(orientation: portrait)" />}
+          {webm4kSrc && <source src={webm4kSrc} type="video/webm" media={`(orientation: landscape) and (min-width: ${UHD_MIN_WIDTH}px)`} />}
+          {src4k && <source src={src4k} type="video/mp4" media={`(orientation: landscape) and (min-width: ${UHD_MIN_WIDTH}px)`} />}
           {webmSrc && <source src={webmSrc} type="video/webm" media="(orientation: landscape)" />}
           <source src={src} type="video/mp4" media="(orientation: landscape)" />
         </video>

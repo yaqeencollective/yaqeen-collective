@@ -6,6 +6,11 @@ import { getStripeServer } from "@/lib/stripe";
 import { ukShippingRate } from "@/lib/shipping";
 
 export async function POST(req: NextRequest) {
+  // Validate and re-price from the catalogue first: a malformed or tampered request is a 400 whether or not payments are connected.
+  const body = (await req.json().catch(() => null)) as { items?: unknown } | null;
+  const result = buildCheckoutLines(body?.items, await getProducts());
+  if (!result.ok) return NextResponse.json({ error: result.error }, { status: 400 });
+
   const stripe = await getStripeServer();
   if (!stripe) {
     return NextResponse.json(
@@ -13,10 +18,6 @@ export async function POST(req: NextRequest) {
       { status: 503 },
     );
   }
-
-  const body = (await req.json().catch(() => null)) as { items?: unknown } | null;
-  const result = buildCheckoutLines(body?.items, await getProducts());
-  if (!result.ok) return NextResponse.json({ error: result.error }, { status: 400 });
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://yaqeencollective.com";
 

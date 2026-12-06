@@ -100,7 +100,11 @@ describe("critique round (Step 10)", () => {
     const sections = readFileSync("src/components/sections/index.tsx", "utf8");
     const pdp = readFileSync("src/app/products/[handle]/page.tsx", "utf8");
     expect(sections).toMatch(/if \(!all\.length\) return null/);
-    expect(pdp).toMatch(/\(reviewData as Review\[\]\)\.length > 0 &&/);
+    expect(pdp).toMatch(/allReviews\.length > 0 &&/);
+    // the only reader of data/reviews.json: the fixture override is refused on the production deployment
+    const source = readFileSync("src/lib/reviews-source.ts", "utf8");
+    expect(source).toContain('VERCEL_ENV !== "production"');
+    expect(source).toContain("data/reviews.json");
   });
   it("offers an email order path instead of a failing button when checkout is not live", () => {
     const src = readFileSync("src/components/checkout-action.tsx", "utf8");

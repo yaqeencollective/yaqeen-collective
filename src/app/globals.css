@@ -213,6 +213,9 @@ body {
 /* View transitions (navigation). The header keeps its own layer so it holds still; the page cross-fades quickly;
    shared product photographs morph with a 2px blur to hide pixel interpolation (Next.js / Emil). */
 .site-header { view-transition-name: site-header; }
+/* While a transition paints the browser routes pointer events to the root snapshot, so taps are ignored for its ~300ms.
+   Letting them fall through keeps the page live: a second tap during a fade reaches the new page. */
+::view-transition { pointer-events: none; }
 ::view-transition-group(site-header) { animation-duration: var(--dur-panel-sm); }
 /* The old page leaves quickly so it never ghosts through the arriving one; the new page follows a beat later. */
 ::view-transition-old(root) { animation: fade-out 100ms var(--ease-out) both; }

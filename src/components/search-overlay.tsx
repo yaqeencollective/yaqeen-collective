@@ -37,6 +37,13 @@ export function SearchOverlay({
   const [q, setQ] = useState("");
   const [active, setActive] = useState(-1);
   const pres = usePresence(open, 200);
+  // A fresh open always starts empty, even when it interrupts the previous close (the dialog is still mounted then, so the
+  // autofocus reset below never fires). Adjusting state during render is React's documented pattern for this.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) { setQ(""); setActive(-1); }
+  }
   // Opened from the keyboard (⌘K) it appears instantly: repeated keyboard actions should never wait on an animation.
   const [viaKey, setViaKey] = useState(false);
   const results = useMemo(() => searchProducts(entries, q, 8), [entries, q]);

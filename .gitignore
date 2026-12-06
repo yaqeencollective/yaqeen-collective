@@ -46,3 +46,6 @@ next-env.d.ts
 .taste-skill/
 .playwright-mcp/
 .claude/.toolkit-status
+
+# isolated stress-test build
+/.next-*/

@@ -34,6 +34,8 @@ export async function Media({
         mobileSrc={asset.mobileUrl}
         webmSrc={asset.webmUrl}
         mobileWebmSrc={asset.mobileWebmUrl}
+        src4k={asset.url4k}
+        webm4kSrc={asset.webm4kUrl}
         poster={asset.poster}
         mobilePoster={asset.mobilePoster}
         position={pos(asset.focal)}

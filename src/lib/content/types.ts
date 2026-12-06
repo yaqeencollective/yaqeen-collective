@@ -16,6 +16,9 @@ export type MediaAsset = {
   /** Optional VP9/AV1 WebM renditions — smaller at the same quality; browsers pick the first they can play. */
   webmUrl?: string;
   mobileWebmUrl?: string;
+  /** Optional genuine 4K (3840 wide) renditions, used only by large landscape screens (2200px+ wide). Never an upscale of 1080p. */
+  url4k?: string;
+  webm4kUrl?: string;
   /** Crisp still shown before the video plays, on slow connections and for reduced-motion. */
   poster?: string;
   mobilePoster?: string;

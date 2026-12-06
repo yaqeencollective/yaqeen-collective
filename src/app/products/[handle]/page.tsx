@@ -14,10 +14,10 @@ import { galleryOrder } from "@/lib/media-roles";
 import { completeTheLook } from "@/lib/look";
 import { getCollection } from "@/lib/commerce";
 import { gbp } from "@/lib/shipping";
-import { forProduct, type Review } from "@/lib/reviews";
+import { forProduct } from "@/lib/reviews";
 import { IconStar } from "@/components/ui/icons";
 import { breadcrumbJsonLd, jsonLd, productDescription, productJsonLd, productTitle } from "@/lib/seo";
-import reviewData from "../../../../data/reviews.json";
+import { loadReviews } from "@/lib/reviews-source";
 import site from "../../../../data/site.json";
 
 export async function generateStaticParams() {
@@ -63,7 +63,8 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
     { text: `Dispatched in ${site.shipping.processing.split(" (")[0].replace("business", "working")}`, href: "/pages/shipping" },
     { text: "14-day returns on unworn items", href: "/pages/returns" },
   ];
-  const productReviews = forProduct(reviewData as Review[], product.handle).slice(0, 3);
+  const allReviews = loadReviews();
+  const productReviews = forProduct(allReviews, product.handle).slice(0, 3);
   const bestsellers = (await getCollection("bestsellers"))?.products.map((p) => p.handle) ?? [];
   const look = completeTheLook(toCard(product), all.map(toCard), { bestsellers });
 
@@ -73,7 +74,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
   ].slice(0, 6);
 
   const structured = [
-    productJsonLd(product, { checkoutLive: Boolean(process.env.STRIPE_SECRET_KEY), reviews: forProduct(reviewData as Review[], product.handle) }),
+    productJsonLd(product, { checkoutLive: Boolean(process.env.STRIPE_SECRET_KEY), reviews: forProduct(allReviews, product.handle) }),
     breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Shop", path: "/shop" }, { name: productTitle(product), path: `/products/${product.handle}` }]),
   ];
 
@@ -170,7 +171,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
           </nav>
           <h1 className="t-title text-white [text-wrap:balance]"><Words text={product.title} start={110} step={55} duration="620ms" /></h1>
           {product.subtitle && <p className="pdp-in mt-1.5 text-ui text-silver" style={{ "--i": 1 } as React.CSSProperties}>{product.subtitle}</p>}
-          {(reviewData as Review[]).length > 0 && (
+          {allReviews.length > 0 && (
             <p className="t-small mt-3 flex items-center gap-1.5">
               <span className="text-gold" aria-hidden>★</span>
               <span className="tabular text-white">{site.reviews.average}</span>

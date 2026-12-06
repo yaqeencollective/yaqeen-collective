@@ -4,6 +4,8 @@ import redirectData from "./data/redirects.json";
 import { buildRedirects } from "./src/lib/redirects";
 
 const nextConfig: NextConfig = {
+  // The stress-test build writes to its own folder so it never touches the normal build (see tests/fixtures/README).
+  ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}),
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
