@@ -36,6 +36,12 @@ export type ProductVariant = {
   inventory?: number | null;
 };
 
+/** Where a product is in its life. Only `live` products can ever read In stock / Low stock / Sold out / Pre-order. */
+export type Lifecycle = "concept" | "coming_soon" | "launching_soon" | "live";
+
+/** What a gift box can hold, by category. Hijab and abaya exist so those lines can join later with no code change. */
+export type GiftCategory = "quran" | "prayer_mat" | "kufi" | "shemagh" | "thobe" | "djellaba" | "hijab" | "abaya";
+
 export type Product = {
   id: string;
   handle: string;
@@ -56,6 +62,21 @@ export type Product = {
   images: ProductImage[];
   priceRange: { min: Money; max: Money };
   availableForSale: boolean;
+  /** Absent = live (every product that existed before the lifecycle was introduced). */
+  lifecycle?: Lifecycle;
+  /** Hard purchasing gate: false keeps even a `live` product un-buyable until the owner switches it on. Absent = true. */
+  purchasable?: boolean;
+  /** Pre-order is only ever offered when this is explicitly true. */
+  preorderEnabled?: boolean;
+  /** Stock at or below this reads "Low stock" (tracked inventory only). */
+  lowStockThreshold?: number;
+  /** Shown instead of a firm price while the product has not been sourced (e.g. £54.99 to £59.99). */
+  provisionalPrice?: { min: Money; max: Money };
+  /** Photographs are concept previews, not the confirmed stock. Always labelled as such. */
+  preview?: boolean;
+  /** Which gift box slot this product can fill, and how much room it takes (box capacity units). */
+  giftCategory?: GiftCategory;
+  packUnits?: number;
 };
 
 export type Collection = {

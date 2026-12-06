@@ -38,6 +38,18 @@ end $$;
 drop policy if exists "coll_products_admin_write" on collection_products;
 drop policy if exists "orders_admin_read" on orders;
 
+-- Drop by the names migration 001 (and a previous run of this file) actually used. The loop above builds names from table names
+-- ("product_variants_admin_write"), which do not match 001's short names, so the creates below failed with "already exists".
+drop policy if exists "products_admin_write"      on products;
+drop policy if exists "variants_admin_write"      on product_variants;
+drop policy if exists "images_admin_write"        on product_images;
+drop policy if exists "options_admin_write"       on product_options;
+drop policy if exists "collections_admin_write"   on collections;
+drop policy if exists "coll_products_admin_write" on collection_products;
+drop policy if exists "site_content_admin_write"  on site_content;
+drop policy if exists "size_guides_admin_write"   on size_guides;
+drop policy if exists "orders_admin_read"         on orders;
+
 create policy "products_admin_write"            on products            for all using (is_admin()) with check (is_admin());
 create policy "variants_admin_write"            on product_variants    for all using (is_admin()) with check (is_admin());
 create policy "images_admin_write"              on product_images      for all using (is_admin()) with check (is_admin());

@@ -22,9 +22,15 @@ const EXPECTED: Record<string, { price: string; variants: number; stock: number 
 };
 
 describe("catalogue matches Shopify source", () => {
-  it("has all 14 active products", async () => {
+  it("has all 14 verified live products, plus only upcoming launch products", async () => {
     const products = await localProvider.getProducts();
-    expect(products.map((p) => p.handle).sort()).toEqual(Object.keys(EXPECTED).sort());
+    expect(products.filter((p) => !p.lifecycle).map((p) => p.handle).sort()).toEqual(Object.keys(EXPECTED).sort());
+    // Everything else is an upcoming launch product: never purchasable, always labelled.
+    for (const p of products.filter((x) => x.lifecycle)) {
+      expect(["concept", "coming_soon", "launching_soon"]).toContain(p.lifecycle);
+      expect(p.purchasable).toBe(false);
+      expect(p.variants.every((v) => !v.availableForSale)).toBe(true);
+    }
   });
 
   it.each(Object.entries(EXPECTED))("%s price, variants and stock", async (handle, exp) => {
@@ -50,8 +56,8 @@ describe("catalogue matches Shopify source", () => {
     expect(soldOut).toEqual(["54", "62"]);
   });
 
-  it("every product has an image with alt text", async () => {
-    for (const p of await localProvider.getProducts()) {
+  it("every live product has an image with alt text (upcoming products wait for photography)", async () => {
+    for (const p of (await localProvider.getProducts()).filter((x) => !x.lifecycle)) {
       expect(p.images.length).toBeGreaterThan(0);
       p.images.forEach((i) => expect(i.alt.length).toBeGreaterThan(3));
     }

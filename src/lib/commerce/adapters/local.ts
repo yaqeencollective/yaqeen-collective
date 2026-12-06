@@ -1,5 +1,5 @@
 import catalogue from "../../../../data/catalogue.json";
-import type { Collection, CommerceProvider, ImageRole, Money, Product, ProductImage } from "../types";
+import type { Collection, CommerceProvider, GiftCategory, ImageRole, Lifecycle, Money, Product, ProductImage } from "../types";
 
 /**
  * Read-only provider backed by data/catalogue.json (the verified Shopify snapshot).
@@ -7,12 +7,19 @@ import type { Collection, CommerceProvider, ImageRole, Money, Product, ProductIm
  */
 
 type RawImage = string | { file: string; w?: number; h?: number; role?: ImageRole; focal?: { x: number; y: number }; framed?: boolean; fit?: "cover" | "contain"; ground?: string };
-type RawVariant = (typeof catalogue.products)[number]["variants"][number] & { image?: string };
+type RawVariant = (typeof catalogue.products)[number]["variants"][number] & { image?: string; inventory?: number | null };
 type RawProduct = (typeof catalogue.products)[number] & {
   hadith?: { text: string; source: string };
   sizeGuide?: string;
   proposedHandle?: string;
   tags?: string[];
+  lifecycle?: Lifecycle;
+  purchasable?: boolean;
+  preorderEnabled?: boolean;
+  lowStockThreshold?: number;
+  preview?: boolean;
+  giftCategory?: GiftCategory;
+  packUnits?: number;
 };
 
 const money = (amount: string, cat: Catalogue = catalogue): Money => ({ amount, currencyCode: cat._meta.currency });
@@ -42,6 +49,7 @@ export function mapProduct(raw: RawProduct, cat: Catalogue = catalogue): Product
     compareAtPrice: v.compareAtPrice ? money(v.compareAtPrice, cat) : null,
     availableForSale: v.availableForSale,
     selectedOptions: v.options as Record<string, string>,
+    inventory: v.inventory,
     image: v.image ? { url: cat._meta.imageBase + v.image, alt: `${raw.title}, ${v.title}` } : undefined,
   }));
 
@@ -50,6 +58,7 @@ export function mapProduct(raw: RawProduct, cat: Catalogue = catalogue): Product
     values: [...new Set(variants.map((v) => v.selectedOptions[name]).filter(Boolean))],
   }));
 
+  const provisional = (raw as unknown as { provisionalPrice?: { min: string; max: string } }).provisionalPrice;
   const prices = variants.map((v) => Number(v.price.amount));
   const min = Math.min(...prices).toFixed(2);
   const max = Math.max(...prices).toFixed(2);
@@ -75,6 +84,14 @@ export function mapProduct(raw: RawProduct, cat: Catalogue = catalogue): Product
     images,
     priceRange: { min: money(min, cat), max: money(max, cat) },
     availableForSale: variants.some((v) => v.availableForSale),
+    lifecycle: raw.lifecycle,
+    purchasable: raw.purchasable,
+    preorderEnabled: raw.preorderEnabled,
+    lowStockThreshold: raw.lowStockThreshold,
+    preview: raw.preview,
+    giftCategory: raw.giftCategory,
+    packUnits: raw.packUnits,
+    provisionalPrice: provisional ? { min: money(provisional.min, cat), max: money(provisional.max, cat) } : undefined,
   };
 }
 

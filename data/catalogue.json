@@ -112,6 +112,16 @@
         "white-saudi-thobe-ad-daffa",
         "an-nur-collection"
       ]
+    },
+    {
+      "handle": "winter-collection",
+      "title": "Winter Collection",
+      "shopifyId": 0,
+      "products": [
+        "heavyweight-moroccan-djellaba"
+      ],
+      "description": "Heavyweight Moroccan hooded djellabas. Coming soon.",
+      "occasion": true
     }
   ],
   "products": [
@@ -156,7 +166,9 @@
           "role": "front",
           "framed": true
         }
-      ]
+      ],
+      "giftCategory": "shemagh",
+      "packUnits": 2
     },
     {
       "shopifyId": 10540260360525,
@@ -200,7 +212,9 @@
           "role": "front",
           "framed": true
         }
-      ]
+      ],
+      "giftCategory": "shemagh",
+      "packUnits": 2
     },
     {
       "shopifyId": 10540646662477,
@@ -243,7 +257,9 @@
           "role": "front",
           "framed": true
         }
-      ]
+      ],
+      "giftCategory": "shemagh",
+      "packUnits": 2
     },
     {
       "shopifyId": 10540649120077,
@@ -286,7 +302,9 @@
           "role": "front",
           "framed": true
         }
-      ]
+      ],
+      "giftCategory": "shemagh",
+      "packUnits": 2
     },
     {
       "shopifyId": 10540653117773,
@@ -329,7 +347,9 @@
           "role": "front",
           "framed": true
         }
-      ]
+      ],
+      "giftCategory": "shemagh",
+      "packUnits": 2
     },
     {
       "shopifyId": 10540654100813,
@@ -372,7 +392,9 @@
           "role": "front",
           "framed": true
         }
-      ]
+      ],
+      "giftCategory": "shemagh",
+      "packUnits": 2
     },
     {
       "shopifyId": 10646171648333,
@@ -437,7 +459,9 @@
           "h": 1593,
           "role": "detail"
         }
-      ]
+      ],
+      "giftCategory": "shemagh",
+      "packUnits": 2
     },
     {
       "shopifyId": 10647803527501,
@@ -515,7 +539,9 @@
           "h": 3494,
           "role": "flat"
         }
-      ]
+      ],
+      "giftCategory": "shemagh",
+      "packUnits": 2
     },
     {
       "shopifyId": 10581919891789,
@@ -602,7 +628,9 @@
           "role": "front",
           "framed": true
         }
-      ]
+      ],
+      "giftCategory": "thobe",
+      "packUnits": 6
     },
     {
       "shopifyId": 10582012559693,
@@ -689,7 +717,9 @@
           "role": "front",
           "framed": true
         }
-      ]
+      ],
+      "giftCategory": "thobe",
+      "packUnits": 6
     },
     {
       "shopifyId": 10538483122509,
@@ -733,7 +763,9 @@
           "role": "front",
           "framed": true
         }
-      ]
+      ],
+      "giftCategory": "kufi",
+      "packUnits": 1
     },
     {
       "shopifyId": 10541257097549,
@@ -776,7 +808,9 @@
           "role": "front",
           "framed": true
         }
-      ]
+      ],
+      "giftCategory": "kufi",
+      "packUnits": 1
     },
     {
       "shopifyId": 10614801498445,
@@ -819,7 +853,9 @@
           "role": "front",
           "framed": true
         }
-      ]
+      ],
+      "giftCategory": "kufi",
+      "packUnits": 1
     },
     {
       "shopifyId": 10671243264333,
@@ -899,6 +935,343 @@
           "ground": "#f7f7f5"
         }
       ]
+    },
+    {
+      "status": "active",
+      "inventorySnapshot": 0,
+      "specs": {},
+      "sizeGuide": null,
+      "shopifyId": 9100000001,
+      "handle": "heavyweight-moroccan-djellaba",
+      "title": "Heavyweight Moroccan Djellaba",
+      "subtitle": "Hooded winter djellaba",
+      "type": "Djellaba",
+      "summary": "A heavyweight hooded djellaba in the Moroccan tradition, designed for the cold months.",
+      "body": "Not yet sourced. Fabric, weight and finish are confirmed before launch, once samples have been inspected. Register your interest and choose a colour and size, and we will tell you first.",
+      "highlights": [
+        "Heavyweight, hooded design",
+        "Three colours planned",
+        "Details confirmed before launch"
+      ],
+      "options": [
+        "Colour",
+        "Size"
+      ],
+      "variants": [
+        {
+          "shopifyId": 9200000001,
+          "title": "Obsidian Black / S",
+          "price": "54.99",
+          "compareAtPrice": null,
+          "availableForSale": false,
+          "options": {
+            "Colour": "Obsidian Black",
+            "Size": "S"
+          }
+        },
+        {
+          "shopifyId": 9200000002,
+          "title": "Obsidian Black / M",
+          "price": "54.99",
+          "compareAtPrice": null,
+          "availableForSale": false,
+          "options": {
+            "Colour": "Obsidian Black",
+            "Size": "M"
+          }
+        },
+        {
+          "shopifyId": 9200000003,
+          "title": "Obsidian Black / L",
+          "price": "54.99",
+          "compareAtPrice": null,
+          "availableForSale": false,
+          "options": {
+            "Colour": "Obsidian Black",
+            "Size": "L"
+          }
+        },
+        {
+          "shopifyId": 9200000004,
+          "title": "Obsidian Black / XL",
+          "price": "59.99",
+          "compareAtPrice": null,
+          "availableForSale": false,
+          "options": {
+            "Colour": "Obsidian Black",
+            "Size": "XL"
+          }
+        },
+        {
+          "shopifyId": 9200000005,
+          "title": "Obsidian Black / XXL",
+          "price": "59.99",
+          "compareAtPrice": null,
+          "availableForSale": false,
+          "options": {
+            "Colour": "Obsidian Black",
+            "Size": "XXL"
+          }
+        },
+        {
+          "shopifyId": 9200000006,
+          "title": "Charcoal Grey / S",
+          "price": "54.99",
+          "compareAtPrice": null,
+          "availableForSale": false,
+          "options": {
+            "Colour": "Charcoal Grey",
+            "Size": "S"
+          }
+        },
+        {
+          "shopifyId": 9200000007,
+          "title": "Charcoal Grey / M",
+          "price": "54.99",
+          "compareAtPrice": null,
+          "availableForSale": false,
+          "options": {
+            "Colour": "Charcoal Grey",
+            "Size": "M"
+          }
+        },
+        {
+          "shopifyId": 9200000008,
+          "title": "Charcoal Grey / L",
+          "price": "54.99",
+          "compareAtPrice": null,
+          "availableForSale": false,
+          "options": {
+            "Colour": "Charcoal Grey",
+            "Size": "L"
+          }
+        },
+        {
+          "shopifyId": 9200000009,
+          "title": "Charcoal Grey / XL",
+          "price": "59.99",
+          "compareAtPrice": null,
+          "availableForSale": false,
+          "options": {
+            "Colour": "Charcoal Grey",
+            "Size": "XL"
+          }
+        },
+        {
+          "shopifyId": 9200000010,
+          "title": "Charcoal Grey / XXL",
+          "price": "59.99",
+          "compareAtPrice": null,
+          "availableForSale": false,
+          "options": {
+            "Colour": "Charcoal Grey",
+            "Size": "XXL"
+          }
+        },
+        {
+          "shopifyId": 9200000011,
+          "title": "Desert Taupe / S",
+          "price": "54.99",
+          "compareAtPrice": null,
+          "availableForSale": false,
+          "options": {
+            "Colour": "Desert Taupe",
+            "Size": "S"
+          }
+        },
+        {
+          "shopifyId": 9200000012,
+          "title": "Desert Taupe / M",
+          "price": "54.99",
+          "compareAtPrice": null,
+          "availableForSale": false,
+          "options": {
+            "Colour": "Desert Taupe",
+            "Size": "M"
+          }
+        },
+        {
+          "shopifyId": 9200000013,
+          "title": "Desert Taupe / L",
+          "price": "54.99",
+          "compareAtPrice": null,
+          "availableForSale": false,
+          "options": {
+            "Colour": "Desert Taupe",
+            "Size": "L"
+          }
+        },
+        {
+          "shopifyId": 9200000014,
+          "title": "Desert Taupe / XL",
+          "price": "59.99",
+          "compareAtPrice": null,
+          "availableForSale": false,
+          "options": {
+            "Colour": "Desert Taupe",
+            "Size": "XL"
+          }
+        },
+        {
+          "shopifyId": 9200000015,
+          "title": "Desert Taupe / XXL",
+          "price": "59.99",
+          "compareAtPrice": null,
+          "availableForSale": false,
+          "options": {
+            "Colour": "Desert Taupe",
+            "Size": "XXL"
+          }
+        }
+      ],
+      "images": [],
+      "tags": [
+        "winter",
+        "ramadan"
+      ],
+      "lifecycle": "coming_soon",
+      "purchasable": false,
+      "preview": true,
+      "giftCategory": "djellaba",
+      "packUnits": 9,
+      "provisionalPrice": {
+        "min": "54.99",
+        "max": "59.99"
+      }
+    },
+    {
+      "status": "active",
+      "inventorySnapshot": 0,
+      "specs": {},
+      "sizeGuide": null,
+      "shopifyId": 9100000002,
+      "handle": "premium-hardcover-quran-medium",
+      "title": "Premium Hardcover Quran",
+      "subtitle": "Medium size",
+      "type": "Quran",
+      "summary": "A medium premium hardcover Quran, chosen as the heart of a gift.",
+      "body": "Not yet sourced. Edition, translation, paper and binding are confirmed before launch. Register your interest and choose a colour, and we will tell you first.",
+      "highlights": [
+        "Medium size",
+        "Hardcover",
+        "Details confirmed before launch"
+      ],
+      "options": [
+        "Colour"
+      ],
+      "variants": [
+        {
+          "shopifyId": 9200000016,
+          "title": "Black",
+          "price": "19.99",
+          "compareAtPrice": null,
+          "availableForSale": false,
+          "options": {
+            "Colour": "Black"
+          }
+        },
+        {
+          "shopifyId": 9200000017,
+          "title": "Navy",
+          "price": "19.99",
+          "compareAtPrice": null,
+          "availableForSale": false,
+          "options": {
+            "Colour": "Navy"
+          }
+        },
+        {
+          "shopifyId": 9200000018,
+          "title": "Green",
+          "price": "19.99",
+          "compareAtPrice": null,
+          "availableForSale": false,
+          "options": {
+            "Colour": "Green"
+          }
+        }
+      ],
+      "images": [],
+      "tags": [
+        "gift",
+        "ramadan"
+      ],
+      "lifecycle": "coming_soon",
+      "purchasable": false,
+      "preview": true,
+      "giftCategory": "quran",
+      "packUnits": 3,
+      "provisionalPrice": {
+        "min": "19.99",
+        "max": "19.99"
+      }
+    },
+    {
+      "status": "active",
+      "inventorySnapshot": 0,
+      "specs": {},
+      "sizeGuide": null,
+      "shopifyId": 9100000003,
+      "handle": "turkish-prayer-mat",
+      "title": "Turkish Prayer Mat",
+      "subtitle": "Full-size prayer mat",
+      "type": "Prayer Mat",
+      "summary": "A Turkish prayer mat, chosen to sit beside a Quran in a gift box.",
+      "body": "Not yet sourced. Size, pile and materials are confirmed before launch. Register your interest and choose a colour, and we will tell you first.",
+      "highlights": [
+        "Turkish prayer mat",
+        "Three colours planned",
+        "Details confirmed before launch"
+      ],
+      "options": [
+        "Colour"
+      ],
+      "variants": [
+        {
+          "shopifyId": 9200000019,
+          "title": "Black",
+          "price": "24.99",
+          "compareAtPrice": null,
+          "availableForSale": false,
+          "options": {
+            "Colour": "Black"
+          }
+        },
+        {
+          "shopifyId": 9200000020,
+          "title": "Burgundy",
+          "price": "24.99",
+          "compareAtPrice": null,
+          "availableForSale": false,
+          "options": {
+            "Colour": "Burgundy"
+          }
+        },
+        {
+          "shopifyId": 9200000021,
+          "title": "Ivory",
+          "price": "24.99",
+          "compareAtPrice": null,
+          "availableForSale": false,
+          "options": {
+            "Colour": "Ivory"
+          }
+        }
+      ],
+      "images": [],
+      "tags": [
+        "gift",
+        "ramadan"
+      ],
+      "lifecycle": "coming_soon",
+      "purchasable": false,
+      "preview": true,
+      "giftCategory": "prayer_mat",
+      "packUnits": 3,
+      "provisionalPrice": {
+        "min": "24.99",
+        "max": "24.99"
+      }
     }
   ],
   "drafts": [

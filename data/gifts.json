@@ -1,0 +1,33 @@
+{
+  "_note": "Gift box configuration. Capacity and pack sizes are PROVISIONAL until real samples are measured (measured: false). Prices of boxes are packaging only; component prices come from the catalogue. purchasingEnabled stays false until the owner switches gift boxes on.",
+  "purchasingEnabled": false,
+  "messageMax": 240,
+  "boxes": [
+    { "id": "medium", "title": "Medium gift box", "blurb": "For a Quran, a prayer mat and a small piece.", "pricePence": 0, "capacityUnits": 10, "maxItems": 5, "purchasable": false, "measured": false },
+    { "id": "large", "title": "Large gift box", "blurb": "Room for a thobe or a full set.", "pricePence": 0, "capacityUnits": 16, "maxItems": 7, "purchasable": false, "measured": false },
+    { "id": "grand", "title": "Grand gift box", "blurb": "For a djellaba and everything with it.", "pricePence": 0, "capacityUnits": 22, "maxItems": 9, "purchasable": false, "measured": false }
+  ],
+  "categories": [
+    { "category": "quran", "label": "Quran", "max": 1 },
+    { "category": "prayer_mat", "label": "Prayer mat", "max": 1 },
+    { "category": "kufi", "label": "Kufi", "max": 2 },
+    { "category": "shemagh", "label": "Shemagh", "max": 2 },
+    { "category": "thobe", "label": "Saudi thobe", "max": 1 },
+    { "category": "djellaba", "label": "Winter djellaba", "max": 1 },
+    { "category": "hijab", "label": "Hijab", "max": 2, "futureNote": "Coming later" },
+    { "category": "abaya", "label": "Abaya", "max": 1, "futureNote": "Coming later" }
+  ],
+  "tiers": [],
+  "presets": [
+    { "key": "essentials", "title": "The Essentials", "blurb": "A Quran, a prayer mat and a kufi.", "audience": "men", "status": "live", "boxId": "medium", "sort": 10,
+      "items": [ { "category": "quran", "options": { "Colour": "Black" } }, { "category": "prayer_mat", "options": { "Colour": "Black" } }, { "category": "kufi", "options": { "Colour": "White" } } ] },
+    { "key": "gentleman", "title": "The Gentleman", "blurb": "A Saudi thobe with a shemagh and kufi.", "audience": "men", "status": "live", "boxId": "large", "sort": 20,
+      "items": [ { "category": "thobe", "options": { "Colour": "White", "Size": "58" } }, { "category": "shemagh" }, { "category": "kufi", "options": { "Colour": "White" } } ] },
+    { "key": "heritage", "title": "The Heritage", "blurb": "A Quran and prayer mat with a signature shemagh.", "audience": "men", "status": "live", "boxId": "medium", "sort": 30,
+      "items": [ { "category": "quran", "options": { "Colour": "Navy" } }, { "category": "prayer_mat", "options": { "Colour": "Burgundy" } }, { "category": "shemagh" } ] },
+    { "key": "royal", "title": "The Royal", "blurb": "A thobe, shemagh and kufi with a Quran and prayer mat.", "audience": "men", "status": "live", "boxId": "large", "sort": 40,
+      "items": [ { "category": "thobe", "options": { "Colour": "Black", "Size": "58" } }, { "category": "shemagh" }, { "category": "kufi", "options": { "Colour": "Black" } }, { "category": "quran", "options": { "Colour": "Black" } }, { "category": "prayer_mat", "options": { "Colour": "Black" } } ] },
+    { "key": "her-collection", "title": "Women's collection", "blurb": "Planned. Register interest and we will tell you first.", "audience": "women", "status": "coming_soon", "boxId": "medium", "sort": 90, "items": [] },
+    { "key": "couples", "title": "Couples' collection", "blurb": "Planned. Register interest and we will tell you first.", "audience": "couples", "status": "coming_soon", "boxId": "large", "sort": 91, "items": [] }
+  ]
+}
