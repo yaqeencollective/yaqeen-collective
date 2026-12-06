@@ -1,5 +1,7 @@
 # Yaqeen Collective — Stage 1 Migration Audit & Manifest
 
+> Historical audit (1 Dec 2026). Product images are no longer on the Shopify CDN and the Stripe/Supabase architecture replaced the "stays in Shopify" rows. Current exit plan: `docs/SHOPIFY_EXIT.md`.
+
 Audited 1 Dec 2026 from the Shopify admin (yaqeen-collective) and the live storefront (yaqeencollective.com, theme: Horizon).
 
 **Status key:** ✅ Captured & verified in repo · 🟡 Captured, needs your decision/fix · 🔵 Stays in Shopify for now (by design) · ⬜ Not yet captured (needs access or export)

@@ -1,7 +1,7 @@
 {
   "_meta": {
     "note": "Local defaults for everything editable on the storefront. When COMMERCE_PROVIDER=supabase these are overridden by rows in the site_content table: 'media.<slot>' (asset JSON) and 'config.<key>' (home.sections, announcement, nav). Slots with no asset render an understated dark placeholder. See src/lib/content/types.ts and docs/MEDIA.md.",
-    "mediaHost": "Hero video + posters ship in /public/media/hero (desktop is a lossless remux of the supplied master). Product photos still on the Shopify CDN must be re-uploaded to Supabase Storage (bucket 'site-media') before Shopify is cancelled."
+    "mediaHost": "Hero video + posters ship in /public/media/hero. Product photographs are local files in /public/media/products (sha256-verified by data/media-manifest.json); the site no longer depends on the Shopify CDN."
   },
   "media": {
     "home.hero": {

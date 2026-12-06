@@ -1,5 +1,7 @@
 # Commerce launch readiness (input for Part 4)
 
+> **Superseded in part by Part 4 (Dec 2026).** Current status of every blocker: `PROGRESS.md` (Part 4) and the A-F report. Live checklist for the owner: `docs/FOUNDER_SETUP.md`. Shopify exit: `docs/SHOPIFY_EXIT.md`. The table below is kept as the original statement of the problem.
+
 Status as of Part 3 (Dec 2026). The storefront is complete as a design and front-end build; it is **not** a live shop. Everything below is separated into what must exist before taking a real order and what can follow.
 
 ## A. Essential before launch (blockers)
