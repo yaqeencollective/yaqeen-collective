@@ -445,9 +445,33 @@ Preview URL: `https://yaqeen-collective-git-claude-youthful-edison-vkgmg0-yaqeen
 4. Sessions: about 1,500 in 2026, 44% US and 29% UK, conversion under 0.5%; four orders, GBP 102.44.
 
 ### Not done, and why (no claim beyond this)
-- **Real founder sign-in:** the owner's Auth user does not exist (needs the admin email) and the Supabase Auth Site URL and redirect list cannot be edited through any connector. Magic-link delivery is therefore **untested**; the admin boundary was proven with a test admin only.
+- **Real founder sign-in:** the founder's Auth user now exists (`support@yaqeencollective.com`, in `admins`, no password). The Supabase Auth Site URL and redirect list cannot be edited through any connector, and Supabase's built-in mailer only reaches project team members. Magic-link delivery and real sign-in are therefore **untested**; the admin boundary was proven with a test admin (since deleted).
 - **Resend:** still "requires additional permissions". No domain, DNS records, or test emails. Order, waiting-list and contact emails are queued in the outbox and skipped honestly.
 - **Judge.me review texts, payouts, finance reports, Shopify billing invoices:** outside the connector's scopes; manual steps are in the checklist.
-- **Stripe event types not exercised from Stripe:** `charge.refunded` and async payment events (no refund was made). The expiry path is recorded below.
+- **Stripe event types not exercised from Stripe:** `charge.refunded` and async payment events (no refund was made). The expiry path is verified (see Part 4B-4).
 - **Second Supabase project:** recommended before the first real order (free tier allows two); not created (no purchase or paid project without approval). Preview and production stay separate because Production env vars are empty.
 - Apple Pay and Google Pay on the hosted page, real phones and Safari: not verified (Chromium only).
+
+## Part 4B-4 (6 Dec 2026): expiry verified, test data removed, security and archive checks
+Verification level: **deployed preview + real Supabase + Stripe sandbox**.
+
+### Stripe expiry (real webhook, not a timer)
+- Hold `hold_c52a207f…` (2 units) was left unpaid; Stripe expired the session naturally (the MCP has no expire call). Stripe API afterwards: `status: expired`.
+- Genuine `checkout.session.expired` event arrived at 23:39:15 UTC (13 s after expiry), `processed`, attempts 1, no error.
+- Hold `released`; reservation `released`; stock unchanged at 4 (a reservation never decrements stock); orders still 1 (the earlier paid test), so **no order was created by the expiry**; `inventory_integrity()` had no errors.
+- **Duplicate protection:** `claim_webhook_event` replay of both real event ids returned `duplicate`; no order, stock or reservation change.
+
+### Test data removed (deleted, not flagged)
+Order #1001 with items, the test customer and event, holds, reservations, inventory adjustments, webhook events, outbox rows, the waiting-list row, rate limits, the 3 audit rows, the test product with its variant, images and options, both test Auth users and the test admin row, and the scratch tokens. Verified after: **17 products, 48 variants, 0 orders, 0 order items, 0 customers, 0 holds, 0 reservations, 0 adjustments, 0 webhook events, 0 outbox, 0 waitlist, 0 audit rows, `sales_ledger` 0, `historical_orders` 0, admins 1 (founder), Auth users 1 (founder)**, no integrity errors. Revenue, VAT turnover (reads only paid live orders and the ledgers), customer counts and analytics therefore contain no test data. Stripe sandbox objects (test session, payment, event) remain in the sandbox account only; they carry no revenue and never reach live mode.
+
+### Customer data security
+- No Shopify customer, order, address, financial or export data in the working tree or any commit on any branch (checked by path and content patterns). The ignore rules cover `/private-exports/`, `*.customers.csv`, `*.orders.csv`. **No history rewrite is needed or proposed.**
+- The archive lives in the private bucket `private-exports` (not public; admin-only policy). Verified: anonymous reads of the public and authenticated object URLs are refused, anonymous listing returns nothing, a non-admin customer was refused. It is not independent of the Supabase account: see the backup step in `docs/SHOPIFY_ARCHIVE_MANIFEST.md`.
+
+### Shopify archive
+`docs/SHOPIFY_ARCHIVE_MANIFEST.md`: 23 items, counts only. Exported: products (16), variants (29), inventory, collections (6), customers (19), consent, orders (4), sales, sessions, conversion, analytics, policies, pages, discounts, shipping, redirects (none exist). Partial: payment transactions, Judge.me (aggregate only), originals (repo copies). Not available: financial reports, payouts, billing invoices, theme zip. All manual steps are named.
+
+### Founder authentication, Resend, production
+- Founder user created and in `admins`. Dashboard: `/admin` and `/admin/launch` on the preview. Remaining owner steps: Auth Site URL and redirect URLs, a mailable path (team member or Resend SMTP), then the first magic link.
+- Resend: blocked at the connector ("requires additional permissions"); smallest fix is to reconnect it with full access and start a new session. No domain, DNS or email was touched.
+- Production separation, credentials, commercial decisions and launch order: `docs/PART4C_PREP.md`.
