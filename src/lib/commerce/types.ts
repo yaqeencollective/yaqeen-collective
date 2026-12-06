@@ -34,6 +34,8 @@ export type ProductVariant = {
   image?: ProductImage;
   /** Units in stock when the provider tracks inventory (dashboard-managed); null = untracked. */
   inventory?: number | null;
+  /** Public availability signal derived from stock on the server: true when tracked stock is at or below the low-stock threshold. Exact counts never leave the server (see `publicProduct`). */
+  lowStock?: boolean;
 };
 
 /** Where a product is in its life. Only `live` products can ever read In stock / Low stock / Sold out / Pre-order. */

@@ -29,7 +29,7 @@ export function PurchasePanel({ product, colours = [], sizeGuide, facts = [] }: 
   );
   const canBuy = Boolean(variant?.availableForSale);
   // Only ever shown when the catalogue genuinely tracks stock and it is low — never invented.
-  const low = variant && typeof variant.inventory === "number" && variant.inventory > 0 && variant.inventory <= 5 ? variant.inventory : null;
+  const low = Boolean(variant?.lowStock && variant.availableForSale);
 
   const lastVariant = useRef(variant?.id);
   useEffect(() => {
@@ -128,7 +128,7 @@ export function PurchasePanel({ product, colours = [], sizeGuide, facts = [] }: 
         </fieldset>
       ))}
 
-      {low && <p className="mt-6 text-meta text-white" role="status">Only {low} left in this size</p>}
+      {low && <p className="mt-6 text-meta text-white" role="status">Low stock in this size</p>}
 
       {/* CTA */}
       <button ref={cta} type="button" onClick={add} disabled={!canBuy} className={btn("primary", "lg", "mt-8 w-full")}>

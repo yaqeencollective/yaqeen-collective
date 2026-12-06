@@ -49,6 +49,8 @@ export function auditEnv(env, target) {
   if (has(env, "STRIPE_SECRET_KEY") && !has(env, "STRIPE_WEBHOOK_SECRET")) warn("STRIPE_SECRET_KEY is set without STRIPE_WEBHOOK_SECRET: customers could pay and no order would be recorded");
   if (has(env, "RESEND_API_KEY") !== has(env, "EMAIL_FROM")) warn("RESEND_API_KEY and EMAIL_FROM must both be set, or nothing is sent");
   if (has(env, "SUPABASE_SERVICE_ROLE_KEY") && env.SUPABASE_SERVICE_ROLE_KEY === env.NEXT_PUBLIC_SUPABASE_ANON_KEY) bad("the service-role key equals the anon key");
+  // Supabase issues two server-key formats: the new "sb_secret_..." key and the legacy service_role JWT. Both work with supabase-js. A publishable key in the server slot is a mistake.
+  if (has(env, "SUPABASE_SERVICE_ROLE_KEY") && /^sb_publishable_/.test(env.SUPABASE_SERVICE_ROLE_KEY)) bad("SUPABASE_SERVICE_ROLE_KEY holds a publishable key, not a secret key");
   if (target === "production") {
     if (["local", "fixture"].includes(env.COMMERCE_PROVIDER ?? "local")) warn(`COMMERCE_PROVIDER is '${env.COMMERCE_PROVIDER ?? "local"}': the site serves the repository snapshot, not the database`);
     for (const k of TEST_ONLY) if (has(env, k)) bad(`${k} is a test-only variable and must not be set in production`);

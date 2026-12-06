@@ -89,6 +89,21 @@ describe.skipIf(!hasPg)("row-level security and privileges (PostgreSQL roles)", 
     expect((await as("service_role", null, "select * from inventory_integrity()")).error).toBeUndefined();
   });
 
+  it("exact stock, SKU and Stripe ids are not readable by the public or customers; prices and availability are", async () => {
+    for (const [role, sub] of [["anon", null], ["authenticated", userId]] as const) {
+      for (const col of ["inventory_quantity", "sku", "stripe_price_id"]) {
+        expect((await as(role, sub, `select ${col} from product_variants`)).error, `${role} ${col}`).toMatch(/permission denied/i);
+      }
+      expect((await as(role, sub, "select * from product_variants")).error, `${role} select *`).toMatch(/permission denied/i);
+      expect((await as(role, sub, "select count(*) from product_variants where inventory_quantity > 0")).error, `${role} filter`).toMatch(/permission denied/i);
+      const ok = await as<{ price_amount: string; available: boolean }>(role, sub, "select price_amount, available, title, options from product_variants");
+      expect(ok.error).toBeUndefined();
+      expect(ok.rows.length).toBeGreaterThan(0);
+    }
+    // the server reads the real count
+    expect((await as<{ inventory_quantity: number }>("service_role", null, `select inventory_quantity from product_variants where id = '${variant}'`)).rows[0].inventory_quantity).toBe(5);
+  });
+
   it("the public can read only published catalogue rows and approved reviews", async () => {
     const products = await as<{ title: string }>("anon", null, "select title from products");
     expect(products.rows.map((r) => r.title)).not.toContain("sec-draft");

@@ -16,7 +16,7 @@ export type Availability = {
   canPurchase: boolean;
   /** An early-access / waiting-list form should be offered. */
   canRegisterInterest: boolean;
-  /** Units left, only for tracked inventory at or below the low-stock threshold. */
+  /** Units left. Server-side use only: public payloads are redacted (`publicProduct`) so this is never set for the browser. */
   remaining?: number;
 };
 
@@ -36,6 +36,8 @@ type Input = Pick<Product, "lifecycle" | "purchasable" | "preorderEnabled" | "lo
   inventory?: number | null;
   /** The provider's own availableForSale flag (used for untracked stock). */
   flag: boolean;
+  /** Redacted public payloads carry this instead of the count. */
+  lowStock?: boolean;
 };
 
 const make = (state: AvailabilityState, extra: Partial<Availability> = {}): Availability => ({
@@ -59,11 +61,12 @@ export function availabilityOf(i: Input): Availability {
   if (!inStock) return i.preorderEnabled === true ? make("preorder") : make("sold_out");
   const threshold = i.lowStockThreshold ?? DEFAULT_LOW_STOCK;
   if (tracked && (units as number) <= threshold) return make("low_stock", { remaining: units as number });
+  if (!tracked && i.lowStock === true) return make("low_stock");
   return make("in_stock");
 }
 
 export function variantAvailability(product: Product, variant: ProductVariant): Availability {
-  return availabilityOf({ ...product, inventory: variant.inventory, flag: variant.availableForSale });
+  return availabilityOf({ ...product, inventory: variant.inventory, lowStock: variant.lowStock, flag: variant.availableForSale });
 }
 
 /** The most buyable state among a product's variants (so one sold-out size never hides the product). */

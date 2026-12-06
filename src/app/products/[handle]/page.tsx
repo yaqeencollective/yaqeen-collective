@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProduct, getProducts } from "@/lib/commerce";
+import { publicProduct } from "@/lib/commerce/public";
 import { UpcomingPanel } from "@/components/upcoming-panel";
 import { isUpcomingProduct } from "@/lib/availability";
 import { getConfig } from "@/lib/content";
@@ -191,7 +192,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
             {upcoming ? (
               <UpcomingPanel product={product} consentText={newsletter.consentText} source={product.type === "Djellaba" ? "winter" : "product"} />
             ) : (
-              <PurchasePanel product={product} colours={colours} sizeGuide={sizeGuide} facts={facts} />
+              <PurchasePanel product={publicProduct(product)} colours={colours} sizeGuide={sizeGuide} facts={facts} />
             )}
             {upcoming && product.preview && product.images.length > 0 && <p className="mt-5 text-meta text-ash">Concept preview. Not the confirmed product.</p>}
           </div>
