@@ -1,4 +1,5 @@
-import { resolveDeep } from "../settings";
+import { resolveDeep, settingsOf } from "../settings";
+import { getShippingConfig } from "../shipping-settings";
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import local from "../../../data/content.json";
@@ -75,5 +76,6 @@ export async function getMedia(key: string): Promise<MediaAsset | null> {
   return (await getContent()).media[key] ?? null;
 }
 export async function getConfig(): Promise<SiteConfig> {
-  return resolveDeep((await getContent()).config);
+  const [content, ship] = await Promise.all([getContent(), getShippingConfig()]);
+  return resolveDeep(content.config, settingsOf(ship));
 }

@@ -1,4 +1,6 @@
-import { resolveDeep } from "@/lib/settings";
+import { ContactForm } from "@/components/contact-form";
+import { resolveDeep, settingsOf } from "@/lib/settings";
+import { getShippingConfig } from "@/lib/shipping-settings";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -51,13 +53,15 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/pages/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const page = pages[slug] && resolveDeep(pages[slug]);
+  const ship = settingsOf(await getShippingConfig());
+  const page = pages[slug] && resolveDeep(pages[slug], ship);
   return page ? { title: page.kicker === "About" ? "About us" : page.title.replace(/\.$/, ""), description: page.description, alternates: { canonical: `/pages/${slug}` } } : {};
 }
 
 export default async function ContentPageView({ params }: PageProps<"/pages/[slug]">) {
   const { slug } = await params;
-  const page = pages[slug] && resolveDeep(pages[slug]);
+  const ship = settingsOf(await getShippingConfig());
+  const page = pages[slug] && resolveDeep(pages[slug], ship);
   if (!page) notFound();
 
   if (slug === "about") return <About />;
@@ -83,9 +87,11 @@ export default async function ContentPageView({ params }: PageProps<"/pages/[slu
         </div>
       )}
 
+      {slug === "contact" && <div className="mt-12 border-t border-line pt-10"><h2 className="t-sub mb-6">Send us a message</h2><ContactForm /></div>}
+
       {page.faq && (
         <div className="mt-12 max-w-3xl divide-y divide-line border-y border-line">
-          {resolveDeep(site.faq).map((f) => (
+          {resolveDeep(site.faq, ship).map((f) => (
             <details key={f.q} className="disclosure group">
               <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-6 py-6 text-row font-medium tracking-[-0.02em] [&::-webkit-details-marker]:hidden">
                 {f.q}

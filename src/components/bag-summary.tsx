@@ -6,8 +6,7 @@ import { Tick } from "./ui/tick";
 import { IconCheck } from "./ui/icons";
 
 /** Free-delivery progress: the only "promotion" on the site, and it is functional. The threshold lives in settings, never here. */
-export function DeliveryProgress({ subtotal }: { subtotal: number }) {
-  const threshold = shippingSettings().freeThresholdGBP;
+export function DeliveryProgress({ subtotal, threshold = shippingSettings().freeThresholdGBP }: { subtotal: number; threshold?: number }) {
   const remaining = Math.max(0, threshold - subtotal);
   const ratio = Math.min(1, subtotal / threshold);
   const unlocked = remaining <= 0;

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { hashToken, inviteState, parseClaim } from "@/lib/gift";
 import { dbReady } from "@/lib/db-ready";
 import { getProduct } from "@/lib/commerce";
+import { allowRequest } from "@/lib/rate-limit";
 
 /**
  * Claim a private gift. Single-use is enforced by one atomic UPDATE … WHERE status='issued' (a second request
@@ -11,6 +12,7 @@ export async function POST(req: NextRequest) {
   const parsed = parseClaim(await req.json().catch(() => null));
   if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
   if (!dbReady()) return NextResponse.json({ error: "This invitation can't be claimed right now." }, { status: 503 });
+  if (!(await allowRequest(req, "gift-claim", 10, 600))) return NextResponse.json({ error: "Too many attempts. Please wait a few minutes and try again." }, { status: 429 });
   const c = parsed.value;
   const hash = await hashToken(c.token);
   try {

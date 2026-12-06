@@ -33,7 +33,7 @@ const EMPTY_LINKS = [
  *  - Phone: drag the handle (pointer capture, rubber-banded, velocity-aware); Esc and the close button are the non-gesture routes.
  *  - Radix Dialog supplies the focus trap, scroll lock and aria; focus returns to whatever opened it.
  */
-export function BagDrawer({ catalog = [], bestsellers = [] }: { catalog?: CardProduct[]; bestsellers?: string[] }) {
+export function BagDrawer({ catalog = [], bestsellers = [], freeThreshold }: { catalog?: CardProduct[]; bestsellers?: string[]; freeThreshold?: number }) {
   const { state, dispatch } = useBag();
   const rf = useReturnFocus();
   const { checkoutLive } = useSiteFlags();
@@ -156,7 +156,7 @@ export function BagDrawer({ catalog = [], bestsellers = [] }: { catalog?: CardPr
             </div>
           ) : (
             <>
-              <div className="px-6 pb-2 pt-1"><DeliveryProgress subtotal={subtotal} /></div>
+              <div className="px-6 pb-2 pt-1"><DeliveryProgress subtotal={subtotal} threshold={freeThreshold} /></div>
               <ul className="min-h-0 flex-1 divide-y divide-line overflow-y-auto overscroll-contain px-6">
                 {state.items.map((item) => (
                   <BagLine

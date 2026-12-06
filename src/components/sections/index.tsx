@@ -301,8 +301,8 @@ const Stars = ({ n }: { n: number }) => (
  * Social proof. The headline number is the Judge.me aggregate from site.json. Individual reviews appear ONLY from an
  * imported Judge.me export (data/reviews.json) and are shown verbatim — nothing is written or edited here.
  */
-function Reviews({ s }: { s: ReviewsSection }) {
-  const all = loadReviews();
+async function Reviews({ s }: { s: ReviewsSection }) {
+  const all = await loadReviews();
   if (!all.length) return null; // no unsupported ratings: the band appears only once genuine reviews are imported
   const agg = summarise(all, site.reviews);
   const list = [...all].sort((a, b) => b.photos.length - a.photos.length || b.rating - a.rating).slice(0, s.limit ?? 6);

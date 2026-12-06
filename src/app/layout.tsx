@@ -1,4 +1,4 @@
-import { shippingSettings } from "@/lib/settings";
+import { getShippingConfig } from "@/lib/shipping-settings";
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -158,8 +158,13 @@ async function FooterSignup() {
 }
 /** Feeds the bag its (tiny, serialised) catalogue so it can suggest one complementary piece. */
 async function BagGate() {
-  const [products, best] = await Promise.all([getProducts(), getCollection("bestsellers")]);
-  return <BagDrawer catalog={products.map(toCard)} bestsellers={best?.products.map((p) => p.handle) ?? []} />;
+  const [products, best, ship] = await Promise.all([getProducts(), getCollection("bestsellers"), getShippingConfig()]);
+  return <BagDrawer catalog={products.map(toCard)} bestsellers={best?.products.map((p) => p.handle) ?? []} freeThreshold={ship.freeThresholdGBP} />;
+}
+/** Footer strip: reads the live delivery threshold (dashboard-editable) rather than a build-time constant. */
+async function FooterNote() {
+  const ship = await getShippingConfig();
+  return <p>{process.env.STRIPE_SECRET_KEY ? "Secure payments by Stripe" : `UK-based · Free UK delivery over ${gbp(ship.freeThresholdGBP)}`}</p>;
 }
 async function PromptGate() {
   const { newsletter } = await getConfig();
@@ -234,7 +239,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 
               <div className="mt-12 flex flex-col gap-2 border-t border-line pt-6 text-fine text-ash sm:flex-row sm:justify-between">
                 <p>© Yaqeen Collective</p>
-                <p>{process.env.STRIPE_SECRET_KEY ? "Secure payments by Stripe" : `UK-based · Free UK delivery over ${gbp(shippingSettings().freeThresholdGBP)}`}</p>
+                <Suspense fallback={<p>UK-based</p>}><FooterNote /></Suspense>
               </div>
             </div>
           </footer>

@@ -5,6 +5,8 @@ import { loadGiftConfig } from "@/lib/gifts/load";
 import { validateWaitlist } from "@/lib/waitlist";
 import { getConfig } from "@/lib/content";
 import { deliver, waitlistConfirmation } from "@/lib/email";
+import { waitlistMail } from "@/lib/email-templates";
+import { allowRequest } from "@/lib/rate-limit";
 
 const MAX_BODY = 8_000;
 
@@ -28,6 +30,7 @@ export async function POST(req: NextRequest) {
   if (!result.ok) return NextResponse.json({ error: result.error }, { status: 400 });
   if (!dbReady()) return NextResponse.json({ error: "Early access registration is opening soon. Please check back shortly." }, { status: 503 });
 
+  if (!(await allowRequest(req, "waitlist", 10, 600))) return NextResponse.json({ error: "Too many attempts. Please wait a few minutes and try again." }, { status: 429 });
   const r = result.record;
   try {
     const { createServerClient } = await import("@/lib/supabase/server");
@@ -49,7 +52,9 @@ export async function POST(req: NextRequest) {
         const { data } = await db.from("subscribers").upsert({ email: r.email, status: "pending", source: `waitlist-${r.source}`, consent_text: newsletter.consentText, consent_at: new Date().toISOString() }, { onConflict: "email", ignoreDuplicates: true }).select("id").maybeSingle();
         if (data) await db.from("consent_events").insert({ subscriber_id: data.id, action: "opt_in", text_shown: newsletter.consentText, source: `waitlist-${r.source}` });
       }
-      await deliver(db as never, "waitlist_confirmation", waitlistConfirmation(r));
+      const wl = waitlistConfirmation(r);
+      const html = waitlistMail(wl.text, wl.subject);
+      await deliver(db as never, "waitlist_confirmation", { ...wl, html: html.html }, { dedupeKey: `waitlist:${r.email}:${r.dedupeKey}` });
     }
     return NextResponse.json({ ok: true });
   } catch {

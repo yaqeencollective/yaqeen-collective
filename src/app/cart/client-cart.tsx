@@ -10,7 +10,7 @@ import { BagLine } from "@/components/bag-line";
 import { DeliveryProgress } from "@/components/bag-summary";
 import { btn } from "@/components/ui/button";
 
-export function ClientCart() {
+export function ClientCart({ freeThreshold }: { freeThreshold?: number }) {
   const { state, dispatch } = useBag();
   const { checkoutLive } = useSiteFlags();
   const { checkout, busy, error } = useCheckout(state.items);
@@ -37,7 +37,7 @@ export function ClientCart() {
       <aside className="mt-10 lg:sticky lg:top-[calc(var(--bar-h)+2rem)] lg:mt-0">
         <h2 className="t-sub">Summary</h2>
         <div className="mt-6">
-          <DeliveryProgress subtotal={subtotal} />
+          <DeliveryProgress subtotal={subtotal} threshold={freeThreshold} />
         </div>
         <dl className="mt-8 space-y-3 text-ui">
           <div className="flex justify-between"><dt className="text-silver">Subtotal</dt><dd className="tabular text-white">{formatMoney({ amount: subtotal.toFixed(2), currencyCode: currency })}</dd></div>

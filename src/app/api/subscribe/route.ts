@@ -3,6 +3,7 @@ import { parseSubscribe } from "@/lib/newsletter";
 import { getConfig } from "@/lib/content";
 import { incentiveActive } from "@/lib/incentive";
 import { issuanceReady, issueWelcomeCode } from "@/lib/welcome-code";
+import { allowRequest } from "@/lib/rate-limit";
 
 /**
  * Newsletter sign-up. Stores the contact as `pending` with the exact consent wording and an audit event;
@@ -17,6 +18,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Sign-ups are opening soon. Please check back shortly." }, { status: 503 });
   }
 
+  if (!(await allowRequest(req, "subscribe", 10, 600))) return NextResponse.json({ error: "Too many attempts. Please wait a few minutes and try again." }, { status: 429 });
   const { newsletter } = await getConfig();
   try {
     const { createServerClient } = await import("@/lib/supabase/server");

@@ -180,3 +180,17 @@ it("filters imported reviews by product, newest first", () => {
   const r = (id: string, product: string, date: string) => ({ id, name: "A B.", rating: 5, body: "x", date, product, photos: [], verified: true });
   expect(forProduct([r("1", "a", "2026-01-01"), r("2", "b", "2026-02-01"), r("3", "a", "2026-03-01")], "a").map((x) => x.id)).toEqual(["3", "1"]);
 });
+
+describe("delivery copy follows the shipping settings", () => {
+  it("publishes no delivery estimate or international claim until the owner enables them", async () => {
+    const { resolveDeep, settingsOf } = await import("../src/lib/settings");
+    const { DEFAULT_SHIPPING } = await import("../src/lib/shipping-config");
+    const off = JSON.stringify(resolveDeep({ faq: site.faq, policies: site.policies }, settingsOf(DEFAULT_SHIPPING)));
+    expect(off).not.toMatch(/2.5 business days/);
+    expect(off).not.toMatch(/EU, the US/);
+    expect(off).not.toMatch(/\{\{/);
+    expect(off).toMatch(/United Kingdom only/);
+    const on = JSON.stringify(resolveDeep(site.faq, settingsOf({ ...DEFAULT_SHIPPING, deliveryDays: { min: 2, max: 4 } })));
+    expect(on).toMatch(/2–4 business days/);
+  });
+});

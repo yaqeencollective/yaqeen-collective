@@ -49,3 +49,8 @@ next-env.d.ts
 
 # isolated stress-test build
 /.next-*/
+
+# Shopify exports and other personal data. NEVER commit.
+/private-exports/
+*.customers.csv
+*.orders.csv

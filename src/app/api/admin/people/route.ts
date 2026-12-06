@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { audit, bad, withAdmin } from "@/lib/admin-route";
 import { parseStatusPatch } from "@/lib/admin-commerce";
+import { revalidateTag } from "next/cache";
 
 const KINDS = {
   subscribers: { table: "subscribers", cols: "id,email,status,source,consent_at,confirmed_at,created_at" },
@@ -41,6 +42,7 @@ export async function PATCH(req: Request) {
     if (error) return bad("Could not save.", 500);
     if (kind === "subscribers") await db.from("consent_events").insert({ subscriber_id: p.row.id, action: "opt_out", channel: "email", source: "admin" });
     await audit(db, userId, `people.${kind}`, p.row.id, { status: p.row.status });
+    if (kind === "reviews") revalidateTag("reviews", "max");
     return NextResponse.json({ ok: true });
   });
 }

@@ -3,6 +3,7 @@ import { EMAIL_RE } from "@/lib/newsletter";
 import { getConfig } from "@/lib/content";
 import { RAMADAN_INTERESTS } from "@/lib/interest";
 import { dbReady } from "@/lib/db-ready";
+import { allowRequest } from "@/lib/rate-limit";
 
 const OPTIONS: readonly string[] = RAMADAN_INTERESTS;
 
@@ -15,6 +16,7 @@ export async function POST(req: NextRequest) {
   const interests = (Array.isArray(b.interests) ? b.interests : []).filter((x): x is string => typeof x === "string" && OPTIONS.includes(x));
   if (!interests.length) return NextResponse.json({ error: "Choose at least one thing you're interested in." }, { status: 400 });
   if (!dbReady()) return NextResponse.json({ error: "Registration is opening soon. Please check back shortly." }, { status: 503 });
+  if (!(await allowRequest(req, "interest", 10, 600))) return NextResponse.json({ error: "Too many attempts. Please wait a few minutes and try again." }, { status: 429 });
   try {
     const { createServerClient } = await import("@/lib/supabase/server");
     const db = createServerClient();

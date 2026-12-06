@@ -154,3 +154,18 @@ describe("Stripe session mapping", () => {
     expect(newer).toMatchObject({ total_pence: 3000, shipping_pence: 395, discount_pence: 0, currency: "GBP", payment_intent: "pi_1" });
   });
 });
+
+import { parseContact } from "@/lib/contact";
+describe("contact form", () => {
+  it("needs a valid email and a real message; honeypot rejects bots", () => {
+    expect(parseContact({ email: "nope", message: "hello there" }).ok).toBe(false);
+    expect(parseContact({ email: "a@example.invalid", message: "hi" }).ok).toBe(false);
+    expect(parseContact({ email: "a@example.invalid", message: "hello there", website: "http://spam" }).ok).toBe(false);
+    const ok = parseContact({ email: "A@Example.invalid", message: "Where is my order?", topic: "order", orderRef: "#1042 <script>" });
+    expect(ok.ok && ok.value).toMatchObject({ email: "a@example.invalid", topic: "order", orderRef: "#1042script" });
+  });
+  it("has no marketing field: a message never subscribes anyone", () => {
+    const r = parseContact({ email: "a@example.invalid", message: "hello there", marketing: true, consent: true });
+    expect(r.ok && Object.keys(r.value)).toEqual(["name", "email", "topic", "orderRef", "message"]);
+  });
+});

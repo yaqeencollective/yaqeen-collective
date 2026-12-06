@@ -1,4 +1,4 @@
-import { shippingSettings } from "@/lib/settings";
+import { getShippingConfig } from "@/lib/shipping-settings";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -62,15 +62,15 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
     .filter((c) => c.hex);
 
   const upcoming = isUpcomingProduct(product);
-  const { newsletter } = await getConfig();
+  const [{ newsletter }, ship] = await Promise.all([getConfig(), getShippingConfig()]);
   const single = galleryOrder(product.images).length <= 1;
   const sizeGuide = product.sizeGuideRows ?? null;
   const facts = [
-    { text: `Free UK delivery over ${gbp(shippingSettings().freeThresholdGBP)}`, href: "/pages/shipping" },
+    { text: `Free UK delivery over ${gbp(ship.freeThresholdGBP)}`, href: "/pages/shipping" },
     { text: `Dispatched in ${site.shipping.processing.split(" (")[0].replace("business", "working")}`, href: "/pages/shipping" },
     { text: "14-day returns on unworn items", href: "/pages/returns" },
   ];
-  const allReviews = loadReviews();
+  const allReviews = await loadReviews();
   const productReviews = forProduct(allReviews, product.handle).slice(0, 3);
   const bestsellers = (await getCollection("bestsellers"))?.products.map((p) => p.handle) ?? [];
   const look = upcoming ? [] : completeTheLook(toCard(product), all.map(toCard), { bestsellers });
@@ -153,8 +153,8 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
       title: "Delivery",
       content: (
         <div>
-          <div className={row}><span className="text-silver">UK standard</span><span className="text-white">{site.shipping.ukStandard}</span></div>
-          <div className={row}><span className="text-silver">Free UK delivery</span><span className="text-white">Over {gbp(shippingSettings().freeThresholdGBP)}</span></div>
+          <div className={row}><span className="text-silver">UK standard</span><span className="text-white">{ship.deliveryDays ? `${ship.deliveryDays.min}\u2013${ship.deliveryDays.max} business days` : gbp(ship.ukStandardPriceGBP)}</span></div>
+          <div className={row}><span className="text-silver">Free UK delivery</span><span className="text-white">Over {gbp(ship.freeThresholdGBP)}</span></div>
           <div className={row}><span className="text-silver">Dispatch</span><span className="text-white">{site.shipping.processing.split(" (")[0]}</span></div>
           <div className={row}><span className="text-silver">Returns</span><span className="text-white">14 days, unworn</span></div>
         </div>
