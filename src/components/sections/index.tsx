@@ -65,7 +65,7 @@ function Hero({ s }: { s: HeroSection }) {
         <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
         <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/60 to-transparent" />
       </div>
-      <div className={`hero-copy wrap w-full pb-14 pt-40 md:pb-20 [@media(max-height:480px)]:pb-8 [@media(max-height:480px)]:pt-24 ${center ? "text-center" : ""}`}>
+      <div className={`hero-copy pointer-events-none wrap w-full pb-14 pt-40 md:pb-20 [@media(max-height:480px)]:pb-8 [@media(max-height:480px)]:pt-24 ${center ? "text-center" : ""}`}>
         {s.eyebrow && <p className="mb-5 text-ui font-medium text-white/80 [animation:line-in_700ms_var(--ease-out)_both]">{s.eyebrow}</p>}
         <h1 className={`t-hero text-white ${center ? "mx-auto max-w-[14ch]" : "max-w-[12ch]"}`}>
           <Words text={s.heading} start={160} />
@@ -74,7 +74,7 @@ function Hero({ s }: { s: HeroSection }) {
           <div className={`mt-7 flex flex-col gap-8 [animation:line-in_800ms_var(--ease-out)_both] md:mt-9 ${center ? "items-center" : "md:flex-row md:items-center md:gap-10"}`} style={{ animationDelay: `${160 + s.heading.split(" ").length * 75 + 260}ms` }}>
             {s.sub && <p className="t-lead max-w-md !text-white/80">{s.sub}</p>}
             {s.ctas && s.ctas.length > 0 && (
-              <div className="flex flex-wrap gap-3">
+              <div className="pointer-events-auto flex flex-wrap gap-3">
                 {s.ctas.map((c) => (
                   <CtaButton key={c.href + c.label} cta={c} onMedia />
                 ))}
@@ -83,6 +83,8 @@ function Hero({ s }: { s: HeroSection }) {
           </div>
         )}
       </div>
+      {/* Reserved above the scrims for the hero video control (portalled in by HeroVideo): the section is the positioning context. */}
+      <div id="hero-controls" className="pointer-events-none absolute inset-0 z-10" />
     </section>
   );
 }

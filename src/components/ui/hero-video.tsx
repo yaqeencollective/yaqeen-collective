@@ -2,6 +2,7 @@
 
 import { getImageProps } from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { IconPause, IconPlay } from "./icons";
 import { Placeholder } from "./placeholder";
 
@@ -45,12 +46,16 @@ export function HeroVideo({
   const ref = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   const [allowed, setAllowed] = useState(true);
+  const [controls, setControls] = useState<HTMLElement | null>(null); // the layer above the scrims where the section reserves room for the control
+  const optedIn = useRef(false); // the visitor pressed Play themselves: that overrides reduced-motion / Data Saver holding the video back
 
   useEffect(() => {
+    setControls(document.getElementById("hero-controls")); // eslint-disable-line react-hooks/set-state-in-effect
+    if (optedIn.current) return;
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const slow = conn?.saveData || (conn?.effectiveType && /^(slow-2g|2g|3g)$/.test(conn.effectiveType));
-    if (reduce || slow) setAllowed(false); // eslint-disable-line react-hooks/set-state-in-effect
+    if (reduce || slow) setAllowed(false);
   }, []);
 
   useEffect(() => {
@@ -90,9 +95,10 @@ export function HeroVideo({
     if (!v || !allowed) return;
     const mq = window.matchMedia("(orientation: portrait)");
     const abs = (u: string) => new URL(u, location.href).href;
+    const failed = new Set<string>(); // files this browser could not load or decode: never retried, the next rendition is used instead
     const apply = () => {
       const uhd = !mq.matches && window.innerWidth >= UHD_MIN_WIDTH;
-      const want = (mq.matches ? [mobileWebmSrc, mobileSrc] : uhd ? [webm4kSrc, src4k, webmSrc, src] : [webmSrc, src]).filter((u): u is string => !!u);
+      const want = (mq.matches ? [mobileWebmSrc, mobileSrc] : uhd ? [webm4kSrc, src4k, webmSrc, src] : [webmSrc, src]).filter((u): u is string => !!u && !failed.has(abs(u)));
       if (!want.length || (mq.matches && !mobileSrc && !mobileWebmSrc)) return;
       if (v.currentSrc && want.some((u) => abs(u) === v.currentSrc)) return;
       const playable = want.filter((u) => v.canPlayType(u.endsWith(".webm") ? 'video/webm; codecs="vp9"' : "video/mp4"));
@@ -100,14 +106,43 @@ export function HeroVideo({
       v.load();
       if (!v.dataset.userPaused) v.play().catch(() => {});
     };
+    // `error` does not bubble from <source>, so listen in the capture phase. A browser that reports it can play WebM and then cannot
+    // (older Safari, no hardware VP9) falls through to the MP4 instead of showing a dead poster.
+    const onError = (e: Event) => {
+      const t = e.target as HTMLMediaElement | HTMLSourceElement;
+      const u = (t as HTMLMediaElement).currentSrc || t.getAttribute("src");
+      if (u) failed.add(abs(u));
+      apply();
+    };
     v.addEventListener("loadstart", apply);
+    v.addEventListener("error", onError, true);
     mq.addEventListener("change", apply);
     apply();
     return () => {
       v.removeEventListener("loadstart", apply);
+      v.removeEventListener("error", onError, true);
       mq.removeEventListener("change", apply);
     };
   }, [allowed, src, mobileSrc, webmSrc, mobileWebmSrc, src4k, webm4kSrc]);
+
+  // Always available, on phones too: iPhone Low Power Mode blocks autoplay, and Reduce Motion / Data Saver hold the video back.
+  // Pressing Play is the visitor's own choice, so it starts the video in every one of those cases (WCAG 2.2.2).
+  const controlButton = (
+    <button
+        type="button"
+        onClick={() => {
+          const v = ref.current;
+          if (!allowed) { optedIn.current = true; setAllowed(true); return; } // mounts the video; its effect starts playback
+          if (!v) return;
+          if (v.paused) { delete v.dataset.userPaused; v.play().catch(() => {}); }
+          else { v.dataset.userPaused = "1"; v.pause(); }
+        }}
+        aria-label={allowed && playing ? "Pause background video" : "Play background video"}
+        className="glass pointer-events-auto absolute right-[var(--pad)] flex h-11 w-11 items-center justify-center rounded-full text-white transition-colors hover:bg-white/25 bottom-[max(1.25rem,env(safe-area-inset-bottom))]"
+      >
+        {allowed && playing ? <IconPause size={14} /> : <IconPlay size={14} />}
+      </button>
+  );
 
   const style = { "--pos": position, "--pos-m": mobilePosition } as React.CSSProperties;
   const fit = "object-cover [object-position:var(--pos-m)] landscape:[object-position:var(--pos)]";
@@ -152,21 +187,7 @@ export function HeroVideo({
         </video>
       )}
 
-      {allowed && (
-        <button
-          type="button"
-          onClick={() => {
-            const v = ref.current;
-            if (!v) return;
-            if (v.paused) { delete v.dataset.userPaused; v.play().catch(() => {}); }
-            else { v.dataset.userPaused = "1"; v.pause(); }
-          }}
-          aria-label={playing ? "Pause background video" : "Play background video"}
-          className="glass absolute bottom-5 right-[var(--pad)] z-10 hidden h-10 w-10 items-center justify-center rounded-full text-white transition-colors hover:bg-white/25 md:flex"
-        >
-          {playing ? <IconPause size={14} /> : <IconPlay size={14} />}
-        </button>
-      )}
+      {controls && createPortal(controlButton, controls)}
     </div>
   );
 }

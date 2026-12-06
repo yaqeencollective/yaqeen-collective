@@ -11,6 +11,7 @@ const SUITES = {
   gesture: (b) => require("./gesture.cjs")(b),
   step17: (b) => require("./step17.cjs")(b),
   seo: () => require("./seo.cjs")(),
+  hero: (b) => require("./hero.cjs")(b),
   "stress-content": (b) => require("./stress.cjs").content(b),
   "stress-bag": (b) => require("./stress.cjs").bag(b),
   "stress-interaction": (b) => require("./stress.cjs").interaction(b),
