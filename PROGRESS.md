@@ -359,3 +359,9 @@ Not run: Firefox/WebKit (not installed here); real iPhone/Android; Vercel previe
 - Costs re-checked against provider pages by web search (confirmed vs assumed figures in `docs/COSTS.md`): minimum compliant launch is about $20/month (Vercel Pro; Hobby is non-commercial), recommended with Supabase Pro backups about $45/month.
 - Not done because blocked: Supabase project verification and migrations, admin sign-in against real Supabase, catalogue seeding, Storage, Stripe test mode and webhook, Resend domain, deployed-preview verification, Vercel env configuration.
 - Next for the owner: connect the Supabase, Vercel, Stripe and Resend connectors at claude.ai (OAuth) and start a new session; make the preview reachable; answer the three questions in `docs/INTEGRATION_STATUS.md`.
+
+
+### Stripe integration review (6 Dec 2026)
+- Verification level: real Stripe **test-mode sandbox** (Checkout Session creation only). Not exercised: webhook delivery, a paid test payment, Stripe Tax collection, live mode.
+- Changed: dropped `payment_method_types`, `adaptive_pricing` off, idempotency key, optional `STRIPE_AUTOMATIC_TAX` (`src/lib/stripe-tax.ts`, `tests/stripe-tax.test.ts`).
+- Owner decisions open: VAT registration, Tax head office + default tax code, payment methods in the Dashboard, receipts/branding, webhook endpoint URL. See `docs/STRIPE.md`.

@@ -8,6 +8,7 @@ import { loadGiftConfig } from "@/lib/gifts/load";
 import { dbReady } from "@/lib/db-ready";
 import { SESSION_MINUTES, holdStock, releaseHold } from "@/lib/stock-hold";
 import { allowRequest } from "@/lib/rate-limit";
+import { automaticTaxOn, priceDataForTax, shippingOptionsForTax } from "@/lib/stripe-tax";
 
 const MAX_BODY = 40_000;
 
@@ -41,30 +42,35 @@ export async function POST(req: NextRequest) {
   const held = await holdStock(result, subtotal, ship.expected);
   if (!held.ok) return NextResponse.json({ error: held.error }, { status: held.status });
 
+  const tax = automaticTaxOn();
   try {
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
-      payment_method_types: ["card"],
+      // No payment_method_types: Stripe has removed it from Checkout (API 2026-09-30) and shows the methods switched on in the Dashboard
+      // (cards, Apple Pay, Google Pay, Link, ...). Keep delayed-settlement methods (Bacs, SEPA debit) OFF there: stock is held for 45 minutes.
       locale: "en",
+      // Stripe defaults Adaptive Pricing ON, which can show buyers a converted currency. Prices here are server-computed GBP and the webhook checks the paid GBP total.
+      adaptive_pricing: { enabled: false },
       allow_promotion_codes: true, // welcome codes are single-use + first-order-only, enforced by Stripe; the 10% incentive stays off until approved
       phone_number_collection: { enabled: true },
       client_reference_id: held.ref,
       expires_at: Math.floor(Date.now() / 1000) + SESSION_MINUTES * 60,
       line_items: result.lines.map((l) => ({
         quantity: l.quantity,
-        price_data: {
+        price_data: priceDataForTax({
           currency: l.currency,
           unit_amount: l.unitAmountPence,
           product_data: { name: l.name, ...(l.description && { description: l.description }), ...(l.image && { images: [l.image] }), metadata: { variant_id: l.variantId } },
-        },
+        }, tax),
       })),
       shipping_address_collection: { allowed_countries: ship.allowedCountries as never },
-      shipping_options: ship.options,
+      shipping_options: shippingOptionsForTax(ship.options, tax),
+      ...(tax && { automatic_tax: { enabled: true } }),
       payment_intent_data: { metadata: { hold_ref: held.ref, source: "yaqeen-web" } },
       success_url: `${siteUrl}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${siteUrl}/cart`,
       metadata: { source: "yaqeen-web", hold_ref: held.ref },
-    });
+    }, { idempotencyKey: `checkout-${held.ref}` });   // a retried request can never create a second session for the same hold
     return NextResponse.json({ url: session.url });
   } catch {
     await releaseHold(held.ref);

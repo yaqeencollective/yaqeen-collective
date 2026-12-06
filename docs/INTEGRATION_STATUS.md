@@ -69,3 +69,7 @@ Secrets: I will never ask for a password, and nothing is pasted into chat or git
 | `COMMERCE_FIXTURE`, `E2E_BYPASS_TOKEN`, `E2E_BASE`, `PG_TEST_URL` | test-only | local shell only | never | **never** |
 
 A separate staging Supabase project for preview is recommended so previews can never touch production data (free tier allows two active projects).
+
+
+## Stripe review (6 Dec 2026)
+Checked against a real Stripe test-mode sandbox through the official Stripe MCP server: Checkout Session creation accepted (GBP, hosted URL, `livemode: false`). Fixed `payment_method_types` (removed by Stripe), pinned Adaptive Pricing off, added a session idempotency key and optional Stripe Tax behind `STRIPE_AUTOMATIC_TAX`. Webhook not yet exercised against Stripe; Tax not enabled (needs VAT registration decision). Details and owner decisions: `docs/STRIPE.md`.

@@ -15,6 +15,7 @@ export const VARS = [
   ["STRIPE_WEBHOOK_SECRET", "secret", ["production"], "one per endpoint; test and live differ"],
   ["RESEND_API_KEY", "secret", ["production"], "email sending (with EMAIL_FROM)"],
   ["EMAIL_FROM", "config", ["production"], "e.g. Yaqeen Collective <support@yaqeencollective.com>"],
+  ["STRIPE_AUTOMATIC_TAX", "config", [], "'on' only after Stripe Tax is set up and VAT-registered (docs/STRIPE.md)"],
   ["ADMIN_ALERT_EMAIL", "config", [], "defaults to the support address"],
   ["RATE_LIMIT_SALT", "secret", ["production"], "salts hashed IPs in the rate limiter"],
   ["NEXT_PUBLIC_ANALYTICS", "public", [], "off unless 'on' and visitor consents"],
