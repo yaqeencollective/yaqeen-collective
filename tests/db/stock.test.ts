@@ -94,7 +94,7 @@ describe("shared-SKU stock reservation", () => {
     expect(Number((await one<{ release_reservation: number }>(db, "select release_reservation('new')")).release_reservation)).toBe(1);
     expect((await reserve("third", [{ variant_id: v, quantity: 1 }])).ok).toBe(true);
   });
-  it("concurrent carts for the last unit: exactly one wins", async () => {
+  it("carts for the last unit queued one after another: exactly one wins (PGlite is single-connection: real parallelism is tested in tests/pg)", async () => {
     const v = await product("last", { inv: 1 });
     const results = await Promise.all(Array.from({ length: 8 }, (_, i) => reserve("c" + i, [{ variant_id: v, quantity: 1 }])));
     expect(results.filter((r) => r.ok).length).toBe(1);
@@ -113,7 +113,7 @@ describe("commit and order storage", () => {
   it("commits stock once, stores bundle components, variants, quantities and message with the order", async () => {
     const v = await product("shemagh", { inv: 5 });
     await checkout("h1", v);
-    const res = (await one<{ commit_checkout: { ok: boolean; order_id: string } }>(db, "select commit_checkout('h1','cs_test_1','a@example.invalid',6999,0)")).commit_checkout;
+    const res = (await one<{ commit_checkout: { ok: boolean; order_id: string } }>(db, `select commit_checkout('h1','cs_test_1','{"email":"a@example.invalid","total_pence":6999,"shipping_pence":0}'::jsonb)`)).commit_checkout;
     expect(res.ok).toBe(true);
     expect(await inv(v)).toBe(3);
     const bundle = await one<{ box_id: string; preset_key: string; message: string; components: { variantId: string; quantity: number }[] }>(db, "select box_id, preset_key, message, components from order_bundles where order_id = $1", [res.order_id]);
@@ -124,8 +124,8 @@ describe("commit and order storage", () => {
   it("is idempotent when the webhook is delivered twice", async () => {
     const v = await product("shemagh", { inv: 5 });
     await checkout("h1", v);
-    await db.query("select commit_checkout('h1','cs_test_1','a@example.invalid',6999,0)");
-    const again = (await one<{ commit_checkout: { idempotent: boolean } }>(db, "select commit_checkout('h1','cs_test_1','a@example.invalid',6999,0)")).commit_checkout;
+    await db.query(`select commit_checkout('h1','cs_test_1','{"email":"a@example.invalid","total_pence":6999,"shipping_pence":0}'::jsonb)`);
+    const again = (await one<{ commit_checkout: { idempotent: boolean } }>(db, `select commit_checkout('h1','cs_test_1','{"email":"a@example.invalid","total_pence":6999,"shipping_pence":0}'::jsonb)`)).commit_checkout;
     expect(again.idempotent).toBe(true);
     expect(await inv(v)).toBe(3);
     expect((await one<{ n: string }>(db, "select count(*)::text n from orders")).n).toBe("1");
@@ -134,7 +134,7 @@ describe("commit and order storage", () => {
   it("marks the variant unavailable when the last units are sold", async () => {
     const v = await product("last", { inv: 2 });
     await checkout("h1", v);
-    await db.query("select commit_checkout('h1','cs_1','a@b.co',100,0)");
+    await db.query(`select commit_checkout('h1','cs_1','{"email":"a@b.co","total_pence":100,"shipping_pence":0}'::jsonb)`);
     expect(await inv(v)).toBe(0);
     expect((await one<{ available: boolean }>(db, "select available from product_variants where id=$1", [v])).available).toBe(false);
   });
@@ -145,7 +145,7 @@ describe("commit and order storage", () => {
     await db.exec("update checkout_holds set expires_at = now() - interval '5 minutes' where ref='late'");
     await reserve("rival", [{ variant_id: v, quantity: 1 }]);        // someone else takes the unit after the hold lapsed
     await db.query("select commit_reservation('rival')");
-    const res = (await one<{ commit_checkout: { ok: boolean; oversold: unknown[] } }>(db, "select commit_checkout('late','cs_late','a@b.co',100,0)")).commit_checkout;
+    const res = (await one<{ commit_checkout: { ok: boolean; oversold: unknown[] } }>(db, `select commit_checkout('late','cs_late','{"email":"a@b.co","total_pence":100,"shipping_pence":0}'::jsonb)`)).commit_checkout;
     expect(res.ok).toBe(false);
     expect(res.oversold).toHaveLength(1);
     expect(await inv(v)).toBe(0);   // never negative
@@ -157,7 +157,7 @@ describe("commit and order storage", () => {
     expect(await inv(v)).toBe(0);
   });
   it("unknown hold is refused", async () => {
-    expect((await one<{ commit_checkout: { ok: boolean } }>(db, "select commit_checkout('nope','cs','a@b.co',1,0)")).commit_checkout.ok).toBe(false);
+    expect((await one<{ commit_checkout: { ok: boolean } }>(db, `select commit_checkout('nope','cs','{"email":"a@b.co","total_pence":1,"shipping_pence":0}'::jsonb)`)).commit_checkout.ok).toBe(false);
   });
 });
 
@@ -181,7 +181,7 @@ describe("access", () => {
     await expect(db.query("select * from waitlist_entries")).rejects.toThrow();
     await db.exec("reset role");
     await db.exec("set role authenticated");
-    await expect(db.query("select commit_checkout('x','y','z',1,0)")).rejects.toThrow(/permission denied/);
+    await expect(db.query(`select commit_checkout('x','y','{"email":"z","total_pence":1,"shipping_pence":0}'::jsonb)`)).rejects.toThrow(/permission denied/);
     await db.exec("reset role");
   });
 });
