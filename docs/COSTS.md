@@ -1,6 +1,37 @@
 # Running costs
 
-**Figures here are indicative and written from general knowledge, not from a live check of each provider's price page** (outbound access to those pages was not available from the build environment). Always confirm on the provider's pricing page before you buy. Nothing has been purchased by Claude; no paid service is required to start.
+**Updated 6 Dec 2026 (Part 4B).** Figures marked **confirmed** were returned by a web search of the provider's own pricing/documentation pages on that date (the build container cannot open those sites directly, so this is a search snapshot, not a live read of the price page). Figures marked **assumption** are not confirmed. Always check the live pricing page before you buy. Nothing has been purchased by Claude; no paid service is required to start.
+
+### Confirmed vs assumed (6 Dec 2026)
+| Item | Status | Figure |
+|---|---|---|
+| Vercel Hobby: non-commercial use only; commercial use needs Pro or Enterprise | **confirmed** (Vercel fair-use guidelines) | n/a |
+| Vercel Pro | **confirmed** | $20/month platform fee, 1 deploying seat and $20 usage credit included; further usage billed on demand. Extra-seat price on standard Pro **not confirmed** |
+| Supabase Free | **confirmed** (sources agree; exact limits vary by source) | 500 MB database, 1 GB file storage, 5 GB egress, 2 active projects, **paused after 1 week of inactivity, no automatic backups, no point-in-time recovery** |
+| Supabase Pro | **confirmed** | $25/month, projects do not pause, daily backups kept 7 days. Whether additional projects cost extra: **not confirmed** (one third-party source says $10/month each) |
+| Resend Free | **confirmed** (Resend pricing docs and reviews) | $0, 3,000 emails/month, **100/day cap**, one verified domain |
+| Resend Pro | **confirmed, tier details vary by source** | from $20/month for 50,000 emails, no daily cap |
+| Stripe UK standard cards | **confirmed** | 1.5% + 20p |
+| Stripe EU cards | **confirmed** (localised page) | 2.5% + 20p |
+| Stripe currency conversion | **confirmed** | +2% if conversion is needed |
+| Stripe UK international (non-EEA) card rate | **not confirmed** | check the live UK page |
+| Shopify current plan | **assumption** | about £25/month (your figure); apps are extra and unknown |
+| USD to GBP | **assumption** | roughly £0.75-0.80 per $1; use your bank rate |
+
+### Total monthly running cost (estimate, before Stripe's per-sale fee)
+| Scenario | Vercel | Supabase | Resend | Domain / Workspace | Approx. total |
+|---|---|---|---|---|---|
+| **Minimum compliant launch** | Pro $20 | Free $0 | Free $0 | already paid | **about $20 (roughly £15-16)** |
+| **Recommended for real orders** | Pro $20 | Pro $25 | Free $0 | already paid | **about $45 (roughly £34-36)** |
+| Pre-launch and staging only | Hobby $0 (no customers, non-commercial testing) | Free $0 | Free $0 | already paid | $0 |
+
+**Honest read:** the cheapest *compliant* setup is about £15-16/month, so the saving against a £25 Shopify plan is roughly £9/month, before apps you can drop. The *recommended* setup with managed Supabase backups costs about the same as, or more than, the Shopify plan you are leaving. The saving is real mainly if Shopify apps are cancelled, and the case for the rebuild is control and the growth engine, not the hosting bill. A middle path: start on Supabase Free, keep your own `pg_dump` backups off GitHub (weekly, scheduled), and upgrade to Pro at your first sustained order flow. Free-tier risks: no automatic backups and projects pause after a week with no activity (a trading shop is not inactive, but a quiet staging project will pause).
+
+### Email volume note
+Resend Free allows 100 emails/day. Each order sends a confirmation and an alert to you, and each contact message sends an acknowledgement and an alert, so roughly 40-50 orders in one day would reach the cap and the rest would wait in the outbox as `failed`/`queued`. That is fine for a first launch; plan the $20 tier before a campaign day (Ramadan launch).
+
+### Hosting alternatives
+No alternative host was evaluated to a verified conclusion. Staying on Vercel is the lowest-risk path: the site uses Next.js 16 Cache Components and `ViewTransition`, and moving host means re-proving all of that. Whether another host's free tier permits commercial use, and whether it supports this app unchanged, would need its own check; do not migrate for a saving of about $20/month without that.
 
 ## The stack and what each part costs
 

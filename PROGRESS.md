@@ -350,3 +350,12 @@ Not run: Firefox/WebKit (not installed here); real iPhone/Android; Vercel previe
 3. Dev after 1: dry-run migrations on a staging project, test-mode order end to end (`docs/OPERATIONS.md` section 3), populated-data upgrade test, add privacy/terms pages, scheduled `npm run health`.
 4. Still placeholders: gift capacities (10/16/22) and £0 box price; djellaba price/colours; £60 / £3.95.
 5. Real-device pass (`docs/DEVICE_CHECKLIST.md`); Firefox/WebKit run if available.
+
+
+## Part 4B (6 Dec 2026): infrastructure connection audit
+**Outcome: blocked on connectors, nothing external was changed.** Full state and activation path: `docs/INTEGRATION_STATUS.md`.
+- Audited: only the Figma connector is installed. Official Supabase, Vercel, Stripe, Resend, Cloudflare and Shopify connectors exist in the directory but are not installed; no provider CLI is installed; provider API hosts are unreachable from the container; no secrets are saved; the Vercel preview still redirects to Vercel login.
+- Added (tested): `npm run env:check` (variable inventory per environment, test vs live Stripe, never prints a value; `tests/env-check.test.ts`, 6 tests), optional scoped `E2E_BYPASS_TOKEN` for browser suites and `npm run health -- --url`, clearer "behind Vercel login" health message.
+- Costs re-checked against provider pages by web search (confirmed vs assumed figures in `docs/COSTS.md`): minimum compliant launch is about $20/month (Vercel Pro; Hobby is non-commercial), recommended with Supabase Pro backups about $45/month.
+- Not done because blocked: Supabase project verification and migrations, admin sign-in against real Supabase, catalogue seeding, Storage, Stripe test mode and webhook, Resend domain, deployed-preview verification, Vercel env configuration.
+- Next for the owner: connect the Supabase, Vercel, Stripe and Resend connectors at claude.ai (OAuth) and start a new session; make the preview reachable; answer the three questions in `docs/INTEGRATION_STATUS.md`.

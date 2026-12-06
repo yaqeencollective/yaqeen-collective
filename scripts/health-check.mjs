@@ -119,12 +119,15 @@ if (!sbUrl || !sbKey) {
 
 // ── 6. Deployed site probe (only with --url) ────────────────────────────────────────────────────────────────────────────
 if (SITE) {
-  const get = async (path, init) => { try { return await fetch(SITE + path, { redirect: "manual", signal: AbortSignal.timeout(15000), ...init }); } catch (e) { return { status: 0, headers: new Headers(), text: async () => "", err: e }; } };
+  // A scoped Vercel "Protection Bypass for Automation" secret, from the environment only, goes to this one origin and nowhere else.
+  const bypass = process.env.E2E_BYPASS_TOKEN ? { "x-vercel-protection-bypass": process.env.E2E_BYPASS_TOKEN } : {};
+  const get = async (path, init = {}) => { try { return await fetch(SITE + path, { redirect: "manual", signal: AbortSignal.timeout(15000), ...init, headers: { ...bypass, ...(init.headers ?? {}) } }); } catch (e) { return { status: 0, headers: new Headers(), text: async () => "", err: e }; } };
   for (const [path, want] of [["/", 200], ["/shop", 200], ["/pages/shipping", 200], ["/pages/returns", 200], ["/pages/contact", 200], ["/sitemap.xml", 200], ["/robots.txt", 200], ["/cart", 200]]) {
     const r = await get(path);
     r.status === want ? ok("site", `GET ${path} ${r.status}`) : err("site", `GET ${path}`, `expected ${want}, got ${r.status}`);
   }
   const home = await get("/");
+  if (home.status === 302 && /vercel\.com\/sso-api/.test(home.headers.get("location") ?? "")) err("site", "deployment is behind Vercel login", "set E2E_BYPASS_TOKEN (Protection Bypass for Automation) to test it");
   const preview = /vercel\.app$/.test(new URL(SITE).host);
   const robotsMeta = (await home.text?.()) ?? "";
   const noindex = /noindex/i.test(robotsMeta) || /noindex/i.test(home.headers.get("x-robots-tag") ?? "");

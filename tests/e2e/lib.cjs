@@ -40,6 +40,13 @@ async function open(browser, vp, extra = {}) {
     deviceScaleFactor: 1,
     ...extra,
   });
+  // Vercel Deployment Protection: a scoped "Protection Bypass for Automation" secret (env only, never in git) is attached to requests for
+  // OUR origin only, so it is never sent to a third party. Unset for local runs.
+  const bypass = process.env.E2E_BYPASS_TOKEN;
+  if (bypass && /^https:/.test(BASE)) {
+    const origin = new URL(BASE).origin;
+    await ctx.route(`${origin}/**`, (route) => route.continue({ headers: { ...route.request().headers(), "x-vercel-protection-bypass": bypass } }));
+  }
   const page = await ctx.newPage();
   const errors = [];
   // Without Supabase the forms answer 503 on purpose ("opening soon"); the browser logs that as a console error. Everything else is fatal.
