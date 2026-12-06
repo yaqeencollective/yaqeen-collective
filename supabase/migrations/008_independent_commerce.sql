@@ -271,8 +271,9 @@ begin
   res := commit_reservation(p_ref);
   if not coalesce((res->>'ok')::boolean, false) then reasons := reasons || 'oversold'::text; end if;
   if v_total <> hold.total_pence + v_ship - v_disc then reasons := reasons || 'amount_mismatch'::text; end if;
-  expected_ship := nullif(hold.cart->>'shippingPence', '')::integer;
-  if expected_ship is not null and expected_ship <> v_ship then reasons := reasons || 'shipping_mismatch'::text; end if;
+  expected_ship := case when v_country is null or v_country = 'GB' then nullif(hold.cart->>'shippingPence', '')::integer
+                        else nullif(hold.cart->>'internationalPence', '')::integer end;
+  if (hold.cart ? 'shippingPence') and expected_ship is distinct from v_ship then reasons := reasons || 'shipping_mismatch'::text; end if;
   if hold.cart ? 'allowedCountries' and v_country is not null and not ((hold.cart->'allowedCountries') ? v_country) then reasons := reasons || 'shipping_country'::text; end if;
 
   insert into orders (stripe_session_id, stripe_payment_intent, email, customer_name, phone, total_pence, shipping_pence, discount_pence, currency,
@@ -426,6 +427,10 @@ begin
   if random() < 0.01 then delete from rate_limits where window_start < now() - interval '1 day'; end if;
   return n <= p_max;
 end $$;
+
+-- A message with a dedupe key is queued at most once (e.g. one order confirmation per order, however many times Stripe retries).
+alter table email_outbox add column if not exists dedupe_key text;
+create unique index if not exists email_outbox_dedupe_key on email_outbox (dedupe_key) where dedupe_key is not null;
 
 -- ─── 7. Data retention and integrity ─────────────────────────────────────────────────────────────────────────
 

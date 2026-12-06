@@ -113,33 +113,47 @@ describe("bag lines for boxes", () => {
 });
 
 describe("Stripe events", () => {
-  const db = () => { const calls: [string, unknown][] = []; return { calls, rpc: async (fn: string, args: unknown) => { calls.push([fn, args]); return { data: { ok: true, oversold: [] }, error: null }; }, from: () => ({ update: (r: unknown) => { calls.push(["update", r]); return { eq: async () => ({}) }; } }) }; };
-  const session = { id: "cs_1", metadata: { hold_ref: "hold_1" }, customer_details: { email: "a@example.invalid" }, amount_total: 4500, total_details: { amount_shipping: 395 }, payment_status: "paid" };
+  type Call = [string, unknown];
+  const db = (commit: unknown = { ok: true, order_id: "o1", order_number: 1001, created: true, reasons: [] }) => {
+    const calls: Call[] = [];
+    return { calls, rpc: async (fn: string, args: unknown) => { calls.push([fn, args]); return { data: fn === "claim_webhook_event" ? "process" : fn === "commit_checkout" ? commit : null, error: null }; },
+      from: () => ({ update: (r: unknown) => { calls.push(["update", r]); return { eq: () => ({ eq: async () => ({}) }) }; }, select: () => ({ eq: () => ({ single: async () => ({ data: null }) }) }) }) };
+  };
+  const session = { id: "cs_1", metadata: { hold_ref: "hold_1" }, customer_details: { email: "a@example.invalid" }, amount_total: 4500, currency: "gbp", total_details: { amount_shipping: 395 }, payment_status: "paid" };
+  const ev = (type: string, object: Record<string, unknown>, id = "evt_1") => ({ id, type, data: { object } });
+  const names = (c: Call[]) => c.map((x) => x[0]);
 
-  it("a paid session commits the hold with the Stripe session id", async () => {
+  it("a paid session claims the event, commits the hold with details, and finishes the event", async () => {
     const d = db();
-    const r = await handleStripeEvent({ type: "checkout.session.completed", data: { object: session } }, d as never);
-    expect(r).toMatchObject({ handled: true, action: "committed", oversold: false });
-    expect(d.calls[0]).toEqual(["commit_checkout", { p_ref: "hold_1", p_stripe_session: "cs_1", p_email: "a@example.invalid", p_total_pence: 4500, p_shipping_pence: 395 }]);
+    const r = await handleStripeEvent(ev("checkout.session.completed", session), { db: d as never });
+    expect(r).toMatchObject({ handled: true, action: "committed", oversold: false, orderNumber: 1001 });
+    expect(names(d.calls)).toEqual(["claim_webhook_event", "commit_checkout", "finish_webhook_event"]);
+    expect(d.calls[1][1]).toMatchObject({ p_ref: "hold_1", p_stripe_session: "cs_1", p_details: { email: "a@example.invalid", total_pence: 4500, shipping_pence: 395, currency: "GBP" } });
   });
   it("an unpaid completed session does not commit", async () => {
     const d = db();
-    expect((await handleStripeEvent({ type: "checkout.session.completed", data: { object: { ...session, payment_status: "unpaid" } } }, d as never)).handled).toBe(false);
-    expect(d.calls).toHaveLength(0);
+    expect((await handleStripeEvent(ev("checkout.session.completed", { ...session, payment_status: "unpaid" }), { db: d as never })).handled).toBe(false);
+    expect(names(d.calls)).not.toContain("commit_checkout");
   });
   it("an expired session releases the hold; a session without a hold is ignored", async () => {
     const d = db();
-    expect(await handleStripeEvent({ type: "checkout.session.expired", data: { object: session } }, d as never)).toMatchObject({ action: "released" });
-    expect(d.calls.map((c) => c[0])).toEqual(["release_reservation", "update"]);
+    expect(await handleStripeEvent(ev("checkout.session.expired", session), { db: d as never })).toMatchObject({ action: "released" });
+    expect(names(d.calls)).toEqual(["claim_webhook_event", "release_reservation", "update", "finish_webhook_event"]);
     const d2 = db();
-    expect(await handleStripeEvent({ type: "checkout.session.completed", data: { object: { id: "cs_2", metadata: {} } } }, d2 as never)).toMatchObject({ action: "ignored" });
+    expect(await handleStripeEvent(ev("checkout.session.completed", { id: "cs_2", metadata: {} }), { db: d2 as never })).toMatchObject({ action: "ignored" });
     expect(d2.calls).toHaveLength(0);
   });
+  it("a duplicate event id does nothing", async () => {
+    const d = db();
+    const dup = { ...d, rpc: async (fn: string, a: unknown) => { d.calls.push([fn, a]); return { data: fn === "claim_webhook_event" ? "duplicate" : null, error: null }; } };
+    expect(await handleStripeEvent(ev("checkout.session.completed", session), { db: dup as never })).toMatchObject({ action: "duplicate" });
+    expect(names(d.calls)).toEqual(["claim_webhook_event"]);
+  });
   it("flags an oversold commit and surfaces a database error for retry", async () => {
-    const over = { rpc: async () => ({ data: { ok: false, oversold: [{ variant_id: "v" }] }, error: null }), from: () => ({ update: () => ({ eq: async () => ({}) }) }) };
-    expect((await handleStripeEvent({ type: "checkout.session.completed", data: { object: session } }, over as never)).oversold).toBe(true);
-    const broken = { rpc: async () => ({ data: null, error: new Error("x") }), from: vi.fn() };
-    expect((await handleStripeEvent({ type: "checkout.session.completed", data: { object: session } }, broken as never)).error).toBeTruthy();
+    const over = db({ ok: false, order_id: "o1", order_number: 1002, created: true, reasons: ["oversold"] });
+    expect((await handleStripeEvent(ev("checkout.session.completed", session), { db: over as never })).oversold).toBe(true);
+    const broken = { rpc: async (fn: string) => ({ data: fn === "claim_webhook_event" ? "process" : null, error: fn === "commit_checkout" ? new Error("x") : null }), from: vi.fn() };
+    expect((await handleStripeEvent(ev("checkout.session.completed", session), { db: broken as never })).error).toBeTruthy();
   });
 });
 

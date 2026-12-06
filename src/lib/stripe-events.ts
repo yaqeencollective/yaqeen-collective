@@ -1,32 +1,141 @@
-/** Turns Stripe events into stock and order changes. Pure of Stripe and Next: takes a plain event and a db with `rpc` and `from`. */
-type Db = { rpc: (fn: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: unknown }>; from: (t: string) => { update: (r: Record<string, unknown>) => { eq: (c: string, v: string) => PromiseLike<unknown> } } };
+/**
+ * Turns Stripe events into stock and order changes. Pure of Stripe and Next: takes a plain event and an injected database + mailer.
+ *
+ * Guarantees (all exercised in tests/pg/webhook.test.ts against a real PostgreSQL server):
+ *  - the same event id is processed once (claim_webhook_event); Stripe's retries of an unfinished or failed event are processed again;
+ *  - the same PAYMENT can never create two orders or take stock twice, even if two different events carry it (commit_checkout is
+ *    idempotent on the Stripe session id and serialised on the hold row);
+ *  - a paid order whose stock was sold elsewhere is still recorded, flagged `needs_review`, and the owner is alerted: money has been
+ *    taken, so the order must exist so a person can refund or fulfil it;
+ *  - emails are keyed per order, so retries cannot send a second confirmation, and an email failure never fails the webhook.
+ */
+import { logEvent } from "./log";
+import { adminAlert, orderConfirmation, type OrderMailData } from "./email-templates";
 
-export type StripeEventLike = { type: string; data: { object: Record<string, unknown> } };
-export type HandleResult = { handled: boolean; action?: "committed" | "released" | "ignored"; oversold?: boolean; error?: string };
+type Res = { data: unknown; error: unknown };
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type StripeDb = { rpc: (fn: string, args: Record<string, unknown>) => PromiseLike<Res>; from: (t: string) => any };
+export type Mailer = (template: string, to: string, mail: { subject: string; text: string; html: string }, dedupeKey: string) => Promise<unknown>;
+
+export type StripeEventLike = { id: string; type: string; data: { object: Record<string, unknown> } };
+export type HandleResult = { handled: boolean; action?: "committed" | "released" | "refunded" | "duplicate" | "ignored"; oversold?: boolean; orderNumber?: number; error?: string };
 
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? Math.round(v) : 0);
+const str = (v: unknown) => (typeof v === "string" && v ? v : "");
 
-export async function handleStripeEvent(event: StripeEventLike, db: Db): Promise<HandleResult> {
-  const s = event.data.object as { id?: string; metadata?: Record<string, string>; customer_details?: { email?: string }; amount_total?: number; total_details?: { amount_shipping?: number }; payment_status?: string };
-  const ref = s.metadata?.hold_ref;
-  // Sessions without a hold were not started by this site's stock-aware checkout: nothing to commit.
-  if (!ref || !s.id) return { handled: false, action: "ignored" };
+type Session = {
+  id?: string; metadata?: Record<string, string>; payment_status?: string; amount_total?: number; currency?: string; payment_intent?: string | { id?: string } | null;
+  customer_details?: { email?: string; name?: string; phone?: string; address?: Record<string, string> };
+  shipping_details?: { name?: string; address?: Record<string, string> };
+  collected_information?: { shipping_details?: { name?: string; address?: Record<string, string> } };
+  total_details?: { amount_shipping?: number; amount_discount?: number };
+};
 
-  if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
-    if (s.payment_status && s.payment_status !== "paid") return { handled: false, action: "ignored" };
-    const { data, error } = await db.rpc("commit_checkout", {
-      p_ref: ref, p_stripe_session: s.id, p_email: s.customer_details?.email ?? "", p_total_pence: num(s.amount_total), p_shipping_pence: num(s.total_details?.amount_shipping),
-    });
-    if (error) return { handled: false, error: "commit failed" };
-    const r = data as { ok?: boolean; oversold?: unknown } | null;
-    // `oversold` means a hold expired and the stock was sold elsewhere in the meantime: the order exists, a person must resolve it.
-    return { handled: true, action: "committed", oversold: Boolean(r?.oversold && (!Array.isArray(r.oversold) || r.oversold.length)) };
+/** What commit_checkout needs, taken from the Stripe session. Works for both the older `shipping_details` and the newer `collected_information` shape. */
+export function sessionDetails(s: Session) {
+  const ship = s.collected_information?.shipping_details ?? s.shipping_details;
+  const addr = ship?.address ?? s.customer_details?.address ?? null;
+  return {
+    email: s.customer_details?.email ?? "", name: ship?.name ?? s.customer_details?.name ?? "", phone: s.customer_details?.phone ?? "",
+    total_pence: num(s.amount_total), shipping_pence: num(s.total_details?.amount_shipping), discount_pence: num(s.total_details?.amount_discount),
+    currency: (s.currency ?? "gbp").toUpperCase(), payment_intent: typeof s.payment_intent === "string" ? s.payment_intent : str(s.payment_intent?.id),
+    shipping_country: addr?.country ?? "", shipping_address: addr ? { name: ship?.name ?? s.customer_details?.name ?? "", ...addr } : null,
+  };
+}
+
+type Cart = { lines?: { name?: string; description?: string; quantity: number; unitPence: number }[]; bundles?: { boxId: string; copies: number; message?: string; unitPence: number; components?: { title: string; variantTitle?: string; quantity: number }[] }[] };
+
+/** The order summary for the confirmation email, built from the stored cart (the same data the order was written from). */
+export function orderMailData(o: { order_number: number; customer_name?: string | null; items: Cart; total_pence: number; shipping_pence: number; discount_pence: number; shipping_address?: OrderMailData["address"] }, boxTitle: (id: string) => string = (id) => id): OrderMailData {
+  const lines: OrderMailData["lines"] = [
+    ...(o.items.lines ?? []).filter((l) => l.unitPence >= 0).map((l) => ({ title: l.name ?? "Item", detail: l.description || undefined, quantity: l.quantity, unitPence: l.unitPence })),
+  ];
+  // Box lines already appear in `lines` (Stripe charges them as one line each); show their contents under the box instead of repeating them.
+  for (const b of o.items.bundles ?? []) {
+    const existing = lines.find((l) => l.title.startsWith("Gift box") && l.quantity === b.copies && l.unitPence === b.unitPence && !l.contents);
+    const contents = (b.components ?? []).map((c) => `${c.quantity} x ${c.title}${c.variantTitle && c.variantTitle !== "Default" ? ` (${c.variantTitle})` : ""}`);
+    if (existing) { existing.contents = contents; existing.message = b.message || undefined; existing.detail = undefined; }
+    else lines.push({ title: `Gift box: ${boxTitle(b.boxId)}`, quantity: b.copies, unitPence: b.unitPence, contents, message: b.message || undefined });
   }
-  if (event.type === "checkout.session.expired" || event.type === "checkout.session.async_payment_failed") {
-    const { error } = await db.rpc("release_reservation", { p_ref: ref });
-    if (error) return { handled: false, error: "release failed" };
-    await db.from("checkout_holds").update({ status: "released" }).eq("ref", ref);
-    return { handled: true, action: "released" };
+  const subtotal = lines.reduce((s, l) => s + (l.unitPence ?? 0) * l.quantity, 0);
+  return { orderNumber: o.order_number, name: o.customer_name, lines, subtotalPence: subtotal, shippingPence: o.shipping_pence, discountPence: o.discount_pence, totalPence: o.total_pence, address: o.shipping_address };
+}
+
+export type Deps = { db: StripeDb; mail?: Mailer; adminEmail?: string; siteUrl?: string };
+
+export async function handleStripeEvent(event: StripeEventLike, deps: Deps): Promise<HandleResult> {
+  const { db } = deps;
+  const o = event.data.object as Record<string, unknown>;
+
+  const isPaid = event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded";
+  const isLapsed = event.type === "checkout.session.expired" || event.type === "checkout.session.async_payment_failed";
+  const isRefund = event.type === "charge.refunded";
+  if (!isPaid && !isLapsed && !isRefund) return { handled: false, action: "ignored" };
+
+  const s = o as Session;
+  const ref = isRefund ? undefined : s.metadata?.hold_ref;
+  // Sessions this site's stock-aware checkout did not start (e.g. a Payment Link) are not ours to commit.
+  if (!isRefund && (!ref || !s.id)) return { handled: false, action: "ignored" };
+
+  const claim = await db.rpc("claim_webhook_event", { p_provider: "stripe", p_event_id: event.id, p_type: event.type, p_payload: { session: s.id ?? null, hold: ref ?? null } });
+  if (claim.error) { logEvent("error", "webhook.claim_failed", { event: event.id, type: event.type }); return { handled: false, error: "claim failed" }; }
+  if (claim.data === "duplicate") { logEvent("info", "webhook.duplicate", { event: event.id, type: event.type }); return { handled: true, action: "duplicate" }; }
+  const finish = (ok: boolean, error?: string) => db.rpc("finish_webhook_event", { p_provider: "stripe", p_event_id: event.id, p_ok: ok, p_error: error ?? null });
+
+  try {
+    if (isPaid) {
+      if (s.payment_status && s.payment_status !== "paid") { await finish(true); return { handled: false, action: "ignored" }; }
+      const { data, error } = await db.rpc("commit_checkout", { p_ref: ref, p_stripe_session: s.id, p_details: sessionDetails(s) });
+      if (error) throw new Error("commit_checkout failed");
+      const r = data as { ok?: boolean; error?: string; order_id?: string; order_number?: number; created?: boolean; reasons?: string[] } | null;
+      if (!r || r.error) throw new Error(`commit_checkout: ${r?.error ?? "no result"}`);
+      const flagged = r.ok === false;
+      if (flagged) logEvent("warn", "order.needs_review", { order: r.order_number, reasons: (r.reasons ?? []).join(",") });
+      await notify(deps, r, flagged);
+      await finish(true);
+      logEvent("info", "order.committed", { order: r.order_number, created: r.created === true, flagged });
+      return { handled: true, action: "committed", oversold: (r.reasons ?? []).includes("oversold"), orderNumber: r.order_number };
+    }
+    if (isLapsed) {
+      const { error } = await db.rpc("release_reservation", { p_ref: ref });
+      if (error) throw new Error("release failed");
+      await db.from("checkout_holds").update({ status: "released" }).eq("ref", ref).eq("status", "held");
+      await finish(true);
+      logEvent("info", "hold.released", { event: event.type });
+      return { handled: true, action: "released" };
+    }
+    // charge.refunded: `amount_refunded` is cumulative, so a repeated event is harmless.
+    const pi = str(o.payment_intent);
+    if (pi) await db.rpc("record_refund", { p_payment_intent: pi, p_refunded_pence: num(o.amount_refunded) });
+    await finish(true);
+    return { handled: true, action: "refunded" };
+  } catch (e) {
+    const msg = (e as Error).message;
+    logEvent("error", "webhook.failed", { event: event.id, type: event.type, error: msg });
+    try { await finish(false, msg); } catch { /* the event stays 'received', so Stripe's retry is processed */ }
+    return { handled: false, error: msg };   // 500 → Stripe retries; every step above is safe to repeat
   }
-  return { handled: false, action: "ignored" };
+}
+
+/** Customer confirmation + owner alert. Best-effort and keyed per order: a failure here never fails the webhook (the order is already safe). */
+async function notify(deps: Deps, r: { order_id?: string; order_number?: number; reasons?: string[] }, flagged: boolean) {
+  if (!deps.mail || !r.order_id) return;
+  try {
+    const { data } = await deps.db.from("orders").select("order_number,email,customer_name,items,total_pence,shipping_pence,discount_pence,shipping_address").eq("id", r.order_id).single();
+    if (!data) return;
+    if (data.email) {
+      const mail = orderConfirmation(orderMailData(data));
+      await deps.mail("order_confirmation", data.email, mail, `order_confirmation:${r.order_id}`);
+    }
+    if (flagged && deps.adminEmail) {
+      const a = adminAlert({
+        subject: `Order #${r.order_number} needs your attention`,
+        lines: [`Reason: ${(r.reasons ?? []).join(", ")}.`, "The customer has paid. Check stock and the Stripe payment, then refund or fulfil the order."],
+        link: deps.siteUrl ? `${deps.siteUrl}/admin/orders` : undefined,
+      });
+      await deps.mail("admin_alert", deps.adminEmail, a, `admin_alert:${r.order_id}`);
+    }
+  } catch (e) {
+    logEvent("error", "email.failed", { order: r.order_number, error: (e as Error).message });
+  }
 }

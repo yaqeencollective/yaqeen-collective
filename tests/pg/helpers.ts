@@ -14,14 +14,17 @@ export const hasPg = Boolean(PG_URL);
 export type TestDb = { pool: Pool; name: string; q: <T = Record<string, unknown>>(sql: string, params?: unknown[]) => Promise<T[]>; one: <T = Record<string, unknown>>(sql: string, params?: unknown[]) => Promise<T>; drop: () => Promise<void> };
 
 export async function createTestDb(connections = 60): Promise<TestDb> {
-  const admin = new Pool({ connectionString: PG_URL, max: 1 });
+  const admin = new Pool({ connectionString: PG_URL, max: 2 });
   const name = `yq_${process.pid}_${randomBytes(3).toString("hex")}`;
   await admin.query(`create database ${name}`);
   const u = new URL(PG_URL); u.pathname = `/${name}`;
   const pool = new Pool({ connectionString: u.toString(), max: connections });
   pool.on("error", () => { /* idle connections are killed on teardown */ });
   admin.on("error", () => {});
-  await pool.query(readFileSync(join(process.cwd(), "tests/db/supabase-stubs.sql"), "utf8"));
+  // Roles are cluster-wide, so test files that start together would race to create them: serialise just this step.
+  const gate = await admin.connect();
+  try { await gate.query("select pg_advisory_lock(727001)"); await pool.query(readFileSync(join(process.cwd(), "tests/db/supabase-stubs.sql"), "utf8")); }
+  finally { await gate.query("select pg_advisory_unlock(727001)").catch(() => {}); gate.release(); }
   const dir = join(process.cwd(), "supabase/migrations");
   for (const f of readdirSync(dir).filter((x) => x.endsWith(".sql")).sort()) await pool.query(readFileSync(join(dir, f), "utf8"));
   // Mutation check (scripts/pg-test.sh --mutate): apply a deliberately broken function to prove these tests can fail.

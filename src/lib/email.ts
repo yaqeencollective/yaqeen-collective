@@ -7,7 +7,7 @@
  */
 import type { WaitlistRecord } from "./waitlist";
 
-export type OutboundEmail = { to: string; subject: string; text: string };
+export type OutboundEmail = { to: string; subject: string; text: string; html?: string; replyTo?: string };
 export type DeliveryResult = { sent: boolean; status: "sent" | "failed" | "skipped"; providerId?: string; reason?: string };
 
 export const emailConfigured = (env: Record<string, string | undefined> = process.env) => Boolean(env.RESEND_API_KEY && env.EMAIL_FROM);
@@ -34,12 +34,14 @@ export function waitlistConfirmation(r: Pick<WaitlistRecord, "kind" | "email" | 
 type OutboxDb = { from: (t: string) => { insert: (row: Record<string, unknown>) => { select: (c: string) => { single: () => PromiseLike<{ data: { id: string } | null; error: unknown }> } }; update: (row: Record<string, unknown>) => { eq: (c: string, v: string) => PromiseLike<unknown> } } };
 
 /** Queue, then send if a provider is configured. Never throws: a failed email must not fail a sign-up. */
-export async function deliver(db: OutboxDb, template: string, mail: OutboundEmail, deps: { env?: Record<string, string | undefined>; fetchImpl?: typeof fetch } = {}): Promise<DeliveryResult> {
+export async function deliver(db: OutboxDb, template: string, mail: OutboundEmail, deps: { env?: Record<string, string | undefined>; fetchImpl?: typeof fetch; dedupeKey?: string } = {}): Promise<DeliveryResult> {
   const env = deps.env ?? process.env;
   const doFetch = deps.fetchImpl ?? fetch;
   let id: string | null = null;
   try {
-    const { data } = await db.from("email_outbox").insert({ to_email: mail.to, template, payload: { subject: mail.subject, text: mail.text }, status: "queued" }).select("id").single();
+    const { data, error } = await db.from("email_outbox").insert({ to_email: mail.to, template, payload: /^(order|shipping)_/.test(template) ? { subject: mail.subject } : { subject: mail.subject, text: mail.text }, status: "queued", ...(deps.dedupeKey && { dedupe_key: deps.dedupeKey }) }).select("id").single();
+    // A message with this key is already queued or sent (e.g. Stripe retried the webhook): send nothing a second time.
+    if (deps.dedupeKey && (error as { code?: string } | null)?.code === "23505") return { sent: false, status: "skipped", reason: "Already sent" };
     id = data?.id ?? null;
   } catch { /* outbox unavailable: carry on */ }
   const mark = async (patch: Record<string, unknown>) => { if (id) { try { await db.from("email_outbox").update(patch).eq("id", id); } catch { /* ignore */ } } };
@@ -52,7 +54,7 @@ export async function deliver(db: OutboxDb, template: string, mail: OutboundEmai
     const res = await doFetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: env.EMAIL_FROM, to: [mail.to], subject: mail.subject, text: mail.text }),
+      body: JSON.stringify({ from: env.EMAIL_FROM, to: [mail.to], subject: mail.subject, text: mail.text, ...(mail.html && { html: mail.html }), ...(mail.replyTo && { reply_to: mail.replyTo }) }),
     });
     const body = (await res.json().catch(() => ({}))) as { id?: string; message?: string };
     if (!res.ok) {
