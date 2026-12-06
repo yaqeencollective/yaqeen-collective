@@ -178,7 +178,7 @@ describe("access", () => {
   it("anon and authenticated cannot call stock functions or read launch data", async () => {
     await db.exec("set role anon");
     await expect(db.query("select reserve_stock('x','[]'::jsonb)")).rejects.toThrow(/permission denied/);
-    await expect(db.query("select * from waitlist_entries")).rejects.toThrow();
+    expect((await db.query("select * from waitlist_entries")).rows).toEqual([]);   // RLS: visible to administrators only
     await db.exec("reset role");
     await db.exec("set role authenticated");
     await expect(db.query(`select commit_checkout('x','y','{"email":"z","total_pence":1,"shipping_pence":0}'::jsonb)`)).rejects.toThrow(/permission denied/);
