@@ -125,7 +125,8 @@ export function buildCheckoutLines(items: unknown, products: Product[], opts: { 
   const short = stockShortfalls(demand, products);
   if (short.length) {
     const f = short[0];
-    return { ok: false, status: 409, error: f.available > 0 ? `Only ${f.available} of ${f.title} left. Please reduce the quantity in your bag.` : `${f.title} is ${f.reason}. Please change your bag.` };
+    // Never state the exact count: stock quantities are private (founder dashboard and server logic only).
+    return { ok: false, status: 409, error: f.available > 0 ? `There is not enough stock of ${f.title} for that quantity. Please reduce the quantity in your bag.` : `${f.title} is ${f.reason}. Please change your bag.` };
   }
   return { ok: true, lines, bundles, demand };
 }

@@ -8,6 +8,39 @@ How to read this: B and C are about the new shop being ready to *take orders*. A
 
 ---
 
+## Export status (6 Dec 2026, Shopify connector now signed in, read-only)
+
+The store is small (16 products, 6 collections, 19 customers, 4 orders, 4 discounts), so the connector exported almost everything itself. Files are in the git-ignored `/private-exports/shopify/` **and** in the private Supabase bucket `private-exports` under `shopify/2026-12-06/` (admin-only; verified that anon, the public URL and a non-admin customer are refused). Nothing was written to Shopify, no email was triggered, no stock was touched.
+
+| Data | State | Where / note |
+|---|---|---|
+| Customers (19) with marketing consent | **Exported** | `customers.json`. Two are `SUBSCRIBED`; consent is reported as Shopify recorded it, never assumed. Several look like bots or relay addresses (flagged in the file). |
+| Orders (4), line items, payments, shipping, discounts | **Exported** | `orders.json`. Gross paid GBP 102.44; two were draft orders with a custom discount (one fully complimentary). Reconciles with the sales report. |
+| Products, variants, prices, inventory | **Exported** | `products-inventory.json`. Prices match the site catalogue. **Stock is Shopify's recorded quantity and is not loaded into Supabase** (see decisions below). No SKUs, no unit costs exist in Shopify. |
+| Collections (6) and discount codes (4) | **Exported** | `discounts-collections.json`. None recreated. YAQEENREVIEW15's value could not be read through the 2026-10 schema: check it in admin. |
+| Policies, pages, shipping rates | **Exported** (privacy policy summarised, not re-keyed) | `policies-pages-shipping.json`. Found conflicts: free-shipping threshold is GBP 40 in the policy text and GBP 50 in the delivery profile; the FAQ says international shipping, the policy says UK only. |
+| Analytics (sales, sessions, conversion, sources, countries, products) | **Exported** | `analytics.json`. About 1,500 sessions in 2026, conversion under 0.5%. |
+| URL redirects | **None exist** | Shopify has no redirects configured. The site's own map is `data/redirects.json`. |
+| Product and hero media | **Already preserved** | 19 catalogue photographs and the hero film are in the repository and served locally. |
+| Judge.me review texts | **Manual** | The shop metafields confirm 32 reviews, average 4.97 (matches `site.json`), but the individual reviews need Judge.me's own CSV export. Do not scrape the widget. |
+| Payouts, payment-provider invoices, financial/tax reports | **Manual** | The connector lacks the Shopify Payments scope (`read_shopify_payments`). Download in Shopify admin: Finances, Payouts (CSV), and Reports. |
+| Shopify billing invoices | **Manual** | Shopify admin, Settings, Billing, Bills (PDF per invoice). |
+| Shopify Payments / Shop Pay balance | **Manual** | Confirm the final payout has landed before cancelling. |
+
+### The one consolidated checklist (owner, about 20 minutes)
+1. **Judge.me:** Judge.me dashboard, Reviews, Export (CSV). Save it to a private folder, never into Git; then run `node scripts/import-judgeme.mjs <file>` (dry run first).
+2. **Payouts and finance:** Shopify admin, Finances, Payouts: export CSV for all dates. Reports, Finances summary and Taxes: export CSV for 2026.
+3. **Billing invoices:** Settings, Billing, Bills: download each PDF (needed for accounts).
+4. **Final payout:** make sure the last payout has been paid out to the bank before cancelling.
+5. **Privacy policy:** copy the full text (Settings, Policies) into your records if you want the old wording; the new site has its own page naming Supabase, Stripe and Resend.
+6. Put items 1 to 3 into the private bucket (Supabase, Storage, `private-exports`, upload) or any private folder. Never Git.
+7. **Then tell Claude.** Cancelling is your decision, in Shopify admin, after Section A below is ticked.
+
+### Decisions this export surfaced (yours, not made for you)
+- **Opening stock:** Shopify says e.g. Al-Mukallah 15, Ar-Rawdah 12, pocket prayer mats 270, thobes 1 to 2 per size. Our database has untracked stock. After a physical count, enter the numbers in `/admin/inventory`. Until then nothing is invented and checkout treats untracked sellable variants as available, so **do not switch purchasing on before stock is entered**.
+- **Shipping numbers:** Shopify charges GBP 4.99 standard (free over GBP 50), express GBP 6.99, EU GBP 16.99, rest of world GBP 23.99. The new site is provisionally GBP 3.95, free over GBP 60, UK only, no express. Confirm real courier costs.
+- **Returns wording** is Shopify's (14 days, buyer pays return shipping unless faulty, refund within 5 to 10 business days). The new Returns page must say the same or you must change the policy deliberately.
+
 ## A. Before Shopify can be cancelled (data is safe)
 
 | # | Item | Why | State | Who |

@@ -73,7 +73,10 @@ describe("gift boxes at checkout (server authority)", () => {
     expect(buildCheckoutLines([{ variantId: sv.id, quantity: 1 }], stocked, { bundles: [box], gifts: on }).ok).toBe(true);
     const over = buildCheckoutLines([{ variantId: sv.id, quantity: 2 }], stocked, { bundles: [box], gifts: on });
     expect(over).toMatchObject({ ok: false, status: 409 });
-    if (!over.ok) expect(over.error).toMatch(/Only 2/);
+    if (!over.ok) {
+      expect(over.error).toMatch(/not enough stock/);
+      expect(over.error).not.toMatch(/\d/);   // the exact count is private
+    }
     const twoBoxes = buildCheckoutLines([], stocked, { bundles: [{ ...box, quantity: 3 }], gifts: on });
     expect(twoBoxes.ok).toBe(false);
   });
