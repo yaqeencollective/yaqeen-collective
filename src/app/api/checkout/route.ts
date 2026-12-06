@@ -4,12 +4,15 @@ import { getProducts } from "@/lib/commerce";
 import { buildCheckoutLines } from "@/lib/commerce/checkout";
 import { getStripeServer } from "@/lib/stripe";
 import { ukShippingRate } from "@/lib/shipping";
+import { giftConfig } from "@/lib/gifts/config";
+import { dbReady } from "@/lib/db-ready";
+import { holdStock, releaseHold } from "@/lib/stock-hold";
 
 export async function POST(req: NextRequest) {
   // Validate and re-price from the catalogue first: a malformed or tampered request is a 400 whether or not payments are connected.
-  const body = (await req.json().catch(() => null)) as { items?: unknown } | null;
-  const result = buildCheckoutLines(body?.items, await getProducts());
-  if (!result.ok) return NextResponse.json({ error: result.error }, { status: 400 });
+  const body = (await req.json().catch(() => null)) as { items?: unknown; bundles?: unknown } | null;
+  const result = buildCheckoutLines(body?.items, await getProducts(), { bundles: body?.bundles, gifts: giftConfig() });
+  if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.status ?? 400 });
 
   const stripe = await getStripeServer();
   if (!stripe) {
@@ -23,6 +26,14 @@ export async function POST(req: NextRequest) {
 
   const subtotal = result.lines.reduce((s, l) => s + l.unitAmountPence * l.quantity, 0);
   const uk = ukShippingRate(subtotal, shippingSettings().freeThresholdGBP, shippingSettings().ukStandardPriceGBP);
+
+  // With a database connected, stock is held (all-or-nothing, shared across single items and gift boxes) before the customer pays.
+  let hold: string | null = null;
+  if (dbReady()) {
+    const held = await holdStock(result, subtotal);
+    if (!held.ok) return NextResponse.json({ error: held.error }, { status: held.status });
+    hold = held.ref;
+  }
 
   try {
     const session = await stripe.checkout.sessions.create({
@@ -65,10 +76,11 @@ export async function POST(req: NextRequest) {
       ],
       success_url: `${siteUrl}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${siteUrl}/cart`,
-      metadata: { source: "yaqeen-web" },
+      metadata: { source: "yaqeen-web", ...(hold && { hold_ref: hold }) },
     });
     return NextResponse.json({ url: session.url });
   } catch {
+    if (hold) await releaseHold(hold);
     return NextResponse.json({ error: "We couldn't start checkout. Please try again in a moment." }, { status: 502 });
   }
 }

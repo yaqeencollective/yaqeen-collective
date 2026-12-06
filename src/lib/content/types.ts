@@ -23,6 +23,8 @@ export type MediaAsset = {
   poster?: string;
   mobilePoster?: string;
   alt?: string;
+  /** Concept or illustrative imagery, not the confirmed product. Shown with a visible "Concept preview" label wherever it appears. */
+  preview?: boolean;
   /** Crop anchor so the subject stays in frame: desktop and mobile separately. */
   focal?: Focal;
   mobileFocal?: Focal;

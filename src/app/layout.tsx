@@ -19,6 +19,7 @@ import { BagDrawer } from "@/components/bag-drawer";
 import { getProducts, getCollection } from "@/lib/commerce";
 import { getConfig } from "@/lib/content";
 import { priceLabel, toCard } from "@/lib/card";
+import { RANGES } from "@/lib/ranges";
 import { productAvailability } from "@/lib/availability";
 import type { SearchEntry } from "@/lib/search";
 import site from "../../data/site.json";
@@ -144,7 +145,7 @@ async function FooterSignup() {
   if (!n.enabled) return null;
   const view = resolveSignup(n, issuanceReady());
   return (
-    <HideOn paths={["/", "/community"]} prefixes={["/products/", "/cart", "/search", "/checkout", "/pages/", "/collections/"]}>
+    <HideOn paths={["/", "/community"]} prefixes={["/winter", "/gifts", "/products/", "/cart", "/search", "/checkout", "/pages/", "/collections/"]}>
       <div id="footer-signup" className="mb-14 grid gap-6 border-b border-line pb-14 md:grid-cols-2 md:items-end">
         <div>
           <h2 className="t-title">{view.headline}</h2>
@@ -204,7 +205,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <footer className="border-t border-line">
             <div className="wrap pb-8 pt-12 md:pt-[var(--space-section)]">
               <Suspense><FooterSignup /></Suspense>
-              <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[1.5fr_1fr_1fr_1.2fr] lg:gap-12">
+              <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1.2fr] lg:gap-12">
                 <div className="col-span-2 lg:col-span-1">
                   <BrandLockup />
                   <p className="mt-4 max-w-xs text-meta leading-relaxed text-silver">{site.brand.tagline}</p>
@@ -220,6 +221,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                     { label: "Prayer essentials", href: "/collections/prayer-essentials" },
                   ]}
                 />
+                <FooterCol title="Ranges" links={[...RANGES.map((r) => ({ label: r.title, href: r.href })), { label: "Winter Collection", href: "/winter" }]} />
                 <FooterCol title="Help" links={HELP} />
                 <div className="col-span-2 lg:col-span-1">
                   <p className="t-label !text-white">Support</p>

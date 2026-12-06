@@ -66,6 +66,13 @@ function indexVariants(products: Product[]) {
   return m;
 }
 
+/** "Masri Banded Kufi, White": the colour is added when the product is a colour-per-product design and the title does not already say it. */
+export function pieceLabel(product: Product, variant: ProductVariant): string {
+  if (product.options.some((o) => /^colou?r$/i.test(o.name))) return product.title;
+  const c = colourOf(product, variant);
+  return c && !product.title.toLowerCase().includes(c.toLowerCase()) ? `${product.title}, ${c}` : product.title;
+}
+
 export function evaluateSelection(sel: unknown, products: Product[], config: GiftConfig): Evaluation {
   const errors: string[] = [];
   const empty = (): Evaluation => ({
@@ -101,7 +108,7 @@ export function evaluateSelection(sel: unknown, products: Product[], config: Gif
     if (!product.packUnits || product.packUnits <= 0) { errors.push(`${product.title} has no packing size yet.`); continue; }
     perCategory.set(cat, (perCategory.get(cat) ?? 0) + quantity);
     lines.push({
-      variantId, productHandle: product.handle, title: product.title, variantTitle: variant.title, category: cat, quantity,
+      variantId, productHandle: product.handle, title: pieceLabel(product, variant), variantTitle: variant.title, category: cat, quantity,
       unitPence: pence(variant.price.amount), packUnits: product.packUnits, availability: variantAvailability(product, variant),
       provisional: Boolean(product.provisionalPrice) || product.lifecycle === "coming_soon" || product.lifecycle === "launching_soon" || product.lifecycle === "concept",
       image: (variant.image ?? product.images[0])?.url,

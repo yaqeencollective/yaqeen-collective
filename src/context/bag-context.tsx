@@ -1,5 +1,6 @@
 "use client";
 
+import type { BagBundle } from "@/lib/gifts/bag";
 import { useCallback, useSyncExternalStore, type Dispatch } from "react";
 
 /**
@@ -17,6 +18,8 @@ export type BagItem = {
   price: { amount: string; currencyCode: string };
   image?: { url: string; alt: string };
   quantity: number;
+  /** A configured gift box: one line whose price is the server-evaluated box total. Re-validated at checkout. */
+  bundle?: BagBundle;
 };
 
 /** `lastAdded` lets the bag acknowledge the piece that was just added (highlight + badge); `n` changes on every ADD. */

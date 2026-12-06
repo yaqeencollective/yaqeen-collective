@@ -47,6 +47,7 @@ export async function Media({
 
   const src = asset?.url ?? fallbackSrc;
   if (!src) return <Placeholder variant="tile" />;
+  const label = asset?.preview ? <span className="pointer-events-none absolute bottom-3 left-3 z-10 rounded-full bg-black/70 px-3 py-1.5 text-fine text-white backdrop-blur-sm">Concept preview</span> : null;
   const focal = asset?.focal;
   return (
     <>
@@ -58,6 +59,7 @@ export async function Media({
       ) : (
         <SmartImage src={src} alt={asset?.alt ?? alt} fill sizes={sizes} priority={priority} quality={85} className={className} style={{ objectPosition: pos(focal) }} />
       )}
+      {label}
     </>
   );
 }

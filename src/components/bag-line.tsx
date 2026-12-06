@@ -47,21 +47,28 @@ export function BagLine({
   }, [fresh]);
 
   const lineTotal = Number(item.price.amount) * item.quantity;
+  const href = item.bundle ? "/gifts/build" : `/products/${item.productHandle}`;
   return (
     <li ref={row} className="relative">
       {fresh ? <span key={fresh} aria-hidden className="pointer-events-none absolute inset-y-0 -inset-x-6 [animation:flash_1100ms_var(--ease-out)_both]" /> : null}
       <div className="fold" data-gone={gone} aria-hidden={gone || undefined} inert={gone || undefined}>
         <div className="flex gap-4 py-5">
-          <Link href={`/products/${item.productHandle}`} onClick={onNavigate} className={`relative ${thumb} shrink-0 overflow-hidden bg-obsidian`}>
+          <Link href={href} onClick={onNavigate} className={`relative ${thumb} shrink-0 overflow-hidden bg-obsidian`}>
             <SmartImage src={item.image?.url} alt={item.image?.alt ?? item.productTitle} fill sizes="128px" className="object-cover" />
           </Link>
           <div className="flex min-w-0 flex-1 flex-col justify-between">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <Link href={`/products/${item.productHandle}`} onClick={onNavigate} className="-my-2 line-clamp-2 py-2 text-ui font-medium tracking-[-0.011em] text-white">
+                <Link href={href} onClick={onNavigate} className="-my-2 line-clamp-2 py-2 text-ui font-medium tracking-[-0.011em] text-white">
                   <Nb text={item.productTitle} />
                 </Link>
-                {item.variantTitle && <p className="mt-0.5 text-meta text-silver">{item.variantTitle}</p>}
+                {item.variantTitle && !item.bundle && <p className="mt-0.5 text-meta text-silver">{item.variantTitle}</p>}
+                {item.bundle && (
+                  <ul className="mt-1 space-y-0.5 text-meta text-silver">
+                    {item.bundle.items.map((c) => <li key={c.variantId}>{c.quantity} x {c.title}{c.variantTitle && c.variantTitle !== "Default" ? `, ${c.variantTitle}` : ""}</li>)}
+                    {item.bundle.message && <li className="text-ash">With a personal message</li>}
+                  </ul>
+                )}
               </div>
               <span className="tabular shrink-0 text-ui text-white">
                 <Tick n={lineTotal}>{formatMoney({ amount: lineTotal.toFixed(2), currencyCode: item.price.currencyCode })}</Tick>

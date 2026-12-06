@@ -27,7 +27,7 @@
       "items": [ { "category": "quran", "options": { "Colour": "Navy" } }, { "category": "prayer_mat", "options": { "Colour": "Burgundy" } }, { "category": "shemagh" } ] },
     { "key": "royal", "title": "The Royal", "blurb": "A thobe, shemagh and kufi with a Quran and prayer mat.", "audience": "men", "status": "live", "boxId": "large", "sort": 40,
       "items": [ { "category": "thobe", "options": { "Colour": "Black", "Size": "58" } }, { "category": "shemagh" }, { "category": "kufi", "options": { "Colour": "Black" } }, { "category": "quran", "options": { "Colour": "Black" } }, { "category": "prayer_mat", "options": { "Colour": "Black" } } ] },
-    { "key": "her-collection", "title": "Women's collection", "blurb": "Planned. Register interest and we will tell you first.", "audience": "women", "status": "coming_soon", "boxId": "medium", "sort": 90, "items": [] },
-    { "key": "couples", "title": "Couples' collection", "blurb": "Planned. Register interest and we will tell you first.", "audience": "couples", "status": "coming_soon", "boxId": "large", "sort": 91, "items": [] }
+    { "key": "her-collection", "title": "Women's collection", "blurb": "Planned.", "audience": "women", "status": "coming_soon", "boxId": "medium", "sort": 90, "items": [] },
+    { "key": "couples", "title": "Couples' collection", "blurb": "Planned.", "audience": "couples", "status": "coming_soon", "boxId": "large", "sort": 91, "items": [] }
   ]
 }
