@@ -74,7 +74,7 @@ export function Nav({ links, announcement, entries }: { links: NavLink[]; announ
           {/* The bar's surface fades in as one layer (opacity only: cheap, and the backdrop blur fades with it) */}
           <span
             aria-hidden
-            className="pointer-events-none absolute inset-0 border-b border-line bg-black/85 backdrop-blur-xl backdrop-saturate-150 transition-opacity duration-[var(--dur-panel)] ease-[var(--ease-out)]"
+            className="pointer-events-none absolute inset-0 border-b border-line bg-black/98 backdrop-blur-xl backdrop-saturate-150 transition-opacity duration-[var(--dur-panel)] ease-[var(--ease-out)]"
             style={{ opacity: overHero ? 0 : 1 }}
           />
           <div className="wrap relative grid h-[var(--bar-h)] grid-cols-[1fr_auto] items-center gap-4 lg:grid-cols-[1fr_auto_1fr]">

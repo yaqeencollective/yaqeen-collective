@@ -250,3 +250,14 @@ Brief: `docs/PART2.md`. Checkpoints: `6b16835` (SEO, Shopify image independence)
 - Supabase Storage upload of the migrated photographs (needs credentials); Shopify is untouched and not cancelled.
 - Privacy policy, terms and legal-notice pages (and their redirects) need owner copy.
 - Hero video bitrate trade-off awaits an owner decision (`docs/PERFORMANCE.md`).
+
+
+## Part 3 (Steps 20-21): final design and interaction craftsmanship (Dec 2026)
+- **Step 20 Figma: deliberately skipped.** No Figma file exists, the connector is a View seat (write tools likely restricted), and duplicating a finished coded site into Figma gives no practical benefit; `PRODUCT.md` + `DESIGN.md` remain the design source. Revisit only if the owner supplies a Figma file.
+- **Step 21 critique (rendered at 390/768/1440, product, collection, menu, bag, search):** strong hero, bag, menu and PDP; the weak point was a short, flat middle of the homepage with no moment that says what Yaqeen is. Fixes: (1) data-driven **brand statement** between Bestsellers and the trust strip (authentic About sentence, scroll-scrubbed word cascade, Quality / Modesty / Purpose rows linking to collections, Our story link); (2) header surface raised to 98% black so content no longer reads through it; (3) logo mark preloaded.
+- **Interaction review:** judged from recordings and frame strips in `docs/part3/`. Only the new statement cascade needed tuning (first version fired in a ~120px window); everything else left alone on purpose.
+- **Hero playback:** re-verified on the final build (`npm run e2e -- hero`, decoded frames change, correct cut per orientation, blocked-autoplay and reduced-motion paths, 49/49 with a11y). Chromium only; Playwright's Chromium has no H.264, so MP4 decode was not exercised.
+- **Tests:** 559/559 browser checks (full `npm run e2e`, stress fixture build on :3101), 155/155 unit, tsc clean, eslint 0 errors (build output and `.claude` now ignored), axe 0 violations on 17 routes x 3 widths and overlays.
+- **Performance (lab, Lighthouse mobile, median of 3):** shop 100 / LCP 1.21 s, collection 100 / 1.21 s, product 99 / 1.51 s, home 96 / 2.6 s. Home is bimodal: at the previous commit the same test gave 96, 100, 98 (LCP 2.5, 0.9, 2.2 s), because Chrome excludes the full-viewport hero poster from LCP and the 28 px logo mask becomes the candidate. Not a regression from Part 3; still lab data only.
+- **Launch blockers:** `docs/LAUNCH.md` (essential vs optional, with owners).
+- **Not verified:** real iOS/Android, Safari, Firefox, the deployed (login-protected) preview, field performance.

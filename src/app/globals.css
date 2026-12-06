@@ -359,6 +359,12 @@ body {
     animation-timeline: --sw;
     animation-range: entry calc(var(--i, 0) * 6%) entry calc(62% + var(--i, 0) * 6%);
   }
+  .scroll-flow { view-timeline: --swf block; }
+  .scroll-word-flow {
+    animation: word-in linear both;
+    animation-timeline: --swf;
+    animation-range: cover calc(6% + var(--i, 0) * 1.6%) cover calc(24% + var(--i, 0) * 1.6%);
+  }
   /* Layered depth between the lead collection and the rows beside it: they drift at opposite rates (blocks move, photographs are never re-cropped). */
   @media (min-width: 1024px) {
     .depth-a { animation: depth-a linear both; animation-timeline: view(); }
@@ -405,7 +411,7 @@ body {
     transition-delay: 0ms !important;
   }
   .reveal { opacity: 1; transform: none; }
-  .scroll-reveal, .hero-media, .hero-copy, .hero-dim, .frame-open, .image-drift, .hero-settle, .hero-veil, .scroll-word, .depth-a, .depth-b, .ring-in { animation: none !important; }
+  .scroll-reveal, .hero-media, .hero-copy, .hero-dim, .frame-open, .image-drift, .hero-settle, .hero-veil, .scroll-word, .scroll-word-flow, .depth-a, .depth-b, .ring-in { animation: none !important; }
   .pan { translate: none; scale: 1; }
   .hero-veil { display: none; }
   .magnet { translate: none; }

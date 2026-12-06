@@ -43,7 +43,7 @@ export type HeroSection = Base & {
   overlay?: number;
   align?: "left" | "center";
 };
-export type StatementSection = Base & { type: "statement"; eyebrow?: string; text: string; cta?: Cta };
+export type StatementSection = Base & { type: "statement"; eyebrow?: string; text: string; cta?: Cta; links?: { label: string; href: string }[] };
 export type FeatureSection = Base & {
   type: "feature";
   media?: string; // slot key

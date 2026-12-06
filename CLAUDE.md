@@ -300,3 +300,7 @@ Details: `docs/PART2.md` (brief), `docs/SEO.md`, `docs/PERFORMANCE.md`, `docs/ME
 - **SEO:** `src/lib/seo.ts` (metadata + JSON-LD helpers), `src/lib/redirects.ts` + `data/redirects.json` (Shopify map; `:path+` never `:path*` or `/cart` loops), previews noindex. Product `offers` only when `STRIPE_SECRET_KEY` is set; ratings only from genuine `data/reviews.json`. Nothing submitted to Search Console or Merchant Center.
 - **Media:** catalogue photographs are local (`public/media/products/`, `data/media-manifest.json`); no Shopify CDN dependency. Hero poster is a `<picture>`; `url4k`/`webm4kUrl` are optional and need a genuine 4K master.
 - **Rules learned:** never fill-forward a transform animation on a wrapper that holds `position: fixed` children; checkout validates before consulting Stripe; reviews are read only through `lib/reviews-source.ts`.
+
+
+## Part 3 (Steps 20-21, Dec 2026)
+Final craft pass. Figma skipped on purpose (see PROGRESS.md). Added: homepage brand `statement` section with `links` (Quality/Modesty/Purpose) and a paragraph-wide `ScrollWords flow` cascade (`.scroll-flow` + `.scroll-word-flow`; use `flow` for multi-line text), header surface `bg-black/98`, logo-mark preload in `layout.tsx`, `tests/e2e/record19.cjs` (`npm run e2e:record19`, writes `docs/part3/`), eslint ignores `.next-*` and `.claude`. Launch blockers for the commerce milestone are in `docs/LAUNCH.md`. Gotcha: if a CSS edit does not show in a production build, `rm -rf .next` and rebuild. Home Lighthouse is bimodal in the lab (see PROGRESS.md); do not chase it.

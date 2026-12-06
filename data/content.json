@@ -119,6 +119,29 @@
         }
       },
       {
+        "id": "story",
+        "type": "statement",
+        "text": "A Deen-driven British Muslim lifestyle brand creating thoughtfully selected menswear and everyday Islamic essentials.",
+        "links": [
+          {
+            "label": "Quality",
+            "href": "/collections/signature-shemaghs"
+          },
+          {
+            "label": "Modesty",
+            "href": "/collections/saudi-thobes"
+          },
+          {
+            "label": "Purpose",
+            "href": "/collections/prayer-essentials"
+          }
+        ],
+        "cta": {
+          "label": "Our story",
+          "href": "/pages/about"
+        }
+      },
+      {
         "id": "thobe",
         "type": "feature",
         "layout": "split",

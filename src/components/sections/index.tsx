@@ -108,15 +108,27 @@ function Brand({ s }: { s: BrandSection }) {
 function Statement({ s }: { s: StatementSection }) {
   return (
     <section className="section-y wrap">
-      <Reveal>
-        {s.eyebrow && <p className="t-label mb-6">{s.eyebrow}</p>}
-        <p className="t-display max-w-[20ch] text-white">{s.text}</p>
-        {s.cta && (
+      {s.eyebrow && <p className="t-label mb-6">{s.eyebrow}</p>}
+      <p className="t-display scroll-flow max-w-[26ch] text-white"><ScrollWords text={s.text} flow /></p>
+      {s.links && s.links.length > 0 && (
+        <ul className="mt-12 grid border-t border-line md:mt-16 md:grid-cols-3 md:gap-x-12 md:border-t-0">
+          {s.links.map((l) => (
+            <li key={l.href} className="border-b border-line md:border-t md:border-b-0">
+              <Link href={l.href} className="group flex min-h-[64px] items-center justify-between gap-4 py-5 md:py-7">
+                <span className="t-sub text-white">{l.label}</span>
+                <span className="text-white/56 transition-transform duration-[var(--dur-ui)] ease-[var(--ease-out)] group-hover:translate-x-1"><IconChevron size={18} /></span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+      {s.cta && (
+        <Reveal>
           <Link href={s.cta.href} className="link mt-10 text-row">
             {s.cta.label} <IconChevron size={18} />
           </Link>
-        )}
-      </Reveal>
+        </Reveal>
+      )}
     </section>
   );
 }

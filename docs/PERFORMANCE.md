@@ -43,3 +43,7 @@ npx next build && npx next start -p 3100
 # Lighthouse: install it in a scratch folder (not the repo) and run with --form-factor=mobile, three rounds, take medians
 npm run e2e -- stress-pinned-bar        # regression for the buy bar
 ```
+
+
+## Part 3 remeasure (lab, same method, medians of 3)
+Shop 100 (LCP 1.21 s), collection 100 (1.21 s), product 99 (1.51 s), home 96 (2.6 s). Home varies run to run (96-100; LCP 0.9-2.6 s) because Chrome ignores the full-viewport hero poster as an LCP candidate and the small logo mask is chosen instead; the committed build before the Part 3 changes gave 96, 100, 98. The logo mark is now preloaded (paints at ~150 ms instead of ~500 ms in a local trace). Hero video weight is unchanged.

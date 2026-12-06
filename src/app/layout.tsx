@@ -2,6 +2,7 @@ import { shippingSettings } from "@/lib/settings";
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { preload } from "react-dom";
 import { Inter, Cormorant_Garamond } from "next/font/google";
 import { Nav } from "@/components/nav";
 import { ScrollMemory } from "@/components/scroll-memory";
@@ -169,6 +170,8 @@ async function AnnouncementSpacer() {
 }
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  // The logo is a CSS mask (not discoverable in the HTML), so without this it was fetched only after the stylesheet and painted late.
+  preload("/brand/mark.svg", { as: "image", fetchPriority: "high" });
   return (
     <html lang="en-GB" className={`${sans.variable} ${cormorant.variable}`}>
       <body className="min-h-dvh bg-black font-sans text-white">

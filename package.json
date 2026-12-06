@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "e2e": "node tests/e2e/run.cjs",
     "e2e:record": "node tests/e2e/record.cjs",
-    "e2e:record17": "node tests/e2e/record17.cjs"
+    "e2e:record17": "node tests/e2e/record17.cjs",
+    "e2e:record19": "node tests/e2e/record19.cjs"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.3.1",
