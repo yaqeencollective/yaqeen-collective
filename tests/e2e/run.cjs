@@ -14,6 +14,7 @@ const SUITES = {
   "stress-content": (b) => require("./stress.cjs").content(b),
   "stress-bag": (b) => require("./stress.cjs").bag(b),
   "stress-interaction": (b) => require("./stress.cjs").interaction(b),
+  "stress-pinned-bar": (b) => require("./stress.cjs").pinnedBar(b),
   "stress-failures": (b) => require("./stress.cjs").failures(b),
   "stress-compat": (b) => require("./stress.cjs").compat(b),
 };

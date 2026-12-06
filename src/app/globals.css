@@ -370,7 +370,9 @@ body {
 
 /* Product page information arrives while the photograph is still travelling (stagger via --i). */
 @keyframes pdp-in { from { opacity: 0; transform: translate3d(0, 14px, 0); } to { opacity: 1; transform: none; } }
-.pdp-in { animation: pdp-in 520ms var(--ease-out) both; animation-delay: calc(120ms + var(--i, 0) * 55ms); }
+/* `backwards`, not `both`: a filled transform animation keeps a containing block alive on the element, which would pin the
+   phone buy bar (position: fixed, a descendant) to this block instead of the screen. The end state equals the resting state anyway. */
+.pdp-in { animation: pdp-in 520ms var(--ease-out) backwards; animation-delay: calc(120ms + var(--i, 0) * 55ms); }
 
 /* The newly selected colour's ring draws in (opacity + scale 0.86 -> 1, never from 0). */
 @keyframes ring-in { from { opacity: 0; transform: scale(0.86); } to { opacity: 1; transform: none; } }

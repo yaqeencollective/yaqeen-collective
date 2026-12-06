@@ -41,3 +41,12 @@ describe("Part 2 stress-test regressions (Step 16)", () => {
     expect(s).not.toMatch(/priority/); // no preload of both frames
   });
 });
+
+describe("fixed descendants (regression: pinned buy bar sat mid-page on phones)", () => {
+  it("entrance animations that wrap the purchase panel do not fill forwards (a filled transform animation re-parents position: fixed)", () => {
+    const css = readFileSync("src/app/globals.css", "utf8");
+    const rule = css.match(/\.pdp-in \{[^}]*\}/)![0];
+    expect(rule).toContain("backwards");
+    expect(rule).not.toMatch(/\bboth\b|forwards/);
+  });
+});

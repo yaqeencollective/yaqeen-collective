@@ -229,3 +229,24 @@ Standard: `DESIGN.md` 13.9. Evidence: `docs/step17/` (clips: product click and r
 
 **Step 17 follow-up (owner feedback on iPhone):** the hero showed the wide landscape footage cropped to the centre, so the model was out of frame. Cause: the cut was chosen by a width breakpoint, and the phone was served the desktop cut (for example "desktop site" mode, or a portrait tablet). Fix: choose by orientation (see DESIGN 13.9), with a script fallback; unit guard and four e2e checks added. Still to confirm on the owner's phone.
 
+
+
+## Part 2: stress testing, SEO, cinematic media and performance (Dec 2026)
+Brief: `docs/PART2.md`. Checkpoints: `6b16835` (SEO, Shopify image independence), `8934a20` (stress suite and hardening), plus the closing commit recorded in the final report. Not started, by instruction: Steps 20 to 23.
+
+**Implemented and tested locally (production build, headless Chromium):**
+- *Stress (Step 16):* isolated fixture build and `tests/e2e/stress.cjs`: product/content edge cases at 375/390/768/1440 (long names, no photo, 1 vs 12 photos, sold-out sizes, empty/large collections, huge price), bag integrity (many lines, rapid quantity, three removals under animation, instant reopen, reload, cap at 10), interaction abuse (quick clicks, Back during a transition, menus, search, 70 pointer moves, resize with the bag open), failures (all photos failing; sign-up dropped / 500 / 503 / HTML error / slow / interrupted; invalid input sends nothing; never a false success), compatibility (no View Transitions API, phone and tablet landscape, 1920/2560, 150% and 200% text, keyboard purchase path), checkout API negative tests.
+- *Defects found and fixed:* (1) **the phone buy bar on product pages never appeared on screen** (a filled transform animation made the product block its containing block; present since Step 17); (2) checkout answered 503 to malformed requests (now validates first, 400); (3) search reopened during its exit kept the previous query; (4) menu social links overflowed at 150% text; (5) hero action fell below the fold on short landscape phones; (6) the whole page ignored taps during page transitions; (7) hero downloaded both posters on every device.
+- *SEO (Step 17):* see `docs/SEO.md`. Titles, descriptions, canonicals, OG, dynamic sitemap, robots, truthful JSON-LD, redirect map with loop guard, preview noindex.
+- *Media (Step 18):* 19 Shopify photographs now local with a hash manifest; gallery adapts to any count; audit and shoot priorities in `docs/MEDIA.md`; optional genuine-4K hero path (not upscaled).
+- *Performance (Step 19):* `docs/PERFORMANCE.md`: lab Lighthouse before and after (shop 89 to 100, LCP 3.8 s to 1.2 s; home 97 to 99, LCP 2.6 s to 2.1 s), 60 fps scroll and worst interaction 152 ms at 4x CPU.
+- *Tests at close:* see the final report for the exact counts.
+
+**Not verified / outstanding (do not claim):**
+- Firefox and WebKit/Safari: not installed here, so cross-browser behaviour beyond Chromium is unverified; no real iPhone or Android testing (`docs/DEVICE_CHECKLIST.md`).
+- Field performance (INP, real LCP/CLS): no real-user data; lab only.
+- Rich results eligibility, Search Console, Merchant Center, redirects in production: need the live domain (owner actions in `docs/SEO.md`).
+- Supabase live and Stripe live (checkout failure and expired-session paths therefore not applicable here); genuine reviews; better photography; a genuine 4K master; the real shipping strategy (£60 and £3.95 stay provisional and centralised); Vercel preview inspection (behind login).
+- Supabase Storage upload of the migrated photographs (needs credentials); Shopify is untouched and not cancelled.
+- Privacy policy, terms and legal-notice pages (and their redirects) need owner copy.
+- Hero video bitrate trade-off awaits an owner decision (`docs/PERFORMANCE.md`).

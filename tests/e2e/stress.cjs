@@ -333,6 +333,25 @@ async function interaction(browser) {
   }
 }
 
+/* ---------- pinned buy bar: hidden below the screen, then pinned to its bottom edge (regression: a filled transform animation on an ancestor re-parented it) ---------- */
+async function pinnedBar(browser) {
+  for (const vp of [VIEWPORTS[0], VIEWPORTS[1], VIEWPORTS[2]]) {
+    const S = `stress pinned bar ${vp.name}`;
+    const { ctx, page, errors } = await open(browser, vp);
+    for (const route of [THOBE, "/products/al-mukallah-royal-black", "/products/portable-pocket-prayer-mat"]) {
+      await goB(page, route, 1800);
+      const m = () => page.evaluate(() => { const bar = [...document.querySelectorAll("div.fixed")].find((d) => d.querySelector("button") && /Add to bag|Sold out/.test(d.textContent) && d.className.includes("bottom-0")); const r = bar.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), vh: innerHeight, hiddenCls: bar.className.includes("translate-y-full"), parent: (() => { for (let e = bar.parentElement; e; e = e.parentElement) { const c = getComputedStyle(e); if ((c.transform !== "none" || c.filter !== "none" || c.willChange.includes("transform") || c.contain.includes("layout")) && e !== document.documentElement) return e.tagName + "." + String(e.className).slice(0, 30); } return null; })() }; });
+      const at0 = await m();
+      check(S, `${route}: at rest no ancestor re-parents the fixed bar, and it is fully below the screen`, at0.parent === null && at0.top >= at0.vh - 1, JSON.stringify(at0));
+      await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight * 0.5, behavior: "instant" })); await page.waitForTimeout(900);
+      const mid = await m();
+      check(S, `${route}: once the main button has scrolled away the bar is pinned flush to the bottom edge`, !mid.hiddenCls && Math.abs(mid.bottom - mid.vh) <= 1, JSON.stringify(mid));
+    }
+    check(S, "no console errors", errors.length === 0, errors.slice(0, 3).join(" | "));
+    await ctx.close();
+  }
+}
+
 /* ---------- failures: honest errors, never a false success ---------- */
 async function failures(browser) {
   const S = "stress failures";
@@ -495,4 +514,4 @@ async function compat(browser) {
   }
 }
 
-module.exports = { content, bag, interaction, failures, compat };
+module.exports = { content, bag, interaction, pinnedBar, failures, compat };

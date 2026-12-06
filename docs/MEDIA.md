@@ -78,3 +78,19 @@ Loop re-cut from the 1080p master (recipe above) via a lossless intermediate, th
 
 ## 4K readiness (Part 2)
 `HeroVideo` and the `MediaAsset` type accept optional `url4k` / `webm4kUrl`. They are used only by landscape screens 2200px or wider and are absent today because the master is 1080p. When a genuine 4K original arrives: save it in `media-masters/`, run `scripts/encode-hero.sh <master> hero-out` (it makes the 2160 renditions only if the source is at least 3600px wide and never upscales), upload, and set the two fields in `data/content.json` (or the `media.home.hero` row). Everything else (posters, mobile cut, reduced motion, Data Saver) is unchanged. Budget: expect about 10 to 14 MB for a 6 s 4K loop, so it is fetched only by large landscape screens that are not on Data Saver or a slow connection (those get the poster), never by phones.
+
+## Image audit and photography priorities (Part 2, Step 18)
+**State (verified):** 14 active products, 22 image slots, 19 distinct files, all at most about 1206px, none a hi-res original. 10 products have one supplied square campaign poster (marked `framed`, shown whole, never cropped); `an-nur-collection` has 2 detail shots; `al-layl-collection` and the prayer mat have 3 flat shots each. The gallery adapts automatically: 1 photograph = one slide, no pagination; 12 = twelve distinct slides, snapping verified under 15 rapid swipes; 0 = a composed placeholder (`tests/e2e/stress.cjs`, fixture build). Nothing is padded or duplicated. Delivery: AVIF/WebP, responsive `sizes`, the first product image is prioritised, dimensions come from the catalogue so space is reserved (CLS 0).
+
+**Photograph, in priority order (see `docs/PHOTOGRAPHY_BRIEF.md` for the spec):**
+1. The three bestsellers on the home page: Al-Mukallah (shemagh), White and Black Saudi thobe: `front` (clean, no baked-in frame), `worn` (three-quarter and full length), `detail` (embroidery, collar, buttons, weave). 2000px wide minimum, one light direction.
+2. A genuine 4K hero master (see below), shot portrait-safe with the subject in the centre third.
+3. Each colourway of the Masri kufi (white, black, grey): `front` + `detail`, so the swatch swaps the picture.
+4. One hero image per collection tile in the same style (home collections).
+5. Remaining shemaghs (Ar-Rawdah, Al-Qafsah, As-Sayyani, Ath-Thalib, Al-Bahiyyah): `front`, `worn`, `detail`.
+6. A 6 to 12 s `film` loop for the best-selling thobe (4:5 and 9:16).
+No code changes are needed when these arrive: add `images[]` entries with roles (or upload through the future dashboard) and the gallery, swatches, cards and zoom viewer pick them up.
+
+**4K hero:** the current master is 1920x1080 (`media-masters/hero-master-1080p.mp4`); a 4K file made from it would be an upscale. A genuine 3840x2160 master of 6 to 10 s, shot at 25 or 30 fps, 10-bit if possible, with the subject centred, plugs into `scripts/encode-hero.sh` (see "4K readiness").
+
+**Shopify media independence (done for the catalogue):** all 19 product photographs were downloaded with their original bytes and hashes recorded in `data/media-manifest.json` (source URL, size, sha256, dimensions, where used) by `scripts/migrate-shopify-media.mjs`, served from `public/media/products/`, and `data/catalogue.json` points at the local files. The original Shopify URLs are kept as `originalImageBase` for provenance. **Remaining Shopify-hosted media: none referenced by the site.** Nothing was deleted from Shopify. Upload to Supabase Storage (`node scripts/migrate-shopify-media.mjs --supabase`) needs `SUPABASE_SERVICE_ROLE_KEY` and `NEXT_PUBLIC_SUPABASE_URL`, which are not available here. Until then the files ship with the site (7.5 MB). The Judge.me image hosts stay allowed in `next.config.ts` for imported review photos.
