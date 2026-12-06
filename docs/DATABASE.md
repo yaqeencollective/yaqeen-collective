@@ -1,12 +1,12 @@
 # Database runbook (Supabase / PostgreSQL)
 
-Status: migrations 001-008 exist and run cleanly **in order on a stock PostgreSQL cluster** with minimal stand-ins for Supabase's `auth` and `storage` schemas and the `anon` / `authenticated` / `service_role` roles (`tests/db/supabase-stubs.sql`). They have **not** been applied to a live Supabase project (no credentials exist in the build environment). That is the first thing to do and it is safe to do on a brand-new, empty project.
+Status: migrations 001-009 exist and run cleanly **in order on a stock PostgreSQL cluster** with minimal stand-ins for Supabase's `auth` and `storage` schemas and the `anon` / `authenticated` / `service_role` roles (`tests/db/supabase-stubs.sql`). They have **not** been applied to a live Supabase project (no credentials exist in the build environment). That is the first thing to do and it is safe to do on a brand-new, empty project.
 
 ## What the tests do and do not prove
 
 | Claim | Evidence | Limit |
 |---|---|---|
-| The 001→008 chain applies without error on an empty database | `tests/pg/helpers.ts` applies every file in order for every run | Stock Postgres, not Supabase's fork: extensions, `auth.users` columns and storage policies are stubbed |
+| The 001→009 chain applies without error on an empty database | `tests/pg/helpers.ts` applies every file in order for every run | Stock Postgres, not Supabase's fork: extensions, `auth.users` columns and storage policies are stubbed |
 | Stock can never be oversold under parallel checkouts | `tests/pg/concurrency.test.ts`: real parallel connections (pg pool) racing `reserve_stock`, `commit_checkout`, `adjust_inventory`; `bash scripts/pg-test.sh --mutate` removes the row lock and the tests **fail**, proving they can detect it | PGlite (the in-process engine in other tests) cannot prove concurrency and is not used for it |
 | Webhook replays/duplicates/out-of-order events are safe | `tests/pg/webhook.test.ts` (idempotent orders, duplicate-event claim, lapsed hold release, partial/over refund) | Uses synthetic Stripe events, not Stripe itself |
 | RLS: anonymous and signed-in non-admin users cannot read/write private tables | `tests/pg/security.test.ts` runs as the real roles with the migrations' own grants | The stubs reproduce Supabase's default grants; confirm once with the checks below on the live project |
@@ -26,6 +26,7 @@ Run each file in the Supabase **SQL Editor**, one at a time, in this order, read
 | 006_image_roles.sql | image roles |
 | 007_winter_gifting_launch.sql | waiting list, gift boxes, `reserve_stock` / `commit_reservation` / `release_reservation`, checkout holds, order bundles, email outbox, launch planning |
 | 008_independent_commerce.sql | order lifecycle, order items, customers, stock ledger, incoming stock, refunds, reviews, contact messages, rate limits, private `media-originals` bucket, `inventory_integrity()` |
+| 009_vat_monitoring.sql | `sales_ledger` (non-website sales for the VAT turnover monitor, admin-only RLS) and per-unit supplier VAT / import VAT columns on `launch_items`. Re-runnable, additive, touches no existing data. **Not applied to any live project; needs the owner's approval** |
 
 Nothing in any migration switches purchasing on.
 

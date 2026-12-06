@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { withAdmin } from "@/lib/admin-route";
+import { loadSalesForMonitor, loadVatConfig } from "@/lib/vat-data";
+import { assess } from "@/lib/vat-monitor";
 
 const DAY = 86_400_000;
 
@@ -32,6 +34,14 @@ export async function GET(req: Request) {
     type V = { id: string; title: string; sku: string | null; inventory_quantity: number; products: { handle: string; title: string; low_stock_threshold: number; lifecycle: string; purchasable: boolean; status: string } | null };
     const low = ((variants.data ?? []) as V[]).filter((v) => v.products && v.products.lifecycle === "live" && v.products.status === "active" && v.inventory_quantity <= v.products.low_stock_threshold)
       .map((v) => ({ id: v.id, product: v.products!.title, handle: v.products!.handle, variant: v.title, sku: v.sku, stock: v.inventory_quantity })).slice(0, 25);
+    // VAT early warning. A failure here must never break the overview, so it is simply left out.
+    let vat: { trailing12Pence: number; thresholdPence: number; percent: number; state: string; label: string | null; registered: boolean } | null = null;
+    try {
+      const asOf = new Date().toISOString().slice(0, 10);
+      const cfg = await loadVatConfig(db);
+      const a = assess((await loadSalesForMonitor(db, asOf)).sales, cfg, asOf);
+      vat = { trailing12Pence: a.trailing12Pence, thresholdPence: cfg.registrationThresholdPence, percent: a.percentOfThreshold, state: a.state, label: a.level?.label ?? null, registered: cfg.registered };
+    } catch { vat = null; }
     const incomingRows = (incoming.data ?? []) as { quantity: number; eta: string | null }[];
     return NextResponse.json({
       window: "last 30 days",
@@ -43,6 +53,7 @@ export async function GET(req: Request) {
       people: { waitlistActive: waitlist.count ?? 0, subscribers: subs.count ?? 0, newMessages: msgs.count ?? 0, newWholesale: whole.count ?? 0 },
       integrity: (integrity.data ?? []).filter((r: { n: number }) => r.n > 0),
       products: products.count ?? 0,
+      vat,
       systems: { emailFailed: mailFailed.count ?? 0, emailQueued: mailQueued.count ?? 0, webhookFailed: hooksFailed.count ?? 0 },
       unavailable: ["Website visitors and conversion rate (analytics is not switched on)", "Advertising spend and return (no ad accounts connected)", "Profit per order (needs supplier costs entered under Ramadan Launch)"],
     });

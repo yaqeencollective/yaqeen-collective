@@ -13,6 +13,7 @@ type Overview = {
   people: { waitlistActive: number; subscribers: number; newMessages: number; newWholesale: number };
   integrity: { severity: string; check_name: string; n: number }[]; products: number; unavailable: string[];
   systems: { emailFailed: number; emailQueued: number; webhookFailed: number };
+  vat: { trailing12Pence: number; thresholdPence: number; percent: number; state: string; label: string | null; registered: boolean } | null;
 };
 
 const LABEL: Record<string, string> = { negative_stock: "Negative stock", reserved_exceeds_stock: "More held than in stock", stale_holds: "Old checkout holds not released", paid_order_without_items: "Paid order missing its lines", orders_needing_review: "Orders needing review", sellable_variant_untracked_stock: "On sale without a stock count", sellable_variant_without_sku: "On sale without a SKU" };
@@ -49,6 +50,17 @@ export function OverviewScreen({ token }: { token: string }) {
               </Table></div>
             )}
           </section>
+
+          {d.vat && (
+            <section aria-labelledby="ov-vat">
+              <h2 id="ov-vat" className="t-sub">VAT</h2>
+              <div className="mt-6 grid grid-cols-2 gap-x-8 gap-y-6 md:grid-cols-4">
+                <Stat label="Last 12 months" value={money(d.vat.trailing12Pence)} sub={`${d.vat.percent}% of ${money(d.vat.thresholdPence)}`} tone={d.vat.state === "clear" ? undefined : "warn"} />
+                <Stat label="Status" value={d.vat.state === "over" ? "Over" : d.vat.state === "warning" ? d.vat.label ?? "Warning" : "Clear"} sub={d.vat.registered ? "VAT-registered" : "Not VAT-registered"} tone={d.vat.state === "clear" ? undefined : "warn"} />
+              </div>
+              <p className="mt-4 text-meta"><Link href="/admin/vat" className="text-white underline-offset-4 hover:underline">Open the VAT monitor</Link></p>
+            </section>
+          )}
 
           <section aria-labelledby="ov-stock">
             <h2 id="ov-stock" className="t-sub">Stock</h2>

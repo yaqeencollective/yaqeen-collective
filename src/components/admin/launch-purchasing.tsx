@@ -9,14 +9,14 @@ const STAGES: LaunchStage[] = ["researching", "quoted", "sample_ordered", "appro
 type Props = { data: LaunchData; token: string; reload: () => Promise<void> };
 
 export function Purchasing({ data, token, reload }: Props) {
-  const settings = data.settings ?? DEFAULT_SETTINGS;
+  const settings: LaunchSettings = { ...(data.settings ?? DEFAULT_SETTINGS), vatRegistered: data.vatRegistered === true };
   const launchProducts = data.products.filter((p) => p.lifecycle !== "live" || p.preview || data.items.some((i) => i.productHandle === p.handle));
   return (
     <div className="space-y-14">
       <Settings settings={settings} saved={Boolean(data.settings)} token={token} reload={reload} />
       <section aria-labelledby="pu-items">
         <h2 id="pu-items" className="t-sub">Suppliers, quotes and costs</h2>
-        <p className="mt-2 max-w-2xl text-meta text-silver">Landed cost = unit cost + shipping + duty + other, per unit. Money fields are in pounds. Margins update as you type.</p>
+        <p className="mt-2 max-w-2xl text-meta text-silver">Landed cost = unit cost + shipping + duty + other + any VAT you cannot reclaim, per unit (supplier and import VAT are real costs until the business is VAT-registered). Money fields are in pounds. Margins update as you type.</p>
         <div className="mt-8 divide-y divide-line border-y border-line">
           {launchProducts.map((p) => <ItemForm key={p.handle} title={p.title} handle={p.handle} initial={data.items.find((i) => i.productHandle === p.handle)} settings={settings} token={token} reload={reload} />)}
         </div>
@@ -55,12 +55,12 @@ function ItemForm({ title, handle, initial, settings, token, reload }: { title: 
   const i = initial;
   const [f, setF] = useState({
     supplierName: i?.supplierName ?? "", supplierContact: i?.supplierContact ?? "", supplierUrl: i?.supplierUrl ?? "", quoteNotes: i?.quoteNotes ?? "", quoteDate: i?.quoteDate ?? "",
-    unit: pounds(i?.unitCostPence), ship: pounds(i?.shippingPerUnitPence ?? 0), duty: pounds(i?.dutyPerUnitPence ?? 0), other: pounds(i?.otherPerUnitPence ?? 0), retail: pounds(i?.proposedRetailPence),
+    unit: pounds(i?.unitCostPence), ship: pounds(i?.shippingPerUnitPence ?? 0), duty: pounds(i?.dutyPerUnitPence ?? 0), other: pounds(i?.otherPerUnitPence ?? 0), supVat: pounds(i?.supplierVatPerUnitPence ?? 0), impVat: pounds(i?.importVatPerUnitPence ?? 0), retail: pounds(i?.proposedRetailPence),
     moq: i?.moq != null ? String(i.moq) : "", qty: String(i?.plannedOrderQty ?? 0), incoming: String(i?.incomingQty ?? 0), eta: i?.incomingEta ?? "", stage: (i?.stage ?? "researching") as LaunchStage, notes: i?.notes ?? "",
   });
   const [busy, setBusy] = useState(false); const [msg, setMsg] = useState("");
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
-  const live: LaunchItem = { productHandle: handle, unitCostPence: toPence(f.unit), shippingPerUnitPence: toPence(f.ship) ?? 0, dutyPerUnitPence: toPence(f.duty) ?? 0, otherPerUnitPence: toPence(f.other) ?? 0, proposedRetailPence: toPence(f.retail), moq: toInt(f.moq), plannedOrderQty: Number(f.qty) || 0, incomingQty: Number(f.incoming) || 0, stage: f.stage };
+  const live: LaunchItem = { productHandle: handle, unitCostPence: toPence(f.unit), shippingPerUnitPence: toPence(f.ship) ?? 0, dutyPerUnitPence: toPence(f.duty) ?? 0, otherPerUnitPence: toPence(f.other) ?? 0, supplierVatPerUnitPence: toPence(f.supVat) ?? 0, importVatPerUnitPence: toPence(f.impVat) ?? 0, proposedRetailPence: toPence(f.retail), moq: toInt(f.moq), plannedOrderQty: Number(f.qty) || 0, incomingQty: Number(f.incoming) || 0, stage: f.stage };
   const m = marginOf(live, settings);
   const warn = planWarnings(live, settings);
   async function save() {
@@ -83,6 +83,8 @@ function ItemForm({ title, handle, initial, settings, token, reload }: { title: 
         <Field label="Shipping per unit (£)"><input inputMode="decimal" value={f.ship} onChange={set("ship")} className={field} /></Field>
         <Field label="Duty per unit (£)"><input inputMode="decimal" value={f.duty} onChange={set("duty")} className={field} /></Field>
         <Field label="Other per unit (£)"><input inputMode="decimal" value={f.other} onChange={set("other")} className={field} /></Field>
+        <Field label="Supplier VAT per unit (£)" hint={settings.vatRegistered ? "Left out of cost: reclaimable once registered" : "On the supplier's invoice. Not reclaimable while unregistered, so it counts as cost"}><input inputMode="decimal" value={f.supVat} onChange={set("supVat")} className={field} /></Field>
+        <Field label="Import VAT per unit (£)" hint={settings.vatRegistered ? "Left out of cost: reclaimable once registered" : "Paid at import. Not reclaimable while unregistered, so it counts as cost"}><input inputMode="decimal" value={f.impVat} onChange={set("impVat")} className={field} /></Field>
         <Field label="Proposed retail (£)"><input inputMode="decimal" value={f.retail} onChange={set("retail")} className={field} /></Field>
         <Field label="Supplier minimum order"><input inputMode="numeric" value={f.moq} onChange={set("moq")} className={field} /></Field>
         <Field label="Planned order quantity"><input inputMode="numeric" value={f.qty} onChange={set("qty")} className={field} /></Field>
@@ -94,7 +96,7 @@ function ItemForm({ title, handle, initial, settings, token, reload }: { title: 
       </div>
       {m && (
         <dl className="mt-6 grid grid-cols-2 gap-x-8 gap-y-3 text-meta sm:grid-cols-5">
-          <div><dt className="text-fine text-ash">Landed per unit</dt><dd className="tabular text-white">{money(m.landedPence)}</dd></div>
+          <div><dt className="text-fine text-ash">Landed per unit</dt><dd className="tabular text-white">{money(m.landedPence)}{m.irrecoverableVatPence > 0 && <span className="block text-fine text-ash">includes {money(m.irrecoverableVatPence)} VAT</span>}</dd></div>
           <div><dt className="text-fine text-ash">Gross margin</dt><dd className="tabular text-white">{money(m.grossPence)} ({m.grossPct}%)</dd></div>
           <div><dt className="text-fine text-ash">Fees per sale</dt><dd className="tabular text-white">{money(m.feePence)}</dd></div>
           <div><dt className="text-fine text-ash">Contribution</dt><dd className="tabular text-white">{money(m.contributionPence)} ({m.contributionPct}%)</dd></div>

@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { btn } from "../ui/button";
 
-export const money = (pence: number | null | undefined) => (pence == null ? "–" : `£${(pence / 100).toFixed(2)}`);
+export const money = (pence: number | null | undefined) => (pence == null ? "–" : `${pence < 0 ? "-" : ""}£${(Math.abs(pence) / 100).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
 export const pounds = (pence: number | null | undefined) => (pence == null ? "" : (pence / 100).toFixed(2));
 /** "12.50" → 1250. Empty → null. Invalid → NaN. */
 export const toPence = (s: string) => (s.trim() === "" ? null : Math.round(Number(s) * 100));
@@ -27,7 +27,7 @@ export function Stat({ label, value, sub, tone }: { label: string; value: ReactN
 
 export function Table({ head, children, caption }: { head: string[]; children: ReactNode; caption?: string }) {
   return (
-    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={caption ?? "Table"}>
+    <div className="relative overflow-x-auto" tabIndex={0} role="region" aria-label={caption ?? "Table"}>
       <table className="w-full border-collapse text-left text-meta">
         {caption && <caption className="sr-only">{caption}</caption>}
         <thead><tr className="border-b border-line text-fine text-ash">{head.map((h, i) => <th key={`${h}-${i}`} scope="col" className="whitespace-nowrap px-3 py-2.5 font-medium first:pl-0">{h || <span className="sr-only">Actions</span>}</th>)}</tr></thead>

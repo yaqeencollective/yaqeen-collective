@@ -39,7 +39,7 @@ describe.skipIf(!hasPg)("row-level security and privileges (PostgreSQL roles)", 
   }, 120_000);
   afterAll(async () => { await db?.drop(); });
 
-  const PRIVATE = ["orders", "order_items", "order_bundles", "customers", "historical_orders", "waitlist_entries", "email_outbox", "contact_messages", "checkout_holds",
+  const PRIVATE = ["orders", "order_items", "order_bundles", "customers", "historical_orders", "waitlist_entries", "email_outbox", "contact_messages", "checkout_holds", "sales_ledger",
     "stock_reservations", "inventory_adjustments", "incoming_stock", "launch_items", "launch_settings", "gift_settings", "audit_log", "webhook_events", "rate_limits", "subscribers", "wholesale_enquiries", "admins"];
 
   it.each(PRIVATE)("the public key cannot read or write %s", async (table) => {

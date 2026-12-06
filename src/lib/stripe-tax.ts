@@ -1,12 +1,15 @@
 /**
- * Stripe Tax for Checkout, OFF by default.
+ * Stripe Tax for Checkout. DORMANT: Yaqeen is NOT VAT-registered, so this must stay off (STRIPE_AUTOMATIC_TAX unset). While it is off nothing
+ * here changes the request: no VAT is charged, no tax fields are sent, and no copy on the site says prices include VAT.
  *
- * Turning it on is a business decision, not a code one: Stripe Tax only collects tax where you have a registration (UK VAT needs you
- * to be VAT-registered), and its head-office address and a default product tax code must be set in the Stripe Dashboard first. Until
- * then nothing here changes what a customer is charged. Set STRIPE_AUTOMATIC_TAX=on only after that (see docs/STRIPE.md).
+ * It is kept so VAT can be switched on later without new engineering, but only after (1) the business is registered with HMRC, (2) the Stripe
+ * Dashboard has a head-office address, a default product tax code and the UK registration, and (3) the founder approves (docs/STRIPE.md,
+ * docs/VAT.md). Registering is a business decision this code never makes.
  *
- * Prices on this site are VAT-inclusive (what the customer sees is what they pay), so tax_behavior is "inclusive": Stripe works out
- * the VAT inside each price and the order total never changes. That keeps the paid-amount check in the webhook valid.
+ * When it IS on, prices are treated as VAT-inclusive (tax_behavior "inclusive"): Stripe carves the VAT out of the existing final price, so the
+ * customer's total does not change, so the order-amount check (commit_checkout flags a mismatch for review) is not triggered. That keeps today's GBP prices but means VAT would come out
+ * of Yaqeen's revenue (one sixth of a 20% price). Adding VAT on top ("exclusive") would raise every price and would also break the paid-amount
+ * check, so it is deliberately NOT offered here; it needs a founder pricing decision and a webhook change.
  */
 export const automaticTaxOn = (env: Record<string, string | undefined> = process.env) => env.STRIPE_AUTOMATIC_TAX === "on";
 

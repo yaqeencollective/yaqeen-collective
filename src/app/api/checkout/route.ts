@@ -9,6 +9,8 @@ import { dbReady } from "@/lib/db-ready";
 import { SESSION_MINUTES, holdStock, releaseHold } from "@/lib/stock-hold";
 import { allowRequest } from "@/lib/rate-limit";
 import { automaticTaxOn, priceDataForTax, shippingOptionsForTax } from "@/lib/stripe-tax";
+import { CHECKOUT_PAYMENT_METHODS, unexpectedMethods } from "@/lib/payment-methods";
+import { checkoutBranding } from "@/lib/checkout-branding";
 
 const MAX_BODY = 40_000;
 
@@ -46,8 +48,10 @@ export async function POST(req: NextRequest) {
   try {
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
-      // No payment_method_types: Stripe has removed it from Checkout (API 2026-09-30) and shows the methods switched on in the Dashboard
-      // (cards, Apple Pay, Google Pay, Link, ...). Keep delayed-settlement methods (Bacs, SEPA debit) OFF there: stock is held for 45 minutes.
+      // payment_method_types no longer exists (API 2026-09-30). The allowlist makes Stripe offer ONLY cards (Apple Pay / Google Pay), Link and
+      // Revolut Pay, whatever the Dashboard says; every one confirms at payment time, so the 45-minute stock hold and the webhook are unaffected.
+      allowed_payment_method_types: [...CHECKOUT_PAYMENT_METHODS],
+      branding_settings: checkoutBranding(),
       locale: "en",
       // Stripe defaults Adaptive Pricing ON, which can show buyers a converted currency. Prices here are server-computed GBP and the webhook checks the paid GBP total.
       adaptive_pricing: { enabled: false },
@@ -71,6 +75,13 @@ export async function POST(req: NextRequest) {
       cancel_url: `${siteUrl}/cart`,
       metadata: { source: "yaqeen-web", hold_ref: held.ref },
     }, { idempotencyKey: `checkout-${held.ref}` });   // a retried request can never create a second session for the same hold
+    // Defence in depth: if Stripe returned any method we did not ask for, do not let the customer pay with it. Fail closed and free the stock.
+    const stray = unexpectedMethods(session.payment_method_types);
+    if (stray.length || !session.url) {
+      await stripe.checkout.sessions.expire(session.id).catch(() => undefined);
+      await releaseHold(held.ref);
+      return NextResponse.json({ error: "We couldn't start checkout. Please try again in a moment." }, { status: 502 });
+    }
     return NextResponse.json({ url: session.url });
   } catch {
     await releaseHold(held.ref);

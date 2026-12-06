@@ -1,7 +1,7 @@
 /**
  * Real PostgreSQL (separate connections), not PGlite: PGlite is single-connection, so it cannot show two customers racing for the
  * last unit. These tests run only when PG_TEST_URL points at a throwaway cluster (see scripts/pg-test.sh); they create their own
- * database, apply migrations 001-008, and drop it afterwards. NEVER point PG_TEST_URL at a real Supabase project.
+ * database, apply migrations 001-009, and drop it afterwards. NEVER point PG_TEST_URL at a real Supabase project.
  */
 import { Pool } from "pg";
 import { readFileSync, readdirSync } from "node:fs";

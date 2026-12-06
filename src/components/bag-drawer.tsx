@@ -190,7 +190,7 @@ export function BagDrawer({ catalog = [], bestsellers = [], freeThreshold }: { c
                     <Tick n={subtotal}>{formatMoney({ amount: subtotal.toFixed(2), currencyCode: currency })}</Tick>
                   </span>
                 </div>
-                <p className="mt-1 text-meta text-ash">Delivery and taxes are calculated at checkout.</p>
+                <p className="mt-1 text-meta text-ash">Delivery is calculated at checkout.</p>
                 <CheckoutAction live={checkoutLive} items={state.items} checkout={checkout} busy={busy} error={error} className="mt-4" />
                 <div className="mt-4 flex items-center justify-between text-meta text-ash">
                   <span>{checkoutLive ? "Secure payment via Stripe" : "14-day returns on unworn items"}</span>

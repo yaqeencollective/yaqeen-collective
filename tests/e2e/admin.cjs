@@ -15,7 +15,21 @@ const ID = "123e4567-e89b-42d3-a456-426614174000";
 const V1 = "223e4567-e89b-42d3-a456-426614174001";
 
 const order = { id: ID, order_number: 1042, created_at: "2026-12-01T10:00:00Z", customer_name: "Test Buyer", email: "playwright-test@example.invalid", total_pence: 6393, refunded_pence: 0, payment_status: "paid", fulfilment_status: "unfulfilled", needs_review: true, review_reason: "oversold", shipping_country: "GB" };
+const VAT_CFG = { registered: false, registrationThresholdPence: 9000000, deregistrationThresholdPence: 8800000, warnings: [{ atPence: 6000000, label: "Watch" }, { atPence: 7500000, label: "Prepare" }, { atPence: 8500000, label: "Act soon" }, { atPence: 9000000, label: "At the threshold" }], futureWindowDays: 30, expectedNextWindowPence: null, expectedUpdatedOn: null, expectedNote: "", websiteLiveFrom: null, verifiedOn: "2026-12-06", source: "https://www.gov.uk/register-for-vat" };
+const VAT = {
+  config: VAT_CFG, counts: { orders: 12, historical: 240, ledger: 3 }, notes: { testOrdersExcluded: 2, historicalUncertain: 1, historicalNonGbp: 0 },
+  assessment: {
+    asOf: "2026-12-06", rowsCounted: 255, excludedNonTaxablePence: 0, trailing12Pence: 7800000, trailing12From: "2025-12-06", last30Pence: 650000, headroomPence: 1200000, percentOfThreshold: 86.7,
+    duplicates: { dropped: [{ channel: "shopify", ref: "1042", keptFrom: "historical", droppedFrom: "ledger" }], possible: [{ a: { channel: "shopify", ref: "#2001" }, b: { channel: "website", ref: "2001" }, amountPence: 7000, date: "2026-02-01" }], overlap: [] },
+    byChannel: [{ channel: "website", pence: 1800000, rows: 40 }, { channel: "shopify", pence: 5400000, rows: 200 }, { channel: "tiktok_shop", pence: 400000, rows: 8 }, { channel: "wholesale", pence: 100000, rows: 1 }, { channel: "in_person", pence: 100000, rows: 2 }, { channel: "other", pence: 0, rows: 0 }],
+    levels: [{ atPence: 6000000, label: "Watch", reached: true }, { atPence: 7500000, label: "Prepare", reached: true }, { atPence: 8500000, label: "Act soon", reached: false }, { atPence: 9000000, label: "At the threshold", reached: false }], level: { atPence: 7500000, label: "Prepare" },
+    monthEnds: [{ monthEnd: "2026-11-30", pence: 7700000, over: false }, { monthEnd: "2026-10-31", pence: 7600000, over: false }],
+    breach: null, futureTest: { expectedPence: null, over: false, stale: false, mustRegisterBy: null, windowDays: 30 }, runRate: { monthlyPence: 650000, monthsToThreshold: 1.8 }, state: "warning", registered: false,
+  },
+  ledger: [{ id: ID, channel: "tiktok_shop", external_ref: "TT-2026-03-14", sold_on: "2026-03-14", amount_pence: 123450, treatment: "standard", note: null, source: "manual", created_at: "2026-03-15T10:00:00Z" }],
+};
 const FIX = {
+  "/api/admin/vat": VAT,
   "/api/admin/overview": { window: "last 30 days", orders: { paid: 3, grossPence: 15000, refundedPence: 1000, netPence: 14000 }, needsReview: { count: 1, orders: [{ order_number: 1042, review_reason: "oversold" }] }, toFulfil: { count: 1, orders: [{ order_number: 1042, created_at: "2026-12-01T10:00:00Z", customer_name: "Test Buyer" }] }, lowStock: [{ id: V1, product: "Cotton Kufi", handle: "k", variant: "Default", sku: "KUF-1", stock: 2 }], incoming: { shipments: 1, units: 20, nextEta: "2027-01-10" }, people: { waitlistActive: 7, subscribers: 4, newMessages: 2, newWholesale: 1 }, integrity: [{ severity: "warn", check_name: "sellable_variant_without_sku", n: 2 }], products: 18, systems: { emailFailed: 1, emailQueued: 3, webhookFailed: 0 }, unavailable: ["Website visitors and conversion rate (analytics is not switched on)"] },
   "/api/admin/orders": { orders: [order], total: 1 },
   "/api/admin/orders?id": { order: { ...order, phone: null, shipping_address: { line1: "1 Test Street", city: "London", postal_code: "N1 1AA", country: "GB" }, shipping_pence: 395, discount_pence: 0, tracking_carrier: null, tracking_number: null, tracking_url: null, internal_notes: null }, items: [{ title: "Cotton Kufi", variant_title: "Default", sku: "KUF-1", quantity: 2, unit_pence: 2499, bundle_id: null }], bundles: [{ id: "b1", box_id: "medium", copies: 1, message: "Eid Mubarak", components: [{ title: "Prayer mat", quantity: 1 }] }] },
@@ -71,7 +85,7 @@ module.exports = async function admin(browser) {
   }
 
   // 2. Signed in (fixtures): every screen renders, is accessible, and fits the viewport.
-  const pages = [["/admin", /Paid orders/, "Overview"], ["/admin/orders", /#1042/, "Orders"], ["/admin/inventory", /Cotton Kufi/, "Stock"], ["/admin/products", /Cotton Kufi/, "Products"], ["/admin/media", null, "Photography"], ["/admin/people", /Where is my order/, "People"], ["/admin/settings", /Delivery/, "Settings"], ["/admin/launch", null, "Ramadan Launch"]];
+  const pages = [["/admin", /Paid orders/, "Overview"], ["/admin/orders", /#1042/, "Orders"], ["/admin/inventory", /Cotton Kufi/, "Stock"], ["/admin/products", /Cotton Kufi/, "Products"], ["/admin/media", null, "Photography"], ["/admin/people", /Where is my order/, "People"], ["/admin/settings", /Delivery/, "Settings"], ["/admin/launch", null, "Ramadan Launch"], ["/admin/vat", /Last 12 months/, "VAT"]];
   for (const vp of [VIEWPORTS[1], VIEWPORTS[3], VIEWPORTS[5]]) {
     const S = `admin ${vp.width}`;
     const { ctx, page, errors } = await session(browser, vp);
@@ -124,6 +138,29 @@ module.exports = async function admin(browser) {
     await page.getByRole("button", { name: "Save delivery settings" }).click(); await page.waitForTimeout(500);
     const put = calls.find((c) => c.method === "PUT" && /shipping/.test(c.body || ""));
     check("admin flows", "delivery settings save sends the config key with countries and prices", put && /"key":"config.shipping"/.test(put.body) && /"FR"/.test(put.body) && /"internationalPriceGBP":9.5/.test(put.body), put?.body);
+
+    await page.goto(ADMIN + "/admin/vat", { waitUntil: "load" }); await page.waitForTimeout(800);
+    t = await page.locator("main").innerText();
+    check("admin flows", "VAT page says not registered, shows the turnover against the threshold and the status", /Not VAT-registered/.test(t) && /£78,000\.00/.test(t) && /£90,000\.00/.test(t) && /Prepare/.test(t));
+    check("admin flows", "VAT page lists all four early-warning levels", ["£60,000.00 Watch", "£75,000.00 Prepare", "£85,000.00 Act soon", "£90,000.00 At the threshold"].every((x) => t.includes(x)));
+    check("admin flows", "VAT page shows every channel, the 30-day test, data checks and the double-count warning", /TikTok Shop/.test(t) && /In person/.test(t) && /next 30 days/.test(t) && /Stripe test-mode order/.test(t) && /same amount on/.test(t));
+    check("admin flows", "VAT page never says it registered or switched anything on", !/you are now registered|VAT has been switched on/i.test(t) && /never registers the business/.test(t));
+    check("admin flows", "VAT page has no em dashes in visible copy", !/\u2014/.test(t));
+    await page.getByLabel("Sales to add").fill("2026-03-14, wholesale, INV-9, 250.00, standard, test");
+    await page.getByRole("button", { name: "Add sales" }).click(); await page.waitForTimeout(500);
+    const add = calls.find((c) => c.method === "POST" && c.path === "/api/admin/vat");
+    check("admin flows", "adding sales posts only the pasted text", add && /INV-9/.test(add.body) && Object.keys(JSON.parse(add.body)).join() === "text", add?.body);
+    await page.getByLabel("Expected taxable sales, next period (£)").fill("95000");
+    await page.getByLabel("Estimate made on").fill("2026-12-05");
+    await page.getByRole("button", { name: "Save", exact: true }).first().click(); await page.waitForTimeout(500);
+    const fut = calls.find((c) => c.method === "PUT" && c.path === "/api/admin/vat");
+    check("admin flows", "saving the 30-day estimate sends pence and the date, keeping every threshold", fut && /"expectedNextWindowPence":9500000/.test(fut.body) && /"expectedUpdatedOn":"2026-12-05"/.test(fut.body) && /"registrationThresholdPence":9000000/.test(fut.body) && /"atPence":6000000/.test(fut.body), fut?.body);
+    await page.getByLabel("Registration threshold (£)", { exact: true }).fill("100000");
+    await page.getByLabel("Level 1 amount (£)").fill("65000");
+    await page.getByRole("button", { name: "Save", exact: true }).last().click(); await page.waitForTimeout(500);
+    const thr = calls.filter((c) => c.method === "PUT" && c.path === "/api/admin/vat").pop();
+    check("admin flows", "editing the thresholds sends the new values (they are configurable)", thr && /"registrationThresholdPence":10000000/.test(thr.body) && /"atPence":6500000/.test(thr.body), thr?.body);
+    check("admin flows", "the 'registered' box only records a fact and says so", /registers nothing/.test(await page.locator("main").innerText()));
 
     await page.goto(ADMIN + "/admin/products", { waitUntil: "load" }); await page.waitForTimeout(700);
     await page.getByRole("button", { name: /Cotton Kufi/ }).click();

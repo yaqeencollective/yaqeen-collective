@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SETTINGS, budgetOf, csvCell, demandByProduct, giftPieceDemand, landedCostPence, marginOf, planWarnings, popularGiftCombos, waitlistCsv, type LaunchItem, type WaitEntry } from "@/lib/launch";
+import { DEFAULT_SETTINGS, budgetOf, csvCell, demandByProduct, giftPieceDemand, irrecoverableVatPence, landedCostPence, marginOf, planWarnings, popularGiftCombos, waitlistCsv, type LaunchItem, type WaitEntry } from "@/lib/launch";
 import { parseGiftBox, parseGiftPreset, parseGiftSettings, parseLaunchItem, parseLaunchSettings, parseProductPatch } from "@/lib/admin-validate";
 import { requireAdmin } from "@/lib/admin-auth";
 import { configFromRows } from "@/lib/gifts/load";
@@ -11,6 +11,34 @@ describe("launch maths", () => {
   it("landed cost adds shipping, duty and other; null without a quote", () => {
     expect(landedCostPence(item())).toBe(3000);
     expect(landedCostPence(item({ unitCostPence: null }))).toBeNull();
+  });
+  it("while NOT VAT-registered, supplier VAT and import VAT are real costs in landed cost and margin", () => {
+    const vat = item({ supplierVatPerUnitPence: 440, importVatPerUnitPence: 180 });
+    expect(irrecoverableVatPence(vat)).toBe(620);
+    expect(landedCostPence(vat)).toBe(3000 + 620);
+    const m = marginOf(vat, S)!;                                  // vatRegistered unset = unregistered
+    expect(m.landedPence).toBe(3620);
+    expect(m.irrecoverableVatPence).toBe(620);
+    expect(m.grossPence).toBe(5499 - 3620);
+    expect(budgetOf([item({ supplierVatPerUnitPence: 440, importVatPerUnitPence: 180, stage: "ordered", plannedOrderQty: 2 })], S).committedPence).toBe(7240);
+  });
+  it("once registered, reclaimable input VAT is left out of cost", () => {
+    const vat = item({ supplierVatPerUnitPence: 440, importVatPerUnitPence: 180 });
+    expect(irrecoverableVatPence(vat, true)).toBe(0);
+    expect(landedCostPence(vat, true)).toBe(3000);
+    expect(marginOf(vat, { ...S, vatRegistered: true })!.landedPence).toBe(3000);
+  });
+  it("items saved before VAT fields existed cost exactly what they did", () => {
+    expect(landedCostPence(item())).toBe(3000);
+    expect(irrecoverableVatPence({})).toBe(0);
+  });
+  it("the launch item parser accepts the VAT fields and defaults them to zero", () => {
+    const base = { productHandle: "djellaba", stage: "quoted", unitCostPence: 2200 };
+    const p = parseLaunchItem({ ...base, supplierVatPerUnitPence: 440, importVatPerUnitPence: 180 });
+    expect(p.ok && p.row).toMatchObject({ supplier_vat_per_unit_pence: 440, import_vat_per_unit_pence: 180 });
+    const d = parseLaunchItem(base);
+    expect(d.ok && d.row).toMatchObject({ supplier_vat_per_unit_pence: 0, import_vat_per_unit_pence: 0 });
+    expect(parseLaunchItem({ ...base, importVatPerUnitPence: -1 }).ok).toBe(false);
   });
   it("gross and contribution margin after payment fee, packaging and postage", () => {
     const m = marginOf(item(), { ...S, packagingPerOrderPence: 100, postagePerOrderPence: 300 })!;

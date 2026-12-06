@@ -16,7 +16,7 @@ export function parseLaunchItem(b: unknown): Parsed<Obj> {
   if (!isObj(b) || typeof b.productHandle !== "string" || !HANDLE.test(b.productHandle)) return { ok: false, error: "Choose a product." };
   const stage = STAGES.find((s) => s === b.stage);
   if (!stage) return { ok: false, error: "Unknown stage." };
-  const nums: Record<string, [unknown, number]> = { unit_cost_pence: [b.unitCostPence, MAX_PENCE], shipping_per_unit_pence: [b.shippingPerUnitPence ?? 0, MAX_PENCE], duty_per_unit_pence: [b.dutyPerUnitPence ?? 0, MAX_PENCE], other_per_unit_pence: [b.otherPerUnitPence ?? 0, MAX_PENCE], proposed_retail_pence: [b.proposedRetailPence, MAX_PENCE], moq: [b.moq, 100_000], planned_order_qty: [b.plannedOrderQty ?? 0, 100_000], incoming_qty: [b.incomingQty ?? 0, 100_000] };
+  const nums: Record<string, [unknown, number]> = { unit_cost_pence: [b.unitCostPence, MAX_PENCE], shipping_per_unit_pence: [b.shippingPerUnitPence ?? 0, MAX_PENCE], duty_per_unit_pence: [b.dutyPerUnitPence ?? 0, MAX_PENCE], other_per_unit_pence: [b.otherPerUnitPence ?? 0, MAX_PENCE], supplier_vat_per_unit_pence: [b.supplierVatPerUnitPence ?? 0, MAX_PENCE], import_vat_per_unit_pence: [b.importVatPerUnitPence ?? 0, MAX_PENCE], proposed_retail_pence: [b.proposedRetailPence, MAX_PENCE], moq: [b.moq, 100_000], planned_order_qty: [b.plannedOrderQty ?? 0, 100_000], incoming_qty: [b.incomingQty ?? 0, 100_000] };
   const row: Obj = { product_handle: b.productHandle, stage, supplier_name: text(b.supplierName, 120), supplier_contact: text(b.supplierContact, 200), supplier_url: text(b.supplierUrl, 300), quote_notes: text(b.quoteNotes, 2000), quote_date: date(b.quoteDate), incoming_eta: date(b.incomingEta), notes: text(b.notes, 2000), updated_at: new Date().toISOString() };
   for (const [k, [v, max]] of Object.entries(nums)) {
     const n = intOrNull(v, max);
@@ -24,7 +24,7 @@ export function parseLaunchItem(b: unknown): Parsed<Obj> {
     row[k] = n;
   }
   if (typeof row.supplier_url === "string" && !/^https?:\/\//i.test(row.supplier_url)) return { ok: false, error: "Supplier link must start with http:// or https://." };
-  for (const k of ["shipping_per_unit_pence", "duty_per_unit_pence", "other_per_unit_pence", "planned_order_qty", "incoming_qty"]) if (row[k] === null) row[k] = 0;
+  for (const k of ["shipping_per_unit_pence", "duty_per_unit_pence", "other_per_unit_pence", "supplier_vat_per_unit_pence", "import_vat_per_unit_pence", "planned_order_qty", "incoming_qty"]) if (row[k] === null) row[k] = 0;
   return { ok: true, row };
 }
 

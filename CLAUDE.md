@@ -329,3 +329,13 @@ Status, verification levels and every open item: `PROGRESS.md` (Part 4). Owner c
 - **Health:** `npm run health` (repo/data always; database with credentials in the shell; `--url` probes a deployment; `--json` for scheduling). Run before every deploy decision.
 - **Tests added:** `tests/pg/*` (56, real Postgres: `npm run test:pg`), `tests/admin-commerce.test.ts`, `tests/seed-safety.test.ts`, `tests/shopify-import.test.ts`, `tests/e2e/admin.cjs` (build recipe in its header; fixture-backed, cannot prove real sign-in).
 - Still forbidden without the owner's explicit approval: purchases, live payments, genuine orders, DNS changes, merging to `main`, cancelling Shopify, switching purchasing on, activating the 10% incentive, emailing real customers.
+
+
+## VAT, payment methods and Checkout branding (Dec 2026)
+Details: `docs/VAT.md`, `docs/STRIPE.md`. Standing rules:
+- **Yaqeen is NOT VAT-registered.** `STRIPE_AUTOMATIC_TAX` stays unset; no VAT is charged separately; never write "VAT-inclusive", "includes VAT", a VAT number or "VAT invoice" in customer copy until HMRC has registered the business and the owner approves. Stripe Tax code stays, dormant. Never register or switch tax on automatically.
+- **VAT monitor** (`/admin/vat`, `lib/vat-monitor.ts` pure + tested, `lib/vat-data.ts`, migration 009): one source per channel (website = paid live `orders`, Shopify history = `historical_orders`, others = `sales_ledger`); thresholds are config (`config.vat`), never literals in components. It only warns.
+- Irrecoverable supplier and import VAT are real costs while unregistered (`launch_items` per-unit fields, `landedCostPence`).
+- **Payment methods are an in-code allowlist**: `CHECKOUT_PAYMENT_METHODS` (card incl. Apple Pay and Google Pay, link, revolut_pay) in `lib/payment-methods.ts`; `payment_method_types` no longer exists in the API. Anything else (Klarna, Amazon Pay, delayed-settlement methods such as Bacs/SEPA) is off; checkout fails closed if Stripe returns another method. Do not add a method that does not confirm at payment time (45-minute stock hold). Adaptive Pricing stays off, GBP only.
+- **Checkout branding** (`lib/checkout-branding.ts`): black, white button, pill, Inter, the white mark via `STRIPE_CHECKOUT_LOGO_URL`. No gold in Checkout. The hosted page has never been rendered from the sandbox (host blocked); do not claim how it looks.
+- `stripe` SDK is 23.x (API 2026-11-18.endive): promotion codes use `promotion: { type: "coupon", coupon }`.

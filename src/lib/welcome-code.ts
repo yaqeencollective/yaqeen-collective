@@ -24,7 +24,7 @@ export async function issueWelcomeCode(percent: number): Promise<{ code: string;
     const code = makeCode("YAQEEN");
     try {
       await stripe.promotionCodes.create({
-        coupon: couponId,
+        promotion: { type: "coupon", coupon: couponId },   // stripe SDK 18+ shape (the bare `coupon` parameter was replaced)
         code,
         max_redemptions: 1,
         expires_at: Math.floor(expiresAt.getTime() / 1000),

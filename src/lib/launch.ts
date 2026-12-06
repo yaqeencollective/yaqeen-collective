@@ -12,6 +12,8 @@ export type LaunchItem = {
   supplierName?: string | null; supplierContact?: string | null; supplierUrl?: string | null;
   quoteNotes?: string | null; quoteDate?: string | null;
   unitCostPence?: number | null; shippingPerUnitPence: number; dutyPerUnitPence: number; otherPerUnitPence: number;
+  /** VAT on the supplier's invoice and VAT paid at import, per unit. A real cost while the business is NOT VAT-registered (it cannot be reclaimed). */
+  supplierVatPerUnitPence?: number; importVatPerUnitPence?: number;
   proposedRetailPence?: number | null; moq?: number | null; plannedOrderQty: number;
   incomingQty: number; incomingEta?: string | null; stage: LaunchStage; notes?: string | null;
 };
@@ -19,6 +21,8 @@ export type LaunchItem = {
 export type LaunchSettings = {
   budgetPence: number; paymentFeeBps: number; paymentFeeFixedPence: number;
   packagingPerOrderPence: number; postagePerOrderPence: number; waitlistConversionPct: number;
+  /** From config.vat.registered (not stored in launch_settings). Unset or false = unregistered: supplier and import VAT are costs. */
+  vatRegistered?: boolean;
 };
 
 export const DEFAULT_SETTINGS: LaunchSettings = { budgetPence: 30000, paymentFeeBps: 150, paymentFeeFixedPence: 20, packagingPerOrderPence: 0, postagePerOrderPence: 0, waitlistConversionPct: 10 };
@@ -28,14 +32,25 @@ export const COMMITTED: LaunchStage[] = ["ordered", "in_transit", "received"];
 /** Not yet paid for but intended. `researching` and `dropped` never count. */
 export const PLANNED: LaunchStage[] = ["quoted", "sample_ordered", "approved"];
 
-/** Cost to land one unit in the warehouse. Null while there is no supplier quote. */
-export function landedCostPence(i: Pick<LaunchItem, "unitCostPence" | "shippingPerUnitPence" | "dutyPerUnitPence" | "otherPerUnitPence">): number | null {
+type CostFields = Pick<LaunchItem, "unitCostPence" | "shippingPerUnitPence" | "dutyPerUnitPence" | "otherPerUnitPence" | "supplierVatPerUnitPence" | "importVatPerUnitPence">;
+
+/**
+ * VAT that is a real cost per unit. While the business is NOT VAT-registered, VAT on supplier invoices and import VAT cannot be reclaimed, so
+ * it is part of what the stock actually costs. Once registered, recoverable input VAT is not a cost and is left out.
+ */
+export const irrecoverableVatPence = (i: Pick<LaunchItem, "supplierVatPerUnitPence" | "importVatPerUnitPence">, vatRegistered = false): number =>
+  vatRegistered ? 0 : (i.supplierVatPerUnitPence ?? 0) + (i.importVatPerUnitPence ?? 0);
+
+/** Cost to land one unit in the warehouse, including irrecoverable VAT. Null while there is no supplier quote. */
+export function landedCostPence(i: CostFields, vatRegistered = false): number | null {
   if (i.unitCostPence == null) return null;
-  return i.unitCostPence + i.shippingPerUnitPence + i.dutyPerUnitPence + i.otherPerUnitPence;
+  return i.unitCostPence + i.shippingPerUnitPence + i.dutyPerUnitPence + i.otherPerUnitPence + irrecoverableVatPence(i, vatRegistered);
 }
 
 export type Margin = {
   landedPence: number; retailPence: number;
+  /** The part of `landedPence` that is VAT which cannot be reclaimed (zero once registered). */
+  irrecoverableVatPence: number;
   grossPence: number; grossPct: number;
   feePence: number; contributionPence: number; contributionPct: number;
   /** Units to sell to recover what a planned order costs (contribution per unit). Null when each sale loses money. */
@@ -44,7 +59,7 @@ export type Margin = {
 
 /** Gross margin = retail minus landed cost. Contribution also removes the payment fee, packaging and postage per order (one unit per order, conservative). */
 export function marginOf(i: LaunchItem, s: LaunchSettings): Margin | null {
-  const landed = landedCostPence(i);
+  const landed = landedCostPence(i, s.vatRegistered === true);
   if (landed == null || !i.proposedRetailPence) return null;
   const retail = i.proposedRetailPence;
   const gross = retail - landed;
@@ -52,7 +67,7 @@ export function marginOf(i: LaunchItem, s: LaunchSettings): Margin | null {
   const contribution = gross - fee - s.packagingPerOrderPence - s.postagePerOrderPence;
   const outlay = landed * i.plannedOrderQty;
   return {
-    landedPence: landed, retailPence: retail, grossPence: gross, grossPct: round1((gross / retail) * 100),
+    landedPence: landed, retailPence: retail, irrecoverableVatPence: irrecoverableVatPence(i, s.vatRegistered === true), grossPence: gross, grossPct: round1((gross / retail) * 100),
     feePence: fee, contributionPence: contribution, contributionPct: round1((contribution / retail) * 100),
     breakEvenUnits: contribution > 0 && outlay > 0 ? Math.ceil(outlay / contribution) : null,
   };
@@ -71,7 +86,7 @@ export function budgetOf(items: LaunchItem[], s: LaunchSettings): Budget {
     if (i.stage === "dropped") continue;
     const kind = COMMITTED.includes(i.stage) ? "c" : PLANNED.includes(i.stage) || (i.stage === "researching" && i.plannedOrderQty > 0) ? "p" : null;
     if (!kind) continue;
-    const landed = landedCostPence(i);
+    const landed = landedCostPence(i, s.vatRegistered === true);
     if (landed == null) { if (i.plannedOrderQty > 0) unquoted.push(i.productHandle); continue; }
     const cost = landed * i.plannedOrderQty;
     if (kind === "c") committed += cost; else planned += cost;

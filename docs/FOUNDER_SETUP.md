@@ -61,3 +61,16 @@ npm run health -- --url https://<your-site>
 ## What to expect to pay (summary; details and caveats in `docs/COSTS.md`)
 
 Vercel, Supabase and Resend all have free tiers that cover launch volumes; the paid upgrades worth considering are Supabase Pro (backups) and Vercel Pro (commercial use is not permitted on Hobby). Stripe charges per transaction, no monthly fee. The domain and Google Workspace you already pay for. **Nothing in this checklist requires buying anything today.**
+
+
+## VAT and Checkout decisions (6 Dec 2026): what is left for you
+Yaqeen is **not VAT-registered**; nothing below registers it or turns tax on. Full detail: `docs/VAT.md`, `docs/STRIPE.md`.
+| # | What | Where | Notes |
+|---|---|---|---|
+| V1 | Keep `STRIPE_AUTOMATIC_TAX` **unset** | Vercel env | Never set it without registering first |
+| V2 | Switch **off** Klarna, Amazon Pay, Bacs and SEPA in the Dashboard | Stripe, Settings, Payment methods | The code already blocks them; this keeps the Dashboard honest. Keep cards, Link, Revolut Pay |
+| V3 | Check Apple Pay and Google Pay on **real devices** (test mode, deployed preview) | iPhone Safari, Android Chrome | Google Pay showed unavailable in the sandbox; Chromium emulation cannot prove either |
+| V4 | Checkout logo: set `STRIPE_CHECKOUT_LOGO_URL` | Vercel env | `https://yaqeencollective.com/brand/checkout-mark.png` after cutover, or a public Supabase Storage URL before. Look at the hosted page and tell us how it looks |
+| V5 | Apply migration `009_vat_monitoring.sql` | Supabase SQL Editor | Needed for the VAT page's sales ledger and the VAT-per-unit cost fields. Ask Claude to do it with the connector once you approve |
+| V6 | Feed the VAT monitor | `/admin/vat` | Add TikTok, wholesale, in-person and other sales monthly; import Shopify history (`scripts/shopify-import.mjs orders`); enter your 30-day expectation when you have one |
+| V7 | Ask an accountant | | Which turnover figure counts for TikTok Shop, whether the thresholds changed, and when to register |

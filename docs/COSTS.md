@@ -14,6 +14,10 @@
 | Stripe UK standard cards | **confirmed** | 1.5% + 20p |
 | Stripe EU cards | **confirmed** (localised page) | 2.5% + 20p |
 | Stripe currency conversion | **confirmed** | +2% if conversion is needed |
+| Revolut Pay via Stripe | **confirmed** (search snapshot) | 1.5% + 20p, +2% if conversion is needed (not here: GBP only) |
+| Klarna via Stripe (UK) | **confirmed** (search snapshot); **switched off** | 4.99% + 35p |
+| Stripe Link UK fee | **not found** | assume the card rate; check the live page |
+| Irrecoverable VAT while not VAT-registered | **fact of the rules, not a price** | supplier and import VAT cannot be reclaimed, so it is a product cost; enter it per unit in the launch purchasing screen (`docs/VAT.md`) |
 | Stripe UK international (non-EEA) card rate | **not confirmed** | check the live UK page |
 | Shopify current plan | **assumption** | about £25/month (your figure); apps are extra and unknown |
 | USD to GBP | **assumption** | roughly £0.75-0.80 per $1; use your bank rate |

@@ -365,3 +365,31 @@ Not run: Firefox/WebKit (not installed here); real iPhone/Android; Vercel previe
 - Verification level: real Stripe **test-mode sandbox** (Checkout Session creation only). Not exercised: webhook delivery, a paid test payment, Stripe Tax collection, live mode.
 - Changed: dropped `payment_method_types`, `adaptive_pricing` off, idempotency key, optional `STRIPE_AUTOMATIC_TAX` (`src/lib/stripe-tax.ts`, `tests/stripe-tax.test.ts`).
 - Owner decisions open: VAT registration, Tax head office + default tax code, payment methods in the Dashboard, receipts/branding, webhook endpoint URL. See `docs/STRIPE.md`.
+
+
+## VAT, payment methods and Checkout branding (6 Dec 2026)
+Founder decisions: **not VAT-registered**; Stripe Tax stays off; cards, Apple Pay, Google Pay, Link and Revolut Pay only; Klarna, Bacs, SEPA and Amazon Pay off; GBP only; Checkout in the brand's black and white. References: `docs/VAT.md`, `docs/STRIPE.md`.
+
+### Implemented
+- **VAT wording:** audited `src/`, `data/` and pages: no "prices include VAT" claim existed; the bag line "Delivery and taxes are calculated at checkout" now says "Delivery is calculated at checkout". `src/lib/stripe-tax.ts` comments rewritten (dormant, inclusive-only; exclusive deliberately not offered). No price changed. No VAT number or VAT invoice anywhere.
+- **Stripe Tax:** unchanged behaviour, still dormant. Review result: the `tax_behavior: "inclusive"` path needs no change now (it is sent only with `STRIPE_AUTOMATIC_TAX=on`); the inclusive-versus-on-top decision belongs to registration time.
+- **VAT turnover monitor** (`/admin/vat`, overview tile; `src/lib/vat-monitor.ts` pure, `src/lib/vat-data.ts`, `src/app/api/admin/vat/route.ts`, migration `009`): rolling 12-month taxable turnover across website (paid live orders, `cs_test_` excluded), Shopify history, and a ledger for TikTok Shop, wholesale, in person and other. Duplicate prevention (one source per channel, DB-forbidden "website" ledger rows, unique channel+reference, cross-channel same-amount flag, Shopify post-go-live overlap flag). Editable thresholds (default £60k, £75k, £85k, £90k; registration £90k, deregistration £88k), the 12 month-end tests, the separate 30-day expected-turnover test with due date, stale-estimate marking. It never registers anything or switches anything on; the "registered" box only records a fact.
+- **Product costing:** supplier VAT and import VAT per unit on launch items (irrecoverable while unregistered) flow into landed cost, margin, contribution and budget; recoverable once registration is recorded.
+- **Payment methods:** `allowed_payment_method_types: [card, link, revolut_pay]` (`src/lib/payment-methods.ts`), a fail-closed check on the created session, `payment_method_types` gone (removed by Stripe API 2026-09-30), Adaptive Pricing off.
+- **Branding:** `branding_settings` (`src/lib/checkout-branding.ts`): black, white button, pill, Inter, display name; logo from `STRIPE_CHECKOUT_LOGO_URL` (white mark `public/brand/checkout-mark.png`). Gold deliberately not used.
+- **SDK:** `stripe` 17.7.0 to 23.2.0 (API `2026-11-18.endive`); promotion codes use `promotion: { type: "coupon", coupon }`.
+
+### Tested (measured this session)
+- `npx vitest run`: 26 files passed, 342 tests passed, 63 skipped (the real-Postgres suites run separately). New: `tests/vat-monitor.test.ts` (28), `tests/payment-methods.test.ts` (9), VAT cost cases in `tests/launch.test.ts`. `npx tsc --noEmit` and eslint on the changed files clean.
+- Real PostgreSQL (`tests/pg/vat.test.ts`, `tests/pg/security.test.ts`): ledger constraints, RLS and private-table checks (63 passing in the earlier run).
+- `npm run e2e -- admin` (fixture-backed local browser, 390/768/1440, axe): 44/44 passed, 0 axe violations, no overflow, no console errors.
+- Real Stripe test-mode sandbox: session creation accepted with the allowlist, branding and adaptive pricing off; Stripe echoed the colours; methods returned were exactly card, link, revolut_pay; total equal to price plus delivery.
+
+### Not verified (be explicit)
+- How Checkout looks on `checkout.stripe.com` and whether the logo loads (host blocked here; never rendered).
+- Google Pay (unavailable in the sandbox) and Apple Pay on real devices.
+- The VAT API route and migration 009 against a real Supabase project; no real orders or Shopify export have been fed through the monitor.
+- The webhook against Stripe. Anything live.
+
+### Owner actions
+Switch off Klarna, Amazon Pay, Bacs and SEPA in the Stripe Dashboard (the sandbox default still has Klarna and Amazon Pay on; the code blocks them regardless); set `STRIPE_CHECKOUT_LOGO_URL`; approve applying migration 009; feed the ledger; enter a 30-day estimate when relevant; ask an accountant about thresholds and the TikTok Shop turnover figure. `docs/FOUNDER_SETUP.md` V1-V7.
