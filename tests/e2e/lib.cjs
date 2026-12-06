@@ -17,6 +17,7 @@ const ROUTES = [
   "/", "/shop", "/collections/signature-shemaghs", "/collections/saudi-thobes", "/collections/kufis", "/collections/prayer-essentials",
   "/products/white-saudi-thobe-ad-daffa", "/products/al-mukallah-royal-black", "/search?q=thobe", "/cart",
   "/pages/about", "/pages/faq", "/pages/shipping", "/pages/returns", "/pages/contact", "/community", "/partnerships",
+  "/winter", "/gifts", "/gifts/build?preset=gentleman", "/products/heavyweight-moroccan-djellaba", "/collections/yaqeen-clothing", "/collections/yaqeen-heritage", "/admin/launch",
 ];
 const THOBE = "/products/white-saudi-thobe-ad-daffa";
 

@@ -54,6 +54,7 @@ export function ProductGallery({ images: supplied, title, handle }: { images: Im
     <button
       type="button"
       disabled={!img}
+      aria-hidden={img ? undefined : true}
       onClick={(e) => {
         // the viewer grows out of the photograph that was tapped
         const r = e.currentTarget.getBoundingClientRect();

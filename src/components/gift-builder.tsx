@@ -175,7 +175,7 @@ export function GiftBuilder({ config, products, presets, initial, consentText }:
                               <p className="text-meta text-silver">{price}{p.provisionalPrice ? " provisional" : ""} <span className="text-ash">· {a.label}</span></p>
                             </div>
                             {line ? (
-                              <button type="button" onClick={() => remove(p)} className={`${pill} ${on}`} aria-label={`Remove ${pieceLabel(p, shown)}`}><IconCheck size={16} className="mr-1.5" />Added</button>
+                              <button type="button" onClick={() => remove(p)} className={`${pill} ${on}`} aria-label={`Added ${pieceLabel(p, shown)}. Remove`}><IconCheck size={16} className="mr-1.5" />Added</button>
                             ) : (
                               <button type="button" disabled={!roomLeft} onClick={() => choose(p)} className={`${pill} ${off} disabled:opacity-40`} aria-label={`Add ${pieceLabel(p, shown)}`}>Add</button>
                             )}
