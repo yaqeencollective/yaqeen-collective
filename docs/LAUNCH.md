@@ -19,6 +19,16 @@ Status as of Part 3 (Dec 2026). The storefront is complete as a design and front
 | 11 | Shipping values | `£60` free threshold, `£3.95` UK standard are **placeholders** in `data/site.json` | Real carriers and prices; international zones and the £6.95 Stripe rate to match | Owner |
 | 12 | Live deployment verification | All testing is a local production build; the Vercel preview is behind login | Open the deployed URL (owner turns off preview protection or shares a link) and repeat the e2e suite against it with `E2E_BASE` | Dev after owner access |
 
+### A2. Winter Collection and Gifting (added Dec 2026)
+| # | Blocker | State | Needed |
+|---|---|---|---|
+| 13 | Migration 007 never run on a live project | SQL tested in PGlite only | Run 001 to 007 in order; check `orders` reconciliation with 005; run the stock functions against real concurrency |
+| 14 | Waiting list and admin untested live | 503 without Supabase by design | Supabase env vars, one admin row in `admins`, sign-in test, submit and export a registration |
+| 15 | Email | Adapter queues to `email_outbox`; nothing sends | Provider account + sender domain; set `RESEND_API_KEY` and `EMAIL_FROM` |
+| 16 | Sourcing facts | Djellaba price, colours, sizes, box capacities, pack units are placeholders | Quotes, samples, measurements entered in `/admin/launch` |
+| 17 | Photography | All winter/gifts slots empty | Shoot per `docs/PHOTOGRAPHY_BRIEF.md` |
+| 18 | Purchasing switches | All off | Owner enables lifecycle `live`, `purchasable`, gift `purchasingEnabled`, box `purchasable`, and only after a Stripe test-mode run of the webhook |
+
 ## B. Strongly recommended soon after launch
 
 - Stripe-webhook-driven purchase analytics and consent banner (`lib/analytics.ts` is ready, off by default).

@@ -22,3 +22,17 @@ Why: every product has one supplied square campaign poster (frame, logo and call
 
 ## Upload
 Via the future founder dashboard (role, focal point, fit); until then add entries to `data/catalogue.json` (`images[]` objects) or `product_images` rows in Supabase (`006_image_roles.sql`).
+
+## Winter Collection and Gifting slots (Dec 2026)
+Slots live in `src/lib/content/slots.ts` and fill with no code change (dashboard or `content.json` → `media.<slot>`). Empty slots render nothing, never an empty box.
+| Slot | Shot | Format |
+|---|---|---|
+| `winter.hero` | Collection hero: the djellaba, hood up, one calm location | 16:9, 2400px wide, plus a 4:5 mobile crop |
+| `winter.studio` | Product on a plain ground, one per colour (Obsidian Black, Charcoal Grey, Desert Taupe) | 4:5, 2000px wide |
+| `winter.editorial` | Worn, outdoors or a quiet interior, modest styling | 3:2, 2400px wide |
+| `winter.detail` | Heavyweight fabric, stitching, hood | 1:1, 1600px wide |
+| `gifts.hero` | The gift box, styled | 16:9, 2400px wide, plus 4:5 |
+| `gifts.box` | The real packed sample, open and closed | 4:5, 2000px wide |
+| `gifts.editorial` | The gift being opened or given | 3:2, 2400px wide |
+| `gifts.detail` | Tissue, box edge, the handwritten message card | 1:1, 1600px wide |
+**Rule:** until the product is sourced, any interim image must be flagged `preview: true` so the site shows "Concept preview". Concept imagery is never presented as confirmed stock, and AI-generated images are not used as product evidence. None was supplied or created in this build.

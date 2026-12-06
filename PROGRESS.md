@@ -261,3 +261,46 @@ Brief: `docs/PART2.md`. Checkpoints: `6b16835` (SEO, Shopify image independence)
 - **Performance (lab, Lighthouse mobile, median of 3):** shop 100 / LCP 1.21 s, collection 100 / 1.21 s, product 99 / 1.51 s, home 96 / 2.6 s. Home is bimodal: at the previous commit the same test gave 96, 100, 98 (LCP 2.5, 0.9, 2.2 s), because Chrome excludes the full-viewport hero poster from LCP and the 28 px logo mask becomes the candidate. Not a regression from Part 3; still lab data only.
 - **Launch blockers:** `docs/LAUNCH.md` (essential vs optional, with owners).
 - **Not verified:** real iOS/Android, Safari, Firefox, the deployed (login-protected) preview, field performance.
+
+## Winter Collection, Yaqeen Gifting and the Ramadan launch foundation (Dec 2026)
+Brief: the heavyweight Moroccan hooded djellaba (Winter Collection), a Build Your Own Gift Box configurator, availability states, a waiting list and an admin "Ramadan Launch" dashboard, with **no payment for anything upcoming and no unfinished purchasing deployed**. Audit and staged plan: `docs/WINTER_GIFTING_PLAN.md`. Commits `be61dfd`, `164aa71`, `f6af11b`, `1f2ee6a`, `beb9f78` (plus the docs commit that follows) on `claude/youthful-edison-vkgmg0`.
+
+### Implemented
+- **Brand architecture (owner's message):** Yaqeen Clothing (thobes, winter djellabas, eventually abayas), Yaqeen Essentials (Qurans, prayer mats, practical accessories), Yaqeen Heritage (premium shemaghs and kufis), Yaqeen Gifting (personalised and curated gift boxes). `lib/ranges.ts` + three range collections in `catalogue.json` (descriptions are the owner's purpose lines) + footer "Ranges" column. Gifting links to `/gifts`.
+- **Availability states** (`lib/availability.ts`, derived, never stored): Coming Soon, Launching Soon, In Stock, Low Stock, Sold Out, Pre-order. Sold Out is only reachable from a *live* product, so a product that has never launched cannot read Sold Out. Pre-order only when `preorderEnabled` is explicitly true. Applied to cards, the product page, search, the sitemap (upcoming products omitted), the Google feed (omitted), JSON-LD (no offers) and `noindex` on upcoming product pages.
+- **Upcoming products:** Heavyweight Moroccan Hooded Djellaba (Obsidian Black, Charcoal Grey, Desert Taupe; provisional £54.99 to £59.99, labelled provisional), a Premium Hardcover Quran and a Turkish prayer mat (gift-box pieces). Product page shows colour/size choice plus the early-access form; **no price commitment, no Add to bag, no delivery promise**.
+- **Waiting list:** `POST /api/waitlist` (validated server-side, honeypot, separate marketing-consent tick, dedupe, identical answer for repeats, 503 when Supabase is absent, never claims an email was sent). Captures email, product, colour, size, gift selections, date, consent. `lib/email.ts` queues to `email_outbox` and sends through Resend only if `RESEND_API_KEY` + `EMAIL_FROM` are set (neither is).
+- **`/winter`:** Coming Soon landing, three colour concepts, early access. **`/gifts`:** four curated boxes (The Essentials, The Gentleman, The Heritage, The Royal; women's and couples' marked "Planned"). **`/gifts/build`:** configurator (box, Quran, prayer mat, kufi, shemagh, Saudi thobe, winter djellaba; sizes, colours, personal message up to 240 characters, preview, instant total, capacity bar with "Switch to the Large" suggestion). Hijab and abaya categories exist in the model and render "Coming later".
+- **Gift engine** (`lib/gifts/engine.ts`): one pure module run in the browser (preview) and on the server (authoritative). Genuine savings only (configured discount; default 0 so no saving is shown). Bundle components expand to variant ids and merge with single lines for shared-SKU stock.
+- **Checkout is gated, not built out:** `purchasingEnabled` (gift settings, default **false**) and each box's `purchasable` are enforced server-side; a bundle with either off gets 409, and unknown or tampered boxes never get 200. The Stripe webhook route exists but is inert (no secret, no commit). Add-to-bag for a box appears only when everything is purchasable and available; today the summary offers early access instead.
+- **Stock (migration 007, tested in real Postgres via PGlite):** `reserve_stock` / `commit_reservation` / `release_reservation` / `commit_checkout` / `available_units`, `checkout_holds`, `order_bundles` (components, variants, quantities and message stored with the order), `waitlist_entries`, `gift_boxes`, `gift_presets`, `gift_settings`, `launch_items`, `launch_settings`, `email_outbox`. RLS admin-only; functions `service_role` only.
+- **Admin `/admin/launch`:** Supabase Auth sign-in; every API route verifies the bearer token and the `admins` allow-list server-side (`requireAdmin`); writes validated (`admin-validate.ts`) and written to `audit_log`; `/admin` is `noindex` and disallowed in robots. Sections: waiting list (view, filter, CSV export), popular colours/sizes/gift combinations, estimated demand (people x an *assumed* conversion %, labelled as an assumption), supplier and quote tracking, landed cost, proposed retail, gross and contribution margin, incoming vs actual stock, budget against the £300 plan (committed vs planned), gift boxes/presets/settings, availability switches.
+- **Photography slots** (`winter.hero|studio|editorial|detail`, `gifts.hero|box|editorial|detail`; briefs in `docs/PHOTOGRAPHY_BRIEF.md`). `Media` shows a "Concept preview" label whenever an asset is flagged `preview`. **No concept photography was supplied and none was generated**, so every slot is empty and the optional bands render nothing (no empty rectangles).
+
+### Tested
+- Unit: **250/250** (availability, gift engine incl. browser/server parity, waitlist API, bundle checkout, launch maths, adapter mapping, stock SQL in PGlite). `tsc` clean, eslint 0 errors.
+- Browser (local production build, no database, no Stripe): new `tests/e2e/winter.cjs` **55/55** (`npm run e2e -- winter`): upcoming PDP never sold out and not buyable, colour/size registration and the honest 503, `/winter`, range collection, `/gifts`, configurator preset, capacity refusal and upgrade, message counter, bag stays empty, admin closed without a session, tampered bundle refused, bad waitlist bodies 400, sitemap/feed/robots. Also green: journey + motion + resilience **242/242**, seo **22/22**, a11y + layout **35/35** across 24 routes (two real axe findings fixed: gallery tile name, builder label mismatch).
+- Lighthouse (mobile, simulated, median of 3): `/winter` 96, `/gifts/build` 94, djellaba page 89. The djellaba figure is low only because its LCP is a text element and the simulation adds render delay (observed LCP 0.86 s in the same run); it has no photograph. Lab data only.
+
+### Not verified (be explicit)
+- **Live Supabase, Stripe, Resend: never exercised.** SQL is tested in PGlite (a real Postgres engine, but single-connection, so true parallel contention is not exercised; the row-lock design is by construction). Waitlist, admin, holds and the webhook have unit/route tests with mocks only.
+- Gift box add-to-bag and Stripe checkout with a bundle were **not** run in a browser (purchasing is off by design); they are covered by unit tests.
+- Admin was only visually checked through a temporary fixture (since deleted); it cannot render data without Supabase Auth.
+
+### Remaining work
+1. Supabase project: run migrations 001 to 007 (007 edits the `orders` shape from 005; reconcile if 005 was applied with data), set env vars, verify admin sign-in and waitlist end to end.
+2. Resend (or chosen provider) account, sender domain (SPF/DKIM), then confirmation email copy.
+3. Real photography (slots above), then optionally flag any interim image `preview: true`.
+4. Pre-order UI on the product page (the state exists; the purchase path is deliberately not built).
+5. Women's and couples' presets (data-ready, marked Planned), hijab and abaya products.
+6. Stripe test-mode run of the webhook, then stock holds under real concurrency.
+7. Measure real box and product sizes, replace the provisional capacities.
+
+### Decisions needing owner approval
+- **Placeholder data to confirm or replace:** djellaba price range £54.99 to £59.99, colours, size run; Quran and prayer mat products (titles, prices, pack units); box capacities (Medium 10 / Large 16 / Grand 22 units, max 5/7/9 pieces) and per-piece pack units (**provisional, unmeasured**); gift box packaging price £0; preset contents.
+- **Assumptions in the launch maths:** card fee (bps + fixed), packaging and postage per order, demand conversion %. All editable in the admin; all labelled as assumptions.
+- **Navigation:** "Gifts" is in the primary nav; Winter is in the footer only (it is not buyable). Confirm.
+- **Switching purchasing on** is a deliberate, separate step (`purchasingEnabled`, per-box `purchasable`, per-product lifecycle `live` + `purchasable`, `preorderEnabled`). Nothing here switches any of them on.
+- **Email provider** choice (Resend is what the adapter speaks).
+- **Migration 007 changes** to the `orders` table and to `002` (admin write policies); review before running on a live project.
+- Whether to commission concept imagery (it would always be labelled "Concept preview", never confirmed stock).

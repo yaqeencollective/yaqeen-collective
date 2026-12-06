@@ -304,3 +304,14 @@ Details: `docs/PART2.md` (brief), `docs/SEO.md`, `docs/PERFORMANCE.md`, `docs/ME
 
 ## Part 3 (Steps 20-21, Dec 2026)
 Final craft pass. Figma skipped on purpose (see PROGRESS.md). Added: homepage brand `statement` section with `links` (Quality/Modesty/Purpose) and a paragraph-wide `ScrollWords flow` cascade (`.scroll-flow` + `.scroll-word-flow`; use `flow` for multi-line text), header surface `bg-black/98`, logo-mark preload in `layout.tsx`, `tests/e2e/record19.cjs` (`npm run e2e:record19`, writes `docs/part3/`), eslint ignores `.next-*` and `.claude`. Launch blockers for the commerce milestone are in `docs/LAUNCH.md`. Gotcha: if a CSS edit does not show in a production build, `rm -rf .next` and rebuild. Home Lighthouse is bimodal in the lab (see PROGRESS.md); do not chase it.
+
+## Winter Collection, Gifting and Ramadan launch (Dec 2026)
+Plan and audit: `docs/WINTER_GIFTING_PLAN.md`; status, tests, decisions: `PROGRESS.md`. Standing rules:
+- **Nothing upcoming can be bought.** Products carry `lifecycle` (`concept|coming_soon|launching_soon|live`), `purchasable`, `preorderEnabled`; states are derived in `lib/availability.ts` (never stored). Sold Out exists only for `live` products. Gift boxes need `purchasingEnabled` (gift settings, default false) AND the box's `purchasable`; enforced in `/api/checkout` (409), never only in the UI. Do not switch any of these on without the owner.
+- **Brand ranges** (`lib/ranges.ts`): Clothing, Essentials, Heritage, Gifting. Use the owner's purpose lines; no invented copy.
+- **Gift engine** (`lib/gifts/engine.ts`) is pure and shared by browser and server; the server is authoritative and the browser sends only box id, variant ids/quantities and the message. Demand merges across single lines and bundles (shared SKUs). Savings are computed from config, default 0.
+- **Waiting list** (`/api/waitlist`, `components/waitlist-form.tsx`): separate marketing-consent tick, honeypot, 503 without Supabase, never claims an email was sent. Email goes through `lib/email.ts` (outbox; Resend only with `RESEND_API_KEY` + `EMAIL_FROM`).
+- **Stock** is SQL (migration 007: reserve/commit/release, checkout holds, order bundles) and untested against a live project; the Stripe webhook route is inert.
+- **Admin** `/admin/launch`: Supabase Auth in the browser, every `/api/admin/*` route calls `requireAdmin` (bearer token + `admins` allow-list), writes go through `admin-validate.ts` and `audit_log`; noindex, disallowed in robots.
+- **Media:** winter/gifts slots render only when filled; an asset flagged `preview` always shows "Concept preview". Never generate or invent product imagery.
+- Tests: `npm run e2e -- winter` (55 checks, runs against a build with no database/Stripe); unit tests in `tests/waitlist-api.test.ts`, `gift-checkout.test.ts`, `launch.test.ts`, `winter-gifts.test.ts`, `supabase-adapter.test.ts`.
