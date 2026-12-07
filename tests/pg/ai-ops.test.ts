@@ -152,3 +152,27 @@ describe.skipIf(!hasPg)("Reviews system (migration 016, PostgreSQL)", () => {
     expect((await db.one<{ public: boolean }>("select public from storage.buckets where id = 'review-photos'")).public).toBe(false);
   });
 });
+
+describe.skipIf(!hasPg)("Agent runtime writes (PostgreSQL)", () => {
+  let db: TestDb;
+  beforeAll(async () => { db = await createTestDb(4); }, 120_000);
+  afterAll(async () => { await db?.drop(); });
+
+  it("accepts exactly the rows the weekly report agent writes, at zero spend, and the approval stays one-way", async () => {
+    await db.q("update ai_agents set status = 'active' where key = 'insights'"); // a rules agent needs no cap
+    await db.q("insert into ai_schedules (agent_key, label, cron, enabled) values ('insights', 'Weekly report', 'weekly@1@6', true)");
+    const [run] = await db.q<{ id: string }>("insert into ai_runs (agent_key, trigger) values ('insights','schedule') returning id");
+    const payload = JSON.stringify({ summary: "2 things for you this week.", actions: ["Pack and post 2 paid orders."], facts: ["No sales yet."] });
+    const [ap] = await db.q<{ id: string; status: string }>("insert into ai_approvals (agent_key, run_id, kind, title, payload) values ('insights',$1,'report','Weekly report, 2026-12-07',$2::jsonb) returning id, status", [run.id, payload]);
+    expect(ap.status).toBe("proposed");
+    await db.q("update ai_runs set status = 'succeeded', summary = '2 things for you this week.', finished_at = now() where id = $1", [run.id]);
+    await db.q("update ai_approvals set status = 'approved', decided_by = 'admin:test', decided_at = now() where id = $1", [ap.id]);
+    await expect(db.q("update ai_approvals set status = 'proposed' where id = $1", [ap.id])).rejects.toThrow(/Invalid approval transition/);
+    const [{ n }] = await db.q<{ n: number }>("select count(*)::int as n from ai_usage");
+    expect(n).toBe(0);
+  });
+  it("refuses an unreadable run status or an over-long error, so a failure is always recorded safely", async () => {
+    await expect(db.q("insert into ai_runs (agent_key, trigger, status) values ('insights','schedule','weird')")).rejects.toThrow();
+    await expect(db.q("insert into ai_runs (agent_key, trigger, error) values ('insights','manual', repeat('x', 1001))")).rejects.toThrow();
+  });
+});

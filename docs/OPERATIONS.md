@@ -67,3 +67,12 @@ Nothing here sends, publishes, buys or changes data autonomously, and nothing in
 | **Privacy rules** | PII never leaves the project unless the owner enables per agent (INTEGRATIONS.md); gift addresses purge | Safe default for any model integration |
 
 Build order when wanted (unchanged from `docs/INTEGRATIONS.md`): Founder digest (daily summary built from the health JSON, delivered as an email draft) → Retention → Creator/B2B drafting → Content → Supplier → Growth. Each with read-only scopes, monthly spend cap, kill switch, and no autonomous sending, publishing or purchasing. **Do not start any of these before there are genuine orders to learn from.**
+
+
+## 7. Scheduled agents (the weekly report) and how to switch them on
+Built 7 Dec 2026 (Steps 24 and 25). **Verification: unit tests, real local Postgres for the row shapes, fixture browser for the screen. Not yet run against the live database, and the cron has not fired.**
+
+- **What runs:** the "Weekly insights" agent. It uses fixed rules on your own data (orders to pack, flagged orders, messages, trade enquiries, held reviews, plan tasks due or overdue, uncounted stock, VAT threshold, creators, AI spend) and writes a short to-do list. No model, no cost. It files a `report` in the approval queue (Insights > "Waiting for your approval", press "Mark read") and, on a schedule, emails it to `ADMIN_ALERT_EMAIL` (default: the support address). It never contacts a customer, posts, or pays anyone.
+- **Switch on (your three steps):** (1) in Vercel add an environment variable `CRON_SECRET` (any long random string) for Production and Preview, then redeploy; (2) in Insights press the agent's **Off** button to turn it **On**; (3) press **Run every Monday**. Use **Run now** any time to see a report immediately.
+- **How it fires:** `vercel.json` wakes `/api/cron/agents` daily at 06:00 UTC (Hobby plan: once a day is the limit and is enough). The route answers 503 without `CRON_SECRET` and 401 to anyone without it. A schedule runs once per slot; if a wake-up is missed it catches up the next day. The email is idempotent per week.
+- **Model agents** (content drafts, creator outreach, wholesale prospects, Ramadan planning) are labelled "Needs an AI model" and refuse to run. They need a model provider key and a spend cap you approve; the database already blocks any spend while the cap is £0.

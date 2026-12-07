@@ -2,17 +2,19 @@
 
 Added 7 Dec 2026 as a permanent requirement inside Steps 24 to 33 (acquisition, conversion, retention). Goal: no Shopify, Judge.me or other paid review subscription. Uses the existing Supabase, Vercel and Resend. **Nothing here sends an email, calls Google, or costs money yet.**
 
+> **Update 7 Dec 2026 (owner decision): Google Reviews are DEFERRED until further notice.** No further work on Google APIs, Place IDs or Business Profile. The Google sections below are kept as an inactive future enhancement only; the Google buttons stay hidden because `GOOGLE_PLACE_ID` is unset. Migrations 015 and 016 are **applied live**. 29 of the 31 recovered reviews are **published**; 2 are held (see PROGRESS.md Part 4F). The independent product review system and the post-delivery request workflow (M3, M4) are preserved and remain the plan.
+
 Verification levels: unit = pure code tests; pg = real local PostgreSQL; local browser = production build with temporary sample data (restored afterwards); deployed = on the Vercel preview; live = real account. Operational = runs by itself and produces results.
 
 ## Milestones
 | # | Milestone | State |
 |---|---|---|
-| M1 | Foundations: migration 016, rating maths, link tokens, request scheduling and suppression, moderation rules, product suggestions, Google link builder | **done** (unit 16 tests; pg 6 tests; not applied live) |
+| M1 | Foundations: migration 016, rating maths, link tokens, request scheduling and suppression, moderation rules, product suggestions, Google link builder | **done** (unit 16 tests; pg 6 tests; **applied live**) |
 | M2 | Public experience: `/reviews`, product-page stars and list, home band text, footer link, sitemap | **done** (local browser at 390 and 1440, no console errors; not deployed) |
 | M3 | Verified submission: `/review/[token]`, photo upload, spam and rate limits, one review per product per order | not built |
 | M4 | Request workflow: runner, Resend template, opt-out page, reminder, delivery-failure handling | not built (scheduling logic exists and is tested; nothing sends) |
 | M5 | Founder Reviews dashboard (`/admin/reviews`): moderation, requests, rates, suggestions, replies | partly: the existing People > Reviews tab moderates, now with "Publish all imported reviews" |
-| M6 | Google connection (Place ID, then API if approved) | links only; waits for the founder's Place ID |
+| M6 | Google connection (Place ID, then API if approved) | **DEFERRED by the owner**; no further work |
 | M7 | AI review intelligence (weekly summary, reply drafts, testimonial candidates) | not built; needs a model and a spend cap |
 | M8 | Helpful votes, QR code, review photos in emails, structured data for verified reviews | not built (product JSON-LD already uses only product-specific genuine reviews) |
 

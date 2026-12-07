@@ -538,3 +538,22 @@ Full requirement-by-requirement status for Steps 24 to 27 (dashboard vs backend 
 
 ## Part 4E (7 Dec 2026, night): unified reviews system, milestones M1 and M2
 Full table in `docs/REVIEWS.md`. Added: migration 016 (additive; review_settings, review_requests, review_optouts, review_product_suggestions, review columns, private review-photos bucket) with real-Postgres tests (88 pass); pure libraries and 16 unit tests (rating maths, token hashing, request scheduling and suppression, moderation screen, product suggestions, Google links); `/reviews` page (distribution, filters, expandable text, how we handle reviews, Google buttons only when `GOOGLE_PLACE_ID` is set); product page rating now product-specific and "Verified purchase" only where genuine; home band wording corrected; "Publish all imported reviews" button in People. Verified in a local production build with temporary sample reviews at 390 and 1440 (no overflow, no console errors, filters and `?product=` deep link work); sample data removed afterwards. **Not applied to the live database, not deployed, no Google call, no email.** Official Google profile not found: needs your Place ID.
+
+
+## Part 4F (7 Dec 2026, night): migrations 015 and 016 applied, reviews published, Google deferred, first operational agent
+
+**Owner decisions applied:** Google Reviews deferred (no Google work, buttons stay hidden); 015 and 016 applied; the 31 recovered reviews published after privacy and moderation checks; the product review system and post-delivery requests preserved; Shopify not reconnected.
+
+| Item | State | Verification level |
+|---|---|---|
+| Migration 015 (creators, content plan, 11 Ramadan checkpoints) | **applied live**; re-run safe; no removal statements | live database + real Postgres |
+| Migration 016 (review system tables, private photo bucket) | **applied live**; requests stay off (`requests_enabled=false`) | live database + real Postgres |
+| Backup before applying | git-ignored snapshot `private-exports/supabase/pre-015-snapshot.json` (settings, admin, size guide, counts) | live read-only queries |
+| Reviews | **29 published, 2 held**: one with a single-letter body ("H") and one exact store-level duplicate (Suleiman). Both stay pending for your decision; none was held for being critical. The 32nd Judge.me review needs a CSV | live database; audit_log records the publish |
+| Public display | `/reviews` and product ratings show once the latest build is live; not yet checked on the deployed preview (Deployment Protection) | pending |
+| **Weekly insights agent** | **operational by rules, £0**: `lib/agents/{schedule,digest,data,runner}.ts`, `/api/cron/agents`, `vercel.json`, Insights Run now / On-Off / "Run every Monday" / reports with a to-do list | unit (15), real Postgres (row shapes, one-way approval, zero spend), fixture browser (admin e2e 62 of 62). **Not run on the live database; the cron has not fired** |
+| Model agents (content, creators, wholesale, ramadan) | **not operational**: labelled "Needs an AI model", refuse to run, cannot be scheduled; need a provider key and a spend cap you approve | unit |
+
+**What the weekly agent honestly does today:** with 0 orders, 0 subscribers and 48 uncounted variants, it will tell you to count stock, approve legal pages and shipping, and finish the plan tasks due, and it will say there are no sales. It becomes more useful with real orders and enquiries. It is a workload reducer, not yet a revenue generator; revenue agents (creator outreach, content, wholesale) need a model and approved spend, and the shop must be live to convert anything.
+
+**Owner actions:** add `CRON_SECRET` in Vercel (Production and Preview) and redeploy; press On and "Run every Monday" in Insights; decide the model provider and a monthly cap for content/outreach agents; Vercel Hobby to Pro before real orders; `_dmarc` TXT at GoDaddy; legal details to approve `data/legal.json`; count stock; paste the original Steps 28 to 33 text; decide the 2 held reviews.

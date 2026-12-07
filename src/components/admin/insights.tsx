@@ -8,14 +8,18 @@ import { adminFetch } from "./api";
 import { Field, Stat, Table, Td, field, money } from "./ui";
 import type { Summary } from "@/lib/insights";
 
-type Agent = { key: string; name: string; purpose: string; status: string; monthly_cap_pence: number };
-type Approval = { id: string; agent_key: string; kind: string; title: string; status: string; created_at: string };
+type Agent = {
+  key: string; name: string; purpose: string; status: string; monthly_cap_pence: number; engine?: "rules" | "model";
+  schedule?: { when: string; enabled: boolean; label: string } | null;
+  lastRun?: { at: string; status: string; trigger: string; summary: string | null; error: string | null } | null;
+};
+type Approval = { id: string; agent_key: string; kind: string; title: string; status: string; created_at: string; payload?: { summary?: string; actions?: string[]; facts?: string[] } };
 type Data = {
   summary: Summary;
   counts: { orders: number; historical: number; ledger: number };
   margin: { products: number; withCost: number; missing: string[]; pct: number };
   reviews: { pending: number; approved: number };
-  ai: { ready: boolean; agents: Agent[]; approvals: Approval[]; spend: { spentPence: number; capPence: number; remainingPence: number; byAgent: Record<string, number>; blocked: boolean } };
+  ai: { ready: boolean; cron?: { configured: boolean; emailConfigured: boolean }; agents: Agent[]; approvals: Approval[]; spend: { spentPence: number; capPence: number; remainingPence: number; byAgent: Record<string, number>; blocked: boolean } };
 };
 
 const CHANNEL: Record<string, string> = { website: "Website", shopify: "Shopify history", tiktok_shop: "TikTok Shop", wholesale: "Wholesale", in_person: "In person", other: "Other" };
@@ -129,7 +133,7 @@ function AiOps({ d, token, reload }: { d: Data; token: string; reload: () => voi
   return (
     <section aria-labelledby="ins-ai">
       <h2 id="ins-ai" className="t-sub">Automation</h2>
-      <p className="mt-2 max-w-2xl text-meta text-silver">No automation is running and nothing is being spent. Agents can only propose; you approve or reject each proposal. Spending is capped by the database itself, and a limit of £0 blocks all of it.</p>
+      <p className="mt-2 max-w-2xl text-meta text-silver">Only the weekly report agent can run today. It works from your own figures with fixed rules, so it costs nothing and uses no AI model. The other agents need an AI model provider and a spending limit, which are not connected, so they cannot run. Agents only propose; you approve or reject. Spending is capped by the database itself, and a limit of £0 blocks all of it.</p>
       <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
         <Stat label="AI spend this month" value={money(a.spend.spentPence)} sub={a.spend.blocked ? "Limit £0: spending is blocked" : `${money(a.spend.remainingPence)} left of ${money(a.spend.capPence)}`} />
         <div className="grid content-start gap-3 border-t border-line pt-4">
@@ -139,22 +143,47 @@ function AiOps({ d, token, reload }: { d: Data; token: string; reload: () => voi
       </div>
 
       <h3 className="mt-12 text-row font-medium text-white">Agents</h3>
+      {a.cron && !a.cron.configured && <p className="mt-2 max-w-2xl text-meta text-silver">Scheduling is not switched on yet: the daily wake-up needs a secret (CRON_SECRET) added in Vercel. Until then you can still press Run now.</p>}
+      {a.cron && a.cron.configured && !a.cron.emailConfigured && <p className="mt-2 max-w-2xl text-meta text-silver">Email is not configured, so scheduled reports are saved here but not emailed.</p>}
       <div className="mt-4">
-        <Table head={["Agent", "What it would do", "Status", "Spent"]} caption="Planned agents">
-          {a.agents.map((g) => <tr key={g.key}><Td className="whitespace-nowrap text-white">{g.name}</Td><Td className="min-w-48 max-w-sm text-silver">{g.purpose}</Td><Td className="whitespace-nowrap">{g.status === "active" ? "On" : "Paused"}</Td><Td className="tabular">{money(a.spend.byAgent[g.key] ?? 0)}</Td></tr>)}
+        <Table head={["Agent", "What it does", "Runs on", "Status", "Schedule", "Last run", "Spent"]} caption="Agents">
+          {a.agents.map((g) => {
+            const rules = g.engine === "rules";
+            return (
+              <tr key={g.key}>
+                <Td className="whitespace-nowrap text-white">{g.name}</Td>
+                <Td className="min-w-48 max-w-sm text-silver">{g.purpose}</Td>
+                <Td className="whitespace-nowrap">{rules ? "Rules, no cost" : "Needs an AI model"}</Td>
+                <Td className="whitespace-nowrap">
+                  {rules ? <button type="button" disabled={busy} className={btn("outline", "sm")} aria-label={`${g.status === "active" ? "On" : "Off"}, press to switch ${g.status === "active" ? "off" : "on"}: ${g.name}`} onClick={() => post({ op: "agent", key: g.key, status: g.status === "active" ? "paused" : "active" }, g.status === "active" ? "Switched off." : "Switched on.")}>{g.status === "active" ? "On" : "Off"}</button> : "Not available"}
+                </Td>
+                <Td className="min-w-40">
+                  {rules ? <><span className="block text-silver">{g.schedule?.enabled ? g.schedule.label : "Off"}</span>
+                    <button type="button" disabled={busy || g.status !== "active"} className="min-h-11 text-meta text-silver underline-offset-4 hover:text-white hover:underline disabled:opacity-50" onClick={() => post({ op: "schedule", key: g.key, enabled: !(g.schedule?.enabled) }, g.schedule?.enabled ? "Schedule off." : "Scheduled.")}>{g.schedule?.enabled ? "Turn schedule off" : "Run every Monday"}</button></> : "–"}
+                </Td>
+                <Td className="min-w-48 max-w-xs">
+                  {g.lastRun ? <><span className="block text-silver">{dateShort(g.lastRun.at)} · {g.lastRun.status}</span><span className="block text-fine text-ash">{g.lastRun.error ?? g.lastRun.summary}</span></> : <span className="text-ash">Never</span>}
+                  {rules && <button type="button" disabled={busy || g.status !== "active"} className="min-h-11 text-meta text-white underline-offset-4 hover:underline disabled:opacity-50" aria-label={`Run now: ${g.name}`} onClick={() => post({ op: "run", key: g.key }, "Report created. It is below.")}>Run now</button>}
+                </Td>
+                <Td className="tabular">{money(a.spend.byAgent[g.key] ?? 0)}</Td>
+              </tr>
+            );
+          })}
         </Table>
       </div>
 
       <h3 className="mt-12 text-row font-medium text-white">Waiting for your approval</h3>
       <div className="mt-4">
-        {proposed.length === 0 ? <Empty>Nothing is waiting. Proposals from agents will appear here.</Empty> : (
+        {proposed.length === 0 ? <Empty>Nothing is waiting. Reports and proposals from agents will appear here.</Empty> : (
           <ul className="divide-y divide-line border-y border-line">
             {proposed.map((p) => (
               <li key={p.id} className="flex flex-wrap items-center justify-between gap-4 py-4">
-                <div><p className="text-row text-white">{p.title}</p><p className="text-fine text-ash">{p.kind.replace(/_/g, " ")} from {p.agent_key}, {dateShort(p.created_at)}</p></div>
+                <div className="max-w-2xl"><p className="text-row text-white">{p.title}</p><p className="text-fine text-ash">{p.kind.replace(/_/g, " ")} from {p.agent_key}, {dateShort(p.created_at)}</p>
+                  {p.kind === "report" && p.payload && <div className="mt-3 text-meta text-silver"><p className="text-white">{p.payload.summary}</p>{(p.payload.actions?.length ?? 0) > 0 && <ul className="mt-2 list-disc pl-5">{p.payload.actions!.map((x, n) => <li key={n}>{x}</li>)}</ul>}{(p.payload.facts?.length ?? 0) > 0 && <ul className="mt-2 list-disc pl-5 text-ash">{p.payload.facts!.map((x, n) => <li key={n}>{x}</li>)}</ul>}</div>}
+                </div>
                 <div className="flex gap-3">
-                  <button type="button" disabled={busy} className={btn("primary", "sm")} onClick={() => post({ op: "decide", id: p.id, decision: "approved" }, "Approved.")} aria-label={`Approve ${p.title}`}>Approve</button>
-                  <button type="button" disabled={busy} className={btn("outline", "sm")} onClick={() => post({ op: "decide", id: p.id, decision: "rejected" }, "Rejected.")} aria-label={`Reject ${p.title}`}>Reject</button>
+                  <button type="button" disabled={busy} className={btn("primary", "sm")} onClick={() => post({ op: "decide", id: p.id, decision: "approved" }, p.kind === "report" ? "Marked as read." : "Approved.")} aria-label={`${p.kind === "report" ? "Mark read" : "Approve"} ${p.title}`}>{p.kind === "report" ? "Mark read" : "Approve"}</button>
+                  {p.kind !== "report" && <button type="button" disabled={busy} className={btn("outline", "sm")} onClick={() => post({ op: "decide", id: p.id, decision: "rejected" }, "Rejected.")} aria-label={`Reject ${p.title}`}>Reject</button>}
                 </div>
               </li>
             ))}

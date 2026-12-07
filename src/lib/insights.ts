@@ -1,3 +1,4 @@
+import { parseSchedule } from "./agents/schedule";
 import { addDays, addMonths, firstOfMonth, isDay, type SaleRow } from "./vat-monitor";
 
 /**
@@ -99,7 +100,9 @@ export type InsightOp =
   | { op: "decide"; id: string; decision: "approved" | "rejected" }
   | { op: "executed"; id: string }
   | { op: "budget"; capPence: number }
-  | { op: "agent"; key: string; status?: "paused" | "active"; capPence?: number };
+  | { op: "agent"; key: string; status?: "paused" | "active"; capPence?: number }
+  | { op: "run"; key: string }
+  | { op: "schedule"; key: string; enabled: boolean; when?: string };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_CAP = 100_000; // £1,000 a month, a deliberate ceiling for the dashboard; raise it in code, not by accident
@@ -128,6 +131,16 @@ export function parseInsightOp(raw: unknown): { ok: true; value: InsightOp } | {
     if (b.capPence !== undefined) { if (!intIn(b.capPence, 0, MAX_CAP)) return { ok: false, error: "The agent limit must be between £0 and £1,000." }; v.capPence = b.capPence; }
     if (v.status === undefined && v.capPence === undefined) return { ok: false, error: "Nothing to change." };
     return { ok: true, value: v };
+  }
+  if (b.op === "run") {
+    if (typeof b.key !== "string" || !/^[a-z][a-z0-9_]{2,39}$/.test(b.key)) return { ok: false, error: "Unknown agent." };
+    return { ok: true, value: { op: "run", key: b.key } };
+  }
+  if (b.op === "schedule") {
+    if (typeof b.key !== "string" || !/^[a-z][a-z0-9_]{2,39}$/.test(b.key)) return { ok: false, error: "Unknown agent." };
+    if (typeof b.enabled !== "boolean") return { ok: false, error: "Choose on or off." };
+    if (b.when !== undefined && (typeof b.when !== "string" || !parseSchedule(b.when))) return { ok: false, error: "That schedule is not valid." };
+    return { ok: true, value: { op: "schedule", key: b.key, enabled: b.enabled, ...(b.when !== undefined && { when: b.when as string }) } };
   }
   return { ok: false, error: "Unknown action." };
 }

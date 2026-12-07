@@ -34,7 +34,7 @@ const MONTHS = ["2026-01","2026-02","2026-03","2026-04","2026-05","2026-06","202
 const INSIGHTS = {
   summary: { asOf: "2026-12-07", last30Pence: 12500, prev30Pence: 0, change30Pct: null, last90Pence: 12500, trailing12Pence: 22744, allTimePence: 22744, orders30: 1, avgOrderPence: 12500, firstSale: "2026-03-10", months: MONTHS, channels: [{ channel: "website", totalPence: 12500, orders: 1, sharePct: 55 }, { channel: "shopify", totalPence: 10244, orders: 2, sharePct: 45 }], shopifyBaselinePence: 10244, shopifyOrders: 2, bestMonth: MONTHS[11] },
   counts: { orders: 1, historical: 2, ledger: 0 }, margin: { products: 17, withCost: 0, missing: [], pct: 0 }, reviews: { pending: 31, approved: 0 },
-  ai: { ready: true, agents: [{ key: "content", name: "Content drafts", purpose: "Drafts posts for approval.", status: "paused", monthly_cap_pence: 0 }], approvals: [{ id: "123e4567-e89b-12d3-a456-426614174000", agent_key: "content", kind: "social_post", title: "Ramadan welcome post", status: "proposed", created_at: "2026-12-07T10:00:00Z" }], spend: { spentPence: 0, capPence: 0, remainingPence: 0, byAgent: {}, blocked: true } },
+  ai: { ready: true, cron: { configured: false, emailConfigured: true }, agents: [{ key: "insights", name: "Weekly insights", purpose: "Summarises the week.", status: "active", monthly_cap_pence: 0, engine: "rules", schedule: null, lastRun: { at: "2026-12-07T06:00:00Z", status: "succeeded", trigger: "manual", summary: "2 things for you this week.", error: null } }, { key: "content", name: "Content drafts", purpose: "Drafts posts for approval.", status: "paused", monthly_cap_pence: 0, engine: "model", schedule: null, lastRun: null }], approvals: [{ id: "123e4567-e89b-12d3-a456-426614174000", agent_key: "content", kind: "social_post", title: "Ramadan welcome post", status: "proposed", created_at: "2026-12-07T10:00:00Z" }], spend: { spentPence: 0, capPence: 0, remainingPence: 0, byAgent: {}, blocked: true } },
 };
 const GROWTH = {
   ready: true,
@@ -201,10 +201,17 @@ module.exports = async function admin(browser) {
     await page.goto(ADMIN + "/admin/insights", { waitUntil: "load" }); await page.waitForTimeout(800);
     t = await page.locator("main").innerText();
     check("admin flows", "Insights shows revenue, the Shopify baseline, channels and months", /£125\.00/.test(t) && /Shopify baseline/.test(t) && /£102\.44/.test(t) && /By channel/.test(t) && /By month/.test(t));
-    check("admin flows", "Insights is honest: no profit shown without costs, reviews wait for approval, nothing is running", /cannot be shown/.test(t) && /31/.test(t) && /Nothing shows until you approve/.test(t) && /No automation is running and nothing is being spent/.test(t) && /Limit £0: spending is blocked/.test(t));
+    check("admin flows", "Insights is honest: no profit shown without costs, reviews wait for approval, nothing is running", /cannot be shown/.test(t) && /31/.test(t) && /Nothing shows until you approve/.test(t) && /Only the weekly report agent can run today/.test(t) && /needs? an AI model provider/.test(t) && /Limit £0: spending is blocked/.test(t));
+    check("admin flows", "Agents are labelled honestly: one runs on rules, the rest need a model and cannot be switched on", /Rules, no cost/.test(t) && /Needs an AI model/.test(t) && /Not available/.test(t) && /Scheduling is not switched on yet/.test(t));
+    await page.getByRole("button", { name: "Run now: Weekly insights" }).click(); await page.waitForTimeout(400);
+    const rn = calls.filter((c) => c.method === "POST" && c.path === "/api/admin/insights").pop();
+    check("admin flows", "Run now sends only the agent key", rn && /"op":"run"/.test(rn.body) && /"key":"insights"/.test(rn.body) && !/capPence/.test(rn.body), rn && rn.body);
+    await page.getByRole("button", { name: "Run every Monday" }).click(); await page.waitForTimeout(400);
+    const sc = calls.filter((c) => c.method === "POST" && c.path === "/api/admin/insights").pop();
+    check("admin flows", "scheduling sends on/off only (the server owns the time)", sc && /"op":"schedule"/.test(sc.body) && /"enabled":true/.test(sc.body) && !/when/.test(sc.body), sc && sc.body);
     check("admin flows", "Insights has no em dashes in visible copy", !/\u2014/.test(t));
     await page.getByRole("button", { name: "Approve Ramadan welcome post" }).click(); await page.waitForTimeout(400);
-    const ap = calls.find((c) => c.method === "POST" && c.path === "/api/admin/insights");
+    const ap = calls.find((c) => c.method === "POST" && c.path === "/api/admin/insights" && /"op":"decide"/.test(c.body));
     check("admin flows", "approving sends only the item and the decision", ap && /"op":"decide"/.test(ap.body) && /"decision":"approved"/.test(ap.body) && !/capPence/.test(ap.body), ap && ap.body);
     await page.getByLabel("Overall monthly limit (£)").fill("5"); await page.getByRole("button", { name: "Save limit" }).click(); await page.waitForTimeout(400);
     const bud = calls.filter((c) => c.method === "POST" && c.path === "/api/admin/insights").pop();
