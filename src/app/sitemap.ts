@@ -18,7 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }),
     )
   ).filter((c): c is NonNullable<typeof c> => Boolean(c));
-  const pages = ["", "/shop", "/pages/about", "/pages/faq", "/pages/contact", "/pages/shipping", "/pages/returns", "/community", "/partnerships"];
+  const pages = ["", "/shop", "/pages/about", "/pages/faq", "/pages/contact", "/pages/shipping", "/pages/returns", "/community", "/partnerships", "/reviews"];
   return [
     ...pages.map((p) => ({ url: `${SITE_URL}${p}`, priority: p === "" ? 1 : 0.5 })),
     ...visible.map((c) => ({ url: `${SITE_URL}/collections/${c.handle}`, lastModified, priority: 0.8 })),

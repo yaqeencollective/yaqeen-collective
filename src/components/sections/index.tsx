@@ -313,10 +313,10 @@ async function Reviews({ s }: { s: ReviewsSection }) {
           <div>
             {s.heading && <h2 className="t-display text-white"><ScrollWords text={s.heading} /></h2>}
             <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
-              <span className="tabular text-[clamp(2.5rem,6vw,4rem)] font-bold leading-none tracking-[-0.04em] text-white">{agg.average.toFixed(2)}</span>
+              <span className="tabular text-[clamp(2.5rem,6vw,4rem)] font-bold leading-none tracking-[-0.04em] text-white">{agg.average.toFixed(1)}</span>
               <div>
                 <Stars n={agg.average} />
-                <p className="t-small mt-1.5">{agg.count} verified customer reviews · Judge.me</p>
+                <p className="t-small mt-1.5">{agg.count} customer {agg.count === 1 ? "review" : "reviews"} · <a href="/reviews" className="underline-offset-4 hover:underline">Read them all</a></p>
               </div>
             </div>
           </div>
@@ -333,7 +333,7 @@ async function Reviews({ s }: { s: ReviewsSection }) {
                 <Stars n={r.rating} />
                 {r.title && <h3 className="mt-3 text-ui font-medium text-white">{r.title}</h3>}
                 <p className="t-body mt-2 !text-white/80">{r.body}</p>
-                <p className="t-small mt-4">{r.name}{r.verified ? " · Verified buyer" : ""}</p>
+                <p className="t-small mt-4">{r.name}{r.verified ? " · Verified purchase" : ""}</p>
               </li>
             ))}
           </ul>

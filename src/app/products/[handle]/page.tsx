@@ -22,6 +22,8 @@ import { forProduct } from "@/lib/reviews";
 import { IconStar } from "@/components/ui/icons";
 import { breadcrumbJsonLd, jsonLd, productDescription, productJsonLd, productTitle } from "@/lib/seo";
 import { loadReviews } from "@/lib/reviews-source";
+import { statsOf } from "@/lib/review-stats";
+import { Stars } from "@/components/reviews/stars";
 import site from "../../../../data/site.json";
 
 export async function generateStaticParams() {
@@ -72,7 +74,9 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
     { text: "14-day returns on unworn items", href: "/pages/returns" },
   ];
   const allReviews = await loadReviews();
-  const productReviews = forProduct(allReviews, product.handle).slice(0, 3);
+  const allProductReviews = forProduct(allReviews, product.handle);
+  const productStats = statsOf(allProductReviews);
+  const productReviews = allProductReviews.slice(0, 3);
   const bestsellers = (await getCollection("bestsellers"))?.products.map((p) => p.handle) ?? [];
   const look = upcoming ? [] : completeTheLook(toCard(product), all.map(toCard), { bestsellers });
 
@@ -180,11 +184,11 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
           </nav>
           <h1 className="t-title text-white [text-wrap:balance]"><Words text={product.title} start={110} step={55} duration="620ms" /></h1>
           {product.subtitle && <p className="pdp-in mt-1.5 text-ui text-silver" style={{ "--i": 1 } as React.CSSProperties}>{product.subtitle}</p>}
-          {allReviews.length > 0 && (
+          {productStats.count > 0 && productStats.average !== null && (
             <p className="t-small mt-3 flex items-center gap-1.5">
-              <span className="text-gold" aria-hidden>★</span>
-              <span className="tabular text-white">{site.reviews.average}</span>
-              {productReviews.length > 0 ? <a href="#reviews" className="underline-offset-4 hover:underline">· {site.reviews.count} verified store reviews</a> : <span>· {site.reviews.count} verified store reviews</span>}
+              <Stars n={productStats.average} size={14} label={`Rated ${productStats.average.toFixed(1)} out of 5 from ${productStats.count} ${productStats.count === 1 ? "review" : "reviews"}`} />
+              <span className="tabular text-white">{productStats.average.toFixed(1)}</span>
+              <a href="#reviews" className="underline-offset-4 hover:underline">· {productStats.count} {productStats.count === 1 ? "review" : "reviews"}</a>
             </p>
           )}
 
@@ -214,10 +218,11 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
                     </span>
                     {r.title && <p className="mt-2 text-ui font-medium text-white">{r.title}</p>}
                     <p className="t-body mt-1.5 !text-white/80">{r.body}</p>
-                    <p className="t-small mt-2">{r.name} · Verified buyer</p>
+                    <p className="t-small mt-2">{r.name}{r.verified ? " · Verified purchase" : ""}</p>
                   </li>
                 ))}
               </ul>
+              <a href={`/reviews?product=${product.handle}`} className="mt-6 inline-flex min-h-11 items-center text-meta text-silver underline-offset-4 hover:text-white hover:underline">{productStats.count > productReviews.length ? `Read all ${productStats.count} reviews` : "All customer reviews"}</a>
             </section>
           )}
 

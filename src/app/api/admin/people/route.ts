@@ -30,9 +30,17 @@ export async function GET(req: Request) {
 
 export async function PATCH(req: Request) {
   return withAdmin(req, async ({ db, userId }) => {
-    const body = await req.json().catch(() => null) as { kind?: string } | null;
+    const body = await req.json().catch(() => null) as { kind?: string; bulk?: string } | null;
     const kind = body?.kind as Kind;
     if (!kind || !(kind in KINDS)) return bad("Unknown list.");
+    // One action only: publish the genuine historical reviews that were imported from Judge.me or Shopify. Text, rating, date and name are untouched.
+    if (kind === "reviews" && body?.bulk === "approve_imported") {
+      const { data, error } = await db.from("reviews").update({ status: "approved", moderated_at: new Date().toISOString() }).eq("status", "pending").in("source", ["judgeme", "shopify"]).select("id");
+      if (error) return bad("Could not save.", 500);
+      await audit(db, userId, "reviews.approve_imported", "judgeme,shopify", { count: (data ?? []).length });
+      revalidateTag("reviews", "max");
+      return NextResponse.json({ ok: true, approved: (data ?? []).length });
+    }
     const p = parseStatusPatch(ONE[kind], body);
     if (!p.ok) return bad(p.error);
     const patch: Record<string, unknown> = { status: p.row.status };

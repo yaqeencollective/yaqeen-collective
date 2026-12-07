@@ -101,3 +101,54 @@ describe.skipIf(!hasPg)("Creators and content plan (migration 015, PostgreSQL)",
     }
   });
 });
+
+describe.skipIf(!hasPg)("Reviews system (migration 016, PostgreSQL)", () => {
+  let db: TestDb;
+  beforeAll(async () => { db = await createTestDb(4); }, 120_000);
+  afterAll(async () => { await db?.drop(); });
+  const order = async () => (await db.one<{ id: string }>("insert into orders (email, total_pence, payment_status) values ('x@example.invalid', 5000, 'paid') returning id")).id;
+  const hash = (c: string) => c.repeat(64).slice(0, 64);
+
+  it("keeps existing reviews untouched and adds safe defaults", async () => {
+    await db.q("insert into reviews (rating, body, author_name, source, source_ref, status) values (5, 'Great', 'Amina K.', 'judgeme', 'jm-1', 'approved')");
+    const { readFileSync } = await import("node:fs");
+    await db.q(readFileSync("supabase/migrations/016_reviews_system.sql", "utf8"));
+    const r = await db.one<{ n: number; name_style: string; helpful_count: number; photos_approved: boolean }>("select count(*)::int n, min(name_style) name_style, min(helpful_count) helpful_count, bool_or(photos_approved) photos_approved from reviews");
+    expect(r).toMatchObject({ n: 1, name_style: "first_initial", helpful_count: 0, photos_approved: false });
+    expect((await db.one<{ n: number }>("select count(*)::int n from pg_policies where tablename in ('review_settings','review_requests','review_optouts','review_product_suggestions')")).n).toBe(4);
+  });
+  it("starts with review requests switched off and no delivery guess", async () => {
+    expect(await db.one<{ requests_enabled: boolean; request_delay_days: number; reminder_delay_days: number; estimated_delivery_days: number | null }>("select * from review_settings")).toMatchObject({ requests_enabled: false, request_delay_days: 3, reminder_delay_days: 7, estimated_delivery_days: null });
+  });
+  it("allows one verified review per product per order, and one request per product per order", async () => {
+    const o = await order();
+    await db.q("insert into reviews (order_id, product_handle, rating, body, author_name, source, verified_purchase) values ($1,'p1',5,'Nice','A.','site',true)", [o]);
+    await expect(db.q("insert into reviews (order_id, product_handle, rating, body, author_name, source) values ($1,'p1',4,'Again','A.','site')", [o])).rejects.toThrow(/reviews_order_product_key/);
+    await db.q("insert into reviews (order_id, product_handle, rating, body, author_name, source) values ($1,'p2',4,'Other product','A.','site')", [o]);
+    await db.q("insert into review_requests (order_id, product_handle, token_hash, send_after, expires_at) values ($1,'p1',$2, now(), now() + interval '60 days')", [o, hash("a")]);
+    await expect(db.q("insert into review_requests (order_id, product_handle, token_hash, send_after, expires_at) values ($1,'p1',$2, now(), now())", [o, hash("b")])).rejects.toThrow();
+    await expect(db.q("insert into review_requests (order_id, product_handle, token_hash, send_after, expires_at) values ($1,'p3',$2, now(), now())", [o, hash("a")])).rejects.toThrow(/review_requests_token_key/);
+  });
+  it("rejects malformed tokens, statuses and Place IDs", async () => {
+    const o = await order();
+    await expect(db.q("insert into review_requests (order_id, product_handle, token_hash, send_after, expires_at) values ($1,'p',$2, now(), now())", [o, "short"])).rejects.toThrow();
+    await expect(db.q("insert into review_requests (order_id, product_handle, token_hash, status, send_after, expires_at) values ($1,'p',$2,'paid', now(), now())", [o, hash("c")])).rejects.toThrow();
+    await expect(db.q("insert into review_settings (id, google_place_id) values (false, 'x')")).rejects.toThrow();
+    await expect(db.q("select 1 from review_settings where google_place_id = 'ok'")).resolves.toBeTruthy();
+  });
+  it("cannot remove an order that has a review request, and cannot be read by the public", async () => {
+    const o = await order();
+    await db.q("insert into review_requests (order_id, product_handle, token_hash, send_after, expires_at) values ($1,'p',$2, now(), now())", [o, hash("d")]);
+    await expect(db.q("delete from orders where id = $1", [o])).rejects.toThrow();   // restrict: an order with a review request cannot be removed
+    for (const role of ["anon", "authenticated"]) {
+      const c = await db.pool.connect();
+      try {
+        await c.query(`set role ${role}`);
+        for (const t of ["review_requests", "review_optouts", "review_settings", "review_product_suggestions"]) expect(await c.query(`select count(*)::int n from ${t}`).then((r) => r.rows[0].n, () => 0)).toBe(0);
+      } finally { await c.query("reset role").catch(() => {}); c.release(); }
+    }
+  });
+  it("keeps the review-photos bucket private", async () => {
+    expect((await db.one<{ public: boolean }>("select public from storage.buckets where id = 'review-photos'")).public).toBe(false);
+  });
+});

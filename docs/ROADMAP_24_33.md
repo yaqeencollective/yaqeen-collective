@@ -62,3 +62,6 @@ Until then, these items appear in existing docs as deferred and are the likely c
 4. Expenses table (016).
 5. First real agent: weekly insights (reads aggregates only), then content drafts into the approval queue.
 6. Posting integrations only after the above and after API app approval.
+
+## Permanent addition: unified reviews and customer trust system
+Full design, milestones M1 to M8, requirement table and Google research: **`docs/REVIEWS.md`**. Summary: independent reviews with no paid platform; the 31 historical reviews are held pending in the database (publish with one button); `/reviews` and product-page ratings are built and locally verified; verified submission, the review-request workflow, Google API connection, the Reviews dashboard and AI review intelligence are NOT built. It feeds Step 25 (attribution and conversion), Steps 26 to 27 (testimonials only with permission) and retention (review requests). Google reviews are never counted in product ratings.

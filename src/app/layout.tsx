@@ -72,6 +72,7 @@ const HELP = [
   { label: "Shipping", href: "/pages/shipping" },
   { label: "Returns", href: "/pages/returns" },
   { label: "Contact", href: "/pages/contact" },
+  { label: "Customer reviews", href: "/reviews" },
   { label: "Join the community", href: "/community" },
   { label: "Partnerships & bulk orders", href: "/partnerships" },
   ...(legalApproved() ? [{ label: "Privacy policy", href: "/pages/privacy" }, { label: "Terms of sale", href: "/pages/terms" }, { label: "Cookies", href: "/pages/cookies" }] : []),

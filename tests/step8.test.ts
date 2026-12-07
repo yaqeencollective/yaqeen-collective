@@ -100,7 +100,7 @@ describe("critique round (Step 10)", () => {
     const sections = readFileSync("src/components/sections/index.tsx", "utf8");
     const pdp = readFileSync("src/app/products/[handle]/page.tsx", "utf8");
     expect(sections).toMatch(/if \(!all\.length\) return null/);
-    expect(pdp).toMatch(/allReviews\.length > 0 &&/);
+    expect(pdp).toMatch(/productStats\.count > 0 &&/);   // a product shows a rating only when it has its own genuine reviews
     // the only reader of data/reviews.json: the fixture override is refused on the production deployment
     const source = readFileSync("src/lib/reviews-source.ts", "utf8");
     expect(source).toContain('VERCEL_ENV !== "production"');

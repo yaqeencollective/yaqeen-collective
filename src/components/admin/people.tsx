@@ -1,5 +1,6 @@
 "use client";
 
+import { btn } from "../ui/button";
 import { useState } from "react";
 import { AdminScreen, Async, Empty, dateShort, useAdminGet } from "./admin-frame";
 import { adminFetch } from "./api";
@@ -15,6 +16,7 @@ export function PeopleScreen({ token }: { token: string }) {
   const { data, loading, error, reload } = useAdminGet<{ rows: Row[]; total: number }>(token, `/api/admin/people?kind=${kind}`);
   const [msg, setMsg] = useState("");
   async function setStatus(id: string, status: string) { const r = await adminFetch(token, "/api/admin/people", { method: "PATCH", body: { kind, id, status } }); setMsg(r.ok ? "Saved." : r.data.error ?? "Could not save."); if (r.ok) reload(); }
+  async function approveImported() { const r = await adminFetch(token, "/api/admin/people", { method: "PATCH", body: { kind: "reviews", bulk: "approve_imported" } }); setMsg(r.ok ? `Published ${(r.data as { approved?: number }).approved ?? 0} imported reviews.` : r.data.error ?? "Could not save."); if (r.ok) reload(); }
   const sel = (r: Row) => <select aria-label="Status" value={String(r.status)} onChange={(e) => setStatus(String(r.id), e.target.value)} className="h-10 rounded border border-line-strong bg-black px-2 text-meta text-white">{NEXT[kind].map((s) => <option key={s} value={s}>{s}</option>)}</select>;
   return (
     <div>
@@ -28,6 +30,7 @@ export function PeopleScreen({ token }: { token: string }) {
             {kind === "messages" && <Table caption="Messages" head={["Received", "From", "About", "Message", "Status"]}>{data.rows.map((r) => <tr key={String(r.id)}><Td>{dateShort(String(r.created_at))}</Td><Td><span className="text-white">{r.name ?? "–"}</span><span className="block text-fine text-ash">{r.email}</span></Td><Td>{r.topic}{r.order_ref ? ` · ${r.order_ref}` : ""}</Td><Td className="max-w-md whitespace-pre-wrap">{r.message}</Td><Td>{sel(r)}</Td></tr>)}</Table>}
             {kind === "wholesale" && <Table caption="Trade enquiries" head={["Received", "Who", "Wants", "Notes", "Status"]}>{data.rows.map((r) => <tr key={String(r.id)}><Td>{dateShort(String(r.created_at))}</Td><Td><span className="text-white">{r.name}</span><span className="block text-fine text-ash">{r.organisation} · {r.email}</span></Td><Td>{r.quantity}{r.needed_by ? ` by ${r.needed_by}` : ""}<span className="block text-fine text-ash">{(r.products as string[] | null)?.join(", ")}</span></Td><Td className="max-w-md whitespace-pre-wrap">{r.notes}</Td><Td>{sel(r)}</Td></tr>)}</Table>}
             {kind === "reviews" && <>
+              {data.rows.some((r) => r.status === "pending" && (r.source === "judgeme" || r.source === "shopify")) && <button type="button" onClick={approveImported} className={`${btn("primary", "sm")} mb-4`}>Publish all imported reviews</button>}
               <p className="mb-4 max-w-2xl text-meta text-silver">Only genuine reviews belong here (imported from Judge.me, Shopify or Google exports, or written by customers). Nothing is authored. Only approved reviews are shown on the site.</p>
               <Table caption="Reviews" head={["Product", "Rating", "Review", "Source", "Status"]}>{data.rows.map((r) => <tr key={String(r.id)}><Td>{r.product_handle ?? "Store"}</Td><Td className="tabular">{r.rating}/5</Td><Td className="max-w-md"><span className="text-white">{r.title}</span><span className="block whitespace-pre-wrap">{r.body}</span><span className="block text-fine text-ash">{r.author_name}{r.verified_purchase ? " · verified purchase" : ""}</span></Td><Td>{r.source}</Td><Td>{sel(r)}</Td></tr>)}</Table></>}
             {kind === "subscribers" && <>
