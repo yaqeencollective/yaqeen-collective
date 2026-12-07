@@ -38,6 +38,8 @@ type Input = Pick<Product, "lifecycle" | "purchasable" | "preorderEnabled" | "lo
   flag: boolean;
   /** Redacted public payloads carry this instead of the count. */
   lowStock?: boolean;
+  /** No counted stock yet: never purchasable (the founder has not validated this variant). */
+  uncounted?: boolean;
 };
 
 const make = (state: AvailabilityState, extra: Partial<Availability> = {}): Availability => ({
@@ -56,6 +58,8 @@ export function availabilityOf(i: Input): Availability {
   if (i.purchasable === false) return make("launching_soon");
 
   const tracked = typeof i.inventory === "number";
+  // Not counted yet: not for sale, and not "sold out" either (it never sold). Pre-order stays available when the owner switched it on.
+  if (i.uncounted === true && !tracked && i.preorderEnabled !== true) return make("launching_soon");
   const units = tracked ? Math.max(0, i.inventory as number) : null;
   const inStock = tracked ? (units as number) > 0 : i.flag;
   if (!inStock) return i.preorderEnabled === true ? make("preorder") : make("sold_out");
@@ -66,7 +70,7 @@ export function availabilityOf(i: Input): Availability {
 }
 
 export function variantAvailability(product: Product, variant: ProductVariant): Availability {
-  return availabilityOf({ ...product, inventory: variant.inventory, lowStock: variant.lowStock, flag: variant.availableForSale });
+  return availabilityOf({ ...product, inventory: variant.inventory, lowStock: variant.lowStock, uncounted: variant.uncounted, flag: variant.availableForSale });
 }
 
 /** The most buyable state among a product's variants (so one sold-out size never hides the product). */

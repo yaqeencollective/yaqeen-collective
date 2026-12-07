@@ -13,6 +13,8 @@ const axeSrc = fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
 const ID = "123e4567-e89b-42d3-a456-426614174000";
 const V1 = "223e4567-e89b-42d3-a456-426614174001";
+const V2 = "323e4567-e89b-42d3-a456-426614174002";
+const V3 = "423e4567-e89b-42d3-a456-426614174003";
 
 const order = { id: ID, order_number: 1042, created_at: "2026-12-01T10:00:00Z", customer_name: "Test Buyer", email: "playwright-test@example.invalid", total_pence: 6393, refunded_pence: 0, payment_status: "paid", fulfilment_status: "unfulfilled", needs_review: true, review_reason: "oversold", shipping_country: "GB" };
 const VAT_CFG = { registered: false, registrationThresholdPence: 9000000, deregistrationThresholdPence: 8800000, warnings: [{ atPence: 6000000, label: "Watch" }, { atPence: 7500000, label: "Prepare" }, { atPence: 8500000, label: "Act soon" }, { atPence: 9000000, label: "At the threshold" }], futureWindowDays: 30, expectedNextWindowPence: null, expectedUpdatedOn: null, expectedNote: "", websiteLiveFrom: null, verifiedOn: "2026-12-06", source: "https://www.gov.uk/register-for-vat" };
@@ -33,7 +35,7 @@ const FIX = {
   "/api/admin/overview": { window: "last 30 days", orders: { paid: 3, grossPence: 15000, refundedPence: 1000, netPence: 14000 }, needsReview: { count: 1, orders: [{ order_number: 1042, review_reason: "oversold" }] }, toFulfil: { count: 1, orders: [{ order_number: 1042, created_at: "2026-12-01T10:00:00Z", customer_name: "Test Buyer" }] }, lowStock: [{ id: V1, product: "Cotton Kufi", handle: "k", variant: "Default", sku: "KUF-1", stock: 2 }], incoming: { shipments: 1, units: 20, nextEta: "2027-01-10" }, people: { waitlistActive: 7, subscribers: 4, newMessages: 2, newWholesale: 1 }, integrity: [{ severity: "warn", check_name: "sellable_variant_without_sku", n: 2 }], products: 18, systems: { emailFailed: 1, emailQueued: 3, webhookFailed: 0 }, unavailable: ["Website visitors and conversion rate (analytics is not switched on)"] },
   "/api/admin/orders": { orders: [order], total: 1 },
   "/api/admin/orders?id": { order: { ...order, phone: null, shipping_address: { line1: "1 Test Street", city: "London", postal_code: "N1 1AA", country: "GB" }, shipping_pence: 395, discount_pence: 0, tracking_carrier: null, tracking_number: null, tracking_url: null, internal_notes: null }, items: [{ title: "Cotton Kufi", variant_title: "Default", sku: "KUF-1", quantity: 2, unit_pence: 2499, bundle_id: null }], bundles: [{ id: "b1", box_id: "medium", copies: 1, message: "Eid Mubarak", components: [{ title: "Prayer mat", quantity: 1 }] }] },
-  "/api/admin/inventory": { variants: [{ id: V1, product: "Cotton Kufi", handle: "k", variant: "Default", sku: "KUF-1", lifecycle: "live", sellable: true, onHand: 12, reserved: 2, available: 10, threshold: 3 }], incoming: [{ id: ID, variant_id: V1, quantity: 20, eta: "2027-01-10", supplier: "Test Supplier", reference: "PO-1" }] },
+  "/api/admin/inventory": { variants: [{ id: V1, image: { url: "/icon.png", alt: "Cotton Kufi" }, product: "Cotton Kufi", handle: "k", variant: "Default", sku: "KUF-1", lifecycle: "live", sellable: true, onHand: 12, reserved: 2, available: 10, threshold: 3 }, { id: V2, image: { url: "/icon.png", alt: "Thobe" }, product: "White Thobe", handle: "t", variant: "58", sku: null, lifecycle: "live", sellable: true, onHand: null, reserved: 0, available: null, threshold: 3 }, { id: V3, image: null, product: "Upcoming Mat", handle: "m", variant: "Black", sku: null, lifecycle: "coming_soon", sellable: false, onHand: null, reserved: 0, available: null, threshold: 3 }], incoming: [{ id: ID, variant_id: V1, quantity: 20, eta: "2027-01-10", supplier: "Test Supplier", reference: "PO-1" }] },
   "/api/admin/catalogue": { products: [{ handle: "k", title: "Cotton Kufi", subtitle: null, summary: "A kufi.", body: null, status: "active", kind: "product", featured: false, lifecycle: "live", purchasable: true, product_variants: [{ id: V1, title: "Default", sku: "KUF-1", price_amount: 24.99, compare_at_price: null, inventory_quantity: 12 }], product_images: [{ id: "i1", url: "/icon.png", role: "front", position: 0 }] }] },
   "/api/admin/media": { images: [{ id: "i1", product_id: "p", url: "/icon.png", alt: "Front view", role: "front", position: 0, original_path: "k/a.jpg", products: { handle: "k", title: "Cotton Kufi" } }], roles: [] },
   "/api/admin/settings": { shipping: { freeThresholdGBP: 60, ukStandardPriceGBP: 3.95, countries: ["GB"], internationalPriceGBP: null, deliveryDays: null, approved: false }, announcement: { enabled: false, text: "", href: null } },
@@ -56,7 +58,7 @@ async function session(browser, vp) {
     calls.push({ method: req.method(), path: u.pathname + u.search, body: req.postData() });
     if (req.method() !== "GET") return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
     const key = u.searchParams.has("id") && u.pathname.endsWith("/orders") ? "/api/admin/orders?id" : u.pathname;
-    const body = key === "/api/admin/inventory" && u.searchParams.has("ledger") ? { ledger: [{ id: 1, before_qty: 10, after_qty: 12, delta: 2, reason: "received", note: null, actor: "admin:x", created_at: "2026-12-01T09:00:00Z" }] } : FIX[key];
+    const body = key === "/api/admin/inventory" && u.searchParams.has("recent") ? { recent: [{ id: 9, variant_id: V1, before_qty: 10, after_qty: 12, delta: 2, reason: "count", note: null, actor: "admin:x", created_at: "2026-12-01T09:00:00Z" }] } : key === "/api/admin/inventory" && u.searchParams.has("ledger") ? { ledger: [{ id: 1, before_qty: 10, after_qty: 12, delta: 2, reason: "received", note: null, actor: "admin:x", created_at: "2026-12-01T09:00:00Z" }] } : FIX[key];
     return route.fulfill({ status: body ? 200 : 404, contentType: "application/json", body: JSON.stringify(body ?? { error: "x" }) });
   });
   return { ctx, page, errors, calls };
@@ -122,13 +124,33 @@ module.exports = async function admin(browser) {
     check("admin flows", "shipping sends status, tracking and the notify flag, never prices or totals", patch && /"action":"fulfil"/.test(patch.body) && /"status":"shipped"/.test(patch.body) && /AB123/.test(patch.body) && /"notify":true/.test(patch.body) && !/total|price/i.test(patch.body), patch?.body);
 
     await page.goto(ADMIN + "/admin/inventory", { waitUntil: "load" }); await page.waitForTimeout(700);
-    await page.getByRole("button", { name: "Adjust" }).click();
+    // Count screen (default): uncounted variants are flagged, a count and a SKU save in one bulk request, bad input blocks saving.
+    const cmain = await page.locator("main").innerText();
+    check("admin flows", "count screen shows photos, names, status and what is still to count", /Not counted: not for sale/.test(cmain) && /1 of 2 sellable variants counted/.test(cmain) && /1 still to count/.test(cmain) && (await page.locator("main img").count()) >= 2);
+    check("admin flows", "an upcoming product is shown as not on sale, not as a count to do", /Not on sale/.test(cmain));
+    await page.getByLabel("Counted stock for White Thobe 58").fill("4");
+    await page.getByLabel("Counted stock for White Thobe 58").evaluate((el) => el.blur());
+    await page.getByRole("button", { name: "Suggest missing SKUs" }).click();
+    check("admin flows", "suggesting SKUs fills empty boxes only and proposes nothing for existing SKUs", /YQ-T-58|YQ-WHITETHOBE|YQ-/.test(await page.getByLabel("SKU for White Thobe 58").inputValue()) && (await page.getByLabel("SKU for Cotton Kufi Default").inputValue()) === "KUF-1");
+    check("admin flows", "the save bar counts the pending changes", /changes? to save/.test(await page.getByRole("region", { name: "Save counts" }).innerText()));
+    await page.getByRole("button", { name: "Save all" }).click(); await page.waitForTimeout(500);
+    const bulk = calls.find((c) => c.method === "POST" && c.path === "/api/admin/inventory" && /"op":"bulk"/.test(c.body || ""));
+    check("admin flows", "save all sends one bulk request with the count and no invented quantities", bulk && /"count":4/.test(bulk.body) && !/"count":12/.test(bulk.body) && (bulk.body.match(/"variantId"/g) || []).length <= 2, bulk?.body);
+    // Import preview: nothing is saved until confirmed; bad rows are skipped with a reason.
+    await page.locator('input[type="file"]').setInputFiles({ name: "stock.csv", mimeType: "text/csv", buffer: Buffer.from(`variant_id,product,variant,sku,on_hand,counted\n${V1},,,KUF-1,12,9\n${V2},,,,,abc\nnope,,,,,1\n`) });
+    await page.waitForTimeout(300);
+    const prev = await page.getByRole("region", { name: "Import preview" }).innerText();
+    check("admin flows", "import preview lists changes and skips bad rows without saving", /1 to change/.test(prev) && /2 skipped/.test(prev) && /12 → 9/.test(prev) && /not a whole number/.test(prev));
+    await page.getByRole("button", { name: "Cancel" }).click();
+    // Existing detail screen.
+    await page.getByRole("button", { name: "Details and shipments" }).click(); await page.waitForTimeout(300);
+    await page.getByRole("button", { name: "Adjust" }).first().click();
     const f = page.locator("table form");
     await f.getByLabel("Units").fill("-3"); await f.getByLabel("Change").selectOption("delta"); await f.getByLabel("Reason").selectOption("damaged");
     await f.getByRole("button", { name: "Save", exact: true }).click(); await page.waitForTimeout(500);
-    const inv = calls.find((c) => c.method === "POST" && c.path === "/api/admin/inventory");
+    const inv = calls.find((c) => c.method === "POST" && c.path === "/api/admin/inventory" && /"op":"adjust"/.test(c.body || ""));
     check("admin flows", "stock adjustment sends mode, signed units and a reason", inv && /"op":"adjust"/.test(inv.body) && /"mode":"delta"/.test(inv.body) && /"value":-3/.test(inv.body) && /"reason":"damaged"/.test(inv.body), inv?.body);
-    await page.getByRole("button", { name: "History" }).click(); await page.waitForTimeout(500);
+    await page.getByRole("button", { name: "History" }).first().click(); await page.waitForTimeout(500);
     check("admin flows", "stock history lists the ledger", /received/.test(await page.locator("main").innerText()));
 
     await page.goto(ADMIN + "/admin/settings", { waitUntil: "load" }); await page.waitForTimeout(700);

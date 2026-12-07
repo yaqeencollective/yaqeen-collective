@@ -38,6 +38,24 @@ export function parseInventoryOp(b: unknown): Parsed<Obj> {
     if (mode !== "untrack") { value = Number(b.value); if (!Number.isInteger(value) || Math.abs(value) > 100_000 || (mode === "set" && value < 0)) return { ok: false, error: "Enter a whole number of units." }; }
     return { ok: true, row: { op: "adjust", variantId: b.variantId, mode, value, reason, note: text(b.note, 200) } };
   }
+  if (b.op === "bulk") {
+    // Several variants at once (stock count, CSV import). Each row is applied on its own through the atomic database function.
+    if (!Array.isArray(b.rows) || b.rows.length === 0 || b.rows.length > 500) return { ok: false, error: "Choose between 1 and 500 variants." };
+    const seen = new Set<string>();
+    const rows: { variantId: string; count: number | null; sku: string | null }[] = [];
+    for (const r of b.rows as unknown[]) {
+      if (!isObj(r) || typeof r.variantId !== "string" || !UUID.test(r.variantId)) return { ok: false, error: "A row has no valid variant." };
+      if (seen.has(r.variantId)) return { ok: false, error: "A variant appears twice." };
+      seen.add(r.variantId);
+      let count: number | null = null;
+      if (r.count !== undefined && r.count !== null) { count = Number(r.count); if (!Number.isInteger(count) || count < 0 || count > 100_000) return { ok: false, error: "Counts must be whole numbers from 0 to 100,000." }; }
+      let sku: string | null = null;
+      if (r.sku !== undefined && r.sku !== null && r.sku !== "") { if (typeof r.sku !== "string" || !SKU.test(r.sku.trim())) return { ok: false, error: "A SKU may use letters, digits, dots, dashes and underscores (up to 40)." }; sku = r.sku.trim(); }
+      if (count === null && sku === null) return { ok: false, error: "A row has nothing to change." };
+      rows.push({ variantId: r.variantId, count, sku });
+    }
+    return { ok: true, row: { op: "bulk", rows } };
+  }
   if (b.op === "incoming") {
     if (typeof b.variantId !== "string" || !UUID.test(b.variantId)) return { ok: false, error: "Choose a variant." };
     const q = Number(b.quantity); if (!Number.isInteger(q) || q < 1 || q > 100_000) return { ok: false, error: "Quantity must be 1 to 100,000." };

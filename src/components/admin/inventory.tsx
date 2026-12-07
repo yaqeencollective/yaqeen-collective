@@ -5,13 +5,14 @@ import { btn } from "../ui/button";
 import { AdminScreen, Async, Empty, dateShort, dateTime, useAdminGet } from "./admin-frame";
 import { adminFetch } from "./api";
 import { Field, Table, Td, field } from "./ui";
+import { StockCount } from "./stock-count";
 
 type V = { id: string; product: string; variant: string; sku: string | null; lifecycle: string; sellable: boolean; onHand: number | null; reserved: number; available: number | null; threshold: number };
 type Inc = { id: string; variant_id: string; quantity: number; eta: string | null; supplier: string | null; reference: string | null };
 type Ledger = { id: number; before_qty: number | null; after_qty: number | null; delta: number | null; reason: string; note: string | null; actor: string; created_at: string };
 const REASONS = [["received", "Received"], ["correction", "Correction"], ["count", "Stock count"], ["damaged", "Damaged or lost"], ["returned", "Returned"], ["other", "Other"]];
 
-export function InventoryScreen({ token }: { token: string }) {
+function InventoryDetails({ token }: { token: string }) {
   const { data, loading, error, reload } = useAdminGet<{ variants: V[]; incoming: Inc[] }>(token, "/api/admin/inventory");
   const [edit, setEdit] = useState<string | null>(null);
   const [form, setForm] = useState({ mode: "set", value: "", reason: "count", note: "" });
@@ -77,6 +78,18 @@ export function InventoryScreen({ token }: { token: string }) {
           </section>
         </>)}
       </Async>
+    </div>
+  );
+}
+
+export function InventoryScreen({ token }: { token: string }) {
+  const [view, setView] = useState<"count" | "details">("count");
+  return (
+    <div>
+      <div className="mb-8 flex gap-2" role="group" aria-label="Stock view">
+        {([["count", "Count stock"], ["details", "Details and shipments"]] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={view === k} onClick={() => setView(k)} className={`min-h-11 rounded-full border px-5 text-meta ${view === k ? "border-white bg-white text-black" : "border-line-strong text-silver hover:text-white"}`}>{l}</button>)}
+      </div>
+      {view === "count" ? <StockCount token={token} /> : <InventoryDetails token={token} />}
     </div>
   );
 }

@@ -47,7 +47,9 @@ export function mapSupabaseProduct(row: Row, sizeGuides: Record<string, { height
         v.compare_at_price && Number(v.compare_at_price) > Number(v.price_amount)
           ? money(v.compare_at_price, v.price_currency ?? "GBP")
           : null,
-      availableForSale: v.available !== false && (!tracked || v.inventory_quantity > 0),
+      // Uncounted stock is not sellable: a variant must be counted by the founder before anyone can buy it.
+      availableForSale: v.available !== false && tracked && v.inventory_quantity > 0,
+      uncounted: !tracked,
       selectedOptions: (v.options ?? {}) as Record<string, string>,
       inventory: tracked ? (v.inventory_quantity as number) : null,
     };

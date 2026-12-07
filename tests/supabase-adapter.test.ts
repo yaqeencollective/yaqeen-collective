@@ -24,7 +24,8 @@ describe("supabase row → Product mapping", () => {
 
   it("sorts variants and derives availability from stock + flag", () => {
     expect(p.variants.map((v) => v.id)).toEqual(["v1", "v2", "v3", "v4"]);
-    expect(p.variants.map((v) => v.availableForSale)).toEqual([true, false, true, false]); // 0 stock, untracked, unpublished
+    expect(p.variants.map((v) => v.availableForSale)).toEqual([true, false, false, false]); // 0 stock, uncounted (never sellable), unpublished
+    expect(p.variants.map((v) => v.uncounted)).toEqual([false, false, true, false]);
     expect(p.availableForSale).toBe(true);
     expect(p.variants[0].inventory).toBe(3);
     expect(p.variants[2].inventory).toBeNull();

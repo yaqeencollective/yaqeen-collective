@@ -36,6 +36,8 @@ export type ProductVariant = {
   inventory?: number | null;
   /** Public availability signal derived from stock on the server: true when tracked stock is at or below the low-stock threshold. Exact counts never leave the server (see `publicProduct`). */
   lowStock?: boolean;
+  /** The provider has no counted stock for this variant yet. Such a variant is never purchasable: it becomes sellable only after the founder counts it (not a secret: it carries no quantity). */
+  uncounted?: boolean;
 };
 
 /** Where a product is in its life. Only `live` products can ever read In stock / Low stock / Sold out / Pre-order. */
