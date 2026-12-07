@@ -475,3 +475,12 @@ Order #1001 with items, the test customer and event, holds, reservations, invent
 - Founder user created and in `admins`. Dashboard: `/admin` and `/admin/launch` on the preview. Remaining owner steps: Auth Site URL and redirect URLs, a mailable path (team member or Resend SMTP), then the first magic link.
 - Resend: blocked at the connector ("requires additional permissions"); smallest fix is to reconnect it with full access and start a new session. No domain, DNS or email was touched.
 - Production separation, credentials, commercial decisions and launch order: `docs/PART4C_PREP.md`.
+
+## Part 4C-1 (7 Dec 2026): Resend connected, sending domain created, email path wired (not yet verified)
+Verification level: **deployed preview + real Supabase + real Resend account**; no email has been delivered.
+- **Resend permissions:** working after the owner's reconnect (`list-domains` answers).
+- **Sending domain:** `yaqeencollective.com` created in Resend (eu-west-1, open and click tracking off). Status **not verified**: the four records (`resend._domainkey`, `send` MX and TXT, `rsend` CNAME) are not in DNS because DNS changes need the owner's approval, and the domain is not on Vercel DNS. Records, Google Workspace safeguards (no change to root MX, root SPF or `google._domainkey`) and a conditional `_dmarc` are in `docs/EMAIL_SETUP.md`. Existing public DNS could not be read from the sandbox (proxy blocks DNS lookups), so the owner checks for an existing `_dmarc` and screenshots DNS before and after.
+- **Adapter configured:** sending-only Resend key restricted to the domain, stored as a sensitive branch-scoped Preview variable; `EMAIL_FROM=Yaqeen Collective <support@yaqeencollective.com>`. The first copy of the key had two stray characters (my copy error); corrected.
+- **Failure handling proven on the preview:** a waiting-list sign-up with a reserved fake address returned success to the visitor and the outbox recorded `failed` with the provider's message (not a crash, not a false "sent"). Test row removed afterwards.
+- **Not done and why:** Supabase SMTP and Auth Site URL (no connector can edit Auth settings); founder magic link (needs SMTP, Site URL and the verified domain); order-confirmation and waiting-list delivery (needs the verified domain). All are in `docs/OWNER_CHECKLIST.md`.
+- **Production project:** not created (could change the bill); plan in `docs/PART4C_PREP.md`.
