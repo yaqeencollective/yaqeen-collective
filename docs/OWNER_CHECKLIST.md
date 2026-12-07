@@ -4,12 +4,15 @@ One list, in order. Everything not on it is built and verified, or waits on one 
 
 ## A. Email and sign-in (about 20 minutes, unlocks the dashboard and every email)
 
-- [ ] **1. DNS records for Resend** at **GoDaddy** (confirmed authoritative; not Cloudflare, not Vercel). Step by step with links: `docs/EMAIL_SETUP.md` section 0. Add the four records in `docs/EMAIL_SETUP.md` section 1 (`resend._domainkey` TXT, `send` MX, `send` TXT, `rsend` CNAME) and the `_dmarc` TXT only if none exists. Do not edit anything else: root MX, root SPF and `google._domainkey` belong to Google Workspace. Screenshot the list before and after. **This is a DNS change, so it needs your go-ahead; nothing was changed.** Then tell Claude "records are in".
-- [ ] **1b. New Resend key for the shop:** the old one is revoked. Resend, API Keys, Create `shop-sending` (Sending access, this domain); paste it only into Vercel, `RESEND_API_KEY`.
-- [ ] **2. Resend API key for Supabase:** Resend, API Keys, Create, name `supabase-auth`, Sending access, domain `yaqeencollective.com`.
-- [ ] **3. Supabase SMTP:** Authentication, Emails, SMTP Settings: host `smtp.resend.com`, port `465`, username `resend`, password = the key from step 2, sender `support@yaqeencollective.com`, name `Yaqeen Collective`.
-- [ ] **4. Supabase URLs:** Authentication, URL Configuration: Site URL = the preview address; Redirect URLs add `<preview address>/**` (exact values in `docs/EMAIL_SETUP.md` section 4).
+- [x] **1. DNS records for Resend** at **GoDaddy** (confirmed authoritative; not Cloudflare, not Vercel). Step by step with links: `docs/EMAIL_SETUP.md` section 0. Add the four records in `docs/EMAIL_SETUP.md` section 1 (`resend._domainkey` TXT, `send` MX, `send` TXT, `rsend` CNAME) and the `_dmarc` TXT only if none exists. Do not edit anything else: root MX, root SPF and `google._domainkey` belong to Google Workspace. Screenshot the list before and after. **This is a DNS change, so it needs your go-ahead; nothing was changed.** Then tell Claude "records are in".
+- [x] **1b. New Resend key for the shop:** the old one is revoked. Resend, API Keys, Create `shop-sending` (Sending access, this domain); paste it only into Vercel, `RESEND_API_KEY`.
+- [x] **2. Resend API key for Supabase:** Resend, API Keys, Create, name `supabase-auth`, Sending access, domain `yaqeencollective.com`.
+- [x] **3. Supabase SMTP:** Authentication, Emails, SMTP Settings: host `smtp.resend.com`, port `465`, username `resend`, password = the key from step 2, sender `support@yaqeencollective.com`, name `Yaqeen Collective`.
+- [x] **4. Supabase URLs:** Authentication, URL Configuration: Site URL = the preview address; Redirect URLs add `<preview address>/**` (exact values in `docs/EMAIL_SETUP.md` section 4).
 - [ ] **5. Sign in:** open `<preview>/admin`, enter `support@yaqeencollective.com`, click the link in the email. Tell Claude; it then checks the dashboard loads and a non-admin is refused.
+
+- [ ] **1c. DMARC (optional, 2 minutes):** add the `_dmarc` TXT record at GoDaddy (value in `docs/EMAIL_SETUP.md` section 1).
+- [ ] **5 (now).** The sign-in link was emailed to support@yaqeencollective.com at 21:49 on 7 Dec; open it (it opens the preview `/admin`). If it has expired, ask Claude for a new one.
 
 ## B. Shopify backup (before cancelling anything)
 
@@ -31,3 +34,5 @@ One list, in order. Everything not on it is built and verified, or waits on one 
 ## E. Tidy-up in Vercel (2 minutes, optional)
 
 - [ ] **14.** Settings, Environment Variables: delete the duplicate general-Preview copies of the Supabase secrets (branch-scoped copies are the live ones). The connector cannot delete variables.
+
+- [ ] **15. Vercel plan:** the team is on the Hobby plan, which is non-commercial. Upgrade to Pro ($20/month) before taking real orders (needs your approval; nothing changed).

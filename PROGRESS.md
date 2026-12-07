@@ -500,3 +500,19 @@ Verification level: **deployed preview + real Supabase + real Resend account**; 
 | Costs | Refreshed in `docs/COSTS.md`; minimum about £15-16, recommended about £34-36, against £25 Shopify | web search |
 
 Nothing was purchased, no live payment, no DNS change, no merge to main, no Shopify cancellation, no customer email.
+
+## Part 4C-3 (7 Dec 2026, evening): email live, redeploy, sign-in link sent
+
+| Check | Result | Level |
+|---|---|---|
+| Resend domain `yaqeencollective.com` | **verified**; DKIM, SPF (MX + TXT on `send`) and the `rsend` CNAME all verified | Resend API |
+| DMARC | **no `_dmarc` record was added** (it was the optional fifth). Public DNS lookups are blocked from the sandbox, so not independently checked. Add `_dmarc` TXT `v=DMARC1; p=none; rua=mailto:support@yaqeencollective.com` (docs/EMAIL_SETUP.md section 1) | not verified |
+| Redeploy | `RESEND_API_KEY` was updated after the last build, so the same commit was redeployed (READY) | Vercel API |
+| Delivery to support@ | direct test, "Your sign-in link" (Supabase SMTP) and both app emails (contact acknowledgement and owner alert, outbox `sent`) all show **delivered** in Resend. SPF/DKIM/DMARC "PASS" in the mailbox headers is yours to eyeball ("Show original"): I cannot read the mailbox | deployed preview + Resend |
+| Magic link | requested for support@yaqeencollective.com, redirect to the preview `/admin`; **delivered**. Sign-in itself needs you to click it | pending you |
+| Database | Supabase London reachable from the deployed app; 17 products, 48 variants, **all 48 uncounted** (no Shopify quantities imported, as instructed); 0 orders; migrations 001 to 013 applied (014 deliberately not applied) | live database |
+| Bulk stock path (DB side) | `adjust_inventory` run live inside a transaction that was rolled back: set from uncounted to 7, ledger row written, negative refused; afterwards still 48 uncounted, 0 ledger rows | live database, rolled back |
+| Public availability | product page on the preview shows "Launching soon" and no "Add to bag"; delivery line reads "of £50 or more" | deployed preview |
+| Not yet verified | the screen itself with a real sign-in and a real save (waits for your sign-in) | |
+
+Test rows (one contact message, two outbox rows) were deleted afterwards. **Finding:** Vercel reports the team is on the **Hobby plan**, which is non-commercial; Pro ($20) is needed before real orders.
