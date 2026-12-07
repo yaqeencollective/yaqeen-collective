@@ -43,13 +43,5 @@ Vercel Production: `COMMERCE_PROVIDER=supabase`, `NEXT_PUBLIC_SUPABASE_URL`, `NE
 6. DNS cutover per `docs/DOMAIN_CUTOVER.md`, keeping Google Workspace mail records intact.
 7. Shopify: confirm the manual exports (payouts, finance, billing PDFs, Judge.me CSV), a second backup copy, then cancel Shopify **only with the founder's written go-ahead**.
 
-## 5. Founder actions blocking Part 4C
-
-| # | Action | Why only the founder can do it |
-|---|---|---|
-| 1 | Supabase, Authentication, URL Configuration: set Site URL to the preview URL (later the domain) and add `<url>/**` to redirect URLs | No connected tool can edit Auth URLs |
-| 2 | Make `support@yaqeencollective.com` able to receive the magic link: add it as a Supabase team member, or configure Resend SMTP | Supabase's built-in mailer only sends to team members |
-| 3 | Reconnect the Resend connector with full access (Claude settings, Connectors, Resend), then start a new session | The connector reports "requires additional permissions" |
-| 4 | Take a second copy of `private-exports/shopify/2026-12-06/` into encrypted storage you control | Supabase alone is not an independent backup |
-| 5 | Run the manual exports (see `docs/SHOPIFY_ARCHIVE_MANIFEST.md` items 12 to 17, 20) | The connector cannot read them |
-| 6 | Decide the commercial items in section 3 | Owner decisions |
+## 5. Founder actions
+The single, ordered list is `docs/OWNER_CHECKLIST.md`. Email details: `docs/EMAIL_SETUP.md`.

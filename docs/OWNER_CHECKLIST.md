@@ -1,0 +1,32 @@
+# Owner checklist: the only things left that need you (7 Dec 2026)
+
+One list, in order. Everything not on it is built and verified, or waits on one of these. Never paste a password, key or token into chat. Tick as you go.
+
+## A. Email and sign-in (about 20 minutes, unlocks the dashboard and every email)
+
+- [ ] **1. DNS records for Resend** at your registrar (not Vercel; the domain is not on Vercel DNS). Add the four records in `docs/EMAIL_SETUP.md` section 1 (`resend._domainkey` TXT, `send` MX, `send` TXT, `rsend` CNAME) and the `_dmarc` TXT only if none exists. Do not edit anything else: root MX, root SPF and `google._domainkey` belong to Google Workspace. Screenshot the list before and after. **This is a DNS change, so it needs your go-ahead; nothing was changed.** Then tell Claude "records are in".
+- [ ] **2. Resend API key for Supabase:** Resend, API Keys, Create, name `supabase-auth`, Sending access, domain `yaqeencollective.com`.
+- [ ] **3. Supabase SMTP:** Authentication, Emails, SMTP Settings: host `smtp.resend.com`, port `465`, username `resend`, password = the key from step 2, sender `support@yaqeencollective.com`, name `Yaqeen Collective`.
+- [ ] **4. Supabase URLs:** Authentication, URL Configuration: Site URL = the preview address; Redirect URLs add `<preview address>/**` (exact values in `docs/EMAIL_SETUP.md` section 4).
+- [ ] **5. Sign in:** open `<preview>/admin`, enter `support@yaqeencollective.com`, click the link in the email. Tell Claude; it then checks the dashboard loads and a non-admin is refused.
+
+## B. Shopify backup (before cancelling anything)
+
+- [ ] **6. Second backup copy:** Supabase, Storage, `private-exports`, `shopify/2026-12-06/`, download all, store in encrypted storage you control (not Git, not a shared drive). Or ask Claude to attach the files here.
+- [ ] **7. Manual exports** (the connector cannot read them): Shopify, Analytics, Reports, Finances (CSV for 2026); Finances, Payouts (all dates) and confirm the last payout reached the bank; Settings, Billing, Bills (download each PDF); Judge.me, Reviews, Export CSV (tell Claude, it imports the 32 genuine reviews); optional: Online Store, Themes, Download theme file; optional: Content, Files, download originals.
+
+## C. Decisions only you can make
+
+- [ ] **8. Stock:** enter real quantities in `/admin/inventory` from a physical count (Shopify quantities are only a reference).
+- [ ] **9. Shipping:** Shopify charges 4.99, free over 50 (policy text says 40), express 6.99, EU 16.99, rest of world 23.99. The site is provisionally UK only, 3.95, free over 60. Confirm real courier cost and approve in `/admin/settings`.
+- [ ] **10. Returns and dispatch wording:** confirm 14 days from receipt, buyer pays return postage unless faulty, dispatch in 1 to 3 working days.
+- [ ] **11. Privacy policy:** must name Supabase, Stripe and Resend as processors (not Shopify); give final text or approve the draft.
+- [ ] **12. Production database:** approve creating a second Supabase project (free tier allows two; I have not created it because it can change your bill). Plan: `docs/PART4C_PREP.md` section 1.
+
+## D. Approvals Claude is waiting for before it acts (none given yet)
+
+- [ ] **13. Go-live steps, each separately:** live Stripe keys and live webhook; turning purchasing on per product; DNS cut-over of the site (`docs/DOMAIN_CUTOVER.md`); merging to `main`; cancelling Shopify (only after steps 6, 7 and a successful real order).
+
+## E. Tidy-up in Vercel (2 minutes, optional)
+
+- [ ] **14.** Settings, Environment Variables: delete the duplicate general-Preview copies of the Supabase secrets (branch-scoped copies are the live ones). The connector cannot delete variables.
