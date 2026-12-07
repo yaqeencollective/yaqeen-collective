@@ -516,3 +516,21 @@ Nothing was purchased, no live payment, no DNS change, no merge to main, no Shop
 | Not yet verified | the screen itself with a real sign-in and a real save (waits for your sign-in) | |
 
 Test rows (one contact message, two outbox rows) were deleted afterwards. **Finding:** Vercel reports the team is on the **Hobby plan**, which is non-commercial; Pro ($20) is needed before real orders.
+
+## Part 4D (7 Dec 2026, night): legal drafts, Insights, Growth, referral attribution
+
+Full requirement-by-requirement status for Steps 24 to 27 (dashboard vs backend vs operational) and the preserved Steps 28 to 33 notes: **`docs/ROADMAP_24_33.md`**. Steps 28 to 33 were never written into the repo; the founder must paste the original text.
+
+| Area | State | Verification level |
+|---|---|---|
+| Legal pages | Drafts in `data/legal.json` (privacy, terms, cookies, returns, shipping), `approved:false`; nothing public changes until you supply legal name, address, retention periods, date and approve. `docs/POLICIES_FOR_APPROVAL.md` | unit |
+| Insights `/admin/insights` | revenue, months, channels, margin readiness, reviews, AI agents/approvals/spend limit with Approve/Reject and caps. Margin honestly "cannot be shown" (no costs entered); Shopify baseline empty live (`historical_orders` has 0 rows) | unit + fixture browser |
+| Growth `/admin/growth` | creators (add, status), plan to Ramadan (add, done), per-creator orders/revenue/commission due. Wired to real tables via `/api/admin/growth`; **needs migration 015 applied** | unit + fixture browser; not live |
+| Referral attribution | `?ref=code` stored 30 days in the browser (`ReferralCapture`), sent at checkout, passed to Stripe metadata, credited by the webhook only for Agreed/Active creators, once per order, never fails the webhook; revenue after refunds | unit (in-memory db); **not run against live Stripe** |
+| Migration 015 | **Rewritten without any removal statements.** The first version used `drop policy if exists` inside a dynamic block, which is what the database tool flagged as destructive. Now: `create table if not exists`, `enable row level security`, policies created only if absent (checked in `pg_policies`), `revoke ... from anon`, seed `insert ... on conflict do nothing`. `tests/migration-safety.test.ts` fails if any drop/delete/truncate/update/cascade appears | real local Postgres (76 pass, re-run twice: no duplicate policies, no lost rows) |
+| Backup before 015 | live tables checked (17 products, 48 variants, 31 reviews, 1 admin, 0 orders, 0 customers); rows the repo cannot recreate saved to git-ignored `private-exports/supabase/pre-015-snapshot.json`. Free tier has **no automatic backups**; everything else is reproducible from the repo (`seed-supabase.mjs`) and `private-exports/shopify/` | live read-only queries |
+| Reviews | 31 of 32 Judge.me reviews in the database as **pending** (not shown) | live database |
+| Shopify cancellation | gates and options in `docs/SHOPIFY_CANCELLATION.md`; connector needs re-sign-in | docs |
+| Growth playbook | `docs/GROWTH_PLAYBOOK.md` (Ramadan timeline, creator terms, disclosure, outreach draft, cost control) | docs |
+
+**Not built (honest list):** AI video/carousel generation, posting to Instagram/TikTok, Islamic reminders library (needs sourced, approved content), creator discovery tooling, personalised outreach agent, per-creator discount codes, expenses ledger, UTM visit attribution, any running agent or scheduler. No spend, no email, no payout.

@@ -11,6 +11,7 @@ import { BagProvider } from "@/context/bag-context";
 import { NewsletterForm } from "@/components/newsletter-form";
 import { NewsletterPrompt } from "@/components/newsletter-prompt";
 import { Analytics } from "@/components/analytics";
+import { ReferralCapture } from "@/components/referral-capture";
 import { HideOn } from "@/components/hide-on";
 import { SiteFlagsProvider } from "@/context/site-flags";
 import { resolveSignup } from "@/lib/signup";
@@ -24,6 +25,7 @@ import { productAvailability } from "@/lib/availability";
 import type { SearchEntry } from "@/lib/search";
 import site from "../../data/site.json";
 import { gbp } from "@/lib/shipping";
+import { legalApproved } from "@/lib/legal";
 import { SITE_URL, isIndexable, jsonLd, organizationJsonLd } from "@/lib/seo";
 import { IconInstagram, IconTikTok, IconYouTube } from "@/components/ui/icons";
 import "./globals.css";
@@ -72,6 +74,7 @@ const HELP = [
   { label: "Contact", href: "/pages/contact" },
   { label: "Join the community", href: "/community" },
   { label: "Partnerships & bulk orders", href: "/partnerships" },
+  ...(legalApproved() ? [{ label: "Privacy policy", href: "/pages/privacy" }, { label: "Terms of sale", href: "/pages/terms" }, { label: "Cookies", href: "/pages/cookies" }] : []),
 ];
 
 function FooterCol({ title, links }: { title: string; links: { label: string; href: string }[] }) {
@@ -204,6 +207,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Suspense><BagGate /></Suspense>
           <Suspense><PromptGate /></Suspense>
           <Suspense><Analytics /></Suspense>
+          <ReferralCapture />
           <main id="main">{children}</main>
           <Suspense><ScrollMemory /></Suspense>
 

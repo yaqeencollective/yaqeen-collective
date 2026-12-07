@@ -30,7 +30,21 @@ const VAT = {
   },
   ledger: [{ id: ID, channel: "tiktok_shop", external_ref: "TT-2026-03-14", sold_on: "2026-03-14", amount_pence: 123450, treatment: "standard", note: null, source: "manual", created_at: "2026-03-15T10:00:00Z" }],
 };
+const MONTHS = ["2026-01","2026-02","2026-03","2026-04","2026-05","2026-06","2026-07","2026-08","2026-09","2026-10","2026-11","2026-12"].map((m, i) => ({ month: m, totalPence: i === 2 ? 3498 : i === 4 ? 6746 : i === 11 ? 12500 : 0, orders: i === 2 || i === 4 || i === 11 ? 1 : 0, byChannel: {} }));
+const INSIGHTS = {
+  summary: { asOf: "2026-12-07", last30Pence: 12500, prev30Pence: 0, change30Pct: null, last90Pence: 12500, trailing12Pence: 22744, allTimePence: 22744, orders30: 1, avgOrderPence: 12500, firstSale: "2026-03-10", months: MONTHS, channels: [{ channel: "website", totalPence: 12500, orders: 1, sharePct: 55 }, { channel: "shopify", totalPence: 10244, orders: 2, sharePct: 45 }], shopifyBaselinePence: 10244, shopifyOrders: 2, bestMonth: MONTHS[11] },
+  counts: { orders: 1, historical: 2, ledger: 0 }, margin: { products: 17, withCost: 0, missing: [], pct: 0 }, reviews: { pending: 31, approved: 0 },
+  ai: { ready: true, agents: [{ key: "content", name: "Content drafts", purpose: "Drafts posts for approval.", status: "paused", monthly_cap_pence: 0 }], approvals: [{ id: "123e4567-e89b-12d3-a456-426614174000", agent_key: "content", kind: "social_post", title: "Ramadan welcome post", status: "proposed", created_at: "2026-12-07T10:00:00Z" }], spend: { spentPence: 0, capPence: 0, remainingPence: 0, byAgent: {}, blocked: true } },
+};
+const GROWTH = {
+  ready: true,
+  creators: [{ id: "123e4567-e89b-12d3-a456-426614174001", code: "amina_k", name: "Amina K", platform: "instagram", handle: "@amina", status: "active", commission_bps: 1000 }],
+  plan: [{ id: "123e4567-e89b-12d3-a456-426614174002", due_on: "2027-02-07", channel: "ops", title: "Confirm Ramadan start date", notes: null, status: "planned" }],
+  performance: [{ code: "amina_k", orders: 2, revenuePence: 7000, commissionPence: 700 }],
+};
 const FIX = {
+  "/api/admin/growth": GROWTH,
+  "/api/admin/insights": INSIGHTS,
   "/api/admin/vat": VAT,
   "/api/admin/overview": { window: "last 30 days", orders: { paid: 3, grossPence: 15000, refundedPence: 1000, netPence: 14000 }, needsReview: { count: 1, orders: [{ order_number: 1042, review_reason: "oversold" }] }, toFulfil: { count: 1, orders: [{ order_number: 1042, created_at: "2026-12-01T10:00:00Z", customer_name: "Test Buyer" }] }, lowStock: [{ id: V1, product: "Cotton Kufi", handle: "k", variant: "Default", sku: "KUF-1", stock: 2 }], incoming: { shipments: 1, units: 20, nextEta: "2027-01-10" }, people: { waitlistActive: 7, subscribers: 4, newMessages: 2, newWholesale: 1 }, integrity: [{ severity: "warn", check_name: "sellable_variant_without_sku", n: 2 }], products: 18, systems: { emailFailed: 1, emailQueued: 3, webhookFailed: 0 }, unavailable: ["Website visitors and conversion rate (analytics is not switched on)"] },
   "/api/admin/orders": { orders: [order], total: 1 },
@@ -87,7 +101,7 @@ module.exports = async function admin(browser) {
   }
 
   // 2. Signed in (fixtures): every screen renders, is accessible, and fits the viewport.
-  const pages = [["/admin", /Paid orders/, "Overview"], ["/admin/orders", /#1042/, "Orders"], ["/admin/inventory", /Cotton Kufi/, "Stock"], ["/admin/products", /Cotton Kufi/, "Products"], ["/admin/media", null, "Photography"], ["/admin/people", /Where is my order/, "People"], ["/admin/settings", /Delivery/, "Settings"], ["/admin/launch", null, "Ramadan Launch"], ["/admin/vat", /Last 12 months/, "VAT"]];
+  const pages = [["/admin", /Paid orders/, "Overview"], ["/admin/orders", /#1042/, "Orders"], ["/admin/inventory", /Cotton Kufi/, "Stock"], ["/admin/products", /Cotton Kufi/, "Products"], ["/admin/media", null, "Photography"], ["/admin/people", /Where is my order/, "People"], ["/admin/settings", /Delivery/, "Settings"], ["/admin/launch", null, "Ramadan Launch"], ["/admin/vat", /Last 12 months/, "VAT"], ["/admin/insights", /Revenue/, "Insights"], ["/admin/growth", /Plan to Ramadan/, "Growth"]];
   for (const vp of [VIEWPORTS[1], VIEWPORTS[3], VIEWPORTS[5]]) {
     const S = `admin ${vp.width}`;
     const { ctx, page, errors } = await session(browser, vp);
@@ -183,6 +197,30 @@ module.exports = async function admin(browser) {
     const thr = calls.filter((c) => c.method === "PUT" && c.path === "/api/admin/vat").pop();
     check("admin flows", "editing the thresholds sends the new values (they are configurable)", thr && /"registrationThresholdPence":10000000/.test(thr.body) && /"atPence":6500000/.test(thr.body), thr?.body);
     check("admin flows", "the 'registered' box only records a fact and says so", /registers nothing/.test(await page.locator("main").innerText()));
+
+    await page.goto(ADMIN + "/admin/insights", { waitUntil: "load" }); await page.waitForTimeout(800);
+    t = await page.locator("main").innerText();
+    check("admin flows", "Insights shows revenue, the Shopify baseline, channels and months", /£125\.00/.test(t) && /Shopify baseline/.test(t) && /£102\.44/.test(t) && /By channel/.test(t) && /By month/.test(t));
+    check("admin flows", "Insights is honest: no profit shown without costs, reviews wait for approval, nothing is running", /cannot be shown/.test(t) && /31/.test(t) && /Nothing shows until you approve/.test(t) && /No automation is running and nothing is being spent/.test(t) && /Limit £0: spending is blocked/.test(t));
+    check("admin flows", "Insights has no em dashes in visible copy", !/\u2014/.test(t));
+    await page.getByRole("button", { name: "Approve Ramadan welcome post" }).click(); await page.waitForTimeout(400);
+    const ap = calls.find((c) => c.method === "POST" && c.path === "/api/admin/insights");
+    check("admin flows", "approving sends only the item and the decision", ap && /"op":"decide"/.test(ap.body) && /"decision":"approved"/.test(ap.body) && !/capPence/.test(ap.body), ap && ap.body);
+    await page.getByLabel("Overall monthly limit (£)").fill("5"); await page.getByRole("button", { name: "Save limit" }).click(); await page.waitForTimeout(400);
+    const bud = calls.filter((c) => c.method === "POST" && c.path === "/api/admin/insights").pop();
+    check("admin flows", "saving the limit sends it in pence", bud && /"op":"budget"/.test(bud.body) && /"capPence":500/.test(bud.body), bud && bud.body);
+
+    await page.goto(ADMIN + "/admin/growth", { waitUntil: "load" }); await page.waitForTimeout(800);
+    t = await page.locator("main").innerText();
+    check("admin flows", "Growth shows the real creator figures, the link and the plan", /amina_k/.test(t) && /\?ref=amina_k/.test(t) && /£70\.00/.test(t) && /£7\.00 at 10%/.test(t) && /Confirm Ramadan start date/.test(t));
+    check("admin flows", "Growth is honest: records only, nothing paid or sent, no em dashes", /does not message anyone/.test(t) && /nothing is paid automatically/.test(t) && !/\u2014/.test(t));
+    await page.getByRole("button", { name: "Mark done: Confirm Ramadan start date" }).click(); await page.waitForTimeout(400);
+    const gp = calls.find((c) => c.method === "POST" && c.path === "/api/admin/growth");
+    check("admin flows", "marking a task done sends only its id and status", gp && /"op":"plan.status"/.test(gp.body) && /"status":"done"/.test(gp.body), gp && gp.body);
+    await page.getByLabel(/^Name/).first().fill("Test Creator"); await page.getByLabel(/^Code/).fill("Test_Code"); await page.getByLabel(/^Commission/).fill("12");
+    await page.getByRole("button", { name: "Add creator" }).click(); await page.waitForTimeout(400);
+    const gc = calls.filter((c) => c.method === "POST" && c.path === "/api/admin/growth").pop();
+    check("admin flows", "adding a creator sends the code and commission as typed (the server normalises and validates)", gc && /"op":"creator.add"/.test(gc.body) && /"commissionPct":"12"/.test(gc.body), gc && gc.body);
 
     await page.goto(ADMIN + "/admin/products", { waitUntil: "load" }); await page.waitForTimeout(700);
     await page.getByRole("button", { name: /Cotton Kufi/ }).click();

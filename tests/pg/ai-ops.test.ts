@@ -58,3 +58,46 @@ describe.skipIf(!hasPg)("AI operations foundation (PostgreSQL)", () => {
     expect((await db.one<{ n: number }>("select count(*)::int n from ai_agents")).n).toBe(5);
   });
 });
+
+describe.skipIf(!hasPg)("Creators and content plan (migration 015, PostgreSQL)", () => {
+  let db: TestDb;
+  beforeAll(async () => { db = await createTestDb(4); }, 120_000);
+  afterAll(async () => { await db?.drop(); });
+
+  it("seeds the Ramadan plan once, and re-applying changes nothing", async () => {
+    const { readFileSync } = await import("node:fs");
+    const n = (await db.one<{ n: number }>("select count(*)::int n from content_plan")).n;
+    expect(n).toBeGreaterThanOrEqual(10);
+    await db.q(readFileSync("supabase/migrations/015_creators_and_content_plan.sql", "utf8"));
+    expect((await db.one<{ n: number }>("select count(*)::int n from content_plan")).n).toBe(n);
+  });
+  it("re-applying keeps exactly one admin policy per table and loses no rows", async () => {
+    const { readFileSync } = await import("node:fs");
+    await db.q("insert into creators (code, name) values ('keep_me','Keep')");
+    const before = (await db.one<{ n: number }>("select count(*)::int n from creators")).n;
+    await db.q(readFileSync("supabase/migrations/015_creators_and_content_plan.sql", "utf8"));
+    expect((await db.one<{ n: number }>("select count(*)::int n from creators")).n).toBe(before);
+    const pol = await db.one<{ n: number }>("select count(*)::int n from pg_policies where tablename in ('creators','content_plan')");
+    expect(pol.n).toBe(2);
+  });
+  it("keeps creator codes unique and lower-case", async () => {
+    await db.q("insert into creators (code, name) values ('amina_k','Amina')");
+    await expect(db.q("insert into creators (code, name) values ('amina_k','Other')")).rejects.toThrow(/creators_code_key/);
+    await expect(db.q("insert into creators (code, name) values ('AMINA_K','Other')")).rejects.toThrow(/creators_code_check/);
+    for (const bad of ["a", "has space", "-lead", "x".repeat(33)]) await expect(db.q("insert into creators (code, name) values ($1,'x')", [bad])).rejects.toThrow();
+  });
+  it("bounds commission and refuses unknown statuses", async () => {
+    await expect(db.q("insert into creators (code, name, commission_bps) values ('c1','x',5001)")).rejects.toThrow();
+    await expect(db.q("insert into creators (code, name, status) values ('c2','x','paid')")).rejects.toThrow();
+    await db.q("insert into creators (code, name, commission_bps) values ('c3','x',1000)");
+  });
+  it("is private: anon and signed-in users read nothing", async () => {
+    for (const role of ["anon", "authenticated"]) {
+      const c = await db.pool.connect();
+      try {
+        await c.query(`set role ${role}`);
+        for (const t of ["creators", "content_plan"]) expect(await c.query(`select count(*)::int n from ${t}`).then((r) => r.rows[0].n, () => 0)).toBe(0);
+      } finally { await c.query("reset role").catch(() => {}); c.release(); }
+    }
+  });
+});

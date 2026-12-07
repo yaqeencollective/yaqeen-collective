@@ -1,0 +1,64 @@
+# Roadmap, Steps 24 to 33: what exists, what does not, and what is next
+
+Written 7 Dec 2026. **Read this before continuing any growth work.** It separates three things that are easy to confuse:
+
+- **Dashboard**: a screen a person uses. Looks finished; may or may not be wired to anything.
+- **Backend**: working, tested code and database tables behind it.
+- **Operational automation**: something that runs by itself and produces a result without a person clicking. **None exists yet.** No agent, scheduler, model call, post, email or payout runs today.
+
+Verification levels: unit = pure code tests; pg = real local PostgreSQL; fixture = local browser against fake data; live = the real Supabase/Stripe/Vercel account.
+
+## Steps 24 and 25: intelligence, finance, AI management
+
+| Requirement | Dashboard | Backend | Operational | Verified | Gap / next |
+|---|---|---|---|---|---|
+| Financial intelligence, profitability | `/admin/insights` revenue, months, channels, profit panel | `lib/insights.ts`, `/api/admin/insights`; margin reads `launch_items` costs | no | unit, fixture | **Profit shows "cannot be shown" until product costs are entered** (`launch_items`). No cost data exists, so no margin is claimed |
+| Historical analytics | Shopify baseline shown if present | reads `historical_orders` | no | unit, fixture | **`historical_orders` is empty (0 rows) in the live database.** Loading the Shopify archive is `scripts/shopify-import.mjs` (dry run first, needs approval) |
+| Live analytics | revenue from paid `orders` | yes | no | fixture | no orders yet; visitor analytics are OFF (`NEXT_PUBLIC_ANALYTICS`, consent-gated) |
+| Marketing attribution | creator revenue on `/admin/growth` | referral link, capture, checkout metadata, webhook credit into `attribution_touches` (see below) | credits happen automatically when a paid order arrives | unit (webhook with in-memory db) | not run end to end against live Stripe. **UTM/source attribution for ordinary visits is not built** |
+| Business expenses | none | none | no | n/a | **Not built.** Needs a small `expenses` table + screen (category, date, amount, supplier, receipt link) feeding profit. Next, additive migration 016 |
+| VAT monitoring | `/admin/vat` | `lib/vat-monitor.ts`, `sales_ledger`, migration 009 | warns only | unit, pg, fixture | exists since Step 22; not VAT-registered (do not add VAT wording) |
+| AI agent management | agents table with Activate/Pause on `/admin/insights` | `ai_agents` (migration 014, live), route requires non-zero caps to activate | **no agent code exists**: activating one runs nothing | pg, fixture | the five agents are names and purposes only |
+| Automation scheduling | none | `ai_schedules` table | **no runner** | pg | needs a scheduler (Vercel Cron on Pro, or Supabase pg_cron) and an agent to run |
+| Founder approvals | approval queue with Approve/Reject | `ai_approvals`, one-way transitions by trigger | nothing creates proposals yet | pg, fixture | first agent that proposes (content drafts) |
+| Spending controls | monthly limit field, spend vs cap | `ai_budget`, `ai_usage` with trigger-enforced caps (cap 0 refuses all spend) | enforced by the database | pg (mutation-checked), fixture | wire real token costs when a model is connected |
+
+## Steps 26 and 27: content, creators, affiliates, Ramadan
+
+| Requirement | Dashboard | Backend | Operational | Verified | Gap / next |
+|---|---|---|---|---|---|
+| AI-generated videos and carousels | none | none | no | n/a | **Not built.** Needs a decision: a model/video vendor costs money per asset. Zero-cost alternative to build first: carousels rendered from real product photography and real product facts, no generative imagery |
+| Instagram and TikTok content | none | `content_plan` rows (channel instagram/tiktok) | no | pg (migration 015, not applied live) | drafts only |
+| Product education, verified Islamic reminders | none | none | no | n/a | **Not built, deliberately.** Religious content must be sourced and approved by the founder (CLAUDE.md). Needs a `reminders` list with source citation and an approver before any use |
+| Content scheduling and publishing | `/admin/growth` plan list (done/overdue) | `content_plan` + `/api/admin/growth` | **no publishing** | unit, fixture | posting needs Meta Graph / TikTok Content Posting API app approval; until then the plan is a checklist the founder acts on |
+| Creator discovery and qualification | creators table, status pipeline | `creators` (015) | no discovery | unit, fixture | discovery needs a data source (manual research for now). Qualification checklist is in `docs/GROWTH_PLAYBOOK.md` |
+| Personalised outreach | none | none | no | n/a | drafts in the playbook for approval; an agent that drafts per creator comes after a model is connected |
+| Private gifting links | `/admin/launch` + `/gift/[token]` | atomic single-use claim, token hash only (migration 004) | no | unit, pg, fixture | exists; **linking a gift to a creator record is not built** |
+| Affiliate codes and commissions | creators table: link, orders, revenue, commission due | creator `code`, `commission_bps`; `lib/referral.ts` | credit is automatic; **payment is manual** | unit | no Stripe discount code per creator (a referral link credits, it does not discount). No payout runs, by design |
+| Revenue attribution | Orders / Revenue / Commission due per creator | `creditCreator` in `lib/stripe-events.ts`, `creatorPerformance` | automatic on paid orders | unit | see Step 25 attribution |
+| Ramadan campaign preparation | plan to Ramadan list, `/admin/launch`, `/ramadan`, waitlist | `content_plan` seeded with 11 checkpoints (015) | no | pg | dates: Ramadan expected 8 Feb 2027, Eid 9 or 10 March (moon sighting) |
+
+**All Growth screens depend on migration 015, which is not applied to the live database yet.** Until it is, `/admin/growth` shows "tables are not set up", not fake data.
+
+## Steps 28 to 33: PRESERVED, BUT NOT DEFINED IN THE REPO
+
+The original wording of Steps 28 to 33 is **not in the repository, PROGRESS.md or CLAUDE.md**, and was not in this session's context. Only the phrase "later (Steps 24-33)" survives, against TikTok Shop / Meta / Instagram in `docs/INTEGRATION_STATUS.md`. I have not invented a definition.
+
+**Action for the founder:** paste the original Steps 28 to 33 text once; it goes verbatim into this section.
+
+Until then, these items appear in existing docs as deferred and are the likely content (candidates, not confirmed steps):
+- TikTok Shop and Meta/Instagram integration (eligibility for UK sellers not verified; `docs/INTEGRATIONS.md`).
+- Google Merchant Center submission (`/feeds/google.xml` prepared, not submitted).
+- Email lifecycle: double opt-in, welcome, restock alerts, abandoned checkout, win-back (`docs/ROADMAP.md`, needs consent rules).
+- Wholesale and stockist pipeline (`/partnerships`, `wholesale_enquiries` exist; outreach agent not built).
+- Referrals, loyalty, giveaways (giveaways flagged "do not launch" in `docs/ROADMAP.md`).
+- Agentic-commerce protocols (UK availability unverified).
+- First live AI agents after a model and spend cap are decided: weekly insights, content drafts, creator and wholesale prospect lists, Ramadan planning (`docs/AI_OPERATIONS.md`).
+
+## Order of work that makes money soonest (recommended)
+1. Apply migration 015 (approval requested), enter 5 to 10 real creators and agreed terms.
+2. Production go-live gates: `docs/SHOPIFY_CANCELLATION.md` (stock count, Stripe live, Vercel Pro, DNS). Nothing sells until then.
+3. Enter product costs so profit is real; load the Shopify history (approved dry run first).
+4. Expenses table (016).
+5. First real agent: weekly insights (reads aggregates only), then content drafts into the approval queue.
+6. Posting integrations only after the above and after API app approval.

@@ -9,7 +9,9 @@
  *    taken, so the order must exist so a person can refund or fulfil it;
  *  - emails are keyed per order, so retries cannot send a second confirmation, and an email failure never fails the webhook.
  */
+import { createHash } from "node:crypto";
 import { logEvent } from "./log";
+import { creditable, parseRefCode } from "./referral";
 import { adminAlert, orderConfirmation, type OrderMailData } from "./email-templates";
 
 type Res = { data: unknown; error: unknown };
@@ -91,6 +93,7 @@ export async function handleStripeEvent(event: StripeEventLike, deps: Deps): Pro
       if (!r || r.error) throw new Error(`commit_checkout: ${r?.error ?? "no result"}`);
       const flagged = r.ok === false;
       if (flagged) logEvent("warn", "order.needs_review", { order: r.order_number, reasons: (r.reasons ?? []).join(",") });
+      await creditCreator(deps, s, r.order_id);
       await notify(deps, r, flagged);
       await finish(true);
       logEvent("info", "order.committed", { order: r.order_number, created: r.created === true, flagged });
@@ -137,5 +140,25 @@ async function notify(deps: Deps, r: { order_id?: string; order_number?: number;
     }
   } catch (e) {
     logEvent("error", "email.failed", { order: r.order_number, error: (e as Error).message });
+  }
+}
+
+/**
+ * Credits a creator for a paid order when the checkout carried a referral code that names an agreed or active creator. Best-effort and
+ * idempotent (one credit per order): a missing table, an unknown code or any failure here never fails the webhook, because the order is already safe.
+ */
+async function creditCreator(deps: Deps, s: Session, orderId?: string) {
+  const code = parseRefCode(s.metadata?.creator_code);
+  if (!code || !orderId) return;
+  try {
+    const { data: creator } = await deps.db.from("creators").select("code,status").eq("code", code).maybeSingle();
+    if (!creator || !creditable(creator)) return;
+    const { data: already } = await deps.db.from("attribution_touches").select("id").eq("order_id", orderId).limit(1);
+    if (already && already.length) return;
+    const hash = createHash("sha256").update(String(s.id)).digest("hex");
+    await deps.db.from("attribution_touches").insert({ session_hash: hash, source: "creator", medium: "referral", creator_code: creator.code, order_id: orderId, landing_path: null });
+    logEvent("info", "creator.credited", { code: creator.code });
+  } catch (e) {
+    logEvent("warn", "creator.credit_failed", { error: (e as Error).message });
   }
 }

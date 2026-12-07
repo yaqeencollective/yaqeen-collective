@@ -11,6 +11,7 @@ import { Reveal } from "@/components/ui/reveal";
 import { ProductRail } from "@/components/product-card";
 import { getCollection } from "@/lib/commerce";
 import { cardImage } from "@/lib/media-roles";
+import { legalPage, NEW_PAGES } from "@/lib/legal";
 import site from "../../../../data/site.json";
 
 type Section = { h?: string; p: string[] };
@@ -47,21 +48,30 @@ const PILLARS = [
   { t: "Purpose", href: "/collections/prayer-essentials", handle: "prayer-essentials" },
 ];
 
+/** Approved legal text replaces the old returns/shipping text; privacy, terms and cookies exist only once approved. */
+function pageFor(slug: string): ContentPage | undefined {
+  const approved = legalPage(slug);
+  if (approved) return approved;
+  return NEW_PAGES.includes(slug as never) ? undefined : pages[slug];
+}
+
 export function generateStaticParams() {
-  return Object.keys(pages).map((slug) => ({ slug }));
+  return [...Object.keys(pages), ...NEW_PAGES].map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/pages/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const ship = settingsOf(await getShippingConfig());
-  const page = pages[slug] && resolveDeep(pages[slug], ship);
+  const raw = pageFor(slug);
+  const page = raw && resolveDeep(raw, ship);
   return page ? { title: page.kicker === "About" ? "About us" : page.title.replace(/\.$/, ""), description: page.description, alternates: { canonical: `/pages/${slug}` } } : {};
 }
 
 export default async function ContentPageView({ params }: PageProps<"/pages/[slug]">) {
   const { slug } = await params;
   const ship = settingsOf(await getShippingConfig());
-  const page = pages[slug] && resolveDeep(pages[slug], ship);
+  const raw = pageFor(slug);
+  const page = raw && resolveDeep(raw, ship);
   if (!page) notFound();
 
   if (slug === "about") return <About />;

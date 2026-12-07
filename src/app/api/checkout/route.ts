@@ -11,6 +11,7 @@ import { allowRequest } from "@/lib/rate-limit";
 import { automaticTaxOn, priceDataForTax, shippingOptionsForTax } from "@/lib/stripe-tax";
 import { CHECKOUT_PAYMENT_METHODS, unexpectedMethods } from "@/lib/payment-methods";
 import { checkoutBranding } from "@/lib/checkout-branding";
+import { parseRefCode } from "@/lib/referral";
 
 const MAX_BODY = 40_000;
 
@@ -23,7 +24,7 @@ export async function POST(req: NextRequest) {
   if (!(await allowRequest(req, "checkout", 30, 600))) return NextResponse.json({ error: "Too many attempts. Please wait a few minutes and try again." }, { status: 429 });
   const text = await req.text();
   if (text.length > MAX_BODY) return NextResponse.json({ error: "Invalid request." }, { status: 413 });
-  let body: { items?: unknown; bundles?: unknown } | null = null;
+  let body: { items?: unknown; bundles?: unknown; ref?: unknown } | null = null;
   try { body = JSON.parse(text); } catch { /* handled below */ }
   // Validate and re-price first: a malformed or tampered request is a 4xx whether or not payments are connected.
   const result = buildCheckoutLines(body?.items, await getProducts(), { bundles: body?.bundles, gifts: await loadGiftConfig() });
@@ -44,6 +45,7 @@ export async function POST(req: NextRequest) {
   const held = await holdStock(result, subtotal, ship.expected);
   if (!held.ok) return NextResponse.json({ error: held.error }, { status: held.status });
 
+  const creatorCode = parseRefCode(body?.ref);
   const tax = automaticTaxOn();
   try {
     const session = await stripe.checkout.sessions.create({
@@ -73,7 +75,7 @@ export async function POST(req: NextRequest) {
       payment_intent_data: { metadata: { hold_ref: held.ref, source: "yaqeen-web" } },
       success_url: `${siteUrl}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${siteUrl}/cart`,
-      metadata: { source: "yaqeen-web", hold_ref: held.ref },
+      metadata: { source: "yaqeen-web", hold_ref: held.ref, ...(creatorCode && { creator_code: creatorCode }) },   // only a credit: the webhook checks it names an agreed creator
     }, { idempotencyKey: `checkout-${held.ref}` });   // a retried request can never create a second session for the same hold
     // Defence in depth: if Stripe returned any method we did not ask for, do not let the customer pay with it. Fail closed and free the stock.
     const stray = unexpectedMethods(session.payment_method_types);
