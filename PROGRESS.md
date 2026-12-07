@@ -484,3 +484,19 @@ Verification level: **deployed preview + real Supabase + real Resend account**; 
 - **Failure handling proven on the preview:** a waiting-list sign-up with a reserved fake address returned success to the visitor and the outbox recorded `failed` with the provider's message (not a crash, not a false "sent"). Test row removed afterwards.
 - **Not done and why:** Supabase SMTP and Auth Site URL (no connector can edit Auth settings); founder magic link (needs SMTP, Site URL and the verified domain); order-confirmation and waiting-list delivery (needs the verified domain). All are in `docs/OWNER_CHECKLIST.md`.
 - **Production project:** not created (could change the bill); plan in `docs/PART4C_PREP.md`.
+
+## Part 4C-2 (7 Dec 2026): stock count, Shopify preservation, launch settings, AI foundations
+
+| Area | State | Verification level |
+|---|---|---|
+| DNS provider | **GoDaddy** (ns13/ns14.domaincontrol.com); not Cloudflare/Vercel. Records not added (needs your go-ahead). Steps: `docs/EMAIL_SETUP.md` section 0 | DNS lookup |
+| Resend key | Exposed key **revoked**. Vercel `RESEND_API_KEY` still holds the dead key, so nothing sends; you create a new sending-only key and paste it into Vercel. Domain not verified (waits for DNS) | Resend API |
+| Founder sign-in | Needs your Supabase SMTP, Site URL and Redirect URL settings (checklist A). Not verified on a real device | none yet |
+| Stock count | Mobile **Count stock** tab (photos, SKU, counted, filters, bulk save, history, CSV export/import preview). Uncounted variants are never purchasable. Pure helpers unit-tested (366 tests pass); admin e2e incl. axe at 390/768/1440 passes against fixtures | unit + local browser with fixtures. Bulk path not yet run against live Supabase |
+| Catalogue reconciliation | Prices match Shopify; only quantities are missing (you supply them) | export comparison |
+| Shopify archive | Judge.me 31/32 reviews, 50 store files listed, monthly finance summary, plus earlier exports. Payouts blocked (scope), invoices have no API. Encrypted backup script `scripts/backup-private-exports.sh` (you run it locally) | connector |
+| Launch settings | UK only, 3.95, **free from 50** (copy now says "of £50 or more"), dispatch 1 to 3 working days, still `approved:false`. Policy review: `docs/LAUNCH_SETTINGS.md` (policy text not changed; 3 conflicts with UK rules, privacy and terms pages missing) | unit tests |
+| AI foundations | Migration 014 (agents paused, caps 0, approvals one-way, attribution), `docs/AI_OPERATIONS.md`. No agent, no model call, no spend | real local Postgres (71 tests, mutation check passes) |
+| Costs | Refreshed in `docs/COSTS.md`; minimum about £15-16, recommended about £34-36, against £25 Shopify | web search |
+
+Nothing was purchased, no live payment, no DNS change, no merge to main, no Shopify cancellation, no customer email.

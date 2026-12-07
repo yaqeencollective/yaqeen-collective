@@ -2,6 +2,19 @@
 
 **Status:** the Resend sending domain `yaqeencollective.com` (region eu-west-1, London-nearest) is created and **not verified**, because the DNS records below are not in place yet (DNS is changed only with the owner's approval). Until it verifies, Resend rejects every send; the shop records `failed` in the outbox and carries on. No customer was emailed.
 
+## 0. Where your DNS lives (checked 7 Dec 2026) and key status
+
+- **Authoritative DNS is GoDaddy** (nameservers `ns13.domaincontrol.com` and `ns14.domaincontrol.com`). The domain is **not** on Cloudflare or Vercel DNS, and no connector can edit GoDaddy, so the records are added by hand. Nameservers are not touched.
+- The apex `A` record points at Shopify (`23.227.38.32`). **Leave it alone** until the site cut-over (`docs/DOMAIN_CUTOVER.md`).
+- **Resend key:** the key that was pasted into chat earlier is **revoked** in Resend. The Vercel variable `RESEND_API_KEY` still holds that dead key, so no email can send yet (the app records the failure and carries on). Claude cannot mint a replacement without printing it in chat, so you create it: Resend, API Keys, Create, name `shop-sending`, **Sending access**, domain `yaqeencollective.com`; then Vercel, Project, Settings, Environment Variables, edit `RESEND_API_KEY` (Preview, branch `claude/youthful-edison-vkgmg0`), paste, save (mark it Sensitive). Never paste it into chat.
+
+### GoDaddy, step by step (about 10 minutes)
+1. Open https://dcc.godaddy.com/control/portfolio and choose **yaqeencollective.com**, then **DNS** (https://dcc.godaddy.com/control/dnsmanagement).
+2. Take a screenshot of the whole record list (your rollback).
+3. **Add** each record below with the **Add New Record** button. GoDaddy wants the *host* only (`send`, not `send.yaqeencollective.com`). TTL: leave the default (1 hour).
+4. Do not edit or delete any existing record (root MX, root SPF, `google._domainkey`, `www`, the `A` record).
+5. Tell Claude "records are in". Claude then verifies the domain with Resend and sends one test message to support@yaqeencollective.com only.
+
 ## 1. DNS records to add (all at names Google Workspace does not use)
 
 | # | Type | Name (host) | Value | Priority |

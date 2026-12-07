@@ -18,7 +18,7 @@ Status as of Part 3 (Dec 2026). The storefront is complete as a design and front
 | 8 | Shopify historical data | Untouched, not cancelled | Export customers, orders, products, discount history before any cancellation; decide what is migrated vs archived | Owner |
 | 9 | Domain migration | Redirect map prepared (`data/redirects.json`); nothing submitted | DNS cut-over on the owner's approval, Search Console, sitemap submission, 301 verification on the live host | Owner |
 | 10 | Legal pages | Shipping and returns exist as provisional copy; no privacy, terms or legal notice | Owner-supplied copy (UK consumer rights, GDPR privacy, cookie notice if analytics on) | Owner |
-| 11 | Shipping values | `£60` free threshold, `£3.95` UK standard are **placeholders** in `data/site.json` | Real carriers and prices; international zones and the £6.95 Stripe rate to match | Owner |
+| 11 | Shipping values | `£50` free threshold (provisional, from 7 Dec 2026), `£3.95` UK standard are **placeholders** in `data/site.json` | Real carriers and prices; international zones and the £6.95 Stripe rate to match | Owner |
 | 12 | Live deployment verification | All testing is a local production build; the Vercel preview is behind login | Open the deployed URL (owner turns off preview protection or shares a link) and repeat the e2e suite against it with `E2E_BASE` | Dev after owner access |
 
 ### A2. Winter Collection and Gifting (added Dec 2026)

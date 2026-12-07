@@ -40,3 +40,9 @@ The bucket is in your Supabase account, which is not independent of this project
 
 ## For future business intelligence
 Orders, customers, consent, sales, sessions and shipping history are the baseline for the AI business-intelligence work. They load into the existing `historical_orders`, `customers` and `sales_ledger` structures through `scripts/shopify-import.mjs` (dry run first, add-only, consent reported never assumed, no email triggered). Loading is a later, approved step; this archive is the source.
+
+
+## Update 7 Dec 2026 (Part 4C)
+- **Judge.me reviews: 31 of 32 recovered** from Shopify's cached Judge.me data (private file `judgeme-reviews.json`; not in Git; not shown on the site; not imported). One review is missing: the Judge.me CSV export still closes the gap.
+- **Store files:** 50 files (47 images, 3 videos, about 113 MB) listed in `files-manifest.json`. The sandbox cannot reach Shopify's CDN, so you download them with `bash scripts/backup-private-exports.sh` on your own computer; it also packs everything into one AES-256 encrypted archive (passphrase typed locally).
+- **Finance:** monthly sales summary saved (`finance-monthly-summary.json`; three months with sales, about GBP 102 total sales, no returns, no tax). **Payouts:** blocked, the connector lacks the `read_shopify_payments` scope; export from Shopify, Finances, Payouts. **Billing invoices:** no API; download the PDFs from Settings, Billing.

@@ -31,7 +31,7 @@ Tests: `tests/growth.test.ts` ("delivery copy follows the shipping settings"), p
 | P8 | "Items marked as final sale" non-returnable | There is no statutory "final sale" exception for ordinary goods | Remove or have it checked |
 | P9 | Contact page hours "Monday to Friday 9am-6pm" and "24-48 hours" reply | Operational promise | Confirm you will meet it |
 | P10 | International shipping text | Platform default is UK only; the original Shopify store served EU/US/CA/AU | Decide whether to launch with UK only (recommended; simpler VAT/duties) |
-| P11 | "Free UK delivery over £60" and "UK standard £3.95" | **Provisional placeholders** | Confirm your real carrier cost, set in `/admin/settings`, tick approved |
+| P11 | "Free UK delivery on orders of £50 or more" and "UK standard £3.95" | **Provisional placeholders** | Confirm your real carrier cost, set in `/admin/settings`, tick approved |
 
 ## Missing pages (blocking for accepting orders)
 
@@ -48,7 +48,7 @@ How to add: create `privacy` and `terms` entries in the `pages` object of `src/a
 
 - No invented guarantees, delivery promises, certifications or "secure" claims. Payment claims are conditional on Stripe being live (`SiteFlagsProvider`).
 - No fixed delivery date or "arrives by" claim anywhere; no urgency or scarcity copy; the 10% welcome incentive is off and can only appear when `enabled && approved` and the issuance prerequisites exist.
-- Policy numbers (£60, £3.95) are never literals in components or copy.
+- Policy numbers (£50, £3.95) are never literals in components or copy.
 
 
 ## VAT status (6 Dec 2026)

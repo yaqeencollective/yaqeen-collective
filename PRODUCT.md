@@ -22,7 +22,7 @@ Yaqeen Collective is a Deen-driven British Muslim lifestyle brand creating thoug
 ## Operating Context
 - Hosting on Vercel (GitHub auto-deploy); redesign lives on branch `claude/youthful-edison-vkgmg0`; `main` still holds the original design and must not be touched without approval.
 - Content is data: `data/content.json`, `data/catalogue.json`, `data/site.json` (Supabase `site_content` rows when live).
-- Free UK delivery threshold £60 and £3.95 UK standard price are placeholders awaiting owner confirmation. International standard £6.95.
+- Free UK delivery threshold £50 (provisional) and £3.95 UK standard price are placeholders awaiting owner confirmation. International standard £6.95.
 
 ## Capabilities and Constraints
 - Cart is a client-side external store; prices and availability are re-validated server-side at checkout; Stripe Checkout Sessions (not yet live — no keys).

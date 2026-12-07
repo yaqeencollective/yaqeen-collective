@@ -1,5 +1,7 @@
 # Running costs
 
+**Refreshed 7 Dec 2026 (Part 4C, web search of provider pages):** Supabase Free allows 2 projects, 500 MB each, pauses after 1 week of inactivity, no backups. Supabase Pro is $25/month (7-day daily backups, $10 compute credit); each extra project is about $10/month of compute. Vercel Pro $20 (Hobby is non-commercial). Resend Free: 3,000 emails/month, 100/day, **3 domains** (earlier note of one domain was out of date); Pro $20 for 50,000. **A separate production Supabase project:** free (a second free project) is feasible for launch but has no backups and pauses if idle for a week, so it is only suitable if traffic is steady; the safe path is one Pro project for production ($25) with the current free project kept as preview, about $45 (roughly £34-36) a month in total, or about $55 if both projects are on Pro. Minimum commercially compliant: about $20 (roughly £15-16). Shopify today: about £25. **No paid resource was created.**
+
 **Updated 6 Dec 2026 (Part 4B).** Figures marked **confirmed** were returned by a web search of the provider's own pricing/documentation pages on that date (the build container cannot open those sites directly, so this is a search snapshot, not a live read of the price page). Figures marked **assumption** are not confirmed. Always check the live pricing page before you buy. Nothing has been purchased by Claude; no paid service is required to start.
 
 ### Confirmed vs assumed (6 Dec 2026)

@@ -32,7 +32,7 @@ function Shipping({ s, token }: { s: ShippingConfig; token: string }) {
     }}>
       <div><h2 className="t-sub">Delivery</h2><p className="mt-2 text-meta text-silver">One set of figures drives the bag, the product pages, the footer and the Stripe checkout, so a customer is never shown one price and charged another. The free-delivery threshold and the UK charge are provisional until you mark them approved.</p></div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Free UK delivery over (£)"><input required inputMode="decimal" value={f.free} onChange={(e) => setF({ ...f, free: e.target.value })} className={field} /></Field>
+        <Field label="Free UK delivery from (£)"><input required inputMode="decimal" value={f.free} onChange={(e) => setF({ ...f, free: e.target.value })} className={field} /></Field>
         <Field label="UK standard delivery (£)"><input required inputMode="decimal" value={f.uk} onChange={(e) => setF({ ...f, uk: e.target.value })} className={field} /></Field>
         <Field label="Delivery time, from (working days)" hint="Optional. Only fill in both once your carrier confirms it."><input inputMode="numeric" value={f.dmin} onChange={(e) => setF({ ...f, dmin: e.target.value.replace(/\D/g, "") })} className={field} /></Field>
         <Field label="Delivery time, to (working days)"><input inputMode="numeric" value={f.dmax} onChange={(e) => setF({ ...f, dmax: e.target.value.replace(/\D/g, "") })} className={field} /></Field>

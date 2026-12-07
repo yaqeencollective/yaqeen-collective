@@ -164,7 +164,7 @@ async function BagGate() {
 /** Footer strip: reads the live delivery threshold (dashboard-editable) rather than a build-time constant. */
 async function FooterNote() {
   const ship = await getShippingConfig();
-  return <p>{process.env.STRIPE_SECRET_KEY ? "Secure payments by Stripe" : `UK-based · Free UK delivery over ${gbp(ship.freeThresholdGBP)}`}</p>;
+  return <p>{process.env.STRIPE_SECRET_KEY ? "Secure payments by Stripe" : `UK-based · Free UK delivery on orders of ${gbp(ship.freeThresholdGBP)} or more`}</p>;
 }
 async function PromptGate() {
   const { newsletter } = await getConfig();

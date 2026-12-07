@@ -144,8 +144,8 @@ describe("free-delivery threshold", () => {
     const t = `£${site.shipping.freeThresholdGBP}`;
     expect(content.config.announcement.text).toContain("{{freeThreshold}}");
     expect(resolveDeep(content.config.announcement.text)).toContain(t);
-    expect(JSON.stringify(resolveDeep(content.config.sections))).toContain(`On orders over ${t}.`);
-    expect(JSON.stringify(resolveDeep(site.policies))).toContain(`over ${t}`);
+    expect(JSON.stringify(resolveDeep(content.config.sections))).toContain(`On orders of ${t} or more.`);
+    expect(JSON.stringify(resolveDeep(site.policies))).toContain(`of ${t} or more`);
     expect(JSON.stringify(content.config.sections)).not.toMatch(/£\d/);
   });
 });

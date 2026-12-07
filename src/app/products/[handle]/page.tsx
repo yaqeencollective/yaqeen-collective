@@ -67,7 +67,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
   const single = galleryOrder(product.images).length <= 1;
   const sizeGuide = product.sizeGuideRows ?? null;
   const facts = [
-    { text: `Free UK delivery over ${gbp(ship.freeThresholdGBP)}`, href: "/pages/shipping" },
+    { text: `Free UK delivery on orders of ${gbp(ship.freeThresholdGBP)} or more`, href: "/pages/shipping" },
     { text: `Dispatched in ${site.shipping.processing.split(" (")[0].replace("business", "working")}`, href: "/pages/shipping" },
     { text: "14-day returns on unworn items", href: "/pages/returns" },
   ];
