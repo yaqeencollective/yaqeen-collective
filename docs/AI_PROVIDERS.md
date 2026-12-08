@@ -62,3 +62,19 @@ What it will do: read the product catalogue, draft up to 7 posts (real products 
 
 ## Decision needed from you
 Approve: (a) Anthropic as the provider, (b) the $5 credit purchase and (c) the limits above. Or say "start smaller/bigger".
+
+
+## Update 8 Dec 2026: founder approval and verification (Finalise Part 1)
+**Approved by the founder:** Anthropic as the initial provider in principle; a one-off credit purchase of at most $5; automatic top-up off; Haiku 5.5 as the default; Sonnet 5.5 and everything dearer disabled; paid web search, image and video generation disabled. Maximum limits: overall £8 a month and £1 a day; Content agent £3 a month, 50p a day, 20p a run. These are ceilings, not targets: four weekly content packs cost a few pence.
+
+**Verified (search results of Anthropic's own pages, 8 Dec 2026):** Anthropic's Commercial Terms say Anthropic may not train models on Customer Content from the API; standard retention for API users is 30 days; Zero Data Retention exists for eligible commercial organisations (eligibility for a small account is **not** verified). Consumer-plan training settings do not apply to API use. Prices are unchanged from the table above (Haiku 5.5 $0.10 in and $0.50 out per million tokens). Model identifier used in code: `claude-haiku-5-5`. **Still unverified:** the full text of the data-processing terms (read them once yourself before any customer data goes to a model; today agents receive only catalogue and aggregate data), whether UK VAT is added to invoices, and your card's foreign-exchange fee.
+
+**Why Haiku 5.5 is the best value here:** the content pack is about 2,500 tokens in and 2,000 out, which costs well under one penny at Haiku prices; Sonnet would cost twenty times more for a task whose quality is controlled by our own deterministic rules (no invented products, no stock or price claims, status-gated calls to action) and your approval. Cheaper alternatives (OpenAI mini and nano, Gemini Flash-Lite, Mistral) are a few pence a month apart at our volume, add a second vendor and a second set of terms to verify, and Gemini's free tier reportedly lets Google use content to improve products, which rules it out for business data. A second provider is justified only if Anthropic becomes unreliable or dearer.
+
+### Connection steps (the only part only you can do)
+1. Open https://platform.claude.com and create or sign in to the account (use the business email, not a personal one).
+2. **Billing** (https://platform.claude.com/settings/billing): buy **$5** of credit. Make sure **auto-reload is OFF**.
+3. **API keys** (https://platform.claude.com/settings/keys): create a key named `yaqeen-production`. Copy it once.
+4. Vercel → project yaqeen-collective → Settings → Environment Variables → add `ANTHROPIC_API_KEY`: paste the key, tick **Sensitive**, select the environment you are testing in (Preview for the staging branch now; Production at launch). Redeploy that environment.
+5. Sign in at `/admin/agents`: check global limits (£8 a month, £1 a day) and the Content agent (Active, £3 a month, 50p a day, 20p a run, model `claude-haiku-5-5`), then press **Run now** on the Content agent. The first real model run appears in the approval centre with tokens, cost and model recorded. "Connected" shows only after that first successful call.
+Never paste the key into chat, an issue, or a file in the repository.

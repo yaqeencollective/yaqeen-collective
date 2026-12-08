@@ -71,3 +71,7 @@ Google Reviews deferred. Shopify no longer required (never reconnect; keep priva
 
 ## Permanent addition: unified reviews and customer trust system
 Full design, milestones M1 to M8, requirement table and Google research: **`docs/REVIEWS.md`**. Summary: independent reviews with no paid platform; the 31 historical reviews are held pending in the database (publish with one button); `/reviews` and product-page ratings are built and locally verified; verified submission, the review-request workflow, Google API connection, the Reviews dashboard and AI review intelligence are NOT built. It feeds Step 25 (attribution and conversion), Steps 26 to 27 (testimonials only with permission) and retention (review requests). Google reviews are never counted in product ratings.
+
+
+## Status 8 Dec 2026 (Finalise Part 1)
+Part 1 infrastructure is built and unit/local-database tested. The Content agent is the first model-powered workflow and is ready to run once the founder connects the provider. Part 2 readiness: content engine (concept stage), carousel renderer and approval centre exist; missing before Part 2 proper: a connected provider with a measured first run, counted stock, genuine vertical footage, and the founder's decision on Instagram/TikTok integrations (deferred). The three-part plan is unchanged.

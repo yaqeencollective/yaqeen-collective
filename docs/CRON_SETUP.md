@@ -34,3 +34,13 @@ Vercel Hobby: cron once per day, and Hobby is for non-commercial use, so product
 
 ## Preview testing (optional)
 Preview deployments skip the job. To test on a throwaway preview deliberately, set `CRON_ALLOW_PREVIEW=1` and a *different* `CRON_SECRET` on that preview only. Scheduled emails go only to the owner address, never to customers.
+
+
+## Update 8 Dec 2026: which scheduler, and why only one
+| Option | Cost | Frequency | Notes |
+|---|---|---|---|
+| **Supabase pg_cron + pg_net (recommended)** | £0 (available on the Free plan) | Any (we use daily 06:00 UTC) | Prepared in `supabase/scheduler/pg_cron_agents.sql` (not applied). Needs the live production URL and the same `CRON_SECRET` stored in Supabase Vault. A daily call also keeps a Free project from pausing for inactivity. Works whichever web host is used |
+| Vercel Cron | Included with Pro; Hobby allows once a day and is non-commercial | Pro: down to every minute, 100 per project | Already configured in `vercel.json`. Simplest once on Pro; Vercel adds the Bearer header itself |
+| GitHub Actions schedule | £0 | Best effort, can be delayed | A third option; not needed |
+**Use exactly one.** The queue is idempotent per slot so two wake-ups cannot run an agent twice, but a second scheduler is wasted complexity. **Decision:** at launch (Vercel Pro) keep `vercel.json`; before launch, or if you move hosts, use the Supabase option. **Scheduled execution is not verified until a real scheduled run has succeeded** (see step 4 above); a manual "Run now" from `/admin/agents` is the safe first test and works on preview.
+Preview and production stay separate: `CRON_SECRET` is set for Production only, the route skips preview deployments, and the Supabase job must point at the production domain only.

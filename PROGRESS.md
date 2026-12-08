@@ -586,3 +586,18 @@ Master plan and standing decisions: `docs/ROADMAP_24_33.md`. Verification levels
 **Blocked, honestly:** real model calls (provider approval + key), scheduled execution (CRON_SECRET + a production deployment), live run of the weekly agent, live-DB use of the new finance/attribution/agents routes with a signed-in admin, data-handling terms of the provider, 2026-27 VAT figures, physical stock count, legal identity and policies, Vercel Pro, live Stripe.
 
 **Founder actions, in order:** (1) approve or change the AI plan in `docs/AI_PROVIDERS.md`; (2) set `CRON_SECRET` per `docs/CRON_SETUP.md` at go-live; (3) sign in, open `/admin/agents`, press Run now on Weekly insights and tell me what it says; (4) enter expenses and product costs in `/admin/finance` so profit becomes real; (5) confirm the 2026-27 VAT threshold on GOV.UK.
+
+
+## Part 5b: Finalise Part 1, cost optimisation and operational AI (8 Dec 2026)
+Checkpoint before: `0dd4402`. Verification levels: **unit** (vitest, 515 pass), **local Postgres** (tests/pg incl. content workflow with a mocked provider, backup round trip), **live schema** (read-only catalogue checks on the Supabase project), **deployed** (earlier: cron answers 401/503 unauthenticated). **No model call has ever been made; no money has been spent; nothing was bought.**
+| Item | State |
+|---|---|
+| Cost principle saved (CLAUDE.md, `docs/COST_PRINCIPLE.md`) | Done |
+| Provider verification (terms, prices, IDs, alternatives), `docs/AI_PROVIDERS.md` | Done at search-result level; full data-processing terms still to read by founder |
+| Spending limits (£8/£1, Content £3/50p/20p, Haiku only) | **Not applied live**: the direct write was declined by the permission check. One-click in `/admin/agents` or approve the exact SQL |
+| Content workflow (7-day plan, 3 videos, 3 carousels, education) | Built, deterministic honesty rules, 9 unit + 5 pg tests. Live catalogue today: 14 live products with **no counted stock** (all `showcase`, none may be called available) and 3 coming soon |
+| First real model run | **Blocked** on the founder's $5 credit and key (see `docs/AI_PROVIDERS.md`) |
+| Value for money (per agent cost, approved outputs, cost per approved output; service register) | Built and tested; shown in `/admin/agents` |
+| Infra cost assessment, hosting comparison, scheduler, backup | Written: `docs/INFRA_COSTS.md`, `docs/HOSTING.md`, `docs/CRON_SETUP.md`, `docs/BACKUP.md`; backup round trip verified locally; pg_cron SQL prepared not applied |
+| Content production pipeline | Carousel renderer good for text-led slides; reel from existing footage judged not premium (documented) |
+| Live Part 1 verification | Schema-level only (triggers present, RLS on for all AI and finance tables, unique job idempotency key). Behavioural live tests and the live Weekly Insights run need an approved write or the founder signed in |
