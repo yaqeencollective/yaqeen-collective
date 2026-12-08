@@ -10,22 +10,36 @@ const ENABLED = process.env.NEXT_PUBLIC_ANALYTICS === "on";
 const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(36).padStart(2, "0")).join("").slice(0, 20);
 
 function ids() {
-  let anon = "", session = "";
+  let anon = "", session = "", landing = false, returning = false;
   try {
-    anon = localStorage.getItem("yaqeen-aid") ?? rid(); localStorage.setItem("yaqeen-aid", anon);
-    session = sessionStorage.getItem("yaqeen-sid") ?? rid(); sessionStorage.setItem("yaqeen-sid", session);
+    const known = localStorage.getItem("yaqeen-aid");
+    anon = known ?? rid(); localStorage.setItem("yaqeen-aid", anon);
+    const sid = sessionStorage.getItem("yaqeen-sid");
+    session = sid ?? rid(); sessionStorage.setItem("yaqeen-sid", session);
+    if (!sid) { landing = true; returning = known !== null; }   // a new visit; "returning" only when this browser was here before (and consented)
   } catch { /* storage blocked → no tracking */ }
-  return { anon, session };
+  return { anon, session, landing, returning };
+}
+
+const consented = () => { try { return consentGranted(localStorage.getItem(KEY)); } catch { return false; } };
+
+/**
+ * The visitor's campaign tags, for checkout. Returned ONLY when analytics is on and they accepted: without consent nothing about where they
+ * came from is stored or sent, so such orders are reported as unattributed rather than guessed.
+ */
+export function consentedAttribution(): Record<string, string> | undefined {
+  if (!ENABLED || typeof window === "undefined" || !consented()) return undefined;
+  try { const a = JSON.parse(sessionStorage.getItem("yaqeen-attr") ?? "null"); return a && typeof a === "object" ? a : undefined; } catch { return undefined; }
 }
 
 /** Fire-and-forget event. A no-op unless analytics is switched on AND the visitor accepted. */
 export function track(name: EventName, data: { handle?: string; valuePence?: number } = {}) {
   if (!ENABLED || typeof window === "undefined") return;
-  try { if (!consentGranted(localStorage.getItem(KEY))) return; } catch { return; }
-  const { anon, session } = ids();
+  if (!consented()) return;
+  const { anon, session, landing, returning } = ids();
   if (!anon || !session) return;
   const stored = (() => { try { return JSON.parse(sessionStorage.getItem("yaqeen-attr") ?? "null"); } catch { return null; } })();
-  const body = JSON.stringify({ id: rid(), name, anonId: anon, sessionId: session, path: location.pathname, referrer: document.referrer ? new URL(document.referrer).hostname : undefined, attribution: stored ?? undefined, ...data });
+  const body = JSON.stringify({ id: rid(), name, anonId: anon, sessionId: session, path: location.pathname, referrer: document.referrer ? new URL(document.referrer).hostname : undefined, attribution: stored ?? undefined, landing: landing || undefined, returning: returning || undefined, ...data });
   if (!navigator.sendBeacon?.("/api/events", new Blob([body], { type: "application/json" }))) fetch("/api/events", { method: "POST", body, keepalive: true, headers: { "Content-Type": "application/json" } }).catch(() => {});
 }
 

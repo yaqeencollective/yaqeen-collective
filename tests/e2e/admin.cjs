@@ -62,6 +62,7 @@ const EXPENSES = { expenses: [{ id: ID, name: "Test hosting", category: "hosting
 const FIX = {
   "/api/admin/finance": FINANCE,
   "/api/admin/expenses": EXPENSES,
+  "/api/admin/attribution": { period: { from: "2026-11-09", to: "2026-12-08" }, analyticsEvents: 4, analyticsOn: true, report: { channels: [{ channel: "instagram / social", sessions: 2, productViews: 1, addToBag: 1, checkouts: 1, orders: 1, netPence: 4000, conversionPct: 50 }, { channel: "Unattributed", sessions: 0, productViews: 0, addToBag: 0, checkouts: 0, orders: 1, netPence: 3000, conversionPct: null }], campaigns: [{ campaign: "eid", content: "reel_a", orders: 1, netPence: 4000 }], creators: [{ code: "amina_k", orders: 1, netPence: 4000 }], totals: { sessions: 2, orders: 2, netPence: 7000, attributedOrders: 1 }, unattributed: { orders: 1, netPence: 3000, sharePct: 50 }, acquisition: { marketingPence: 2000, commissionsPence: 0, totalPence: 2000, costPerOrderPence: 1000, basis: "Blended cost per order." }, caveats: ["Attribution counts only visitors who accepted analytics. Treat it as a guide, not an exact ledger."] } },
   "/api/admin/growth": GROWTH,
   "/api/admin/insights": INSIGHTS,
   "/api/admin/vat": VAT,
@@ -242,6 +243,9 @@ module.exports = async function admin(browser) {
     check("admin flows", "Finance keeps revenue, profit and cash apart and states test orders are excluded", /not profit and it is not cash/.test(t) && /1 test orders excluded/.test(t) && /Cash movement/.test(t) && !/—/.test(t));
     await page.getByRole("button", { name: "What does profit mean?" }).click();
     check("admin flows", "metric tooltips open on a tap or key press", /only shown when every product sold has a recorded cost/.test(await page.locator("main").innerText()));
+    await page.getByRole("tab", { name: "Channels" }).click(); await page.waitForTimeout(500);
+    t = await page.locator("main").innerText();
+    check("admin flows", "Channels shows revenue by source, unattributed orders, creator and campaign sales, and says attribution is a guide", /instagram \/ social/.test(t) && /Unattributed/.test(t) && /amina_k/.test(t) && /reel_a/.test(t) && /not an exact ledger/.test(t) && /£10\.00/.test(t));
     await page.getByRole("tab", { name: "Expenses" }).click(); await page.waitForTimeout(500);
     t = await page.locator("main").innerText();
     check("admin flows", "Expenses show monthly running cost, renewals and the ledger", /Test hosting/.test(t) && /£16\.00/.test(t) && /in 12 days/.test(t) && /Download CSV/.test(t));

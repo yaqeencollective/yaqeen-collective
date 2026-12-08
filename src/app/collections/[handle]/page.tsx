@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getCollection, getCollections } from "@/lib/commerce";
 import { toCard } from "@/lib/card";
 import { ShopBrowser } from "@/components/shop-browser";
+import { CollectionView } from "@/components/collection-view";
 import { breadcrumbJsonLd, collectionDescription, collectionJsonLd, jsonLd } from "@/lib/seo";
 
 export async function generateStaticParams() {
@@ -43,6 +44,7 @@ export default async function CollectionPage({ params }: PageProps<"/collections
       {data.collection.description && <p className="t-lead mt-5 max-w-xl">{data.collection.description}</p>}
 
       <div className="mt-8 md:mt-10">
+        <CollectionView handle={data.collection.handle} />
         {data.products.length ? <ShopBrowser groups={[{ id: data.collection.handle, label: data.collection.title, cards: data.products.map(toCard) }]} showTabs={false} featureFirst /> : <p className="t-lead">Nothing here yet. New pieces are on their way.</p>}
       </div>
     </div>

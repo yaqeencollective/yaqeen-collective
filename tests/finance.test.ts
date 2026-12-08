@@ -149,3 +149,61 @@ describe("planning scenarios", () => {
     expect(DEFAULT_PLAN.updatedOn).toBeNull();
   });
 });
+
+import { attributionMetadata, attributionFromMetadata, attributionReport, channelName } from "../src/lib/attribution";
+import { attributionFrom, cleanTag, parseEvent } from "../src/lib/analytics";
+
+describe("attribution rules", () => {
+  it("captures all five UTM fields and the creator reference, lower-cased", () => {
+    expect(attributionFrom("?utm_source=Instagram&utm_medium=Social&utm_campaign=Ramadan_1&utm_content=Reel_A&utm_term=saudi+thobe&ref=amina_k")).toEqual({ source: "instagram", medium: "social", campaign: "ramadan_1", content: "reel_a", term: "saudi thobe", creator: "amina_k" });
+  });
+  it("drops anything that could carry personal data or markup instead of storing it", () => {
+    expect(cleanTag("someone@example.com")).toBeUndefined();
+    expect(cleanTag("<script>")).toBeUndefined();
+    expect(cleanTag("https://x.test")).toBeUndefined();
+    expect(cleanTag("a".repeat(81))).toBeUndefined();
+    expect(attributionFrom("?utm_source=a%40b.com&utm_campaign=ok")).toEqual({ campaign: "ok" });
+  });
+  it("never accepts a purchase from the browser, and re-validates attribution it receives", () => {
+    const ok = { id: "abcdefgh12", name: "page_view", anonId: "anon12345", sessionId: "sess12345", path: "/", attribution: { source: "TikTok", medium: "x@y.com", campaign: "eid" }, landing: true, returning: true };
+    expect(parseEvent({ ...ok, name: "purchase" })).toBeNull();
+    expect(parseEvent({ ...ok, name: "refund" })).toBeNull();
+    expect(parseEvent(ok)).toMatchObject({ attribution: { source: "tiktok", campaign: "eid" }, landing: true, returning: true });
+    expect(parseEvent(ok)!.attribution).not.toHaveProperty("medium");
+  });
+  it("carries only validated tags through Stripe metadata and back", () => {
+    const m = attributionMetadata({ source: "instagram", campaign: "eid", term: "bad@x.com", medium: "<b>" });
+    expect(m).toEqual({ utm_source: "instagram", utm_campaign: "eid" });
+    expect(attributionFromMetadata({ ...m, utm_content: "Reel A" })).toEqual({ source: "instagram", campaign: "eid", content: "reel a" });
+    expect(attributionMetadata(undefined)).toEqual({});
+    expect(attributionFromMetadata({ hold_ref: "x" })).toBeUndefined();
+  });
+  it("names channels in plain words with creator first", () => {
+    expect(channelName({ creator_code: "amina_k", source: "instagram" })).toBe("Creator amina_k");
+    expect(channelName({ source: "instagram", medium: "social" })).toBe("instagram / social");
+    expect(channelName({ referrer: "google.com" })).toBe("Referral google.com");
+    expect(channelName({})).toBe("Direct or unknown");
+    expect(channelName(undefined)).toBe("Unattributed");
+  });
+  const ord = (id: string, total: number, o: object = {}) => ({ id, total_pence: total, refunded_pence: 0, payment_status: "paid", stripe_session_id: `cs_live_${id}`, day: "2027-02-10", ...o });
+  const ev = (s: string, name: string, o: object = {}) => ({ session_id: s, name, occurred_at: "2027-02-10T10:00:00Z", ...o });
+  it("reports traffic, orders, net revenue and unattributed orders; refunds reduce revenue; test and unpaid orders are excluded", () => {
+    const events = [ev("s1", "page_view", { utm_source: "instagram", utm_medium: "social" }), ev("s1", "product_view"), ev("s1", "add_to_bag"), ev("s1", "checkout_start"), ev("s2", "page_view", { utm_source: "instagram", utm_medium: "social" }), ev("s3", "page_view", { referrer: "google.com" })];
+    const orders = [ord("a", 5000, { refunded_pence: 1000 }), ord("b", 3000), ord("c", 9999, { stripe_session_id: "cs_test_c" }), ord("d", 7000, { payment_status: "pending" })];
+    const touches = [{ order_id: "a", source: "instagram", medium: "social", campaign: "eid", content: "reel_a" }];
+    const r = attributionReport(events, orders, touches, { marketingPence: 2000, commissionsPence: 0 });
+    const ig = r.channels.find((c) => c.channel === "instagram / social")!;
+    expect(ig).toMatchObject({ sessions: 2, productViews: 1, addToBag: 1, checkouts: 1, orders: 1, netPence: 4000, conversionPct: 50 });
+    expect(r.channels.find((c) => c.channel === "Referral google.com")).toMatchObject({ sessions: 1, orders: 0 });
+    expect(r.unattributed).toEqual({ orders: 1, netPence: 3000, sharePct: 50 });
+    expect(r.totals).toMatchObject({ orders: 2, netPence: 7000, attributedOrders: 1 });
+    expect(r.campaigns).toEqual([{ campaign: "eid", content: "reel_a", orders: 1, netPence: 4000 }]);
+    expect(r.acquisition.costPerOrderPence).toBe(1000);
+  });
+  it("credits creators and gives no cost-per-order when nothing was spent; empty data does not divide by zero", () => {
+    const r = attributionReport([], [ord("a", 4000)], [{ order_id: "a", source: "creator", medium: "referral", creator_code: "amina_k" }], { marketingPence: 0, commissionsPence: 0 });
+    expect(r.creators).toEqual([{ code: "amina_k", orders: 1, netPence: 4000 }]);
+    expect(r.acquisition.costPerOrderPence).toBeNull();
+    expect(attributionReport([], [], [], { marketingPence: 500, commissionsPence: 0 })).toMatchObject({ unattributed: { sharePct: null }, acquisition: { costPerOrderPence: null } });
+  });
+});

@@ -12,6 +12,7 @@
 import { createHash } from "node:crypto";
 import { logEvent } from "./log";
 import { creditable, parseRefCode } from "./referral";
+import { attributionFromMetadata } from "./attribution";
 import { adminAlert, orderConfirmation, type OrderMailData } from "./email-templates";
 
 type Res = { data: unknown; error: unknown };
@@ -144,21 +145,33 @@ async function notify(deps: Deps, r: { order_id?: string; order_number?: number;
 }
 
 /**
- * Credits a creator for a paid order when the checkout carried a referral code that names an agreed or active creator. Best-effort and
- * idempotent (one credit per order): a missing table, an unknown code or any failure here never fails the webhook, because the order is already safe.
+ * Records where a paid order came from (one row per order, unique on the order so a retried webhook cannot add a second) and credits a
+ * creator when the checkout carried a referral code naming an agreed or active creator. Best-effort: a missing table, an unknown code or any
+ * failure here never fails the webhook, because the order is already safe. Without analytics consent the checkout carries no tags, so no
+ * row is written and the order reports as unattributed.
  */
 async function creditCreator(deps: Deps, s: Session, orderId?: string) {
+  if (!orderId) return;
   const code = parseRefCode(s.metadata?.creator_code);
-  if (!code || !orderId) return;
+  const tags = attributionFromMetadata(s.metadata);
+  if (!code && !tags) return;
   try {
-    const { data: creator } = await deps.db.from("creators").select("code,status").eq("code", code).maybeSingle();
-    if (!creator || !creditable(creator)) return;
+    let creatorCode: string | null = null;
+    if (code) {
+      const { data: creator } = await deps.db.from("creators").select("code,status").eq("code", code).maybeSingle();
+      if (creator && creditable(creator)) creatorCode = creator.code;
+    }
+    if (!creatorCode && !tags) return;
     const { data: already } = await deps.db.from("attribution_touches").select("id").eq("order_id", orderId).limit(1);
     if (already && already.length) return;
     const hash = createHash("sha256").update(String(s.id)).digest("hex");
-    await deps.db.from("attribution_touches").insert({ session_hash: hash, source: "creator", medium: "referral", creator_code: creator.code, order_id: orderId, landing_path: null });
-    logEvent("info", "creator.credited", { code: creator.code });
+    await deps.db.from("attribution_touches").insert({
+      session_hash: hash, order_id: orderId, landing_path: null,
+      source: creatorCode ? "creator" : tags?.source ?? null, medium: creatorCode ? "referral" : tags?.medium ?? null, creator_code: creatorCode,
+      campaign: tags?.campaign ?? null, utm_content: tags?.content ?? null, utm_term: tags?.term ?? null,
+    });
+    logEvent("info", creatorCode ? "creator.credited" : "order.attributed", creatorCode ? { code: creatorCode } : { source: tags?.source ?? "" });
   } catch (e) {
-    logEvent("warn", "creator.credit_failed", { error: (e as Error).message });
+    logEvent("warn", "attribution.failed", { error: (e as Error).message });
   }
 }

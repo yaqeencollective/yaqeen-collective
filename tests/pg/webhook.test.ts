@@ -22,8 +22,15 @@ function pgDb(db: TestDb): StripeDb {
     },
     from: (table: string) => ({
       update: (patch: Record<string, unknown>) => { const w: [string, unknown][] = []; const chain = { eq: (c: string, v: unknown) => { w.push([c, v]); return chain; }, then: (res: (v: unknown) => void) => { const ks = Object.keys(patch); db.pool.query(`update ${table} set ${ks.map((k, i) => `${k} = $${i + 1}`).join(", ")} where ${w.map(([c], i) => `${c} = $${ks.length + i + 1}`).join(" and ")}`, [...ks.map((k) => patch[k]), ...w.map(([, v]) => v)]).then(() => res({}), () => res({})); } }; return chain; },
-      select: (cols: string) => ({ eq: (c: string, v: unknown) => ({ single: async () => ({ data: (await db.pool.query(`select ${cols} from ${table} where ${c} = $1`, [v])).rows[0] ?? null }) }) }),
-    }),
+      select: (cols: string) => ({ eq: (c: string, v: unknown) => {
+        const rows = async () => (await db.pool.query(`select ${cols} from ${table} where ${c} = $1`, [v])).rows;
+        return { single: async () => ({ data: (await rows())[0] ?? null }), maybeSingle: async () => ({ data: (await rows())[0] ?? null }), limit: async () => ({ data: await rows() }) };
+      } }),
+      insert: async (row: Record<string, unknown>) => {
+        const ks = Object.keys(row);
+        try { await db.pool.query(`insert into ${table} (${ks.join(", ")}) values (${ks.map((_, i) => `$${i + 1}`).join(", ")})`, ks.map((k) => row[k])); return { error: null }; } catch (e) { return { error: e }; }
+      },
+    }) as never,
   };
 }
 
@@ -138,6 +145,32 @@ d("Stripe webhook handler on real PostgreSQL", () => {
     const r = await handleStripeEvent(c.ev(), { db: sdb, mail: bad });
     expect(r.error).toBeUndefined();
     expect(await orders(c.session)).toHaveLength(1);
+  });
+
+  describe("marketing attribution (one record per order, consent-gated, authoritative orders)", () => {
+    const touches = async (session: string) => db.q<{ source: string | null; medium: string | null; campaign: string | null; utm_content: string | null; utm_term: string | null; creator_code: string | null }>("select t.source, t.medium, t.campaign, t.utm_content, t.utm_term, t.creator_code from attribution_touches t join orders o on o.id = t.order_id where o.stripe_session_id = $1", [session]);
+    it("records the UTM tags the checkout carried, once, even when the event is delivered 8 times in parallel", async () => {
+      const c = await checkout(5);
+      c.object.metadata = { ...c.object.metadata, utm_source: "instagram", utm_medium: "social", utm_campaign: "ramadan_reel_1", utm_content: "thobe_white", utm_term: "saudi thobe" } as never;
+      await Promise.all(Array.from({ length: 8 }, () => handleStripeEvent(c.ev(), { db: sdb, mail })));
+      expect(await touches(c.session)).toEqual([{ source: "instagram", medium: "social", campaign: "ramadan_reel_1", utm_content: "thobe_white", utm_term: "saudi thobe", creator_code: null }]);
+    });
+    it("a visitor who declined analytics (no tags) leaves the order unattributed: no record is invented", async () => {
+      const c = await checkout(5);
+      await handleStripeEvent(c.ev(), { db: sdb, mail });
+      expect(await touches(c.session)).toEqual([]);
+    });
+    it("an agreed creator code wins the channel and keeps the UTM tags; an unapproved code is ignored", async () => {
+      await db.pool.query("insert into creators (code, name, platform, status, commission_bps) values ('amina_k','Amina K','instagram','agreed',1000), ('paused_c','Paused','instagram','prospect',null) on conflict do nothing");
+      const a = await checkout(5);
+      a.object.metadata = { ...a.object.metadata, creator_code: "amina_k", utm_campaign: "eid" } as never;
+      await handleStripeEvent(a.ev(), { db: sdb, mail });
+      expect(await touches(a.session)).toEqual([{ source: "creator", medium: "referral", campaign: "eid", utm_content: null, utm_term: null, creator_code: "amina_k" }]);
+      const b = await checkout(5);
+      b.object.metadata = { ...b.object.metadata, creator_code: "paused_c" } as never;
+      await handleStripeEvent(b.ev(), { db: sdb, mail });
+      expect(await touches(b.session)).toEqual([]);
+    });
   });
 
   it("a database failure answers with an error so Stripe retries, and the retry succeeds", async () => {

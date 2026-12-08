@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { BagItem } from "@/context/bag-context";
-import { track } from "@/components/analytics";
+import { consentedAttribution, track } from "@/components/analytics";
 import { splitBag } from "@/lib/gifts/bag";
 import { REF_KEY, freshRef } from "@/lib/referral";
 
@@ -24,7 +24,7 @@ export function useCheckout(items: BagItem[]) {
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...splitBag(items), ref: storedRef() }),
+        body: JSON.stringify({ ...splitBag(items), ref: storedRef(), attribution: consentedAttribution() }),
       });
       const data: { url?: string; error?: string } = await res.json().catch(() => ({}));
       if (data.url) {

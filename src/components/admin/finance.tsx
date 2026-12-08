@@ -9,6 +9,7 @@ import { CATEGORIES, categoryLabel, monthlyEquivalent, type Expense, type Ledger
 import type { analyse, inventoryAndPricing } from "@/lib/finance/profit";
 import { project, type PlanConfig, type Scenario } from "@/lib/finance/planning";
 import type { CostRow } from "@/lib/finance/costs";
+import type { attributionReport } from "@/lib/attribution";
 
 type Overview = {
   range: string; period: { from: string; to: string }; asOf: string; result: ReturnType<typeof analyse>; ledger: LedgerSummary;
@@ -16,8 +17,8 @@ type Overview = {
   productCosts: { handle: string; title: string; retailMinPence: number; retailMaxPence: number; current: { landedPence: number; fulfilmentPence: number; source: string } | null; history: number }[];
   plan: { config: PlanConfig }; assumptions: { feeBps: number; feeFixedPence: number; targetMarginPct: number }; vatRegistered: boolean; missingTables: string[]; notes: { expenseCount: number; costRows: number; orderCount: number };
 };
-type Tab = "overview" | "expenses" | "costs" | "plan";
-const TABS: [Tab, string][] = [["overview", "Overview"], ["expenses", "Expenses"], ["costs", "Product costs"], ["plan", "Plan"]];
+type Tab = "overview" | "channels" | "expenses" | "costs" | "plan";
+const TABS: [Tab, string][] = [["overview", "Overview"], ["channels", "Channels"], ["expenses", "Expenses"], ["costs", "Product costs"], ["plan", "Plan"]];
 
 /** A concise explanation that works with a keyboard and on touch: the button toggles the text, which is also announced politely. */
 function Info({ label, children }: { label: string; children: React.ReactNode }) {
@@ -44,6 +45,7 @@ export function FinanceScreen({ token }: { token: string }) {
           <>
             {data.missingTables.length > 0 && <p role="status" className="max-w-2xl text-meta text-gold">Migration 017 is not applied here yet ({data.missingTables.join(", ")}). Those parts show empty rather than failing.</p>}
             {tab === "overview" && <OverviewTab d={data} range={range} setRange={setRange} go={setTab} />}
+            {tab === "channels" && <ChannelsTab token={token} range={range} setRange={setRange} />}
             {tab === "expenses" && <ExpensesTab d={data} token={token} reload={reload} />}
             {tab === "costs" && <CostsTab d={data} token={token} reload={reload} />}
             {tab === "plan" && <PlanTab d={data} token={token} reload={reload} />}
@@ -51,6 +53,46 @@ export function FinanceScreen({ token }: { token: string }) {
         )}
       </Async>
     </div>
+  );
+}
+
+type Attr = { period: { from: string; to: string }; report: ReturnType<typeof attributionReport>; analyticsEvents: number; analyticsOn: boolean };
+function ChannelsTab({ token, range, setRange }: { token: string; range: string; setRange: (r: string) => void }) {
+  const { data, loading, error, reload } = useAdminGet<Attr>(token, `/api/admin/attribution?range=${range === "month" ? "30d" : range}`);
+  return (
+    <Async loading={loading && !data} error={error} retry={reload}>
+      {data && (() => {
+        const r = data.report;
+        return (
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-14">
+            <section aria-labelledby="ch-h">
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div><h2 id="ch-h" className="t-sub">Where sales come from</h2><p className="mt-2 max-w-2xl text-meta text-silver">Revenue is read from paid Stripe orders only. Visits and funnel steps come from visitors who accepted analytics. {dateShort(data.period.from)} to {dateShort(data.period.to)}.</p></div>
+                <label className="grid gap-1 text-meta text-silver">Period<select value={range === "month" ? "30d" : range} onChange={(e) => setRange(e.target.value)} className={field}><option value="30d">Last 30 days</option><option value="90d">Last 90 days</option><option value="12m">Last 12 months</option></select></label>
+              </div>
+              {!data.analyticsOn && <p role="status" className="mt-4 max-w-2xl text-meta text-gold">Analytics is switched off, so no visits are recorded. Orders below can still be attributed only if their checkout carried tags, which also needs analytics on.</p>}
+              <p role="note" className="mt-4 max-w-2xl text-fine text-ash">{r.caveats[0]}</p>
+              <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+                <Stat label="Recorded visits" value={r.totals.sessions} />
+                <Stat label="Paid orders" value={r.totals.orders} sub={`${r.totals.attributedOrders} attributed`} />
+                <Stat label={<>Unattributed<Info label="unattributed orders">Paid orders with no campaign record: the visitor declined analytics, arrived with no tags, or switched device. They are real sales; their source is unknown.</Info></>} value={r.unattributed.orders} sub={r.unattributed.sharePct === null ? undefined : `${r.unattributed.sharePct}% of orders, ${money(r.unattributed.netPence)}`} />
+                <Stat label={<>Cost per order<Info label="cost per order">{r.acquisition.basis}</Info></>} value={r.acquisition.costPerOrderPence === null ? "No spend recorded" : money(r.acquisition.costPerOrderPence)} sub={`${money(r.acquisition.marketingPence)} marketing, ${money(r.acquisition.commissionsPence)} commission`} />
+              </div>
+            </section>
+            <section aria-labelledby="ch-t">
+              <h2 id="ch-t" className="t-sub">By channel</h2>
+              {r.channels.length === 0 ? <div className="mt-4"><Empty>No visits or orders in this period yet.</Empty></div> : (
+                <div className="mt-6"><Table caption="Visits, orders and revenue by channel" head={["Channel", "Visits", "Viewed a product", "Added to bag", "Started checkout", "Orders", "Net revenue", "Conversion"]}>
+                  {r.channels.map((c) => <tr key={c.channel}><Td className="text-white">{c.channel}</Td><Td className="tabular">{c.sessions}</Td><Td className="tabular">{c.productViews}</Td><Td className="tabular">{c.addToBag}</Td><Td className="tabular">{c.checkouts}</Td><Td className="tabular">{c.orders}</Td><Td className="tabular">{money(c.netPence)}</Td><Td className="tabular">{c.conversionPct === null ? "–" : `${c.conversionPct}%`}</Td></tr>)}
+                </Table></div>
+              )}
+            </section>
+            {r.creators.length > 0 && <section aria-labelledby="ch-c"><h2 id="ch-c" className="t-sub">Creator sales</h2><div className="mt-6"><Table caption="Orders credited to creators" head={["Creator", "Orders", "Net revenue"]}>{r.creators.map((c) => <tr key={c.code}><Td className="text-white">{c.code}</Td><Td className="tabular">{c.orders}</Td><Td className="tabular">{money(c.netPence)}</Td></tr>)}</Table></div></section>}
+            {r.campaigns.length > 0 && <section aria-labelledby="ch-k"><h2 id="ch-k" className="t-sub">Campaign sales</h2><div className="mt-6"><Table caption="Orders by campaign and content" head={["Campaign", "Content", "Orders", "Net revenue"]}>{r.campaigns.map((c) => <tr key={`${c.campaign}-${c.content}`}><Td className="text-white">{c.campaign}</Td><Td>{c.content ?? "–"}</Td><Td className="tabular">{c.orders}</Td><Td className="tabular">{money(c.netPence)}</Td></tr>)}</Table></div></section>}
+          </div>
+        );
+      })()}
+    </Async>
   );
 }
 
