@@ -42,7 +42,26 @@ const GROWTH = {
   plan: [{ id: "123e4567-e89b-12d3-a456-426614174002", due_on: "2027-02-07", channel: "ops", title: "Confirm Ramadan start date", notes: null, status: "planned" }],
   performance: [{ code: "amina_k", orders: 2, revenuePence: 7000, commissionPence: 700 }],
 };
+const FINANCE = {
+  range: "30d", period: { from: "2026-11-09", to: "2026-12-08" }, asOf: "2026-12-08", missingTables: [], vatRegistered: false, notes: { expenseCount: 1, costRows: 0, orderCount: 3 },
+  assumptions: { feeBps: 150, feeFixedPence: 20, targetMarginPct: 40, packagingPerOrderPence: 0, postagePerOrderPence: 0 },
+  result: {
+    period: { from: "2026-11-09", to: "2026-12-08" },
+    revenue: { grossProductPence: 15000, shippingIncomePence: 395, discountsPence: 0, refundsPence: 1000, netProductSalesPence: 14000, receivedPence: 14395, paidOrders: 3, avgOrderPence: 4798, testOrdersExcluded: 1 },
+    profit: { status: "incomplete", cogsPence: 0, paymentFeesPence: 300, packagingPence: 0, deliveryPence: 0, commissionsPence: 0, marketingPence: 0, operatingPence: 1600, grossProfitPence: null, contributionPence: null, netOperatingPence: null, knownCostsPence: 300, paymentFeesAreEstimated: true, packagingFromEstimate: true, deliveryFromEstimate: true, coverage: { lines: 3, costedLines: 0, estimatedFromQuote: 0 }, missingCost: [{ handle: "cotton-kufi", units: 3 }] },
+    products: { topRevenue: [], topContribution: [], topMargin: [], lowMargin: [], all: [{ handle: "cotton-kufi", title: "Cotton Kufi", units: 3, revenuePence: 15000, cogsPence: 0, costedUnits: 0, costComplete: false, contributionPence: null, marginPct: null }] },
+    channels: [{ channel: "Unattributed", orders: 3, netPence: 14395 }],
+    cash: { inPence: 15395, refundsOutPence: 1000, expensesOutPence: 1600, netPence: 12795, stripePayoutsKnown: false, note: "Customer payments are counted when paid, not when Stripe pays them out." },
+  },
+  ledger: { asOf: "2026-12-08", monthlyRecurringPence: 1600, annualisedRecurringPence: 19200, activeRecurring: 1, thisMonthPence: 1600, last12MonthsPence: 1600, byCategory: [{ category: "hosting", label: "Website hosting", monthlyPence: 1600, last12Pence: 1600 }], renewals: [{ id: ID, name: "Test hosting", on: "2026-12-20", amountPence: 1600, daysAway: 12 }], cancelledSavingPence: 0 },
+  inventory: { stockValuePence: 0, countedUnits: 12, uncountedVariants: 2, countedVariantsMissingCost: 1, pricing: [], missingCost: [{ handle: "cotton-kufi", title: "Cotton Kufi" }], needsPricingReview: [] },
+  productCosts: [{ handle: "cotton-kufi", title: "Cotton Kufi", retailMinPence: 2499, retailMaxPence: 2499, current: null, history: 0 }],
+  plan: { config: { updatedOn: null, scenarios: { conservative: { name: "conservative", visitorsPerMonth: 1000, conversionPct: 1, avgOrderPence: 3500, cogsPct: 45, variableCostPct: 12, marketingBudgetPence: 0, creatorGiftingPence: 0, wholesaleRevenuePence: 0, wholesaleMarginPct: 30, fixedCostsPence: 0, purchasingBudgetPence: 0, targetProfitPence: 0, targetRevenuePence: 0 }, realistic: { name: "realistic", visitorsPerMonth: 3000, conversionPct: 1.5, avgOrderPence: 3500, cogsPct: 45, variableCostPct: 12, marketingBudgetPence: 0, creatorGiftingPence: 0, wholesaleRevenuePence: 0, wholesaleMarginPct: 30, fixedCostsPence: 0, purchasingBudgetPence: 0, targetProfitPence: 0, targetRevenuePence: 0 }, ambitious: { name: "ambitious", visitorsPerMonth: 8000, conversionPct: 2.2, avgOrderPence: 3500, cogsPct: 45, variableCostPct: 12, marketingBudgetPence: 0, creatorGiftingPence: 0, wholesaleRevenuePence: 0, wholesaleMarginPct: 30, fixedCostsPence: 0, purchasingBudgetPence: 0, targetProfitPence: 0, targetRevenuePence: 0 } } } },
+};
+const EXPENSES = { expenses: [{ id: ID, name: "Test hosting", category: "hosting", amountPence: 1600, currency: "GBP", frequency: "monthly", paidOn: "2026-11-20", nextRenewal: null, merchant: "Test Host", notes: null, receiptUrl: null, status: "active", cancelledOn: null }] };
 const FIX = {
+  "/api/admin/finance": FINANCE,
+  "/api/admin/expenses": EXPENSES,
   "/api/admin/growth": GROWTH,
   "/api/admin/insights": INSIGHTS,
   "/api/admin/vat": VAT,
@@ -101,7 +120,7 @@ module.exports = async function admin(browser) {
   }
 
   // 2. Signed in (fixtures): every screen renders, is accessible, and fits the viewport.
-  const pages = [["/admin", /Paid orders/, "Overview"], ["/admin/orders", /#1042/, "Orders"], ["/admin/inventory", /Cotton Kufi/, "Stock"], ["/admin/products", /Cotton Kufi/, "Products"], ["/admin/media", null, "Photography"], ["/admin/people", /Where is my order/, "People"], ["/admin/settings", /Delivery/, "Settings"], ["/admin/launch", null, "Ramadan Launch"], ["/admin/vat", /Last 12 months/, "VAT"], ["/admin/insights", /Revenue/, "Insights"], ["/admin/growth", /Plan to Ramadan/, "Growth"]];
+  const pages = [["/admin", /Paid orders/, "Overview"], ["/admin/orders", /#1042/, "Orders"], ["/admin/inventory", /Cotton Kufi/, "Stock"], ["/admin/products", /Cotton Kufi/, "Products"], ["/admin/media", null, "Photography"], ["/admin/people", /Where is my order/, "People"], ["/admin/settings", /Delivery/, "Settings"], ["/admin/launch", null, "Ramadan Launch"], ["/admin/vat", /Last 12 months/, "VAT"], ["/admin/finance", /Profit is incomplete/, "Finance"], ["/admin/insights", /Revenue/, "Insights"], ["/admin/growth", /Plan to Ramadan/, "Growth"]];
   for (const vp of [VIEWPORTS[1], VIEWPORTS[3], VIEWPORTS[5]]) {
     const S = `admin ${vp.width}`;
     const { ctx, page, errors } = await session(browser, vp);
@@ -216,6 +235,26 @@ module.exports = async function admin(browser) {
     await page.getByLabel("Overall monthly limit (£)").fill("5"); await page.getByRole("button", { name: "Save limit" }).click(); await page.waitForTimeout(400);
     const bud = calls.filter((c) => c.method === "POST" && c.path === "/api/admin/insights").pop();
     check("admin flows", "saving the limit sends it in pence", bud && /"op":"budget"/.test(bud.body) && /"capPence":500/.test(bud.body), bud && bud.body);
+
+    await page.goto(ADMIN + "/admin/finance", { waitUntil: "load" }); await page.waitForTimeout(900);
+    t = await page.locator("main").innerText();
+    check("admin flows", "Finance shows revenue but labels profit incomplete when a cost is missing (never a profit figure)", /Profit is incomplete/.test(t) && /That figure is not a profit/.test(t) && /cotton-kufi/.test(t) && !/Gross profit/.test(t) && !/Net operating profit/.test(t));
+    check("admin flows", "Finance keeps revenue, profit and cash apart and states test orders are excluded", /not profit and it is not cash/.test(t) && /1 test orders excluded/.test(t) && /Cash movement/.test(t) && !/—/.test(t));
+    await page.getByRole("button", { name: "What does profit mean?" }).click();
+    check("admin flows", "metric tooltips open on a tap or key press", /only shown when every product sold has a recorded cost/.test(await page.locator("main").innerText()));
+    await page.getByRole("tab", { name: "Expenses" }).click(); await page.waitForTimeout(500);
+    t = await page.locator("main").innerText();
+    check("admin flows", "Expenses show monthly running cost, renewals and the ledger", /Test hosting/.test(t) && /£16\.00/.test(t) && /in 12 days/.test(t) && /Download CSV/.test(t));
+    await page.getByLabel("Name").fill("Domain renewal"); await page.getByLabel("Amount (£)").fill("12.50"); await page.getByLabel("Payment date").fill("2026-12-01");
+    await page.getByRole("button", { name: "Add expense" }).click(); await page.waitForTimeout(400);
+    const ex = calls.filter((c) => c.method === "POST" && c.path === "/api/admin/expenses").pop();
+    check("admin flows", "adding an expense sends what was typed (the server validates and audits)", ex && /"name":"Domain renewal"/.test(ex.body) && /"amount":"12.50"/.test(ex.body), ex && ex.body);
+    await page.getByRole("tab", { name: "Product costs" }).click(); await page.waitForTimeout(400);
+    t = await page.locator("main").innerText();
+    check("admin flows", "Product costs flag a product with no cost as Missing", /Missing/.test(t) && /Landed cost/.test(t));
+    await page.getByRole("tab", { name: "Plan" }).click(); await page.waitForTimeout(400);
+    t = await page.locator("main").innerText();
+    check("admin flows", "Plan is labelled as assumptions, not forecasts, and shows break-even", /not forecasts or promises/.test(t) && /Break-even/.test(t));
 
     await page.goto(ADMIN + "/admin/growth", { waitUntil: "load" }); await page.waitForTimeout(800);
     t = await page.locator("main").innerText();

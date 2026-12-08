@@ -36,7 +36,7 @@ export function analyse(i: Inputs) {
   const inPeriod = i.orders.filter((o) => isCountable(o) && o.day >= i.from && o.day <= i.to);
   const excludedTest = i.orders.filter((o) => o.day >= i.from && o.day <= i.to && (o.stripeSessionId ?? "").startsWith("cs_test_")).length;
 
-  let gross = 0, shipping = 0, discounts = 0, refunds = 0, cogs = 0, fees = 0, fulfilEst = 0, orderPackaging = 0, orderPostage = 0;
+  let gross = 0, shipping = 0, discounts = 0, refunds = 0, cogs = 0, fees = 0, orderPackaging = 0, orderPostage = 0;
   let lines = 0, costedLines = 0, estimatedFromQuote = 0;
   const missing = new Map<string, number>();
   const byProduct = new Map<string, { handle: string; title: string; units: number; revenuePence: number; cogsPence: number; costedUnits: number }>();
@@ -55,7 +55,7 @@ export function analyse(i: Inputs) {
       const key = l.handle ?? l.title;
       const p = byProduct.get(key) ?? { handle: key, title: l.title, units: 0, revenuePence: 0, cogsPence: 0, costedUnits: 0 };
       p.units += l.quantity; p.revenuePence += (l.unitPence ?? 0) * l.quantity;
-      if (cost) { costedLines++; cogs += cost.landedPence * l.quantity; fulfilEst += cost.fulfilmentPence * l.quantity; p.cogsPence += cost.landedPence * l.quantity; p.costedUnits += l.quantity; if (cost.source === "launch_quote") estimatedFromQuote++; }
+      if (cost) { costedLines++; cogs += cost.landedPence * l.quantity; p.cogsPence += cost.landedPence * l.quantity; p.costedUnits += l.quantity; if (cost.source === "launch_quote") estimatedFromQuote++; }
       else missing.set(key, (missing.get(key) ?? 0) + l.quantity);
       byProduct.set(key, p);
     }

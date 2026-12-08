@@ -15,7 +15,7 @@ export function Field({ label, children, hint }: { label: string; children: Reac
   return <label className="grid content-start gap-1.5 text-meta text-silver">{label}{children}{hint && <span className="text-fine text-ash">{hint}</span>}</label>;
 }
 
-export function Stat({ label, value, sub, tone }: { label: string; value: ReactNode; sub?: ReactNode; tone?: "warn" }) {
+export function Stat({ label, value, sub, tone }: { label: ReactNode; value: ReactNode; sub?: ReactNode; tone?: "warn" }) {
   return (
     <div className="border-t border-line pt-4">
       <p className="text-meta text-silver">{label}</p>
