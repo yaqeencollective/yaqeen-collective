@@ -1,0 +1,31 @@
+{
+  "slides": [
+    {
+      "kind": "cover",
+      "headline": "Worn with Yaqeen",
+      "body": "Designed with intention. Worn with purpose."
+    },
+    {
+      "kind": "photo",
+      "headline": "The white Saudi thobe",
+      "body": "A clean, structured fit and a timeless appearance.",
+      "photo": "05DE8008-7D87-4C6E-A0E0-0DE60FCBE6DB.jpg"
+    },
+    {
+      "kind": "photo",
+      "headline": "The black Masri kufi",
+      "body": "Designed for comfort, structure and everyday wear.",
+      "photo": "7B1B21CA-1D9D-4BE4-BB55-13C50941CFD4.jpg"
+    },
+    {
+      "kind": "text",
+      "headline": "Suitable for the masjid, Jumu'ah, Eid and everyday wear",
+      "body": "Chosen around quality, modesty and purpose."
+    },
+    {
+      "kind": "close",
+      "headline": "Designed with intention. Worn with Yaqeen.",
+      "body": "yaqeencollective.com"
+    }
+  ]
+}
