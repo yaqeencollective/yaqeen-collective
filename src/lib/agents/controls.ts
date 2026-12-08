@@ -2,9 +2,9 @@ import { agentDef } from "./registry";
 import { priceOf } from "../ai/pricing";
 
 /** Validated operations for the agents screen. Pure. Every limit has a deliberate ceiling; raise it in code, not by accident. */
-export const MAX_MONTHLY_PENCE = 20_000; // £200 a month overall
-export const MAX_DAILY_PENCE = 5_000;    // £50 a day overall
-export const MAX_RUN_PENCE = 1_000;      // £10 for one run
+export const MAX_MONTHLY_PENCE = 20_000; // 200 pounds a month overall
+export const MAX_DAILY_PENCE = 5_000;    // 50 pounds a day overall
+export const MAX_RUN_PENCE = 1_000;      // 10 pounds for one run
 
 export type AgentOp =
   | { op: "global_caps"; monthlyPence: number; dailyPence: number }
@@ -22,6 +22,7 @@ export type AgentOp =
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const HASH = /^[0-9a-f]{64}$/;
+const gbp = (pence: number) => `£${pence / 100}`;
 const int = (v: unknown, lo: number, hi: number): v is number => typeof v === "number" && Number.isInteger(v) && v >= lo && v <= hi;
 type R = { ok: true; value: AgentOp } | { ok: false; error: string };
 const no = (error: string): R => ({ ok: false, error });
@@ -33,23 +34,23 @@ export function parseAgentOp(raw: unknown): R {
   const known = () => Boolean(agentDef(key));
   switch (b.op) {
     case "global_caps":
-      if (!int(b.monthlyPence, 0, MAX_MONTHLY_PENCE)) return no("The monthly limit must be between £0 and £200.");
-      if (!int(b.dailyPence, 0, MAX_DAILY_PENCE)) return no("The daily limit must be between £0 and £50.");
+      if (!int(b.monthlyPence, 0, MAX_MONTHLY_PENCE)) return no(`The monthly limit must be between £0 and ${gbp(MAX_MONTHLY_PENCE)}.`);
+      if (!int(b.dailyPence, 0, MAX_DAILY_PENCE)) return no(`The daily limit must be between £0 and ${gbp(MAX_DAILY_PENCE)}.`);
       if ((b.dailyPence as number) > (b.monthlyPence as number)) return no("The daily limit cannot be higher than the monthly limit.");
       return { ok: true, value: { op: "global_caps", monthlyPence: b.monthlyPence as number, dailyPence: b.dailyPence as number } };
     case "emergency_pause":
       return typeof b.on === "boolean" ? { ok: true, value: { op: "emergency_pause", on: b.on } } : no("Choose on or off.");
     case "provider_cap":
       if (b.provider !== "anthropic") return no("Unknown provider.");
-      if (b.pence !== null && !int(b.pence, 0, MAX_MONTHLY_PENCE)) return no("The provider limit must be between £0 and £200, or empty for none.");
+      if (b.pence !== null && !int(b.pence, 0, MAX_MONTHLY_PENCE)) return no(`The provider limit must be between £0 and ${gbp(MAX_MONTHLY_PENCE)}, or empty for none.`);
       return { ok: true, value: { op: "provider_cap", provider: "anthropic", pence: b.pence as number | null } };
     case "agent_controls": {
       if (!known()) return no("Unknown agent.");
       const d = agentDef(key)!; const v: Extract<AgentOp, { op: "agent_controls" }> = { op: "agent_controls", key };
       if (b.autonomy !== undefined) { if (!int(b.autonomy, 0, d.maxAutonomy)) return no(`This agent can be set to level ${d.maxAutonomy} at most.`); v.autonomy = b.autonomy; }
-      if (b.monthlyPence !== undefined) { if (!int(b.monthlyPence, 0, MAX_MONTHLY_PENCE)) return no("The agent's monthly limit must be between £0 and £200."); v.monthlyPence = b.monthlyPence; }
-      if (b.dailyPence !== undefined) { if (!int(b.dailyPence, 0, MAX_DAILY_PENCE)) return no("The agent's daily limit must be between £0 and £50."); v.dailyPence = b.dailyPence; }
-      if (b.perRunPence !== undefined) { if (b.perRunPence !== null && !int(b.perRunPence, 0, MAX_RUN_PENCE)) return no("The per-run limit must be between £0 and £10."); v.perRunPence = b.perRunPence as number | null; }
+      if (b.monthlyPence !== undefined) { if (!int(b.monthlyPence, 0, MAX_MONTHLY_PENCE)) return no(`The agent's monthly limit must be between £0 and ${gbp(MAX_MONTHLY_PENCE)}.`); v.monthlyPence = b.monthlyPence; }
+      if (b.dailyPence !== undefined) { if (!int(b.dailyPence, 0, MAX_DAILY_PENCE)) return no(`The agent's daily limit must be between £0 and ${gbp(MAX_DAILY_PENCE)}.`); v.dailyPence = b.dailyPence; }
+      if (b.perRunPence !== undefined) { if (b.perRunPence !== null && !int(b.perRunPence, 0, MAX_RUN_PENCE)) return no(`The per-run limit must be between £0 and ${gbp(MAX_RUN_PENCE)}.`); v.perRunPence = b.perRunPence as number | null; }
       if (b.maxRequests !== undefined) { if (!int(b.maxRequests, 1, 20)) return no("Requests per run must be between 1 and 20."); v.maxRequests = b.maxRequests; }
       if (b.allowedModels !== undefined) {
         if (!Array.isArray(b.allowedModels) || b.allowedModels.length > 5 || !b.allowedModels.every((m) => typeof m === "string" && priceOf(m))) return no("Only models with a verified price can be allowed.");
