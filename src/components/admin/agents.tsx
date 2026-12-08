@@ -4,6 +4,7 @@ import { useState } from "react";
 import { btn } from "../ui/button";
 import { AdminScreen, Async, Empty, dateTime, useAdminGet } from "./admin-frame";
 import { adminFetch } from "./api";
+import { Value, type ValueData } from "./agents-value";
 import { Field, Stat, Table, Td, field, money, pounds, toPence } from "./ui";
 import { AUTONOMY_LABELS } from "@/lib/agents/registry";
 
@@ -20,6 +21,7 @@ type Agent = {
 type Approval = { id: string; agent_key: string; kind: string; title: string; created_at: string; action: Record<string, unknown> | null; payload: Record<string, unknown>; action_hash: string | null; action_type: string | null; reason: string | null; evidence: Record<string, unknown> | null; expected_benefit: string | null; estimated_cost_pence: number | null; inventory_impact: string | null; risks: string | null; deadline: string | null; risk_level: "low" | "normal" | "high" };
 type Job = { id: string; agent_key: string; workflow: string; kind: string; status: string; attempts: number; max_attempts: number; run_after: string; last_error: string | null; created_at: string };
 type Data = {
+  value: ValueData;
   global: { monthlyCapPence: number; dailyCapPence: number; emergencyPause: boolean; providerCaps: Record<string, number>; spentMonthPence: number; spentTodayPence: number; provider: { name: string; keyPresent: boolean; connected: boolean; lastSuccess: string | null }; cron: { secretSet: boolean; emailConfigured: boolean }; preview: boolean; fxUsdToGbp: number; prices: { model: string; inUsd: number; outUsd: number; tier: string; readOn: string }[] };
   agents: Agent[]; approvals: Approval[]; decided: { id: string; agent_key: string; title: string; status: string; decided_at: string | null; revision_note: string | null }[];
   jobs: { recent: Job[]; counts: { queued: number; running: number; dead: number; cancelled: number }; missed: { agent: string; slot: string; lateByHours: number }[] };
@@ -53,6 +55,7 @@ function Screen({ token }: { token: string }) {
           <AgentList d={data} act={act} />
           <Spending d={data} act={act} />
           <Queue d={data} />
+          <Value v={data.value} />
         </div>
       )}
     </Async>

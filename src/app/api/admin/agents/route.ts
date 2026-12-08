@@ -8,6 +8,8 @@ import { enqueue, missedRuns, processQueue } from "@/lib/agents/queue";
 import { buildHandlers } from "@/lib/agents/workflows";
 import { providerStatus } from "@/lib/ai/generate";
 import { PRICES, USD_TO_GBP } from "@/lib/ai/pricing";
+import { agentValues, serviceFloor, NOT_MEASURED, type ServiceCost } from "@/lib/ai/value";
+import servicesData from "../../../../../data/services.json";
 
 export const maxDuration = 60;
 
@@ -21,7 +23,7 @@ export async function GET(req: Request) {
   return withAdmin(req, async ({ db }: { db: AdminDb }) => {
     const now = new Date();
     const since30 = new Date(now.getTime() - 30 * 86_400_000).toISOString();
-    const [agents, budgetRows, usage, approvals, decided, schedules, runs, jobs, prov, costs, orders, subs] = await Promise.all([
+    const [agents, budgetRows, usage, approvals, decided, schedules, runs, jobs, prov, costs, orders, subs, apprAll] = await Promise.all([
       soft(db.from("ai_agents").select("*").order("key")),
       soft(db.from("ai_budget").select("*").limit(1)),
       soft(db.from("ai_usage").select("agent_key,provider,cost_pence,occurred_at,kind").gte("occurred_at", monthStartIso(now)).limit(5000)),
@@ -34,6 +36,7 @@ export async function GET(req: Request) {
       soft(db.from("product_costs").select("id").limit(1)),
       db.from("orders").select("id", { count: "exact", head: true }).eq("payment_status", "paid"),
       db.from("subscribers").select("id", { count: "exact", head: true }).eq("status", "subscribed"),
+      soft(db.from("ai_approvals").select("agent_key,status").gte("created_at", since30).limit(3000)),
     ]);
     const budget = (budgetRows[0] ?? {}) as { monthly_cap_pence?: number; daily_cap_pence?: number; emergency_pause?: boolean; provider_caps?: Record<string, number> };
     const sys: SystemFacts = {
@@ -80,6 +83,11 @@ export async function GET(req: Request) {
         fxUsdToGbp: USD_TO_GBP, prices: PRICES.map((p) => ({ model: p.model, inUsd: p.inUsd, outUsd: p.outUsd, tier: p.tier, readOn: p.readOn })),
       },
       agents: list,
+      value: {
+        agents: agentValues({ agents: AGENTS.map((a) => ({ key: a.key, name: a.name, engine: a.engine })), usage: usage as { agent_key: string; cost_pence: number }[], runs: runs as { agent_key: string; status: string }[], approvals: apprAll as { agent_key: string; status: string }[] }),
+        services: servicesData.services, floorNow: serviceFloor(servicesData.services as ServiceCost[], "now"), floorLaunch: serviceFloor(servicesData.services as ServiceCost[], "launch"),
+        notMeasured: NOT_MEASURED, readOn: servicesData.readOn, note: servicesData.note,
+      },
       approvals,
       decided,
       jobs: { recent: jobs, counts: { queued: jobs.filter((j) => j.status === "queued").length, running: jobs.filter((j) => j.status === "running").length, dead: jobs.filter((j) => j.status === "dead").length, cancelled: jobs.filter((j) => j.status === "cancelled").length }, missed: missedRuns(sched, lastSched, now) },
