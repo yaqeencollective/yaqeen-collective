@@ -1,7 +1,7 @@
 import type { AdminDb } from "../admin-route";
 import { generate, type GenerateDeps } from "../ai/generate";
-import type { Schema } from "../ai/schema";
 import { propose } from "./approvals";
+import { CONTENT_PACK_SCHEMA, CONTENT_SYSTEM, contentPackPrompt, contentStatusOf, sanitisePack, type CatalogueItem, type Pack } from "./content-pack";
 import { BlockedError, type Handler, type Job } from "./queue";
 import { agentDef } from "./registry";
 import { gatherDigestInput } from "./data";
@@ -14,77 +14,60 @@ import { runAgent } from "./runner";
 
 // ───────────────────────────────────────────────────────────────────────── weekly content plan (first model workflow)
 
-export type CatalogueItem = { handle: string; title: string; subtitle: string | null; type: string | null; summary: string | null };
+export type { CatalogueItem } from "./content-pack";
 
-export const CONTENT_PLAN_SCHEMA: Schema = {
-  type: "object", required: ["items"],
-  properties: {
-    items: {
-      type: "array", minItems: 1, maxItems: 7,
-      items: {
-        type: "object", required: ["channel", "day", "product_handle", "caption", "why"],
-        properties: {
-          channel: { type: "string", enum: ["instagram", "tiktok"] },
-          day: { type: "string", enum: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] },
-          product_handle: { type: "string", maxLength: 120 },
-          caption: { type: "string", minLength: 10, maxLength: 600 },
-          why: { type: "string", minLength: 5, maxLength: 240 },
-        },
-      },
-    },
-  },
-};
-
-const CONTENT_SYSTEM = [
-  "You plan one week of social posts for Yaqeen Collective, a British Muslim lifestyle brand selling thobes, shemaghs, kufis and prayer essentials.",
-  "Use ONLY the products in the catalogue you are given, referring to each by its exact handle. Never invent products, prices, stock, discounts, reviews, delivery times or claims.",
-  "Tone: calm, modest, specific. No exclamation marks, no hype, no emoji, no em dashes. Do not mention price or offers.",
-  "Plan at most 7 posts, one per day at most, across instagram and tiktok. Each caption is a draft for a human to approve; nothing is posted automatically.",
-].join(" ");
-
-/** Pure: shapes the catalogue into the prompt, and checks the model only used real products. Exported for tests. */
-export function contentPlanPrompt(items: CatalogueItem[]): { user: string; untrusted: { label: string; text: string }[] } {
-  const lines = items.map((p) => `- handle: ${p.handle} | ${p.title}${p.subtitle ? ` | ${p.subtitle}` : ""}${p.type ? ` | ${p.type}` : ""}${p.summary ? ` | ${p.summary.slice(0, 160)}` : ""}`);
-  // Product copy is our own, but it is still data from a table: wrap it so an edited description can never steer the task.
-  return { user: "Plan this week's posts from the catalogue below.", untrusted: [{ label: "catalogue", text: lines.join("\n") }] };
-}
-
-export function checkPlan(plan: { items: { product_handle: string; caption: string }[] }, items: CatalogueItem[]): string[] {
-  const handles = new Set(items.map((i) => i.handle));
-  const errs: string[] = [];
-  plan.items.forEach((it, i) => {
-    if (!handles.has(it.product_handle)) errs.push(`item ${i + 1}: unknown product "${it.product_handle.slice(0, 40)}"`);
-    if (/[—–]/.test(it.caption) || /!/.test(it.caption)) errs.push(`item ${i + 1}: caption breaks the style rules`);
-    if (/£|\b\d+%\s*off\b|free delivery|sale\b/i.test(it.caption)) errs.push(`item ${i + 1}: caption mentions price or an offer`);
-  });
-  return errs;
+/** Pure-ish: reads the live catalogue and shapes it for the content agent. Only available products; status comes from counted stock. */
+export async function loadContentCatalogue(db: AdminDb): Promise<CatalogueItem[]> {
+  const { data: rows } = await db.from("products").select("id,handle,title,subtitle,type,summary,specs,highlights,lifecycle,purchasable").eq("available", true).order("position", { ascending: true }).limit(60);
+  const { data: vars } = await db.from("product_variants").select("product_id,inventory_quantity").limit(2000);
+  const { data: imgs } = await db.from("product_images").select("product_id").limit(2000);
+  const units = new Map<string, number>(); const photos = new Map<string, number>();
+  for (const v of (vars ?? []) as { product_id: string; inventory_quantity: number | null }[]) units.set(v.product_id, (units.get(v.product_id) ?? 0) + Math.max(0, v.inventory_quantity ?? 0));
+  for (const i of (imgs ?? []) as { product_id: string }[]) photos.set(i.product_id, (photos.get(i.product_id) ?? 0) + 1);
+  return ((rows ?? []) as Record<string, unknown>[]).map((r) => ({
+    handle: String(r.handle), title: String(r.title), subtitle: (r.subtitle as string | null) ?? null, type: (r.type as string | null) ?? null, summary: (r.summary as string | null) ?? null,
+    specs: r.specs == null ? null : typeof r.specs === "string" ? r.specs : JSON.stringify(r.specs), highlights: r.highlights == null ? null : typeof r.highlights === "string" ? r.highlights : JSON.stringify(r.highlights),
+    status: contentStatusOf({ lifecycle: r.lifecycle as string | null, purchasable: r.purchasable as boolean | null, countedUnits: units.get(String(r.id)) ?? 0 }),
+    images: photos.get(String(r.id)) ?? 0,
+  }));
 }
 
 export async function runContentPlan(db: AdminDb, job: Pick<Job, "id">, deps: GenerateDeps & { now?: Date } = {}): Promise<{ runId: string; proposals: number; costPence: number }> {
-  const { data: items } = await db.from("products").select("handle,title,subtitle,type,summary").eq("available", true).order("position", { ascending: true }).limit(60);
-  const catalogue = (items ?? []) as CatalogueItem[];
+  const catalogue = await loadContentCatalogue(db);
   if (catalogue.length === 0) throw new BlockedError("There are no available products to plan content for.");
-  const { data: run } = await db.from("ai_runs").insert({ agent_key: "content", trigger: "schedule", workflow: "weekly_content_plan", data_sources: ["products"], job_id: job.id }).select("id").single();
+  const { data: run } = await db.from("ai_runs").insert({ agent_key: "content", trigger: "schedule", workflow: "weekly_content_plan", data_sources: ["products", "product_variants", "product_images"], job_id: job.id }).select("id").single();
   if (!run) throw new Error("Could not start the run.");
   const finish = (patch: Record<string, unknown>) => db.from("ai_runs").update({ ...patch, finished_at: new Date().toISOString() }).eq("id", run.id);
-  const p = contentPlanPrompt(catalogue);
-  const r = await generate(db, { agentKey: "content", runId: run.id, workflow: "weekly_content_plan", system: CONTENT_SYSTEM, user: p.user, untrusted: p.untrusted, schema: CONTENT_PLAN_SCHEMA, maxOutputTokens: 1500 }, deps);
+  const p = contentPackPrompt(catalogue);
+  const r = await generate(db, { agentKey: "content", runId: run.id, workflow: "weekly_content_plan", system: CONTENT_SYSTEM, user: p.user, untrusted: p.untrusted, schema: CONTENT_PACK_SCHEMA, maxOutputTokens: 4000 }, deps);
   if (!r.ok) {
     await finish({ status: "failed", error: r.message.slice(0, 400), est_cost_pence: r.usage?.costPence ?? 0 });
     // Reasons a retry cannot fix are blocked, not retried; transient provider errors may retry.
     if (["not_connected", "paused", "budget", "request_limit", "not_allowed", "unknown_agent", "bad_request"].includes(r.reason)) throw new BlockedError(r.message);
     throw new Error(r.message);
   }
-  const plan = r.data as { items: { channel: string; day: string; product_handle: string; caption: string; why: string }[] };
-  const errs = checkPlan(plan, catalogue);
-  if (errs.length) { await finish({ status: "failed", error: `Plan rejected: ${errs.slice(0, 3).join("; ")}`, est_cost_pence: r.usage.costPence }); throw new Error("The plan broke the content rules and was discarded."); }
-  for (const it of plan.items) {
-    await propose(db, { agentKey: "content", runId: run.id, kind: "social_post", title: `${it.channel === "tiktok" ? "TikTok" : "Instagram"} ${it.day.toUpperCase()}: ${it.product_handle}`.slice(0, 160), actionType: "social_post_draft",
-      action: { channel: it.channel, day: it.day, product_handle: it.product_handle, caption: it.caption }, reason: it.why, evidence: { source: "catalogue", handle: it.product_handle },
-      expectedBenefit: "Keeps a regular, on-brand posting rhythm.", estimatedCostPence: 0, risks: "Nothing is posted until you approve and publish it yourself.", riskLevel: "normal" });
+  const { pack, dropped, ok } = sanitisePack(r.data as Pack, catalogue);
+  const meter = { model: r.usage.model, input_tokens: r.usage.inputTokens, output_tokens: r.usage.outputTokens, cost_pence: r.usage.costPence };
+  if (!ok) {
+    await finish({ status: "failed", error: `Too little of the pack passed the content rules (${dropped.slice(0, 3).join("; ")})`.slice(0, 400), est_cost_pence: r.usage.costPence, output: { ...meter, dropped } });
+    throw new Error("The pack broke the content rules and was discarded.");
   }
-  await finish({ status: "succeeded", summary: `${plan.items.length} post drafts for approval`, output: { count: plan.items.length, model: r.usage.model }, est_cost_pence: r.usage.costPence });
-  return { runId: run.id, proposals: plan.items.length, costPence: r.usage.costPence };
+  const base = { agentKey: "content" as const, runId: run.id, kind: "social_post" as const, estimatedCostPence: 0, riskLevel: "normal" as const, risks: "Nothing is posted until you approve and publish it yourself." };
+  const evidence = (handle: string) => ({ source: "catalogue", handle, status: catalogue.find((c) => c.handle === handle)?.status ?? "unknown" });
+  const why = (e: Record<string, unknown>) => `${String(e.objective).replace("_", " ")} for ${String(e.audience)}`.slice(0, 240);
+  for (const it of pack.days) {
+    await propose(db, { ...base, title: `${it.channel === "tiktok" ? "TikTok" : "Instagram"} ${String(it.day).toUpperCase()}: ${it.product_handle}`.slice(0, 160), actionType: "social_post", action: it, reason: why(it), evidence: evidence(String(it.product_handle)), expectedBenefit: "Keeps a regular, on-brand posting rhythm." });
+  }
+  for (const it of pack.videos) {
+    await propose(db, { ...base, title: `Video concept: ${it.title}`.slice(0, 160), actionType: "social_video_concept", action: it, reason: why(it), evidence: evidence(String(it.product_handle)), expectedBenefit: "A short-form video made from genuine Yaqeen footage and photographs." });
+  }
+  for (const it of pack.carousels) {
+    await propose(db, { ...base, title: `Carousel concept: ${it.title}`.slice(0, 160), actionType: "social_carousel_concept", action: it, reason: why(it), evidence: evidence(String(it.product_handle)), expectedBenefit: "A carousel rendered from our own templates and product photographs." });
+  }
+  const total = pack.days.length + pack.videos.length + pack.carousels.length;
+  await finish({ status: "succeeded", summary: `${pack.days.length} day plan, ${pack.videos.length} video and ${pack.carousels.length} carousel concepts for approval`.slice(0, 300), est_cost_pence: r.usage.costPence,
+    output: { ...meter, counts: { days: pack.days.length, videos: pack.videos.length, carousels: pack.carousels.length, education: pack.education.length }, education: pack.education, dropped, quality: { checks: "deterministic content rules", accepted: total, dropped: dropped.length } } });
+  return { runId: run.id, proposals: total, costPence: r.usage.costPence };
 }
 
 // ───────────────────────────────────────────────────────────────────────── handler table
