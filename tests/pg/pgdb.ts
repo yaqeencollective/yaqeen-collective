@@ -18,6 +18,9 @@ export function pgAdapter(db: TestDb) {
       update(r: Record<string, unknown>) { op = "update"; row = r; return q; },
       eq(c: string, v: unknown) { where.push([c, "=", v]); return q; },
       gt(c: string, v: unknown) { where.push([c, ">", v]); return q; },
+      lt(c: string, v: unknown) { where.push([c, "<", v]); return q; },
+      lte(c: string, v: unknown) { where.push([c, "<=", v]); return q; },
+      in(c: string, v: unknown[]) { where.push([c, "= any", v]); return q; },
       order(c: string, o?: { ascending?: boolean }) { orderBy = ` order by ${c} ${o?.ascending === false ? "desc" : "asc"}`; return q; },
       limit(n: number) { lim = ` limit ${n}`; return q; },
       single() { return run(true, true); },
@@ -27,7 +30,7 @@ export function pgAdapter(db: TestDb) {
     async function run(one: boolean, must: boolean): Promise<{ data: any; error: any; count?: number }> {
       try {
         const params: unknown[] = [];
-        const w = () => (where.length ? " where " + where.map(([c, o, v]) => { params.push(v); return `${c} ${o} $${params.length}`; }).join(" and ") : "");
+        const w = () => (where.length ? " where " + where.map(([c, o, v]) => { params.push(v); return o === "= any" ? `${c} = any($${params.length})` : `${c} ${o} $${params.length}`; }).join(" and ") : "");
         let sql: string;
         if (op === "insert") {
           const ks = Object.keys(row); ks.forEach((k) => params.push(row[k]));

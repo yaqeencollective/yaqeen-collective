@@ -2,6 +2,7 @@ import type { AdminDb } from "../admin-route";
 import { adminAlert } from "../email-templates";
 import { deliver } from "../email";
 import { buildDigest, type DigestInput } from "./digest";
+import { ENGINES } from "./registry";
 import { isDue, parseSchedule, weekKey } from "./schedule";
 
 /**
@@ -10,7 +11,7 @@ import { isDue, parseSchedule, weekKey } from "./schedule";
  *  - "model" agents would need a model provider and a spending cap. None is wired up, so they refuse to run rather than pretend.
  * Every run is recorded in `ai_runs`; every result is a proposal in `ai_approvals` (the founder decides); nothing is sent to a customer.
  */
-export const AGENT_ENGINES: Record<string, "rules" | "model"> = { insights: "rules", content: "model", creators: "model", wholesale: "model", ramadan: "model" };
+export const AGENT_ENGINES = ENGINES;
 
 export type RunDeps = {
   now?: Date;

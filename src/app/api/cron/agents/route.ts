@@ -3,7 +3,8 @@ import { timingSafeEqual } from "node:crypto";
 import site from "../../../../../data/site.json";
 import { createServerClient } from "@/lib/supabase/server";
 import { gatherDigestInput } from "@/lib/agents/data";
-import { runDue } from "@/lib/agents/runner";
+import { enqueueDue, missedRuns, processQueue } from "@/lib/agents/queue";
+import { KNOWN_WORKFLOWS, buildHandlers } from "@/lib/agents/workflows";
 
 const safeEqual = (a: string, b: string) => { const x = Buffer.from(a); const y = Buffer.from(b); return x.length === y.length && timingSafeEqual(x, y); };
 
@@ -18,7 +19,16 @@ export async function GET(req: Request) {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) return NextResponse.json({ error: "Database not configured." }, { status: 503 });
   try {
     const db = createServerClient();
-    const result = await runDue(db, { gather: gatherDigestInput, ownerEmail: process.env.ADMIN_ALERT_EMAIL || site.brand.supportEmail });
+    const now = new Date();
+    const { data: schedules } = await db.from("ai_schedules").select("agent_key,cron,enabled");
+    const sched = (schedules ?? []) as { agent_key: string; cron: string; enabled: boolean }[];
+    // Queue what is due (one job per schedule slot, idempotent), then work the queue. A missed wake-up runs late, never twice.
+    const queued = await enqueueDue(db, sched, KNOWN_WORKFLOWS, now);
+    const worked = await processQueue(db, buildHandlers(db, { ownerEmail: process.env.ADMIN_ALERT_EMAIL || site.brand.supportEmail }), { worker: `cron-${now.getTime().toString(36)}`, now, limit: 10 });
+    const { data: lastRuns } = await db.from("ai_runs").select("agent_key,started_at").eq("trigger", "schedule").order("started_at", { ascending: false }).limit(200);
+    const last: Record<string, string | null> = {};
+    for (const r of (lastRuns ?? []) as { agent_key: string; started_at: string }[]) if (!(r.agent_key in last)) last[r.agent_key] = r.started_at;
+    const result = { queued, worked, missed: missedRuns(sched, last, now) };
     return NextResponse.json(result, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "Run failed." }, { status: 500 });
