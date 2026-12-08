@@ -2,9 +2,9 @@ import { agentDef } from "./registry";
 import { priceOf } from "../ai/pricing";
 
 /** Validated operations for the agents screen. Pure. Every limit has a deliberate ceiling; raise it in code, not by accident. */
-export const MAX_MONTHLY_PENCE = 20_000; // 200 pounds a month overall
-export const MAX_DAILY_PENCE = 5_000;    // 50 pounds a day overall
-export const MAX_RUN_PENCE = 1_000;      // 10 pounds for one run
+export const MAX_MONTHLY_PENCE = 20_000; // overall monthly ceiling
+export const MAX_DAILY_PENCE = 5_000;    // overall daily ceiling
+export const MAX_RUN_PENCE = 1_000;      // ceiling for one run
 
 export type AgentOp =
   | { op: "global_caps"; monthlyPence: number; dailyPence: number }
