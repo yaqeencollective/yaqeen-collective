@@ -280,3 +280,41 @@ describe("agent registry and readiness", () => {
     expect(deriveState(d, ag({ status: "active", scheduleEnabled: true, successfulRuns30: 1 }), sys({ have: { orders: true } })).state).toBe("operational");
   });
 });
+
+import { parseAgentOp } from "../src/lib/agents/controls";
+describe("agent operations are validated", () => {
+  const ID = "123e4567-e89b-42d3-a456-426614174000"; const H = "a".repeat(64);
+  it("accepts well-formed operations and rejects everything else", () => {
+    expect(parseAgentOp({ op: "global_caps", monthlyPence: 1000, dailyPence: 100 }).ok).toBe(true);
+    expect(parseAgentOp({ op: "global_caps", monthlyPence: 100, dailyPence: 1000 })).toMatchObject({ ok: false });
+    expect(parseAgentOp({ op: "global_caps", monthlyPence: 99_999_999, dailyPence: 1 })).toMatchObject({ ok: false });
+    expect(parseAgentOp({ op: "global_caps", monthlyPence: -1, dailyPence: 0 })).toMatchObject({ ok: false });
+    expect(parseAgentOp({ op: "global_caps", monthlyPence: 10.5, dailyPence: 1 })).toMatchObject({ ok: false });
+    expect(parseAgentOp({ op: "provider_cap", provider: "openai", pence: 1 })).toMatchObject({ ok: false });
+    expect(parseAgentOp({ op: "provider_cap", provider: "anthropic", pence: null }).ok).toBe(true);
+    expect(parseAgentOp({ op: "nope" })).toMatchObject({ ok: false });
+    expect(parseAgentOp(null)).toMatchObject({ ok: false });
+  });
+  it("caps autonomy at the agent's ceiling and only allows priced models", () => {
+    expect(parseAgentOp({ op: "agent_controls", key: "content", autonomy: 2 })).toMatchObject({ ok: false });
+    expect(parseAgentOp({ op: "agent_controls", key: "content", autonomy: 1 }).ok).toBe(true);
+    expect(parseAgentOp({ op: "agent_controls", key: "social", autonomy: 2 }).ok).toBe(true);
+    expect(parseAgentOp({ op: "agent_controls", key: "content", autonomy: 3 })).toMatchObject({ ok: false });
+    expect(parseAgentOp({ op: "agent_controls", key: "content", allowedModels: ["gpt-5.4-mini"] })).toMatchObject({ ok: false });
+    expect(parseAgentOp({ op: "agent_controls", key: "content", allowedModels: ["claude-haiku-5-5"] }).ok).toBe(true);
+    expect(parseAgentOp({ op: "agent_controls", key: "content", monthlyPence: 100, dailyPence: 200 })).toMatchObject({ ok: false });
+    expect(parseAgentOp({ op: "agent_controls", key: "ghost", autonomy: 0 })).toMatchObject({ ok: false });
+    expect(parseAgentOp({ op: "agent_controls", key: "content" })).toMatchObject({ ok: false });
+  });
+  it("approvals must carry the reviewed hash; batches are bounded", () => {
+    expect(parseAgentOp({ op: "approve", id: ID, hash: H }).ok).toBe(true);
+    expect(parseAgentOp({ op: "approve", id: ID })).toMatchObject({ ok: false });
+    expect(parseAgentOp({ op: "approve", id: "x", hash: H })).toMatchObject({ ok: false });
+    expect(parseAgentOp({ op: "revise", id: ID, note: "ab" })).toMatchObject({ ok: false });
+    expect(parseAgentOp({ op: "batch", items: [] })).toMatchObject({ ok: false });
+    expect(parseAgentOp({ op: "batch", items: [{ id: ID, hash: "bad" }] })).toMatchObject({ ok: false });
+    expect(parseAgentOp({ op: "batch", items: [{ id: ID, hash: H }] }).ok).toBe(true);
+    expect(parseAgentOp({ op: "run_now", key: "content", workflow: "send_everything" })).toMatchObject({ ok: false });
+    expect(parseAgentOp({ op: "run_now", key: "content" }).ok).toBe(true);
+  });
+});

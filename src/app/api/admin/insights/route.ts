@@ -62,6 +62,9 @@ export async function POST(req: Request) {
     if (!p.ok) return bad(p.error);
     const o = p.value;
     if (o.op === "decide" || o.op === "executed") {
+      // An item bound to an exact action is decided in Agents, where the reviewed action is on screen and its hash is sent.
+      const { data: cur } = await db.from("ai_approvals").select("action_hash").eq("id", o.id).maybeSingle();
+      if (cur?.action_hash) return bad("Review this one in Agents, where you can see the exact action you are approving.", 409);
       const patch = o.op === "decide" ? { status: o.decision, decided_by: `admin:${userId}`, decided_at: new Date().toISOString() } : { status: "executed" };
       const { data, error } = await db.from("ai_approvals").update(patch).eq("id", o.id).select("id").maybeSingle();
       if (error || !data) return bad("That item has already been decided or no longer exists.", 409);

@@ -59,7 +59,18 @@ const FINANCE = {
   plan: { config: { updatedOn: null, scenarios: { conservative: { name: "conservative", visitorsPerMonth: 1000, conversionPct: 1, avgOrderPence: 3500, cogsPct: 45, variableCostPct: 12, marketingBudgetPence: 0, creatorGiftingPence: 0, wholesaleRevenuePence: 0, wholesaleMarginPct: 30, fixedCostsPence: 0, purchasingBudgetPence: 0, targetProfitPence: 0, targetRevenuePence: 0 }, realistic: { name: "realistic", visitorsPerMonth: 3000, conversionPct: 1.5, avgOrderPence: 3500, cogsPct: 45, variableCostPct: 12, marketingBudgetPence: 0, creatorGiftingPence: 0, wholesaleRevenuePence: 0, wholesaleMarginPct: 30, fixedCostsPence: 0, purchasingBudgetPence: 0, targetProfitPence: 0, targetRevenuePence: 0 }, ambitious: { name: "ambitious", visitorsPerMonth: 8000, conversionPct: 2.2, avgOrderPence: 3500, cogsPct: 45, variableCostPct: 12, marketingBudgetPence: 0, creatorGiftingPence: 0, wholesaleRevenuePence: 0, wholesaleMarginPct: 30, fixedCostsPence: 0, purchasingBudgetPence: 0, targetProfitPence: 0, targetRevenuePence: 0 } } } },
 };
 const EXPENSES = { expenses: [{ id: ID, name: "Test hosting", category: "hosting", amountPence: 1600, currency: "GBP", frequency: "monthly", paidOn: "2026-11-20", nextRenewal: null, merchant: "Test Host", notes: null, receiptUrl: null, status: "active", cancelledOn: null }] };
+const H64 = "a".repeat(64);
+const mkAgent = (key, name, engine, readiness, extra = {}) => ({ key, name, objective: `${name} objective.`, dataSources: ["catalogue"], tools: ["draft content for approval"], prohibited: ["Spend money or commit the business financially", "Send anything to a customer, creator, supplier or the public"], engine, tier: engine === "rules" ? "rules" : "fast", maxAutonomy: 1, approvalFor: ["every public post"], workflows: ["w"], part: 2, autonomy: 0, status: "paused", emergencyStopped: false, caps: { monthlyPence: 0, dailyPence: 0, perRunPence: null, maxRequests: 5 }, allowedModels: [], spend: { monthPence: 0, todayPence: 0, calls: 0 }, schedule: null, lastRun: null, readiness, ...extra });
+const AGENTS = {
+  global: { monthlyCapPence: 0, dailyCapPence: 0, emergencyPause: false, providerCaps: {}, spentMonthPence: 0, spentTodayPence: 0, provider: { name: "Anthropic", keyPresent: false, connected: false, lastSuccess: null }, cron: { secretSet: false, emailConfigured: true }, preview: true, fxUsdToGbp: 0.85, prices: [{ model: "claude-haiku-5-5", inUsd: 0.1, outUsd: 0.5, tier: "fast", readOn: "2026-12-08" }, { model: "claude-sonnet-5-5", inUsd: 2, outUsd: 10, tier: "standard", readOn: "2026-12-08" }] },
+  agents: [mkAgent("insights", "Weekly insights", "rules", { state: "ready_for_testing", label: "Ready for testing", blockers: [] }, { status: "active" }), mkAgent("content", "Content drafts", "model", { state: "needs_connection", label: "Needs connection", blockers: ["No AI provider connected", "Overall monthly AI limit is £0"] })],
+  approvals: [{ id: ID, agent_key: "content", kind: "social_post", title: "Instagram MON: white-thobe", created_at: "2026-12-08T09:00:00Z", action: { channel: "instagram", day: "mon", caption: "A quiet white thobe for Jumu'ah." }, payload: {}, action_hash: H64, action_type: "social_post_draft", reason: "Bestseller", evidence: { source: "catalogue" }, expected_benefit: "A regular rhythm.", estimated_cost_pence: 0, inventory_impact: null, risks: "Nothing posts until you do it.", deadline: null, risk_level: "normal" }],
+  decided: [],
+  jobs: { recent: [], counts: { queued: 0, running: 0, dead: 0, cancelled: 0 }, missed: [] },
+  activity: [],
+};
 const FIX = {
+  "/api/admin/agents": AGENTS,
   "/api/admin/finance": FINANCE,
   "/api/admin/expenses": EXPENSES,
   "/api/admin/attribution": { period: { from: "2026-11-09", to: "2026-12-08" }, analyticsEvents: 4, analyticsOn: true, report: { channels: [{ channel: "instagram / social", sessions: 2, productViews: 1, addToBag: 1, checkouts: 1, orders: 1, netPence: 4000, conversionPct: 50 }, { channel: "Unattributed", sessions: 0, productViews: 0, addToBag: 0, checkouts: 0, orders: 1, netPence: 3000, conversionPct: null }], campaigns: [{ campaign: "eid", content: "reel_a", orders: 1, netPence: 4000 }], creators: [{ code: "amina_k", orders: 1, netPence: 4000 }], totals: { sessions: 2, orders: 2, netPence: 7000, attributedOrders: 1 }, unattributed: { orders: 1, netPence: 3000, sharePct: 50 }, acquisition: { marketingPence: 2000, commissionsPence: 0, totalPence: 2000, costPerOrderPence: 1000, basis: "Blended cost per order." }, caveats: ["Attribution counts only visitors who accepted analytics. Treat it as a guide, not an exact ledger."] } },
@@ -121,7 +132,7 @@ module.exports = async function admin(browser) {
   }
 
   // 2. Signed in (fixtures): every screen renders, is accessible, and fits the viewport.
-  const pages = [["/admin", /Paid orders/, "Overview"], ["/admin/orders", /#1042/, "Orders"], ["/admin/inventory", /Cotton Kufi/, "Stock"], ["/admin/products", /Cotton Kufi/, "Products"], ["/admin/media", null, "Photography"], ["/admin/people", /Where is my order/, "People"], ["/admin/settings", /Delivery/, "Settings"], ["/admin/launch", null, "Ramadan Launch"], ["/admin/vat", /Last 12 months/, "VAT"], ["/admin/finance", /Profit is incomplete/, "Finance"], ["/admin/insights", /Revenue/, "Insights"], ["/admin/growth", /Plan to Ramadan/, "Growth"]];
+  const pages = [["/admin", /Paid orders/, "Overview"], ["/admin/orders", /#1042/, "Orders"], ["/admin/inventory", /Cotton Kufi/, "Stock"], ["/admin/products", /Cotton Kufi/, "Products"], ["/admin/media", null, "Photography"], ["/admin/people", /Where is my order/, "People"], ["/admin/settings", /Delivery/, "Settings"], ["/admin/launch", null, "Ramadan Launch"], ["/admin/vat", /Last 12 months/, "VAT"], ["/admin/finance", /Profit is incomplete/, "Finance"], ["/admin/insights", /Revenue/, "Insights"], ["/admin/agents", /Needs your approval/, "Agents"], ["/admin/growth", /Plan to Ramadan/, "Growth"]];
   for (const vp of [VIEWPORTS[1], VIEWPORTS[3], VIEWPORTS[5]]) {
     const S = `admin ${vp.width}`;
     const { ctx, page, errors } = await session(browser, vp);
@@ -259,6 +270,26 @@ module.exports = async function admin(browser) {
     await page.getByRole("tab", { name: "Plan" }).click(); await page.waitForTimeout(400);
     t = await page.locator("main").innerText();
     check("admin flows", "Plan is labelled as assumptions, not forecasts, and shows break-even", /not forecasts or promises/.test(t) && /Break-even/.test(t));
+
+    await page.goto(ADMIN + "/admin/agents", { waitUntil: "load" }); await page.waitForTimeout(900);
+    t = await page.locator("main").innerText();
+    check("admin flows", "Agents shows honest status: provider not connected, nothing spendable, approvals waiting, no em dashes", /Not connected/.test(t) && /nothing can be spent/.test(t) && /Waiting for you/.test(t) && /Instagram MON: white-thobe/.test(t) && /A quiet white thobe/.test(t) && !/\u2014/.test(t));
+    await page.getByRole("button", { name: /Content drafts/ }).click(); await page.waitForTimeout(300);
+    await page.getByText("What it may never do").click(); await page.waitForTimeout(200);
+    t = await page.locator("main").innerText();
+    check("admin flows", "an agent row shows its readiness blockers and what it may never do", /Needs connection/.test(t) && /No AI provider connected/.test(t) && /Send anything to a customer/.test(t));
+    await page.getByRole("button", { name: "Approve this exact action" }).click(); await page.waitForTimeout(400);
+    const aa = calls.filter((c) => c.method === "POST" && c.path === "/api/admin/agents").pop();
+    check("admin flows", "approving sends the id AND the hash of the exact action that was on screen", aa && /"op":"approve"/.test(aa.body) && new RegExp('"hash":"' + H64 + '"').test(aa.body), aa && aa.body);
+    await page.getByRole("button", { name: "Run now" }).first().click(); await page.waitForTimeout(300);
+    const rn2 = calls.filter((c) => c.method === "POST" && c.path === "/api/admin/agents").pop();
+    check("admin flows", "Run now names only the agent", rn2 && /"op":"run_now"/.test(rn2.body) && /"key":"content"/.test(rn2.body) && !/Pence/.test(rn2.body), rn2 && rn2.body);
+    await page.getByLabel("Overall monthly limit (£)").fill("8"); await page.getByLabel("Overall daily limit (£)").fill("1"); await page.getByRole("button", { name: "Save limits" }).last().click(); await page.waitForTimeout(500);
+    const gl = calls.filter((c) => c.method === "POST" && c.path === "/api/admin/agents" && /global_caps/.test(c.body)).pop();
+    check("admin flows", "saving spending limits sends pounds as pence", gl && /"monthlyPence":800/.test(gl.body) && /"dailyPence":100/.test(gl.body), gl && gl.body);
+    await page.getByRole("button", { name: "Emergency pause all agents" }).click(); await page.waitForTimeout(300);
+    const ep = calls.filter((c) => c.method === "POST" && c.path === "/api/admin/agents").pop();
+    check("admin flows", "the emergency pause is one tap", ep && /"op":"emergency_pause"/.test(ep.body) && /"on":true/.test(ep.body), ep && ep.body);
 
     await page.goto(ADMIN + "/admin/growth", { waitUntil: "load" }); await page.waitForTimeout(800);
     t = await page.locator("main").innerText();
