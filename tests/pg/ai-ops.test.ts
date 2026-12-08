@@ -11,14 +11,18 @@ describe.skipIf(!hasPg)("AI operations foundation (PostgreSQL)", () => {
 
   it("seeds the planned agents paused, propose-only, with a zero cap", async () => {
     const rows = await db.q<{ status: string; autonomy: string; monthly_cap_pence: number }>("select status, autonomy, monthly_cap_pence from ai_agents");
-    expect(rows.length).toBe(5);
+    expect(rows.length).toBe(15); // the original five plus the ten added by 017
     expect(rows.every((r) => r.status === "paused" && r.autonomy === "propose_only" && r.monthly_cap_pence === 0)).toBe(true);
+    expect((await db.q<{ autonomy_level: number; emergency_stopped: boolean }>("select autonomy_level, emergency_stopped from ai_agents")).every((r) => r.autonomy_level === 0 && !r.emergency_stopped)).toBe(true);
   });
   it("refuses any spend while the cap is zero", async () => {
+    await expect(spend("content", 1)).rejects.toThrow(/not active/); // a paused agent cannot spend at all
+    await db.q("update ai_agents set status = 'active' where key in ('content','insights')");
     await expect(spend("content", 1)).rejects.toThrow(/cap reached/);
   });
   it("allows spend up to the overall and agent caps, then refuses the next penny", async () => {
-    await db.q("update ai_budget set monthly_cap_pence = 1000");
+    await db.q("update ai_budget set monthly_cap_pence = 1000, daily_cap_pence = 100000");
+    await db.q("update ai_agents set daily_cap_pence = 100000 where key in ('content','insights')");
     await db.q("update ai_agents set monthly_cap_pence = 600 where key = 'content'");
     await spend("content", 600);
     await expect(spend("content", 1)).rejects.toThrow(/agent/);
@@ -55,7 +59,8 @@ describe.skipIf(!hasPg)("AI operations foundation (PostgreSQL)", () => {
   it("is re-runnable", async () => {
     const { readFileSync } = await import("node:fs");
     await db.q(readFileSync("supabase/migrations/014_ai_operations_foundation.sql", "utf8"));
-    expect((await db.one<{ n: number }>("select count(*)::int n from ai_agents")).n).toBe(5);
+    await db.q(readFileSync("supabase/migrations/017_finance_agents_jobs.sql", "utf8")); // 014 restores the old guard function; 017 replaces it again
+    expect((await db.one<{ n: number }>("select count(*)::int n from ai_agents")).n).toBe(15);
   });
 });
 
@@ -174,5 +179,88 @@ describe.skipIf(!hasPg)("Agent runtime writes (PostgreSQL)", () => {
   it("refuses an unreadable run status or an over-long error, so a failure is always recorded safely", async () => {
     await expect(db.q("insert into ai_runs (agent_key, trigger, status) values ('insights','schedule','weird')")).rejects.toThrow();
     await expect(db.q("insert into ai_runs (agent_key, trigger, error) values ('insights','manual', repeat('x', 1001))")).rejects.toThrow();
+  });
+});
+
+describe.skipIf(!hasPg)("Spend guard, approval binding, jobs, finance tables (migration 017, PostgreSQL)", () => {
+  let db: TestDb;
+  beforeAll(async () => {
+    db = await createTestDb(20);
+    await db.q("update ai_budget set monthly_cap_pence = 10000, daily_cap_pence = 10000");
+    await db.q("update ai_agents set status = 'active', monthly_cap_pence = 5000, daily_cap_pence = 5000 where key in ('content','creators')");
+  }, 120_000);
+  afterAll(async () => { await db?.drop(); });
+  const spend = (agent: string, pence: number, extra = "", provider = "anthropic") => db.q(`insert into ai_usage (agent_key, provider, model, cost_pence${extra ? ", run_id" : ""}) values ($1,$2,'model-x',$3${extra ? ",$4" : ""})`, extra ? [agent, provider, pence, extra] : [agent, provider, pence]);
+
+  it("serialises concurrent spend: ten parallel requests against a limit of five all-or-nothing, never above the cap", async () => {
+    await db.q("update ai_budget set monthly_cap_pence = 500, daily_cap_pence = 500");
+    const results = await Promise.allSettled(Array.from({ length: 10 }, () => spend("content", 100)));
+    expect(results.filter((r) => r.status === "fulfilled").length).toBe(5);
+    expect((await db.one<{ t: string }>("select coalesce(sum(cost_pence),0)::text t from ai_usage")).t).toBe("500");
+    await db.q("update ai_budget set monthly_cap_pence = 10000, daily_cap_pence = 10000");
+  });
+  it("enforces the daily cap (overall and per agent), the provider cap, the per-run cap, the emergency pause and a stopped agent", async () => {
+    await db.q("update ai_budget set daily_cap_pence = 500"); // 500 already spent today
+    await expect(spend("creators", 1)).rejects.toThrow(/daily cap reached \(overall\)/);
+    await db.q("update ai_budget set daily_cap_pence = 10000");
+    await db.q("update ai_agents set daily_cap_pence = 500 where key = 'content'");
+    await expect(spend("content", 1)).rejects.toThrow(/daily cap reached \(agent\)/);
+    await db.q("update ai_budget set provider_caps = '{\"openai\": 50}'::jsonb");
+    await spend("creators", 50, "", "openai");
+    await expect(spend("creators", 1, "", "openai")).rejects.toThrow(/provider cap/);
+    const [run] = await db.q<{ id: string }>("insert into ai_runs (agent_key) values ('creators') returning id");
+    await db.q("update ai_agents set max_cost_per_run_pence = 30 where key = 'creators'");
+    await spend("creators", 30, run.id);
+    await expect(spend("creators", 1, run.id)).rejects.toThrow(/this run/);
+    await db.q("update ai_budget set emergency_pause = true");
+    await expect(spend("creators", 1)).rejects.toThrow(/emergency pause/);
+    await db.q("update ai_budget set emergency_pause = false");
+    await db.q("update ai_agents set emergency_stopped = true where key = 'creators'");
+    await expect(spend("creators", 1)).rejects.toThrow(/emergency-stopped/);
+  });
+  it("binds an approval to the exact reviewed action and freezes the action once decided", async () => {
+    const [a] = await db.q<{ id: string }>("insert into ai_approvals (agent_key, kind, title, action, action_hash) values ('content','other','Send gift to creator','{\"to\":\"a\"}'::jsonb, repeat('a',64)) returning id");
+    await expect(db.q("update ai_approvals set status='approved', decided_by='x', decided_at=now(), approved_hash=repeat('b',64) where id=$1", [a.id])).rejects.toThrow(/exact reviewed action/);
+    await db.q("update ai_approvals set action = '{\"to\":\"edited\"}'::jsonb, action_hash = repeat('c',64) where id=$1", [a.id]); // editing before a decision is allowed
+    await db.q("update ai_approvals set status='approved', decided_by='x', decided_at=now(), approved_hash=repeat('c',64) where id=$1", [a.id]);
+    await expect(db.q("update ai_approvals set action = '{\"to\":\"someone-else\"}'::jsonb where id=$1", [a.id])).rejects.toThrow(/cannot be changed/);
+    await expect(db.q("update ai_approvals set action_hash = repeat('d',64) where id=$1", [a.id])).rejects.toThrow(/cannot be changed/);
+  });
+  it("keeps one job per idempotency key, so a retried wake-up cannot queue a duplicate", async () => {
+    await db.q("insert into ai_jobs (agent_key, idempotency_key) values ('insights','schedule:insights:2026-W50')");
+    await expect(db.q("insert into ai_jobs (agent_key, idempotency_key) values ('insights','schedule:insights:2026-W50')")).rejects.toThrow(/duplicate/);
+    await expect(db.q("insert into ai_jobs (agent_key, idempotency_key, status) values ('insights','weird-status-key','nope')")).rejects.toThrow();
+  });
+  it("allows exactly one attribution row per order", async () => {
+    const o = await db.one<{ id: string }>("insert into orders (stripe_session_id, total_pence, items) values ('cs_test_attr', 1000, '[]'::jsonb) returning id");
+    await db.q("insert into attribution_touches (session_hash, source, medium, campaign, utm_content, utm_term, order_id) values (repeat('a',32),'instagram','social','ramadan','reel1','thobe',$1)", [o.id]);
+    await expect(db.q("insert into attribution_touches (session_hash, source, order_id) values (repeat('b',32),'tiktok',$1)", [o.id])).rejects.toThrow(/duplicate/);
+    await db.q("insert into attribution_touches (session_hash, source) values (repeat('c',32),'x'), (repeat('d',32),'y')"); // visits without an order are unlimited
+  });
+  it("validates expenses and product costs, and keeps one cost row per product, variant and date", async () => {
+    await db.q("insert into expenses (name, category, amount_pence, frequency, paid_on) values ('Vercel Pro','hosting',1600,'monthly','2027-01-04')");
+    await expect(db.q("insert into expenses (name, category, amount_pence, paid_on) values ('x','weird',1,'2027-01-01')")).rejects.toThrow();
+    await expect(db.q("insert into expenses (name, category, amount_pence, paid_on, receipt_url) values ('Receipt','other',1,'2027-01-01','http://insecure')")).rejects.toThrow();
+    await expect(db.q("insert into expenses (name, category, amount_pence, paid_on) values ('Negative','other',-5,'2027-01-01')")).rejects.toThrow();
+    await db.q("insert into product_costs (product_handle, effective_from, supplier_unit_minor, purchase_currency, fx_rate) values ('thobe','2027-01-01',1250,'USD',0.79)");
+    await expect(db.q("insert into product_costs (product_handle, effective_from, supplier_unit_minor) values ('thobe','2027-01-01',1)")).rejects.toThrow(/duplicate/);
+    await db.q("insert into product_costs (product_handle, effective_from, supplier_unit_minor) values ('thobe','2027-03-01',1400)"); // a cost change is a new row, not an overwrite
+    await expect(db.q("insert into product_costs (product_handle, effective_from, supplier_unit_minor, fx_rate) values ('thobe','2027-04-01',1,0)")).rejects.toThrow();
+  });
+  it("is private: anon and signed-in users read nothing from the new tables", async () => {
+    for (const role of ["anon", "authenticated"]) {
+      const c = await db.pool.connect();
+      try {
+        await c.query(`set role ${role}`);
+        for (const t of ["expenses", "product_costs", "ai_jobs"]) expect(await c.query(`select count(*)::int n from ${t}`).then((r) => r.rows[0].n, () => 0)).toBe(0);
+      } finally { await c.query("reset role").catch(() => {}); c.release(); }
+    }
+  });
+  it("is re-runnable and keeps every row", async () => {
+    const { readFileSync } = await import("node:fs");
+    const before = (await db.one<{ n: number }>("select (select count(*) from expenses)::int + (select count(*) from product_costs)::int + (select count(*) from ai_agents)::int n")).n;
+    await db.q(readFileSync("supabase/migrations/017_finance_agents_jobs.sql", "utf8"));
+    expect((await db.one<{ n: number }>("select (select count(*) from expenses)::int + (select count(*) from product_costs)::int + (select count(*) from ai_agents)::int n")).n).toBe(before);
+    expect((await db.one<{ n: number }>("select count(*)::int n from pg_trigger where tgname = 'ai_approval_binding_trg'")).n).toBe(1);
   });
 });
