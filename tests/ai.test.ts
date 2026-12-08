@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, expect, it } from "vitest";
 import { costPence, priceOf, reserveFor, USD_TO_GBP } from "../src/lib/ai/pricing";
 import { parseJsonReply, validate, type Schema } from "../src/lib/ai/schema";
