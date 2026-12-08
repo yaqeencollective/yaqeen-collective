@@ -556,4 +556,33 @@ Full table in `docs/REVIEWS.md`. Added: migration 016 (additive; review_settings
 
 **What the weekly agent honestly does today:** with 0 orders, 0 subscribers and 48 uncounted variants, it will tell you to count stock, approve legal pages and shipping, and finish the plan tasks due, and it will say there are no sales. It becomes more useful with real orders and enquiries. It is a workload reducer, not yet a revenue generator; revenue agents (creator outreach, content, wholesale) need a model and approved spend, and the shop must be live to convert anything.
 
-**Owner actions:** add `CRON_SECRET` in Vercel (Production and Preview) and redeploy; press On and "Run every Monday" in Insights; decide the model provider and a monthly cap for content/outreach agents; Vercel Hobby to Pro before real orders; `_dmarc` TXT at GoDaddy; legal details to approve `data/legal.json`; count stock; paste the original Steps 28 to 33 text; decide the 2 held reviews.
+**Owner actions:** add `CRON_SECRET` in Vercel (**Production only**, see `docs/CRON_SETUP.md`) and redeploy; press On and "Run every Monday" in Insights; decide the model provider and a monthly cap for content/outreach agents; Vercel Hobby to Pro before real orders; `_dmarc` TXT at GoDaddy; legal details to approve `data/legal.json`; count stock; paste the original Steps 28 to 33 text; decide the 2 held reviews.
+
+
+## Part 5 (8 Dec 2026): Steps 24 to 25, Part 1 of the three-part plan (financial intelligence, AI infrastructure, command centre)
+Master plan and standing decisions: `docs/ROADMAP_24_33.md`. Verification levels: **unit** (vitest), **pg** (real local PostgreSQL, `bash scripts/pg-test.sh`), **fixture** (browser against fake API data), **live DB** (read/apply via Supabase), **deployed** (Vercel preview), **external** (real third-party call), **scheduled** (observed cron run).
+
+| # | Item | State | Level |
+|---|---|---|---|
+| 1 | Expense ledger (`/admin/finance` Expenses, API with audit history, CSV, monthly equivalents, renewals) | built, migration 017 applied | unit + fixture; **not exercised against the live DB with the service role** |
+| 2 | Product costs with history snapshots (SKU row beats product row; unknown cost is never zero) | built | unit + fixture |
+| 3 | Financial engine (revenue, refunds, COGS, fees, contribution, net operating only when costs complete, cash, inventory value counting only counted stock, planning scenarios) | built | unit (18+) |
+| 4 | UTM attribution (5 UTM tags + creator ref, consent-gated, first-touch, tags carried in Stripe metadata, one row per order, refunds net, test excluded, events stored only in production) | built, migration 018 applied | unit + **pg (webhook, 8 parallel deliveries -> 1 row)** + fixture; `docs/ATTRIBUTION.md` |
+| 5 | AI layer `src/lib/ai/*`: single `generate()`, verified Anthropic price table, high FX assumption, reserve-then-reconcile through the DB spend guard, retry only 429/5xx/connection, timeout keeps reservation, refund on rejection, fallback only to allowed models and never past a cap, JSON schema validation, untrusted-content wrapper, key from server env only | built | unit (mocked network) + **pg (real guard: 20 concurrent calls never pass the cap)** |
+| 6 | Agent registry (`lib/agents/registry.ts`, 15 agents: 13 required + weekly insights + Ramadan), autonomy ceiling 2, prohibited actions, readiness states derived honestly (never "Operational" because a row exists) | built | unit |
+| 7 | Spending controls (global/daily/per-agent/per-run/requests/provider caps, allowed models, emergency pause, agent stop), screen at `/admin/agents` | built; defaults all £0 and agents paused | pg + fixture |
+| 8 | Durable queue `ai_jobs` (idempotent enqueue, one-winner claim, lease, backoff 5m/20m/80m cap 6h, dead jobs, stale-lease recovery, blocked jobs cancelled not retried, missed-run detection), cron now enqueues then processes | built | **pg (20 racing workers claim 5 jobs once each)**; **not yet run by a real scheduled call** |
+| 9 | Approvals bound to the exact action (SHA-256, edit changes hash, revise, reject, batch for low/normal risk only, DB trigger enforces) | built | **pg** + fixture |
+| 10 | First model workflow: weekly content plan from the real catalogue (real products only, no prices/hype/dashes, drafts become hashed approvals) | built | pg with a **mocked** provider. **BLOCKED**: no key, no budget approved, no real model call ever made |
+| 11 | Cron security: closed without `CRON_SECRET` (503), 401 for any wrong credential, skips preview deployments | built | unit + **deployed** (preview answers 503 "Not configured"; `/api/admin/agents` answers 401 anonymously) |
+| 12 | Weekly insights agent | code unchanged. **Live DB check:** every table and column its digest reads exists in the live database (read-only probe); 15 agents, none active, 0 schedules, 0 runs, 0 jobs. **Not run live**: needs you signed in to press Run now (or CRON_SECRET set in production) | live DB (schema only) |
+| 13 | VAT monitor | unchanged; GOV.UK thresholds only partly corroborated (see `docs/VAT.md` note) | unit + search snippets |
+| 14 | Grouped admin navigation (Overview, Orders, Finance, Growth, Agents, More) | built | fixture |
+
+**Overlap with "Yaqeen Founder Briefing":** that task is not visible to this account's scheduled-task list, so I could not inspect it. The weekly insights email is once a week (dedupe key per ISO week) and goes only to the owner. If your Founder Briefing is daily, keep it for urgent items and treat the weekly insights as the review; if both are weekly, switch one off. Your call.
+
+**Totals at this checkpoint:** vitest 508 pass (+126 pg tests skipped without a database); pg suite 131 pass; admin browser fixture 76/76.
+
+**Blocked, honestly:** real model calls (provider approval + key), scheduled execution (CRON_SECRET + a production deployment), live run of the weekly agent, live-DB use of the new finance/attribution/agents routes with a signed-in admin, data-handling terms of the provider, 2026-27 VAT figures, physical stock count, legal identity and policies, Vercel Pro, live Stripe.
+
+**Founder actions, in order:** (1) approve or change the AI plan in `docs/AI_PROVIDERS.md`; (2) set `CRON_SECRET` per `docs/CRON_SETUP.md` at go-live; (3) sign in, open `/admin/agents`, press Run now on Weekly insights and tell me what it says; (4) enter expenses and product costs in `/admin/finance` so profit becomes real; (5) confirm the 2026-27 VAT threshold on GOV.UK.

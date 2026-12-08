@@ -86,3 +86,7 @@ While unregistered, VAT on supplier invoices and import VAT **cannot be reclaime
 - TikTok Shop and other marketplaces: whether turnover is the gross sale or net of marketplace fees depends on how the marketplace is treated for VAT. The ledger takes whatever amount you enter; ask your accountant which figure counts.
 - The month-end table shows the last 13 month ends. The "last 12 months" figure uses today's date as the end, which is an earlier warning than HMRC's month-end test.
 - Thresholds were checked 6 Dec 2026 and the setting records that date. Re-check at each Budget.
+
+
+## Threshold verification note (8 Dec 2026)
+GOV.UK pages were not directly readable from the build sandbox (host not allowlisted). A web search of GOV.UK results corroborated **£90,000 registration and £88,000 deregistration** (in force since 1 April 2024; the VAT Notice 700/1 supplement lists them for 2025 to 2026). GOV.UK shows the supplement was updated on 5 August 2026 for 1 April 2026 to 31 March 2027, **but the 2026-27 figures were not visible**. They are very likely unchanged, but this is **not confirmed**. Before relying on the alert levels, open https://www.gov.uk/register-for-vat and confirm, then set `verifiedOn` in `config.vat`. The monitor only warns; it registers nothing and never turns on Stripe Tax.

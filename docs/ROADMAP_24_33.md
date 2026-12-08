@@ -4,7 +4,7 @@ Written 7 Dec 2026. **Read this before continuing any growth work.** It separate
 
 - **Dashboard**: a screen a person uses. Looks finished; may or may not be wired to anything.
 - **Backend**: working, tested code and database tables behind it.
-- **Operational automation**: something that runs by itself and produces a result without a person clicking. **None exists yet.** No agent, scheduler, model call, post, email or payout runs today.
+- **Operational automation**: something that runs by itself and produces a result without a person clicking. **Status 8 Dec 2026:** one rules agent (weekly insights) is built and verified up to the database schema; no model call, post, outreach or payout has ever run, and no scheduled run has been observed yet.
 
 Verification levels: unit = pure code tests; pg = real local PostgreSQL; fixture = local browser against fake data; live = the real Supabase/Stripe/Vercel account.
 
@@ -40,20 +40,26 @@ Verification levels: unit = pure code tests; pg = real local PostgreSQL; fixture
 
 **All Growth screens depend on migration 015, which is not applied to the live database yet.** Until it is, `/admin/growth` shows "tables are not set up", not fake data.
 
-## Steps 28 to 33: PRESERVED, BUT NOT DEFINED IN THE REPO
+## The three-part master plan (supplied by the founder 8 Dec 2026, preserved verbatim in substance)
 
-The original wording of Steps 28 to 33 is **not in the repository, PROGRESS.md or CLAUDE.md**, and was not in this session's context. Only the phrase "later (Steps 24-33)" survives, against TikTok Shop / Meta / Instagram in `docs/INTEGRATION_STATUS.md`. I have not invented a definition.
+Business objective: a profitable, premium, highly automated Deen-driven British Muslim lifestyle business that needs minimal routine founder involvement (the founder works full-time). The aim is **genuinely operational** agents that generate revenue, cut cost, find opportunities and save time. No decorative dashboards, simulated activity, or generic recommendations. Manage the whole business from one founder dashboard.
 
-**Action for the founder:** paste the original Steps 28 to 33 text once; it goes verbatim into this section.
+### PART 1: Steps 24 to 25. Business intelligence and AI infrastructure (authorised, built; see `PROGRESS.md` Part 5)
+Financial intelligence, product profitability, business expenses, cash flow, marketing attribution, VAT turnover monitoring, AI model integration, agent registry, automation scheduling, approval centre, spending controls, operational monitoring.
 
-Until then, these items appear in existing docs as deferred and are the likely content (candidates, not confirmed steps):
-- TikTok Shop and Meta/Instagram integration (eligibility for UK sellers not verified; `docs/INTEGRATIONS.md`).
-- Google Merchant Center submission (`/feeds/google.xml` prepared, not submitted).
-- Email lifecycle: double opt-in, welcome, restock alerts, abandoned checkout, win-back (`docs/ROADMAP.md`, needs consent rules).
-- Wholesale and stockist pipeline (`/partnerships`, `wholesale_enquiries` exist; outreach agent not built).
-- Referrals, loyalty, giveaways (giveaways flagged "do not launch" in `docs/ROADMAP.md`).
-- Agentic-commerce protocols (UK availability unverified).
-- First live AI agents after a model and spend cap are decided: weekly insights, content drafts, creator and wholesale prospect lists, Ramadan planning (`docs/AI_OPERATIONS.md`).
+### PART 2: Steps 26 to 29. AI marketing and revenue generation (NOT authorised yet; detailed brief to come)
+AI-generated videos and carousels; Instagram and TikTok content; social publishing; verified Islamic content; creator discovery; personalised influencer outreach; private gifting links; affiliate marketing; Ramadan campaigns; SEO; Google Search Console; Google Merchant Center; independent customer reviews; post-delivery review requests; customer retention; email marketing; repeat-purchase campaigns. **Google Reviews integration is deferred until further notice.**
+
+### PART 3: Steps 30 to 33. Autonomous business operations (NOT authorised yet)
+B2B sales prospecting; wholesale CRM; personalised commercial outreach; supplier discovery; quotation comparisons; landed cost analysis; product opportunity research; sample management; inventory intelligence; customer support; financial monitoring; founder intelligence; connected agent workflows; scheduled operations; controlled autonomous execution.
+
+**Steps 28 to 33 are therefore:** 28 and 29 close Part 2 (SEO/Search Console/Merchant Center/reviews/retention/email); 30 to 33 are Part 3 above. Exact numbering inside each part will follow the founder's Part 2 and Part 3 prompts; do not invent finer detail.
+
+### The thirteen agents (shared models, tools and workflows; one infrastructure, not thirteen)
+1 Content · 2 Social media · 3 Creator discovery · 4 Affiliate · 5 SEO · 6 Customer retention · 7 Review intelligence (no Google) · 8 B2B sales · 9 Supplier intelligence · 10 Inventory and operations · 11 Customer support · 12 Financial intelligence · 13 Founder intelligence. Registry: `src/lib/agents/registry.ts` (plus the rules-based Weekly insights and Ramadan planning).
+
+### Standing founder decisions (8 Dec 2026)
+Google Reviews deferred. Shopify no longer required (never reconnect; keep private archives). 29 reviews published, 2 held. Founder does the physical stock count separately: never import Shopify quantities, never invent stock, uncounted stays unavailable, do not wait for it. Not VAT-registered (monitor only). Business email only `support@yaqeencollective.com`. UK-only, standard shipping and free-delivery threshold from config, GBP, no automatic intro discount. Do not purchase, upgrade, activate paid AI, go live with payments, change DNS, merge to `main`, or send unauthorised communications. Autonomy never unrestricted; spending defaults to £0.
 
 ## Order of work that makes money soonest (recommended)
 1. Apply migration 015 (approval requested), enter 5 to 10 real creators and agreed terms.

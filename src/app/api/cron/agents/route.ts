@@ -16,6 +16,9 @@ export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
   if (!secret) return NextResponse.json({ error: "Not configured." }, { status: 503 });
   if (!safeEqual(req.headers.get("authorization") ?? "", `Bearer ${secret}`)) return NextResponse.json({ error: "Unauthorised." }, { status: 401 });
+  // Preview deployments never run scheduled work: they share no production schedule and must not email or change real records.
+  // Set CRON_ALLOW_PREVIEW=1 only on a throwaway preview you are testing on purpose; owner-only emails still apply.
+  if (process.env.VERCEL_ENV === "preview" && process.env.CRON_ALLOW_PREVIEW !== "1") return NextResponse.json({ skipped: "preview" }, { status: 200 });
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) return NextResponse.json({ error: "Database not configured." }, { status: 503 });
   try {
     const db = createServerClient();

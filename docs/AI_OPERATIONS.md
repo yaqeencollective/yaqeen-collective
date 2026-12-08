@@ -24,3 +24,6 @@ Acts only through admin API routes or by inserting `proposed` approvals; never h
 
 ## Next, in order (each needs your go-ahead)
 1. Apply 014 to production. 2. A read-only **Growth** tab inside `/admin` (approvals queue, spend vs cap, runs) using the existing `withAdmin` pattern. 3. First agent: weekly insights (reads aggregates only). 4. Content drafts for approval. 5. Creator and wholesale prospect lists (public business data only). 6. Ramadan preparation using `/admin/launch`. Model access and its cost cap are decided together, before step 3.
+
+## Update 8 Dec 2026
+Superseded in detail by `docs/AI_PROVIDERS.md` (provider, costs, connection steps), `docs/CRON_SETUP.md` (scheduler secret) and `PROGRESS.md` Part 5. Agents are now defined in `src/lib/agents/registry.ts`, run through `generate()` and the queue, and are managed at `/admin/agents`. Still true: nothing spends, sends or posts without the founder; every cap defaults to £0.
