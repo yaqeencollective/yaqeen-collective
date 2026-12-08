@@ -19,18 +19,37 @@ Script: `scripts/backup-db.sh`. It dumps the `public` schema (orders, stock, rev
 
 Not included on purpose: `auth.users` (the founder signs in again and is re-added to `admins`) and uploaded Storage files (keep originals elsewhere; product photos are in the repo).
 
-### Option A: automatic weekly, free (recommended)
-GitHub Actions workflow `.github/workflows/db-backup.yml` (Sundays 03:30 UTC, artifact encrypted, kept 30 days, **private repository only**). It does nothing until you:
-1. Supabase → **Connect** → copy the **Session pooler** connection string (works over IPv4; the direct host does not). Replace `[YOUR-PASSWORD]` with your database password.
-2. GitHub repo → Settings → Secrets and variables → Actions → **Secrets**: add `SUPABASE_DB_URL` (that string) and `BACKUP_PASSPHRASE` (16+ random characters; also save it in your password manager, because **without it the backup cannot be opened**).
-3. **Variables** tab: add `BACKUP_ENABLED` = `true`.
-4. Actions → "Database backup" → **Run workflow** once and confirm it succeeds and an artifact appears.
-Download an artifact monthly to your own storage (artifacts expire after 30 days).
+### Why there is no GitHub Actions backup (corrected 8 Dec 2026)
+An earlier draft shipped a weekly GitHub Actions workflow whose artifact was "encrypted, private repository only". **The repository `yaqeencollective/yaqeen-collective` is public**, and artifacts and logs of a public repository's workflows can be downloaded by anyone who can see the repo. An encrypted file would still be exposed to offline guessing of the passphrase, and a mistake in a future edit could leak the database URL. The workflow has been **deleted**. Do not re-add it unless the repository is made private (and then keep the passphrase long). The backup runs from your own computer instead, where the credentials never touch GitHub.
 
-### Option B: by hand
-```bash
-SUPABASE_DB_URL='postgres://…pooler…' BACKUP_PASSPHRASE='…' bash scripts/backup-db.sh ~/yaqeen-backups
+### The shortest secure routine (about 10 minutes, once; then 2 minutes a week)
+**1. Create a read-only backup role (one time).** Supabase → **SQL Editor**, paste, replace the password with a long random one you generate in your password manager (do not reuse your database password), and run:
+```sql
+create role backup_reader login password 'PASTE-A-LONG-RANDOM-PASSWORD';
+grant pg_read_all_data to backup_reader;
 ```
+This role can read the data but cannot change or delete anything, so a leaked copy of it cannot damage the shop. (It can still read customer data, so treat it like any password.)
+
+**2. Get the connection string.** Supabase → **Connect** → **Session pooler**. It looks like `postgres://backup_reader.PROJECTREF:PASSWORD@aws-…pooler.supabase.com:5432/postgres` (the pooler wants the user as `backup_reader.<project ref>`). The direct host is IPv6 only and often fails from home networks.
+
+**3. Run it on your computer** (Mac/Linux/WSL, needs `pg_dump` 17 and `openssl`; `brew install libpq` on a Mac):
+```bash
+SUPABASE_DB_URL='postgres://backup_reader.PROJECTREF:PASSWORD@…pooler…:5432/postgres' \
+BACKUP_PASSPHRASE='a different long random passphrase' \
+bash scripts/backup-db.sh ~/yaqeen-backups
+```
+Keep the connection string and passphrase only in your password manager (type or paste them into the terminal; do not save them in a file inside the repo, in `.env` files that get committed, or in chat). `.gitignore` already excludes `private-exports/` and `*.enc`; never commit a backup file anywhere.
+
+**4. Where the encrypted file lives.** Your own computer plus one second copy you control (an external drive or your own cloud drive). Encrypted files are safe to store there; **the passphrase must be stored separately** from the file. Without the passphrase the backup cannot be opened.
+
+**5. Retention.** Keep the last 8 weekly files and delete older ones by hand (each is a few megabytes at launch volumes). Take one extra backup before every database migration and before launch day. Free Supabase holds 500 MB of database, so even a year of weekly backups is small.
+
+**6. Prove it works before launch (mandatory).** Create a second, empty, free Supabase project, run the commands from `bash scripts/backup-db.sh --restore-help` against it, then point a local copy of the app at it and run `npm run health`. Delete the test project afterwards. This has not been done against the real project: the build environment holds no database credentials, and the real run needs the role you create in step 1. **An untested backup is a hope, not a backup.**
+
+**Rotate** the role's password if you ever paste it somewhere unsafe: `alter role backup_reader password 'NEW'`; remove the role completely with `drop role backup_reader` once Pro's daily backups replace this routine.
+
+### Option B: by hand (same script, no role)
+Use your normal database string only if you have not made the role; the read-only role above is safer.
 
 ### Restore (always into a NEW empty Supabase project, never over the live one)
 `bash scripts/backup-db.sh --restore-help` prints the exact commands. Then point the app's Supabase environment variables at the new project and run `npm run health`. **Do a test restore once before launch**; an untested backup is a hope, not a backup.

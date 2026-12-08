@@ -26,3 +26,7 @@ Both scripts refuse text with a price, an exclamation mark, an emoji or a dash, 
 
 ## Next improvements (only if the first pack proves valuable)
 A reel template that uses true vertical clips with animated captions; a carousel spec generator that turns an approved concept into the JSON automatically (deterministic, no AI cost); a licence check for any motion library.
+
+
+## Genuine footage and the content library (8 Dec 2026)
+Vertical product footage, photographs, packaging and demonstration clips, and authorised creator content are uploaded, rights-checked and approved in **Dashboard → Content library**. The Content agent reuses only approved, rights-cleared assets and must say what still needs filming. See `docs/CONTENT_LIBRARY.md`.

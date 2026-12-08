@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 
 /** The few places used every day sit in the bar; everything else is one tap away under "More". Progressive disclosure, not eleven tabs. */
 const PRIMARY = [["/admin", "Overview"], ["/admin/orders", "Orders"], ["/admin/finance", "Finance"], ["/admin/growth", "Growth"], ["/admin/agents", "Agents"]] as const;
-const MORE = [["/admin/insights", "Insights"], ["/admin/products", "Products"], ["/admin/inventory", "Stock"], ["/admin/media", "Photography"], ["/admin/people", "People"], ["/admin/launch", "Ramadan launch"], ["/admin/vat", "VAT"], ["/admin/settings", "Settings"]] as const;
+const MORE = [["/admin/insights", "Insights"], ["/admin/products", "Products"], ["/admin/inventory", "Stock"], ["/admin/media", "Photography"], ["/admin/content-library", "Content library"], ["/admin/people", "People"], ["/admin/launch", "Ramadan launch"], ["/admin/vat", "VAT"], ["/admin/settings", "Settings"]] as const;
 
 const pill = (on: boolean) => `press inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-meta font-medium transition-colors ${on ? "bg-white text-black" : "text-silver hover:text-white"}`;
 

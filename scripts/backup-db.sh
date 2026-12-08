@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Independent, encrypted backup of the Supabase database (data and schema) for the Free plan, which has no automatic backups.
-# Needs: pg_dump 15+ (matching the server major), openssl, and two secrets in the environment (never on the command line, never in git):
+# Run from your own computer, never from GitHub Actions (the repository is public). Needs: pg_dump 15+ (matching the server major), openssl, and two secrets in the environment (never on the command line, never in git):
 #   SUPABASE_DB_URL        the *Session pooler* connection string from Supabase > Connect (IPv4 compatible; the direct host is IPv6 only)
 #   BACKUP_PASSPHRASE      a long random passphrase you keep in a password manager (without it the backup cannot be opened)
 # Usage: bash scripts/backup-db.sh [output-dir]      Output: yaqeen-YYYYMMDD-HHMMSS.sql.gz.enc  (AES-256, PBKDF2)

@@ -54,3 +54,7 @@ next-env.d.ts
 /private-exports/
 *.customers.csv
 *.orders.csv
+
+# Encrypted database backups: never commit (see docs/BACKUP.md)
+*.sql.gz.enc
+/yaqeen-backups/

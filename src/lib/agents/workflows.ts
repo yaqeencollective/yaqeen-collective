@@ -2,6 +2,7 @@ import type { AdminDb } from "../admin-route";
 import { generate, type GenerateDeps } from "../ai/generate";
 import { propose } from "./approvals";
 import { CONTENT_PACK_SCHEMA, CONTENT_SYSTEM, contentPackPrompt, contentStatusOf, sanitisePack, type CatalogueItem, type Pack } from "./content-pack";
+import { libraryCoverage, toLibrary, type AssetRow, type LibraryAsset } from "../content-library";
 import { BlockedError, type Handler, type Job } from "./queue";
 import { agentDef } from "./registry";
 import { gatherDigestInput } from "./data";
@@ -32,13 +33,23 @@ export async function loadContentCatalogue(db: AdminDb): Promise<CatalogueItem[]
   }));
 }
 
+/** Approved, rights-cleared assets only, reduced to what the agent may see. A missing table (migration 019 not applied) means an empty library, never a failed run. */
+export async function loadContentLibrary(db: AdminDb): Promise<LibraryAsset[]> {
+  try {
+    const { data, error } = await db.from("content_assets").select("id,kind,title,width,height,duration_seconds,product_handles,tags,status,rights,creator_handle").eq("status", "approved").in("rights", ["own", "licensed", "creator_permission"]).order("created_at", { ascending: false }).limit(200);
+    if (error) return [];
+    return toLibrary((data ?? []) as AssetRow[]);
+  } catch { return []; }
+}
+
 export async function runContentPlan(db: AdminDb, job: Pick<Job, "id">, deps: GenerateDeps & { now?: Date } = {}): Promise<{ runId: string; proposals: number; costPence: number }> {
   const catalogue = await loadContentCatalogue(db);
+  const library = await loadContentLibrary(db);
   if (catalogue.length === 0) throw new BlockedError("There are no available products to plan content for.");
-  const { data: run } = await db.from("ai_runs").insert({ agent_key: "content", trigger: "schedule", workflow: "weekly_content_plan", data_sources: ["products", "product_variants", "product_images"], job_id: job.id }).select("id").single();
+  const { data: run } = await db.from("ai_runs").insert({ agent_key: "content", trigger: "schedule", workflow: "weekly_content_plan", data_sources: ["products", "product_variants", "product_images", "content_assets"], job_id: job.id }).select("id").single();
   if (!run) throw new Error("Could not start the run.");
   const finish = (patch: Record<string, unknown>) => db.from("ai_runs").update({ ...patch, finished_at: new Date().toISOString() }).eq("id", run.id);
-  const p = contentPackPrompt(catalogue);
+  const p = contentPackPrompt(catalogue, library);
   const r = await generate(db, { agentKey: "content", runId: run.id, workflow: "weekly_content_plan", system: CONTENT_SYSTEM, user: p.user, untrusted: p.untrusted, schema: CONTENT_PACK_SCHEMA, maxOutputTokens: 4000 }, deps);
   if (!r.ok) {
     await finish({ status: "failed", error: r.message.slice(0, 400), est_cost_pence: r.usage?.costPence ?? 0 });
@@ -46,7 +57,7 @@ export async function runContentPlan(db: AdminDb, job: Pick<Job, "id">, deps: Ge
     if (["not_connected", "paused", "budget", "request_limit", "not_allowed", "unknown_agent", "bad_request"].includes(r.reason)) throw new BlockedError(r.message);
     throw new Error(r.message);
   }
-  const { pack, dropped, ok } = sanitisePack(r.data as Pack, catalogue);
+  const { pack, dropped, ok } = sanitisePack(r.data as Pack, catalogue, library);
   const meter = { model: r.usage.model, input_tokens: r.usage.inputTokens, output_tokens: r.usage.outputTokens, cost_pence: r.usage.costPence };
   if (!ok) {
     await finish({ status: "failed", error: `Too little of the pack passed the content rules (${dropped.slice(0, 3).join("; ")})`.slice(0, 400), est_cost_pence: r.usage.costPence, output: { ...meter, dropped } });
@@ -66,7 +77,7 @@ export async function runContentPlan(db: AdminDb, job: Pick<Job, "id">, deps: Ge
   }
   const total = pack.days.length + pack.videos.length + pack.carousels.length;
   await finish({ status: "succeeded", summary: `${pack.days.length} day plan, ${pack.videos.length} video and ${pack.carousels.length} carousel concepts for approval`.slice(0, 300), est_cost_pence: r.usage.costPence,
-    output: { ...meter, counts: { days: pack.days.length, videos: pack.videos.length, carousels: pack.carousels.length, education: pack.education.length }, education: pack.education, dropped, quality: { checks: "deterministic content rules", accepted: total, dropped: dropped.length } } });
+    output: { ...meter, library: libraryCoverage(library), counts: { days: pack.days.length, videos: pack.videos.length, carousels: pack.carousels.length, education: pack.education.length }, education: pack.education, dropped, quality: { checks: "deterministic content rules", accepted: total, dropped: dropped.length } } });
   return { runId: run.id, proposals: total, costPence: r.usage.costPence };
 }
 
