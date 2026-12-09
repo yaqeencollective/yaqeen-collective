@@ -1,5 +1,5 @@
 # Codebase index (generated, do not edit)
-fingerprint: 3dbd8a0f1e6470e4   files: 588   extraction: regex, not a parser
+fingerprint: 97058ad848a6c0f4   files: 600   extraction: regex, not a parser
 regenerate: npm run index    check: npm run index:check
 Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never load this file whole.
 
@@ -68,6 +68,13 @@ Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never lo
 /newsletter                                  page.tsx     src/app/newsletter/page.tsx
 /pages/[slug]                                page.tsx     src/app/pages/[slug]/page.tsx
 /partnerships                                page.tsx     src/app/partnerships/page.tsx
+/preview                                     layout.tsx   src/app/preview/layout.tsx
+/preview                                     page.tsx     src/app/preview/page.tsx
+/preview/geist                               page.tsx     src/app/preview/geist/page.tsx
+/preview/hero                                page.tsx     src/app/preview/hero/page.tsx
+/preview/instrument                          page.tsx     src/app/preview/instrument/page.tsx
+/preview/inter                               page.tsx     src/app/preview/inter/page.tsx
+/preview/type                                page.tsx     src/app/preview/type/page.tsx
 /products/[handle]                           page.tsx     src/app/products/[handle]/page.tsx
 /ramadan                                     page.tsx     src/app/ramadan/page.tsx
 /reviews                                     page.tsx     src/app/reviews/page.tsx
@@ -223,6 +230,9 @@ src/components/lab/
   index-list.tsx                     IndexList
   nav.tsx                            LabNav
   scene.tsx                          Scene
+src/components/preview/
+  refined-home.tsx                   RefinedHome
+  station.tsx                        Station
 src/components/reviews/
   rating-summary.tsx                 RatingSummary
   review-list.tsx                    ReviewList, ReviewListFromUrl
@@ -394,6 +404,7 @@ docs/CREATIVE_DIRECTIVE_35.md            YAQEEN — Master cinematic website, ad
 docs/CREATIVE_VISION.md                  Creative vision and imagery exception
 docs/CRON_SETUP.md                       Scheduler setup: CRON_SECRET (about 3 minutes)
 docs/DATABASE.md                         Database runbook (Supabase / PostgreSQL)
+docs/DESIGN_RECOVERY.md                  Design recovery (9 Dec 2026)
 docs/DEVICE_CHECKLIST.md                 Real-device verification checklist
 docs/DOMAIN_CUTOVER.md                   Domain migration readiness
 docs/EMAIL_SETUP.md                      Email setup: Resend sending domain, Supabase sign-in mail, Google Workspace kept intact (6 Dec 2026)

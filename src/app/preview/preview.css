@@ -1,0 +1,112 @@
+/* Refined-typography and cinematic preview (isolated). Nothing here applies to the storefront: every rule is gated on [data-refined]. */
+@font-face { font-family: "PV Inter"; src: url(/fonts/preview/inter-opsz.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "PV Geist"; src: url(/fonts/preview/geist.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "PV Instrument"; src: url(/fonts/preview/instrument-sans.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+
+/* One face per page; tracking is tuned per face because each has different built-in spacing (Apple uses -0.005em at 56px, not a blanket tight value). */
+body:has([data-face="inter"])      { --font-sans: "PV Inter", ui-sans-serif, system-ui, sans-serif;      --trk-d: -0.022em; --trk-t: -0.016em; --trk-s: -0.01em; }
+body:has([data-face="geist"])      { --font-sans: "PV Geist", ui-sans-serif, system-ui, sans-serif;      --trk-d: -0.026em; --trk-t: -0.018em; --trk-s: -0.011em; }
+body:has([data-face="instrument"]) { --font-sans: "PV Instrument", ui-sans-serif, system-ui, sans-serif; --trk-d: -0.016em; --trk-t: -0.012em; --trk-s: -0.006em; }
+body:has([data-refined]) { font-family: var(--font-sans); }
+
+/* Refined scale. Apple observed: 56/60 w600 (-0.005em), 40/44 w600, 28/32 w400, body 17, nav 12. Weight stays 500-600: no thin luxury type. */
+body:has([data-refined]) .t-hero    { font-size: clamp(2.5rem, 1.45rem + 3.4vw, 4.5rem); font-weight: 600; letter-spacing: var(--trk-d); line-height: 1.02; }
+body:has([data-refined]) .t-display { font-size: clamp(2rem, 1.4rem + 2vw, 3.25rem);  font-weight: 600; letter-spacing: var(--trk-d); line-height: 1.06; }
+body:has([data-refined]) .t-title   { font-size: clamp(1.625rem, 1.25rem + 1.3vw, 2.375rem); font-weight: 600; letter-spacing: var(--trk-t); line-height: 1.12; }
+body:has([data-refined]) .t-sub     { font-size: clamp(1.25rem, 1.05rem + 0.7vw, 1.625rem); font-weight: 500; letter-spacing: var(--trk-t); line-height: 1.22; }
+body:has([data-refined]) .t-lead    { font-size: clamp(1.0625rem, 0.95rem + 0.45vw, 1.375rem); font-weight: 400; letter-spacing: var(--trk-s); line-height: 1.38; max-width: 34ch; }
+body:has([data-refined]) .t-body    { font-size: clamp(1rem, 0.94rem + 0.2vw, 1.125rem); line-height: 1.55; max-width: 62ch; }
+body:has([data-refined]) .t-nav     { font-size: 0.9375rem; font-weight: 450; letter-spacing: var(--trk-s); }
+body:has([data-refined]) .tabular   { font-variant-numeric: tabular-nums lining-nums; }
+
+/* Shared preview furniture */
+[data-refined] { background: #000; color: #fff; }
+.pv-tag { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; letter-spacing: 0.02em; color: var(--color-ash); }
+.pv-menu { position: fixed; z-index: 70; left: 50%; bottom: 14px; translate: -50% 0; font-size: 0.8125rem; }
+.pv-menu summary { list-style: none; cursor: pointer; padding: 0.55rem 1rem; border-radius: 999px; background: rgba(20, 20, 20, 0.86); backdrop-filter: blur(10px); border: 1px solid var(--color-line-strong); color: #fff; }
+.pv-menu summary::-webkit-details-marker { display: none; }
+.pv-menu nav { position: absolute; bottom: calc(100% + 8px); left: 50%; translate: -50% 0; display: grid; gap: 2px; min-width: 15rem; padding: 0.4rem; border-radius: 0.9rem; background: rgba(14, 14, 14, 0.94); backdrop-filter: blur(12px); border: 1px solid var(--color-line-strong); }
+.pv-menu nav a { padding: 0.55rem 0.8rem; border-radius: 0.6rem; color: var(--color-silver); }
+.pv-menu nav a:hover { background: #fff; color: #000; }
+
+/* ── Material station: framed detail opens to full bleed (clip-path), light travels across the cloth ── */
+.st-track { height: 220vh; --p: 0; --px: 0; --py: 0; position: relative; background: #000; }
+.st-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.st-open { --o: clamp(0, calc((var(--p) - 0.52) * 2.6), 1); }
+.st-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%;
+  clip-path: inset(calc((1 - var(--o)) * 13svh) calc((1 - var(--o)) * 8vw) calc((1 - var(--o)) * 13svh) calc((1 - var(--o)) * 40vw) round 2px);
+  scale: calc(1.12 - var(--p) * 0.12); translate: calc(var(--px) * -10px) calc(var(--py) * -6px); will-change: clip-path, scale; }
+.st-img.b { opacity: clamp(0, calc((var(--p) - 0.3) * 6), 1); }
+.st-light { position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(60vmax 60vmax at calc(8% + var(--p) * 110%) 46%, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.46) 55%, rgba(0, 0, 0, 0.82) 100%); }
+.st-copy { position: absolute; left: var(--pad, 1.5rem); bottom: 14svh; max-width: 26rem; opacity: clamp(0, calc(1.1 - var(--o) * 1.6), 1); translate: 0 calc(var(--p) * -40px); }
+.st-label { position: absolute; right: var(--pad, 1.5rem); top: calc(var(--bar-h, 64px) + 3rem); display: grid; gap: 0.25rem; text-align: right; font-size: 0.875rem; color: var(--color-silver); }
+.st-label b { font-weight: 500; color: #fff; font-variant-numeric: tabular-nums; }
+.st-l1 { opacity: clamp(0, calc(1.4 - var(--p) * 3), 1); }
+.st-l2 { opacity: min(clamp(0, calc((var(--p) - 0.34) * 4), 1), clamp(0, calc((0.97 - var(--p)) * 8), 1)); }
+.st-end { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 var(--pad, 1.5rem) 7svh; display: flex; justify-content: space-between; align-items: end; gap: 1.5rem; flex-wrap: wrap; opacity: clamp(0, calc((var(--p) - 0.86) * 8), 1); background: linear-gradient(to top, rgba(0, 0, 0, 0.72), transparent 70%); padding-top: 30svh; }
+@media (max-width: 860px) {
+  .st-track { height: 190vh; }
+  .st-img { clip-path: inset(calc((1 - var(--o)) * 20svh) calc((1 - var(--o)) * 7vw) calc((1 - var(--o)) * 30svh) calc((1 - var(--o)) * 7vw) round 2px); translate: none; }
+  .st-copy { bottom: 8svh; right: var(--pad, 1.25rem); opacity: clamp(0, calc(1.25 - var(--p) * 3.4), 1); }
+  .st-label { top: auto; bottom: calc(8svh + 9rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-track { height: auto; --p: 1; }
+  .st-stage { position: relative; height: 80svh; }
+  .st-copy { opacity: 1; translate: none; }
+  .st-l1, .st-l2 { opacity: 0; }
+  .st-end { opacity: 1; }
+}
+
+/* ── Hero concepts ── */
+.hc { position: relative; min-height: 100svh; overflow: hidden; background: #000; isolation: isolate; }
+.hc-tag { position: absolute; z-index: 5; left: var(--pad, 1.5rem); top: calc(var(--bar-h, 64px) + var(--ann-h, 0px) + 3.2rem); }
+.hc-copy { position: absolute; z-index: 4; left: var(--pad, 1.5rem); bottom: 9svh; max-width: 44rem; }
+.hc-copy .t-lead { margin-top: 1.1rem; }
+.hc-row { margin-top: 1.8rem; display: flex; gap: 0.9rem; flex-wrap: wrap; align-items: center; }
+/* A: product in darkness: a travelling light reveals the real cloth */
+.hcA-cloth { position: absolute; right: 9vw; top: 50%; translate: 0 -50%; height: 76svh; aspect-ratio: 1206 / 1578; overflow: hidden; }
+.hcA-cloth img { width: 100%; height: 100%; object-fit: cover; }
+.hcA-cloth::after { content: ""; position: absolute; inset: 0; background: radial-gradient(34vmax 34vmax at calc(50% + var(--px) * 55% + var(--p) * 30%) calc(40% + var(--py) * 40%), transparent 0%, rgba(0, 0, 0, 0.7) 52%, #000 100%); }
+.hcA-wash { position: absolute; inset: 0; background: radial-gradient(60rem 38rem at 82% 50%, rgba(255, 255, 255, 0.05), transparent 70%); }
+/* B: the original footage with a scroll-controlled camera (push toward the subject) and pointer depth */
+.hcB-cam { position: absolute; inset: 0; transform-origin: 78% 70%; scale: calc(1 + var(--p) * 0.28); translate: calc(var(--px) * -12px) calc(var(--py) * -8px); will-change: scale; }
+.hcB-shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0, 0, 0, 0.78), transparent 55%), linear-gradient(to bottom, rgba(0, 0, 0, 0.5), transparent 24%); }
+/* C: editorial campaign: one real campaign frame, type on black, slow push and parallax */
+.hcC-frame { position: absolute; right: 0; top: 0; bottom: 0; width: min(62vw, 100svh); overflow: hidden; }
+.hcC-frame img { width: 100%; height: 100%; object-fit: cover; scale: 1.06; translate: calc(var(--px) * -12px) calc(var(--py) * -8px); animation: hcC-push 16s var(--ease-in-out) infinite alternate; }
+@keyframes hcC-push { to { scale: 1.12; } }
+.hcC-frame::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(to right, #000 0%, transparent 38%); }
+@media (max-width: 860px) {
+  .hcA-cloth { right: auto; left: 50%; translate: -50% 0; top: 14svh; height: 46svh; }
+  .hcC-frame { width: 100%; bottom: 36svh; }
+  .hcC-frame::before { background: linear-gradient(to top, #000 0%, transparent 45%); }
+  .hc-copy { right: var(--pad, 1.25rem); bottom: 7svh; }
+  .hcB-cam { translate: none; }
+}
+@media (prefers-reduced-motion: reduce) { .hcC-frame img { animation: none; } .hcB-cam { scale: 1; translate: none; } }
+
+/* ── Type board ── */
+.tb { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--color-line); }
+.tb > section { padding: clamp(1.25rem, 3vw, 2.5rem); border-right: 1px solid var(--color-line); display: grid; gap: 1.6rem; align-content: start; }
+.tb > section:last-child { border-right: 0; }
+.tb h3.tb-name { font-size: 0.8125rem; font-weight: 500; letter-spacing: 0.02em; color: var(--color-ash); }
+.tb-nav { display: flex; gap: 1.1rem; flex-wrap: wrap; }
+.tb-card { display: grid; gap: 0.35rem; }
+.tb-price { font-size: 1.0625rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+.tb-btn { display: inline-flex; min-height: 3rem; align-items: center; padding: 0 1.5rem; border-radius: 999px; background: #fff; color: #000; font-size: 0.9375rem; font-weight: 550; width: fit-content; }
+.tb-mobile { width: 20rem; max-width: 100%; border: 1px solid var(--color-line-strong); border-radius: 1.6rem; padding: 1.4rem 1.2rem 1.6rem; display: grid; gap: 0.9rem; background: #050505; }
+@media (max-width: 1000px) { .tb { grid-template-columns: 1fr; } .tb > section { border-right: 0; border-bottom: 1px solid var(--color-line); } }
+.tb-f1 { font-family: "PV Inter", sans-serif; --trk-d: -0.022em; --trk-t: -0.016em; --trk-s: -0.01em; }
+.tb-f2 { font-family: "PV Geist", sans-serif; --trk-d: -0.026em; --trk-t: -0.018em; --trk-s: -0.011em; }
+.tb-f3 { font-family: "PV Instrument", sans-serif; --trk-d: -0.016em; --trk-t: -0.012em; --trk-s: -0.006em; }
+
+.st-label { display: grid; } .st-label > * { grid-area: 1 / 1; }
+.hcB-track { height: 220vh; position: relative; --p: 0; --px: 0; --py: 0; } .hcB-stick { position: sticky; top: 0; height: 100svh; min-height: 0; }
+@media (max-width: 860px) { .hcB-track { height: 190vh; } }
+@media (prefers-reduced-motion: reduce) { .hcB-track { height: auto; } .hcB-stick { position: relative; } }
+
+/* the board's columns are narrow: fit the same scale to the column, not the viewport */
+.tb .t-hero { font-size: clamp(2.25rem, 1rem + 2.6vw, 3.25rem) !important; }
+.tb .t-display { font-size: clamp(1.75rem, 1rem + 1.6vw, 2.5rem) !important; }
