@@ -1,5 +1,5 @@
 # Codebase index (generated, do not edit)
-fingerprint: d4feab5f7da4e41a   files: 569   extraction: regex, not a parser
+fingerprint: 942d6b60b86290ef   files: 571   extraction: regex, not a parser
 regenerate: npm run index    check: npm run index:check
 Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never load this file whole.
 
@@ -413,7 +413,9 @@ docs/SETUP.md                            Setup — Yaqeen Collective
 docs/SHOPIFY_ARCHIVE_MANIFEST.md         Shopify archive manifest (6 Dec 2026)
 docs/SHOPIFY_CANCELLATION.md             Shopify cancellation gate
 docs/SHOPIFY_EXIT.md                     Shopify exit plan
+docs/SKILL_BACKBONE_YAQEEN.md            Skill backbone for Yaqeen: DOMAIN, REPEATED TASK, DOCUMENTED SKILL, VERIFIED AUTOMATION
 docs/STRIPE.md                           Stripe integration (Payments + Tax)
 docs/THIRD_PARTY_SKILLS.md               Third-party design skills — sources, licences, pins
 docs/VAT.md                              VAT: position, monitor and what to do next
 docs/WINTER_GIFTING_PLAN.md              Winter collection and Build Your Own Gift Box: audit and plan (Dec 2026)
+docs/YAQEEN_OS_CONCEPT.md                Yaqeen OS: future concept (preserved, not started)
