@@ -1,5 +1,5 @@
 # Codebase index (generated, do not edit)
-fingerprint: 1d9e5af868dfe995   files: 566   extraction: regex, not a parser
+fingerprint: a6b76dd8c3d6d89c   files: 567   extraction: regex, not a parser
 regenerate: npm run index    check: npm run index:check
 Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never load this file whole.
 
@@ -404,6 +404,7 @@ docs/RAILWAY_TRIAL.md                    Railway compatibility trial (isolated, 
 docs/REVIEWS.md                          Yaqeen unified reviews and customer trust system
 docs/ROADMAP.md                          Yaqeen Collective — growth, CRM, dashboard & AI roadmap
 docs/ROADMAP_24_33.md                    Roadmap, Steps 24 to 33: what exists, what does not, and what is next
+docs/SECURITY_HARDENING_PROPOSAL.md      Security hardening proposal: Playwright MCP and Supabase MCP (9 Dec 2026)
 docs/SECURITY_REVIEW.md                  Security review: Supabase advisor warnings and the GitHub repository
 docs/SEO.md                              SEO, structured data and search readiness (Part 2, Step 17)
 docs/SETUP.md                            Setup — Yaqeen Collective

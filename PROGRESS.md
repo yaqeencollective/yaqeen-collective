@@ -42,10 +42,10 @@ Own-authored skills in `.claude/skills/` (written and installed, none passed its
 
 ## Open engineering items (none started unless stated)
 - Part 2 (gated on the first genuine model workflow): Content and Creator Discovery agents, Instagram/TikTok content, outreach drafts, gifting links, affiliate, Ramadan campaigns, SEO, Merchant Center feed submission, review requests, retention, email marketing. Task 36 (creators, affiliate codes, Ramadan content plan foundations) folds into this.
-- Content Agent check gaps found in 9 Dec research (not yet fixed): figures written in words, superlatives/comparatives, social-proof and first-person experience claims are not caught.
+- Content Agent claim checks: DONE 9 Dec (unit level, 550 tests pass): spelled-out figures, unsubstantiated superlatives and comparisons, social proof, first-person and people claims, unsourced material and provenance claims are now rejected in `checkEntry` (`src/lib/agents/content-pack.ts`). Never run against a real model reply; the false-positive rate on live output is unknown until the first genuine run. Probe: 17 real catalogue sentences, 1 flagged, because the catalogue copy itself says "best-selling" (founder to confirm that claim is evidenced or reword it).
 - Dedicated creative phase (immersive cinematic site) is reserved; do not start before production readiness (`DIRECTION.md`, `docs/claude/design-and-motion.md`).
-- Playwright MCP deny rule for `browser_run_code_unsafe` and a Supabase connector scope check (recommendations from the 9 Dec vetting; not applied).
-- Generated `docs/INDEX.md` codebase map (from the token research), proposed, not built.
+- Playwright deny rules and Supabase connector scope (project, read-only, feature groups): exact changes, consequences and approvals written in `docs/SECURITY_HARDENING_PROPOSAL.md`; **not applied, awaiting founder approval**.
+- `docs/INDEX.md` codebase map: built and committed 9 Dec (`npm run index`, `npm run index:check`).
 
 ## Tests at last full run (9 Dec 2026)
 Unit: 545 passed, 133 skipped without a database (43 files). Real Postgres: 136 passed on a throwaway cluster. Browser suites run against fixture builds; see `CLAUDE.md` for commands.
