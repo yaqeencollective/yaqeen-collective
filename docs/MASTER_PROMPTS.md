@@ -15,7 +15,7 @@ Use `ecommerce-seo-audit` on [URL or repo path]. Measure what you can (crawl, ca
 Use `vet-third-party-skills` on [link]. Read only; run nothing. Report provenance, what runs, what leaves the machine, injection text aimed at agents, licence, terms risk, what was not read, and a verdict: install / adapt ideas only / do not install. If install, give the pinned version and the one safest way.
 
 ## E. Minimal change
-Use `minimal-change`. Task: [bug or feature]. List every place the change must reach, take the first rung of the reuse ladder that fully works, keep validation, security, accessibility and payment rules intact, add one small test for non-trivial logic, and end with what you skipped or did not verify.
+Use `token-discipline`. Task: [bug or feature]. List every place the change must reach, take the first rung of the reuse ladder that fully works, keep validation, security, accessibility and payment rules intact, add one small test for non-trivial logic, and end with what you skipped or did not verify.
 
 ## F. Token and cost control (any AI feature)
 Design the cheapest reliable pipeline for [feature]: do it in plain code first; use a model only where language adds value; smallest suitable model (Haiku-class default); cache stable prompt prefixes; send only the fields needed (never whole tables or files); batch non-urgent work; cap output length; hard per-run, per-day and per-month spend limits enforced in the database before the call; log tokens and pence per run; measure cost per approved output; stop rather than overspend. Report the expected pence per run and what quality you would give up to halve it.

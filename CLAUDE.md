@@ -14,6 +14,7 @@ Read this file in full before writing any code. It captures every architectural 
 | AI agents, spend caps, approvals, cost principle, security review, knowledge base | `docs/claude/ai-operations-and-cost.md`, `docs/ROADMAP_24_33.md`, `docs/COST_PRINCIPLE.md` | `PROGRESS.md` |
 | Figma, Playwright, Taste/Impeccable toolkit, browser testing | `docs/claude/dev-tooling.md` | `docs/THIRD_PARTY_SKILLS.md` |
 | Third-party skills, plugins, MCP servers | skill `vet-third-party-skills` first, then `docs/KNOWLEDGE_BASE.md` | `docs/KNOWLEDGE_BASE.md` |
+| Finding code in this repo | `grep -n "<name>" docs/INDEX.md` (generated; `npm run index` after adding files; skill `codebase-map`), then read only the lines needed | `docs/INDEX.md` |
 
 ## Standing guardrails (digest; the detail files are authoritative)
 - **Honesty:** state the verification level (unit, real local Postgres, local browser, test service, deployed preview, real device, live). Nothing has touched live Stripe, Resend or real customers; do not call checkout, email, agents or scheduling "working" beyond what was observed. Never declare success because code compiles; verify in a browser.

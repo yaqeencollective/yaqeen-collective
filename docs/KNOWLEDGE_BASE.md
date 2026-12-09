@@ -10,7 +10,7 @@ How this was done: each page was read as untrusted data by a read-only fetcher; 
 | github.com/ethanplusai/sellbird | Autonomous cold-outreach platform on a Claude/ChatGPT subscription | AGPL-3.0 | Patterns only; do not copy code; UK PECR applies | `outreach-guardrails`, prompt H (private bundle) |
 | github.com/tashfeenahmed/freellmapi | Gateway that pools ~87 free LLM tiers | MIT | Do not use for production or customer data (its own docs say so; provider-terms risk) | cost principle: we use one paid, capped provider |
 | github.com/lemomo-ai/lemo-opuscar | 99 film styles rendered fully in code | Code MIT, docs CC BY-NC 4.0 | Occasional brand films only; docs are non-commercial for use inside a product | film checklist (below), prompt G |
-| github.com/DietrichGebert/ponytail | One skill for the smallest complete change and short replies | MIT | Adapt (benign prompt; hooks not read) | `minimal-change` |
+| github.com/DietrichGebert/ponytail | One skill for the smallest complete change and short replies | MIT | Adapt (benign prompt; hooks not read) | `token-discipline` |
 | github.com/Panniantong/Agent-Reach | Gives an agent read access to social platforms by copying logged-in browser sessions | MIT | **Do not use**: likely breaches platform terms (LinkedIn, X, Instagram), copies cookies | lesson in `outreach-guardrails` |
 | github.com/nvidia/skillspector | Static scanner for skills, MCP servers and plugins (71+ patterns, risk 0-100) | Apache-2.0 | Best fit: use before installing anything | `vet-third-party-skills` |
 | github.com/AgriciDaniel/claude-seo | 29 SEO sub-skills, 20 agents, MIT plugin, pinned install | MIT | Adapt checklist; install only after reading its hooks | `ecommerce-seo-audit` |

@@ -15,4 +15,8 @@ Notes
 - Updating: review the upstream diff, change the pin in `scripts/restore-dev-toolkit.sh` / re-run `npx skills update` / `npx impeccable update`, commit as its own checkpoint.
 
 ## Own-authored skills distilled from third-party ideas (9 Dec 2026)
-`vet-third-party-skills`, `ecommerce-seo-audit`, `unit-economics-pricing`, `motion-spec-verify`, `outreach-guardrails`, `minimal-change` in `.claude/skills/` are **our own text**, written after reading the public repos listed in `docs/KNOWLEDGE_BASE.md` (SkillSpector, claude-seo, founder-skill, reanimate, Sellbird, ponytail). No third-party code was copied or installed; nothing needs pinning. Prompts: `docs/MASTER_PROMPTS.md`.
+`vet-third-party-skills`, `security-code-audit`, `token-discipline` (replaced `minimal-change` on 9 Dec), `cost-optimisation`, `codebase-map`, `ecommerce-seo-audit`, `unit-economics-pricing`, `motion-spec-verify`, `outreach-guardrails` in `.claude/skills/` are **our own text**, written after reading the public repos listed in `docs/KNOWLEDGE_BASE.md` (SkillSpector, claude-seo, founder-skill, reanimate, Sellbird, ponytail). No third-party code was copied or installed; nothing needs pinning. Prompts: `docs/MASTER_PROMPTS.md`.
+
+
+## Skill status (9 Dec 2026)
+Written and installed: yes for the nine above. Source-reviewed and security-reviewed: the sources they were distilled from were read and assessed under `vet-third-party-skills` rules; no third-party code was copied. Tested: only the `vet-third-party-skills` grep checklist (planted sample) and the `codebase-map` generator (determinism, stale check). Every other TEST.md check is unrun, so no skill is described as operational. The full per-skill table, including skills not installed here, is in the private bundle.
