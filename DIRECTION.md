@@ -26,6 +26,8 @@ Taste 2.5 has no numeric dials; it works through dealt compositions, a fixed mom
 | Motion intensity | moments, entrances, hover layer | 4 | **4 on first view and product, 2 elsewhere** | Motion belongs where it helps buying. |
 | Visual density | words and elements per screen | 3 | **3 on home, 4 in product, bag and checkout** | Buyers need facts at the point of purchase. |
 
+**Imagery exception (founder-approved 9 Dec 2026):** generated conceptual environments, backgrounds and light are allowed in the creative phase only under `docs/CREATIVE_VISION.md` section 3; stock photography is still never used and products are always shown from real photography.
+
 **Taste rules we deliberately override (owner identity wins):** dark pages and "never #000" (we are pure black by owner decision); stand-in stock photography (never used here); "one section per screen" (kept as a guideline, not a gate). **Taste rules we adopt:** no captions under images, no tile or row that fades in on scroll, hero enters once on load, one or two dealt moments per page (`word-highlight`, `picture-develops`, `photo-chapters`), a hover layer that answers the pointer, copy that names things, no invented claims.
 
 ## 3. Three refinements (same identity, different emphasis)

@@ -10,6 +10,7 @@ Read this file in full before writing any code. It captures every architectural 
 | Area | Read | Verified state lives in |
 |---|---|---|
 | UI, type, motion, creative direction, steps 6-21 | `docs/claude/design-and-motion.md`, `DESIGN.md`, `DIRECTION.md`, `PRODUCT.md` | `PROGRESS.md` |
+| Creative phase (cinematic homepage), imagery exception | `docs/CREATIVE_VISION.md`, `docs/PHOTOGRAPHY_BRIEF.md` | `PROGRESS.md` |
 | Cart, Stripe, Supabase, orders, stock, VAT, shipping, reviews, admin, winter/gifting, Part 2-4D | `docs/claude/commerce-and-operations.md` | `PROGRESS.md`, `docs/FOUNDER_SETUP.md` |
 | AI agents, spend caps, approvals, cost principle, security review, knowledge base | `docs/claude/ai-operations-and-cost.md`, `docs/ROADMAP_24_33.md`, `docs/COST_PRINCIPLE.md` | `PROGRESS.md` |
 | Figma, Playwright, Taste/Impeccable toolkit, browser testing | `docs/claude/dev-tooling.md` | `docs/THIRD_PARTY_SKILLS.md` |
@@ -22,7 +23,7 @@ Read this file in full before writing any code. It captures every architectural 
 - **Money and law:** GBP only; not VAT-registered (no VAT wording); commercial numbers have one source (`site.json`/`config.shipping`, never literals in components or copy); no invented reviews, ratings, claims, handles, stats, delivery times; prices and availability never trusted from the browser.
 - **Security:** no secrets in git or `NEXT_PUBLIC_`; the GitHub repo is public until the founder changes it, so no credentials, backups or customer/employer data in it; service-role key server-only; every `/api/admin/*` route uses `withAdmin`; admin writes are audited; agents propose and humans approve (hash-bound), no agent sends, posts, pays or edits live data.
 - **Cost:** maximum value, minimum expenditure (`docs/COST_PRINCIPLE.md`); all model calls through `generate()`; Haiku 5.5 default; every agent paused until the founder activates; caps are maximums.
-- **Design:** premium black/white, gold only as a whisper, no cards except where functional, no decoration, Inter (Cormorant for hadith only), `.t-*` scale, tokens for motion, no em dashes in visible copy, original brand copy only, no stock or invented imagery.
+- **Design:** premium black/white, gold only as a whisper, no cards except where functional, no decoration, Inter (Cormorant for hadith only), `.t-*` scale, tokens for motion, no em dashes in visible copy, original brand copy only, no stock imagery (generated conceptual environments, backgrounds and light are allowed only under the controlled exception in `docs/CREATIVE_VISION.md` section 3: real photography stays the source of truth for products, nothing generated is presented as the product).
 - **Project separation:** Yaqeen, Reachdesk (employer, separate, no employer material in this repo) and future businesses stay separate. Universal skills live in the private bundle, not here.
 - **Workflow:** commit to `claude/youthful-edison-vkgmg0`, no PRs unless asked, keep PROGRESS.md current, one change at a time, verify before reporting.
 
