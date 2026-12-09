@@ -13,3 +13,6 @@ Notes
 - Taste ships a `Stop` hook (`gate.mjs`) that only acts when a `.taste-skill/` build folder exists; its scripts fetch fonts/icons/photos from public CDNs when run. Review before bumping the pin.
 - Impeccable's own design hook was deliberately NOT installed (it downloads an engine and runs outside model approval). Add only with owner approval.
 - Updating: review the upstream diff, change the pin in `scripts/restore-dev-toolkit.sh` / re-run `npx skills update` / `npx impeccable update`, commit as its own checkpoint.
+
+## Own-authored skills distilled from third-party ideas (9 Dec 2026)
+`vet-third-party-skills`, `ecommerce-seo-audit`, `unit-economics-pricing`, `motion-spec-verify`, `outreach-guardrails`, `minimal-change` in `.claude/skills/` are **our own text**, written after reading the public repos listed in `docs/KNOWLEDGE_BASE.md` (SkillSpector, claude-seo, founder-skill, reanimate, Sellbird, ponytail). No third-party code was copied or installed; nothing needs pinning. Prompts: `docs/MASTER_PROMPTS.md`.
