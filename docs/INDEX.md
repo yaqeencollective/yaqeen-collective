@@ -1,5 +1,5 @@
 # Codebase index (generated, do not edit)
-fingerprint: eae119a319b2f2e6   files: 574   extraction: regex, not a parser
+fingerprint: 789833933a5624b0   files: 586   extraction: regex, not a parser
 regenerate: npm run index    check: npm run index:check
 Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never load this file whole.
 
@@ -59,6 +59,11 @@ Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never lo
 /gift/[token]                                page.tsx     src/app/gift/[token]/page.tsx
 /gifts                                       page.tsx     src/app/gifts/page.tsx
 /gifts/build                                 page.tsx     src/app/gifts/build/page.tsx
+/lab                                         layout.tsx   src/app/lab/layout.tsx
+/lab                                         page.tsx     src/app/lab/page.tsx
+/lab/a                                       page.tsx     src/app/lab/a/page.tsx
+/lab/b                                       page.tsx     src/app/lab/b/page.tsx
+/lab/c                                       page.tsx     src/app/lab/c/page.tsx
 /newsletter                                  page.tsx     src/app/newsletter/page.tsx
 /pages/[slug]                                page.tsx     src/app/pages/[slug]/page.tsx
 /partnerships                                page.tsx     src/app/partnerships/page.tsx
@@ -211,6 +216,12 @@ src/components/admin/
   stock-count.tsx                    StockCount
   ui.tsx                             money, pounds, toPence, toInt, field, Field, Stat, Table, Td, Save
   vat.tsx                            VatScreen, VatApp
+src/components/lab/
+  cursor.tsx                         LabCursor
+  data.ts                            IMG, MENU, ROWS
+  index-list.tsx                     IndexList
+  nav.tsx                            LabNav
+  scene.tsx                          Scene
 src/components/reviews/
   rating-summary.tsx                 RatingSummary
   review-list.tsx                    ReviewList, ReviewListFromUrl
@@ -376,6 +387,7 @@ docs/CONTENT_LIBRARY.md                  Content library: your genuine footage, 
 docs/CONTENT_PRODUCTION.md               Low-cost content production (evaluated 8 Dec 2026)
 docs/COSTS.md                            Running costs
 docs/COST_PRINCIPLE.md                   Cost principle: maximum value, minimum expenditure (permanent)
+docs/CREATIVE_A_PROTOTYPE.md             Creative A: flagship hero prototype (isolated, 9 Dec 2026)
 docs/CREATIVE_DIRECTIVE_35.md            YAQEEN — Master cinematic website, advanced interaction design & creative engineering directive
 docs/CREATIVE_VISION.md                  Creative vision and imagery exception
 docs/CRON_SETUP.md                       Scheduler setup: CRON_SECRET (about 3 minutes)
