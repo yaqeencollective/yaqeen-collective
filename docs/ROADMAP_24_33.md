@@ -75,3 +75,7 @@ Full design, milestones M1 to M8, requirement table and Google research: **`docs
 
 ## Status 8 Dec 2026 (Finalise Part 1)
 Part 1 infrastructure is built and unit/local-database tested. The Content agent is the first model-powered workflow and is ready to run once the founder connects the provider. Part 2 readiness: content engine (concept stage), carousel renderer and approval centre exist; missing before Part 2 proper: a connected provider with a measured first run, counted stock, genuine vertical footage, and the founder's decision on Instagram/TikTok integrations (deferred). The three-part plan is unchanged.
+
+
+## Status 9 Dec 2026 (Final Part 1 activation)
+Done: migration 020 applied and verified; GitHub exposure audit (clean); backup, Railway and repository-private instructions written. Blocked on the founder: `ANTHROPIC_API_KEY` in Vercel (then first Content Agent run, cost record, Weekly Insights Run now), making the repository private, the first real backup and restore test, genuine vertical footage upload. **Part 2 gate unchanged:** starts when the first genuine model workflow has succeeded; until then only key-free work proceeds (deterministic content tooling, creator-discovery data model and rules, SEO and Merchant Center preparation). Priority order for Part 2: Content Agent operational, Creator Discovery Agent, outreach drafts (approval only), private gifting links, affiliate, Ramadan campaigns, SEO, reviews, retention, email marketing.

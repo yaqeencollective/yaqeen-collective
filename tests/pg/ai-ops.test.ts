@@ -2,6 +2,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestDb, hasPg, type TestDb } from "./helpers";
 
 /** Migration 014 on real PostgreSQL: the spend cap is a hard stop, approvals cannot be skipped, and nothing is public. */
+// 020 moved is_admin() to the private schema; replaying an older migration that names it unqualified needs it on the search path
+const REPLAY = "set search_path to public, private;\n";
 describe.skipIf(!hasPg)("AI operations foundation (PostgreSQL)", () => {
   let db: TestDb;
   beforeAll(async () => { db = await createTestDb(4); }, 120_000);
@@ -58,8 +60,8 @@ describe.skipIf(!hasPg)("AI operations foundation (PostgreSQL)", () => {
   });
   it("is re-runnable", async () => {
     const { readFileSync } = await import("node:fs");
-    await db.q(readFileSync("supabase/migrations/014_ai_operations_foundation.sql", "utf8"));
-    await db.q(readFileSync("supabase/migrations/017_finance_agents_jobs.sql", "utf8")); // 014 restores the old guard function; 017 replaces it again
+    await db.q(REPLAY + readFileSync("supabase/migrations/014_ai_operations_foundation.sql", "utf8"));
+    await db.q(REPLAY + readFileSync("supabase/migrations/017_finance_agents_jobs.sql", "utf8")); // 014 restores the old guard function; 017 replaces it again
     expect((await db.one<{ n: number }>("select count(*)::int n from ai_agents")).n).toBe(15);
   });
 });
@@ -73,14 +75,14 @@ describe.skipIf(!hasPg)("Creators and content plan (migration 015, PostgreSQL)",
     const { readFileSync } = await import("node:fs");
     const n = (await db.one<{ n: number }>("select count(*)::int n from content_plan")).n;
     expect(n).toBeGreaterThanOrEqual(10);
-    await db.q(readFileSync("supabase/migrations/015_creators_and_content_plan.sql", "utf8"));
+    await db.q(REPLAY + readFileSync("supabase/migrations/015_creators_and_content_plan.sql", "utf8"));
     expect((await db.one<{ n: number }>("select count(*)::int n from content_plan")).n).toBe(n);
   });
   it("re-applying keeps exactly one admin policy per table and loses no rows", async () => {
     const { readFileSync } = await import("node:fs");
     await db.q("insert into creators (code, name) values ('keep_me','Keep')");
     const before = (await db.one<{ n: number }>("select count(*)::int n from creators")).n;
-    await db.q(readFileSync("supabase/migrations/015_creators_and_content_plan.sql", "utf8"));
+    await db.q(REPLAY + readFileSync("supabase/migrations/015_creators_and_content_plan.sql", "utf8"));
     expect((await db.one<{ n: number }>("select count(*)::int n from creators")).n).toBe(before);
     const pol = await db.one<{ n: number }>("select count(*)::int n from pg_policies where tablename in ('creators','content_plan')");
     expect(pol.n).toBe(2);
@@ -117,7 +119,7 @@ describe.skipIf(!hasPg)("Reviews system (migration 016, PostgreSQL)", () => {
   it("keeps existing reviews untouched and adds safe defaults", async () => {
     await db.q("insert into reviews (rating, body, author_name, source, source_ref, status) values (5, 'Great', 'Amina K.', 'judgeme', 'jm-1', 'approved')");
     const { readFileSync } = await import("node:fs");
-    await db.q(readFileSync("supabase/migrations/016_reviews_system.sql", "utf8"));
+    await db.q(REPLAY + readFileSync("supabase/migrations/016_reviews_system.sql", "utf8"));
     const r = await db.one<{ n: number; name_style: string; helpful_count: number; photos_approved: boolean }>("select count(*)::int n, min(name_style) name_style, min(helpful_count) helpful_count, bool_or(photos_approved) photos_approved from reviews");
     expect(r).toMatchObject({ n: 1, name_style: "first_initial", helpful_count: 0, photos_approved: false });
     expect((await db.one<{ n: number }>("select count(*)::int n from pg_policies where tablename in ('review_settings','review_requests','review_optouts','review_product_suggestions')")).n).toBe(4);
@@ -259,7 +261,7 @@ describe.skipIf(!hasPg)("Spend guard, approval binding, jobs, finance tables (mi
   it("is re-runnable and keeps every row", async () => {
     const { readFileSync } = await import("node:fs");
     const before = (await db.one<{ n: number }>("select (select count(*) from expenses)::int + (select count(*) from product_costs)::int + (select count(*) from ai_agents)::int n")).n;
-    await db.q(readFileSync("supabase/migrations/017_finance_agents_jobs.sql", "utf8"));
+    await db.q(REPLAY + readFileSync("supabase/migrations/017_finance_agents_jobs.sql", "utf8"));
     expect((await db.one<{ n: number }>("select (select count(*) from expenses)::int + (select count(*) from product_costs)::int + (select count(*) from ai_agents)::int n")).n).toBe(before);
     expect((await db.one<{ n: number }>("select count(*)::int n from pg_trigger where tgname = 'ai_approval_binding_trg'")).n).toBe(1);
   });

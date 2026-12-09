@@ -27,7 +27,10 @@ describe("migrations", () => {
   it("007 is safe to run twice and keeps data", async () => {
     await db.exec("insert into products (handle, title) values ('keep','Keep')");
     const { readFileSync } = await import("node:fs");
+    // 020 moved is_admin() to the private schema; older migrations that name it unqualified need it on the search path when replayed
+    await db.exec("set search_path to public, private");
     await db.exec(readFileSync("supabase/migrations/007_winter_gifting_launch.sql", "utf8"));
+    await db.exec("set search_path to public");
     expect((await one<{ n: string }>(db, "select count(*)::text n from products where handle='keep'")).n).toBe("1");
   });
   it("existing products default to live and purchasable, so nothing changes for them", async () => {

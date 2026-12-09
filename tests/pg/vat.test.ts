@@ -2,6 +2,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestDb, hasPg, type TestDb } from "./helpers";
 
 /** Migration 009 on real PostgreSQL: the ledger cannot double-count or accept website sales, and is invisible to the public and to customers. */
+// 020 moved is_admin() to the private schema; replaying an older migration that names it unqualified needs it on the search path
+const REPLAY = "set search_path to public, private;\n";
 describe.skipIf(!hasPg)("VAT sales ledger (PostgreSQL)", () => {
   let db: TestDb;
   beforeAll(async () => { db = await createTestDb(4); }, 120_000);
@@ -37,7 +39,7 @@ describe.skipIf(!hasPg)("VAT sales ledger (PostgreSQL)", () => {
     const { readFileSync } = await import("node:fs");
     const sql = readFileSync("supabase/migrations/009_vat_monitoring.sql", "utf8");
     const before = (await db.one<{ n: number }>("select count(*)::int n from sales_ledger")).n;
-    await db.q(sql);
+    await db.q(REPLAY + sql);
     expect((await db.one<{ n: number }>("select count(*)::int n from sales_ledger")).n).toBe(before);
   });
 });

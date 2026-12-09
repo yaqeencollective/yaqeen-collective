@@ -35,3 +35,23 @@ Possible saving: about £10 a month (Vercel Pro about $20 against a small Railwa
 | 9 | Cost | Railway usage page after 7 days | Projected monthly cost under about $7 |
 
 If any line fails, the answer is "stay on Vercel" and the project is deleted. If everything passes, bring me the results and the cost projection; moving anything, changing DNS and buying a plan still need your explicit written approval, and the scheduler, Stripe webhook and Supabase URLs would have to be repointed in one planned session with Vercel left running as the fallback.
+
+## Terms re-checked 9 Dec 2026 (search of Railway's docs; pages disagree in places, so confirm on railway.com/pricing before acting)
+Sources: [plans](https://docs.railway.com/pricing/plans), [free trial](https://docs.railway.com/pricing/free-trial), [free plan](https://docs.railway.com/pricing/free-plan.md), [pricing FAQs](https://docs.railway.com/pricing/faqs).
+
+| Plan | Price | Includes | Matters for Yaqeen |
+|---|---|---|---|
+| Trial | one-time $5 credit, no card | 30 days (per earlier reading) | Enough for a short compatibility test; can start as "Limited Trial" (deploy blocked until verified) |
+| Free | $0 | about $1 usage a month (one page says $5) | Sleeps when idle, no custom domain or cron: **not suitable** for a shop |
+| Hobby | $5 a month, which counts toward $5 of usage | custom domains (about 2), cron jobs (about 50), always-on | The realistic minimum; usage above $5 is billed |
+| Pro | $20 a month minimum usage | more replicas, longer image retention | Same price as Vercel Pro, so no saving |
+
+**Realistic cost, not the advertised one.** Hobby's $5 covers the first $5 of CPU, memory, egress and storage. A Next.js 16 server kept always on typically uses more than that once it serves real traffic, plus egress for photographs and the hero video that Vercel's CDN currently absorbs. I would plan **$8 to $15 a month**, a measurement the trial would have to produce (checklist line 9). Against that, today's Vercel cost is **£0 on Hobby**, which Vercel does not permit for commercial use, so the comparison that matters is Railway Hobby ($8 to $15) against Vercel Pro (about $20 plus usage): a saving of **roughly $5 to $12 a month, i.e. about £4 to £9, not a certain £10**.
+
+**What you would lose or have to rebuild on Railway:** Vercel's global edge CDN and image optimiser (Railway serves from one region and Next's optimiser would run on your own CPU), per-branch preview URLs with Deployment Protection, instant rollback, built-in cron (Railway cron jobs exist but our scheduler would be re-wired; pg_cron is the planned scheduler anyway), and `VERCEL_ENV`-based behaviour (set `VERCEL_ENV` by hand). Maintenance rises slightly (Node version, memory limits, restarts).
+
+**Can I run the trial from here? No.** There is no Railway connector or credential in this session, and creating a Railway account and project needs you. Nothing was deployed, nothing was purchased. When you are ready: create a Railway account (no card), start a project from this repository's dev branch, give it the variables listed above, and send me the generated `*.up.railway.app` address; I will run the checklist against it. If Railway asks for a card or shows "Limited Trial", stop and tell me; Hobby at $5 a month is the minimum expenditure and needs your approval.
+
+**Recommendation today: stay on Vercel.** The saving is small and unproven, the move adds work and risk, and launch is not imminent. Revisit when the shop is about to take real orders and Vercel Pro would otherwise be bought.
+
+**Related finding (9 Dec 2026):** making the GitHub repository private (`docs/SECURITY_REVIEW.md` section 3) is compatible with Vercel Hobby only because the repository sits in a personal account; Railway's GitHub integration is documented to deploy private repositories (not re-verified per plan).

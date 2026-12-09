@@ -1,4 +1,4 @@
--- PREPARED, NOT APPLIED. Needs the founder's go-ahead (docs/SECURITY_REVIEW.md).
+-- APPLIED to the live project on 9 Dec 2026 on the founder's approval and verified (docs/SECURITY_REVIEW.md). Not safe to run twice.
 -- Purpose: stop `public.is_admin()` (SECURITY DEFINER) being callable through the public API as /rest/v1/rpc/is_admin
 -- (the Supabase advisor warning), without touching a single policy.
 --
