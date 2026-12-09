@@ -1,5 +1,5 @@
 # Codebase index (generated, do not edit)
-fingerprint: 789833933a5624b0   files: 586   extraction: regex, not a parser
+fingerprint: 03fad7204d4d8ec3   files: 587   extraction: regex, not a parser
 regenerate: npm run index    check: npm run index:check
 Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never load this file whole.
 
@@ -55,6 +55,7 @@ Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never lo
 /checkout/success                            page.tsx     src/app/checkout/success/page.tsx
 /collections/[handle]                        page.tsx     src/app/collections/[handle]/page.tsx
 /community                                   page.tsx     src/app/community/page.tsx
+/concept                                     page.tsx     src/app/concept/page.tsx
 /feeds/google.xml                            route.ts   GET  src/app/feeds/google.xml/route.ts
 /gift/[token]                                page.tsx     src/app/gift/[token]/page.tsx
 /gifts                                       page.tsx     src/app/gifts/page.tsx

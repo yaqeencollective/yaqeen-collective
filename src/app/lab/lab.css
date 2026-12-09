@@ -1,6 +1,6 @@
 /* Creative A prototype lab. Everything is scoped under [data-lab]; the storefront chrome is hidden only while it is mounted. */
-body:has([data-lab]) .site-header,
-body:has([data-lab]) footer { display: none !important; }
+body:has([data-lab]:not([data-embed])) .site-header,
+body:has([data-lab]:not([data-embed])) footer { display: none !important; }
 
 [data-lab] { --gold: #c5ac80; background: #000; color: #fff; min-height: 100svh; overflow-x: clip; }
 [data-lab] a { color: inherit; text-decoration: none; }
@@ -186,3 +186,8 @@ body:has([data-lab]) footer { display: none !important; }
   .c-rail li { scale: 1; translate: none; scroll-snap-align: start; }
   .lab-nav { transition: none; }
 }
+
+/* ── embedded in the real homepage (/concept): keep the storefront chrome, no load-in animation (the band is below the fold) ── */
+[data-lab][data-embed] { min-height: 0; }
+[data-embed] .a-panel, [data-embed] .a-lead, [data-embed] .a-actions { animation: none; }
+[data-embed] .a-copy { bottom: 14svh; }
