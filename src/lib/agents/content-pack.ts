@@ -69,6 +69,7 @@ export const CONTENT_SYSTEM = [
   "Never quote, paraphrase or attribute scripture, hadith or religious rulings. Mention Ramadan only as preparation and quality, never as a religious claim.",
   "Each product has a status. coming_soon: tease only, call to action type waitlist. showcase: describe and educate only, call to action type explore or learn, never imply it can be bought today. purchasable: any call to action.",
   "Style: no exclamation marks, no emoji, no em dashes, no price, no offers. Short, concrete hooks that make a viewer stop scrolling.",
+  "Claims: no number or count in words or digits (five minutes, two layers) unless the catalogue text says it; no best, finest, ultimate, only, most, or comparison such as softer than or lasts longer; no reviews, ratings, popularity, customer reactions or trending; no I, my or first-person account such as we tested or our founder wears; no handmade, organic, sustainable, origin or fabric claim the catalogue does not state. Entries that break these are dropped.",
   "Assets: use only asset ids from the catalogue (photo:<handle>:<n>), site:hero-loop and site:brand-mark, or ids listed in the content library (lib:<code>).",
   "Content library: it holds the founder's own genuine footage and photographs, already cleared for use. Build video concepts around vertical video assets and carousels around photographs, and prefer an asset linked to the product you feature. Use an asset only for what its title and kind show. Never describe footage that is not listed.",
   "For every video, footage_needed says plainly what still has to be filmed or supplied (a shot, a product, a setting); write None only when the listed library assets cover every beat. The horizontal hero loop is not enough for a vertical short video.",
@@ -109,6 +110,25 @@ const BUYING = /\b(shop|buy|order|add to bag|checkout)\b/i;
 const RELIGIOUS = ["hadith", "narrated", "prophet", "sunnah", "ayah", "surah", "allah said", "allah says", "quran says", "qur'an says", "ﷺ", "(saw)"];
 const NUMBER = /\d+(?:[.,]\d+)?/g;
 
+// Claim checks added 9 Dec 2026. Each pattern is deliberately narrow: it must not reject a structural count such as "three things to look for".
+// Figures, superlatives, material and provenance terms are allowed only when the same words appear in the product copy; social proof and invented first-person claims are never allowed (there are no genuine reviews yet, and the founder has supplied no personal account).
+const NUM_WORD = "(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|dozen)";
+const UNIT_WORD = "(?:seconds?|minutes?|hours?|days?|weeks?|months?|years?|decades?|layers?|stitch(?:es)?|threads?|grams?|gsm|kilos?|kilograms?|centimet(?:re|er)s?|millimet(?:re|er)s?|met(?:re|er)s?|inch(?:es)?|cm|mm|wash(?:es)?|wears?|times|percent|per ?cent|pockets?|buttons?|ply|fold|stars?)";
+const SPELLED_FIGURE = new RegExp(`\\b${NUM_WORD}(?:[\\s-]+(?:and[\\s-]+)?${NUM_WORD}){0,2}[\\s-]+${UNIT_WORD}\\b|\\b(?:half|quarter)[\\s-]+(?:an?[\\s-]+)?(?:hour|day|week|year|minute)\\b|\\b(?:double|triple)[\\s-]?(?:stitched|layered|lined|woven|knit|ply|thick)\\b|\\b(?:twice|thrice)\\s+as\\b`, "gi");
+const SUPERLATIVE = /\b(?:best|finest|greatest|ultimate|unmatched|unrivall?ed|unparall?ell?ed|unbeatable|flawless|perfection|number one|no\.? ?1|world[- ]class|world['’]s \w+|the (?:most|only) \w+|(?!rather\b|other\b)\w+er than|better \w+ than|more \w+ than|longer[- ]lasting|lasts? longer|superior|second to none|like no other|unlike any|beyond compare|state[- ]of[- ]the[- ]art|top[- ]quality|highest quality|guarantee[ds]?|proven)\b|#1/gi;
+const SOCIAL_PROOF = /\b(?:customers? (?:love|loves|loved|rave|swear|keep coming|tell us|say)|(?:our|happy|loyal|returning) customers?|(?:thousands|hundreds) of (?:men|people|brothers|customers)|loved by|trusted by|people (?:are )?(?:raving|talking|loving)|everyone(?:['’]s| is) (?:talking|wearing|buying)|rave reviews?|reviews?|reviewers?|testimonials?|(?:five|5)[- ]stars?|top[- ]rated|highly rated|rated|best[- ]?sell(?:er|ing)|fan[- ]favou?rite|customer favou?rite|viral|trending|as seen|popular|in demand|sought[- ]after|most loved)\b/i;
+const FIRST_PERSON_I = /\bI(?:['’](?:m|ve|d|ll))?\b/;
+const FIRST_PERSON_OTHER = /\b(?:my|mine|myself|personally)\b|\b(?:we|we['’]ve|we have)\s+(?:personally\s+)?(?:tested|tried|worn|wore|washed|spent|travell?ed|visited|met|spoke|asked|inspected|checked|hand[- ]?picked|interviewed|lived|used)\b/i;
+const PEOPLE_CLAIM = /\b(?:our|the) (?:founder|team|tailors?|craftsm[ae]n|artisans?|makers?)\b/gi;
+const MATERIAL_CLAIM = /\b(?:hand[- ]?(?:made|stitched|sewn|crafted|finished|woven|picked)|handcrafted|organic|ethically[- ]?\w+|sustainabl\w+|eco[- ]?friendly|fair[- ]?trade|made in \w+|sourced (?:from|in)|imported from|woven in|crafted in|waterproof|water[- ]resistant|wrinkle[- ]free|crease[- ]free|non[- ]iron|stain[- ]resistant|hypoallergenic|vegan|egyptian cotton|pima|supima|linen|silk|wool|cashmere|merino|polyester|viscose|bamboo|satin|velvet|leather)\b/gi;
+/** Lower-case, hyphens as spaces, trailing plural "s" dropped, so "two layers" matches the copy's "two layer". */
+const norm = (s: string) => s.toLowerCase().replace(/[-–]/g, " ").replace(/(\w)s\b/g, "$1").replace(/\s+/g, " ").trim();
+/** First phrase matched by `re` in `text` that the product copy does not contain, or null. */
+function unsourced(re: RegExp, text: string, normSource: string): string | null {
+  for (const m of text.matchAll(re)) if (!normSource.includes(norm(m[0]))) return m[0].trim();
+  return null;
+}
+
 function texts(v: unknown, out: string[] = []): string[] {
   if (typeof v === "string") out.push(v); else if (Array.isArray(v)) v.forEach((x) => texts(x, out)); else if (v && typeof v === "object") Object.values(v).forEach((x) => texts(x, out));
   return out;
@@ -132,6 +152,19 @@ export function checkEntry(e: Entry, items: CatalogueItem[], sourceText: string,
   const source = sourceText.toLowerCase();
   const known = new Set(sourceText.match(NUMBER) ?? []);
   for (const n of all.match(NUMBER) ?? []) if (!known.has(n)) { errs.push(`uses a figure (${n}) that is not in the product copy`); break; }
+  const nsource = norm(sourceText);
+  const spelled = unsourced(SPELLED_FIGURE, all, nsource);
+  if (spelled) errs.push(`uses a spelled-out figure (${spelled}) that is not in the product copy`);
+  const superlative = unsourced(SUPERLATIVE, all, nsource);
+  if (superlative) errs.push(`makes an unsubstantiated superlative or comparison (${superlative})`);
+  const proof = all.match(SOCIAL_PROOF);
+  if (proof) errs.push(`implies reviews, ratings or popularity that cannot be evidenced (${proof[0]})`);
+  const firstPerson = all.match(FIRST_PERSON_I) ?? all.match(FIRST_PERSON_OTHER);
+  if (firstPerson) errs.push(`makes a first-person claim (${firstPerson[0]}) that the founder has not supplied`);
+  const people = unsourced(PEOPLE_CLAIM, all, nsource);
+  if (people) errs.push(`makes a claim about who makes or tested the product (${people}) that is not in the product copy`);
+  const material = unsourced(MATERIAL_CLAIM, all, nsource);
+  if (material) errs.push(`makes a material or provenance claim (${material}) that is not in the product copy`);
   const lower = all.toLowerCase();
   for (const term of RELIGIOUS) if (lower.includes(term) && !source.includes(term)) { errs.push(`religious reference (${term}) not in the product copy`); break; }
   const ctaType = e.cta.type;

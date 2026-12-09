@@ -40,6 +40,44 @@ describe("content pack rules", () => {
     expect(checkEntry(day({ caption: "Made from 340gsm fabric for winter." }) as never, cat, "cotton blend").join()).toMatch(/figure/);
     expect(checkEntry(day({ caption: "Made from 100% cotton blend for winter." }) as never, cat, "100% cotton blend").join()).not.toMatch(/figure/);
   });
+  it("rejects spelled-out figures that are not in the product copy, but not structural counts", () => {
+    for (const bad of ["Pressed and ready in five minutes", "Two layers of cotton", "A five-minute fold", "Twenty four hours of comfort", "Half an hour to get ready", "Double-stitched seams", "Twice as durable"]) {
+      expect(checkEntry(day({ caption: bad }) as never, cat, "cotton blend").join(), bad).toMatch(/spelled-out figure|superlative/);
+    }
+    for (const ok of ["Three things to look for", "One thobe, three moments", "Point one: fabric", "Four details worth knowing"]) {
+      expect(checkEntry(day({ caption: ok }) as never, cat, "cotton blend").join(), ok).not.toMatch(/spelled-out/);
+    }
+    expect(checkEntry(day({ caption: "Two layers of cotton" }) as never, cat, "A two layer cotton weave").join()).not.toMatch(/spelled-out/);
+  });
+  it("rejects unsubstantiated superlatives and comparisons unless the product copy says them", () => {
+    for (const bad of ["The finest thobe you will own", "Our best cut yet", "The most comfortable choice", "Softer than anything else", "Lasts longer", "A better fit than most", "The only thobe you need", "Unrivalled quality", "Guaranteed to last"]) {
+      expect(checkEntry(day({ caption: bad }) as never, cat, "cotton blend").join(), bad).toMatch(/superlative/);
+    }
+    for (const ok of ["A thobe cut for everyday wear", "Rather than a trend, a staple", "Breathable cotton blend"]) {
+      expect(checkEntry(day({ caption: ok }) as never, cat, "cotton blend").join(), ok).not.toMatch(/superlative/);
+    }
+    expect(checkEntry(day({ caption: "The finest cotton, simply cut" }) as never, cat, "woven from the finest cotton").join()).not.toMatch(/superlative/);
+  });
+  it("rejects implied social proof, even if the product copy mentions it", () => {
+    for (const bad of ["Customers love the drape", "Loved by thousands", "Our customers keep coming back", "Five-star fabric", "A fan favourite", "Join the many who trust it, rated highly", "Read the reviews", "Trending this week", "Our bestseller"]) {
+      expect(checkEntry(day({ caption: bad }) as never, cat, "customers love it reviews rated popular").join(), bad).toMatch(/reviews, ratings or popularity/);
+    }
+    expect(checkEntry(day({ caption: "A quiet piece for prayer" }) as never, cat, "").join()).not.toMatch(/popularity/);
+  });
+  it("rejects invented first-person and people claims", () => {
+    for (const bad of ["I wore this to Jumu'ah", "I'm obsessed with the cut", "In my experience it holds up", "We tested it for a month", "We've worn it every day", "Our founder wears it daily", "Our tailors cut each one", "Personally, I prefer it"]) {
+      expect(checkEntry(day({ caption: bad }) as never, cat, "").join(), bad).toMatch(/first-person|who makes or tested/);
+    }
+    for (const ok of ["We chose a breathable cotton blend", "Designed with intention, worn with purpose", "Wear it to the masjid"]) {
+      expect(checkEntry(day({ caption: ok }) as never, cat, "cotton blend").join(), ok).not.toMatch(/first-person|who makes/);
+    }
+  });
+  it("rejects material and provenance claims the product copy does not make", () => {
+    for (const bad of ["Handmade in Morocco", "Pure Egyptian cotton", "Sustainably made", "Wrinkle-free all day", "Soft linen weave"]) {
+      expect(checkEntry(day({ caption: bad }) as never, cat, "cotton blend").join(), bad).toMatch(/material or provenance|superlative/);
+    }
+    expect(checkEntry(day({ caption: "A linen blend" }) as never, cat, "a linen blend thobe").join()).not.toMatch(/material or provenance/);
+  });
   it("rejects religious references that are not already in the product copy", () => {
     expect(checkEntry(day({ caption: "As the Prophet taught, dress with dignity." }) as never, cat, "").join()).toMatch(/religious/);
     expect(checkEntry(day({ caption: "A quiet piece for prayer." }) as never, cat, "").join()).not.toMatch(/religious/);
