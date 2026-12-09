@@ -28,6 +28,15 @@ const ok = (area, name, d) => add("ok", area, name, d);
 const warn = (area, name, d) => add("warn", area, name, d);
 const err = (area, name, d) => add("error", area, name, d);
 
+// ── 0. Codebase index (docs/INDEX.md, generated for agents; a stale index is a warning, never an error) ──────────────────
+try {
+  const { execFileSync } = await import("node:child_process");
+  execFileSync("node", [join(root, "scripts/gen-index.mjs"), "--check"], { cwd: root, stdio: "pipe", timeout: 10000 });
+  ok("index", "docs/INDEX.md is current");
+} catch (e) {
+  warn("index", "docs/INDEX.md is stale or missing", "run: npm run index");
+}
+
 // ── 1. Media independence: every catalogue image is a local file whose bytes match the recorded hash ─────────────────────
 try {
   const man = read("data/media-manifest.json").files;
