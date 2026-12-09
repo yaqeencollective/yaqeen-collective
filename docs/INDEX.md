@@ -1,5 +1,5 @@
 # Codebase index (generated, do not edit)
-fingerprint: c9c0f77847f85379   files: 572   extraction: regex, not a parser
+fingerprint: eae119a319b2f2e6   files: 574   extraction: regex, not a parser
 regenerate: npm run index    check: npm run index:check
 Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never load this file whole.
 
@@ -376,6 +376,7 @@ docs/CONTENT_LIBRARY.md                  Content library: your genuine footage, 
 docs/CONTENT_PRODUCTION.md               Low-cost content production (evaluated 8 Dec 2026)
 docs/COSTS.md                            Running costs
 docs/COST_PRINCIPLE.md                   Cost principle: maximum value, minimum expenditure (permanent)
+docs/CREATIVE_DIRECTIVE_35.md            YAQEEN — Master cinematic website, advanced interaction design & creative engineering directive
 docs/CREATIVE_VISION.md                  Creative vision and imagery exception
 docs/CRON_SETUP.md                       Scheduler setup: CRON_SECRET (about 3 minutes)
 docs/DATABASE.md                         Database runbook (Supabase / PostgreSQL)
@@ -383,6 +384,7 @@ docs/DEVICE_CHECKLIST.md                 Real-device verification checklist
 docs/DOMAIN_CUTOVER.md                   Domain migration readiness
 docs/EMAIL_SETUP.md                      Email setup: Resend sending domain, Supabase sign-in mail, Google Workspace kept intact (6 Dec 2026)
 docs/FOUNDER_SETUP.md                    Founder setup checklist (one list, in order)
+docs/FREE_AND_LOW_COST_ACCESS.md         Free and low-cost model access: comparison and recommendation
 docs/GROWTH_PLAYBOOK.md                  Growth playbook: Ramadan 2027, creators and affiliates
 docs/HOSTING.md                          Hosting: can Yaqeen run for less than Vercel Pro?
 docs/INDEX.md                            Codebase index (generated, do not edit)
