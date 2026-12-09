@@ -1,5 +1,5 @@
 # Codebase index (generated, do not edit)
-fingerprint: 03fad7204d4d8ec3   files: 587   extraction: regex, not a parser
+fingerprint: 3dbd8a0f1e6470e4   files: 588   extraction: regex, not a parser
 regenerate: npm run index    check: npm run index:check
 Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never load this file whole.
 
@@ -231,6 +231,7 @@ src/components/sections/
   index.tsx                          SectionView
 src/components/ui/
   button.ts                          btn
+  hero-pointer.tsx                   HeroPointer
   hero-video.tsx                     HeroVideo
   icons.tsx                          IconBag, IconSearch, IconMenu, IconClose, IconPlus, IconMinus, IconCheck, IconArrow, IconChevron, IconPlay, IconPause, IconStar, IconInstagram, IconTikTok, IconYouTube
   magnet.tsx                         Magnet

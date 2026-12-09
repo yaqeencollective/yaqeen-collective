@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HeroPointer } from "@/components/ui/hero-pointer";
 import { getCollection, getProduct, formatMoney } from "@/lib/commerce";
 import { getMedia } from "@/lib/content";
 import type {
@@ -85,6 +86,7 @@ function Hero({ s }: { s: HeroSection }) {
       </div>
       {/* Reserved above the scrims for the hero video control (portalled in by HeroVideo): the section is the positioning context. */}
       <div id="hero-controls" className="pointer-events-none absolute inset-0 z-10" />
+      <HeroPointer />
     </section>
   );
 }
