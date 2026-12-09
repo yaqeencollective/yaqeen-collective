@@ -1,0 +1,124 @@
+# Archive 1: redesign v3 to dev toolkit, rollback checkpoints (to 2 Dec 2026)
+
+Verbatim archive of the old PROGRESS.md (lines 1-121 at the 9 Dec 2026 commit). Current state is in `PROGRESS.md`; nothing here was reworded.
+
+# PROGRESS.md — Yaqeen Collective
+
+Last updated: 2026-12-02 (phase 2: v3 monochrome editorial)
+Working branch: `claude/youthful-edison-vkgmg0` (premium redesign, **awaiting owner approval**)
+Preserved version: `main` @ `35efa42` (light v1 design) — untouched.
+
+---
+
+## Redesign v3 "Monochrome editorial" — status: built, verified in browser, awaiting approval
+
+Phase 2 brief: the v2 redesign "still does not achieve the visual sophistication" wanted. Benchmarks studied directly in Chromium (typography, spacing, nav, media, responsive): thekic.org, squareup.com/gb, revolut.com, apple.com/uk. Findings that drove the rebuild: full-bleed edge-to-edge media; huge tight display type at weight 500–600 with ~0.9 line-height and negative tracking; almost no chrome (tiny logo, 3–5 links); single pill CTAs; hairlines/space instead of cards; tiny footers.
+
+### What changed (v2 → v3)
+- **Typography**: Inter now uses its **optical-size axis** (Display cut at large sizes), weight 500, tracking −0.045…−0.055em, leading 0.9–1.0, a fixed `.t-*` scale. Serif only for hadith. Noto Kufi removed.
+- **Visual system**: pure black + white type; gold reduced to focus ring / selection / progress line / "Added" tick. **Removed**: mihrab arch, lattice, Arabic glyph watermarks, rounded cards, glass cards, glow blobs, scroll-lit text, bento tiles, stat blocks. Photography is edge-to-edge with square corners; separation by space and hairlines.
+- **Logo & icons**: SVG outlined wordmark (+ lockup) and a consistent 1.5px SVG icon set.
+- **Navigation**: one minimal bar (wordmark · centred links · search · bag · menu). **Floating dock removed** (rationale in CLAUDE.md). Announcement strip (configurable, collapses on scroll). Full-screen mobile menu; bag = bottom sheet / right panel; product pages get a pinned buy bar on phones.
+- **Search (new)**: instant overlay (title/type/tag/summary ranking, plurals, prefixes) + `/search?q=` page. Unit-tested.
+- **Homepage = configurable sections** (hero, statement, feature, products, collections, values, closing) from `data/content.json` / Supabase `config.home.sections`; announcement and nav also config. See `docs/MEDIA.md`.
+- **Cinematic hero**: full-bleed video, poster-first fade-in, muted/loop/inline, separate desktop/phone sources, optional WebM, focal points, overlay strength, text + CTAs from config, reduced-motion / Data Saver / slow-network poster fallback, pause control. `scripts/encode-hero.sh` turns a 4K master into optimised renditions (tested on the current hero).
+- **Shop / collections / product / bag / cart / about / FAQ / policies / success / 404** all restyled to the same system. Product page: edge-to-edge gallery (swipe on phones), sticky purchase column, hairline accordion.
+- Image delivery via `next/image` AVIF/WebP at quality 85–90.
+
+### Verified (this phase)
+- `next build` clean (39 pages), `tsc`, `eslint`, `vitest` (**45 tests**: +search, +sections, content merge rewritten).
+- Chromium, 1440×900 and iPhone 14 Pro: home (video playing), shop + filters, collection, product (+ pinned buy bar), search overlay and results, menu, bag via quick-add and product page, cart, about, FAQ. No console/page errors, no hydration errors on 11 routes, **no horizontal overflow**.
+- **axe-core (WCAG 2.0/2.1 A+AA + best-practice): 0 violations** on home, shop, collection, product, cart, FAQ, about, search (desktop) and home, product (mobile). Contrast raised (`ash` 42%→56%), heading order and search `h1` fixed.
+- Layout shift 0, FCP ≈ 90–130 ms locally, ~225 KB raw first-load JS. (Local run serves remote images unoptimised because the sandbox can't reach Shopify from Node; Vercel's optimiser handles them in preview.)
+- Real product photographs were reviewed this time (sandbox now reaches the CDN).
+
+### Honest caveats
+- The current hero video is a bright 1080p/15 MB drone clip *with an audio track*, hosted on Shopify. It plays well under the scrim but is not 4K, not portrait, and heavy for phones — **supply the real master and run `scripts/encode-hero.sh`**.
+- The feature/collection/story media slots are empty by design (they fall back to product photos). Product photos have the brand's gold frame baked in, so they read as framed artwork on black.
+- Not verified in a real Safari/iOS device; Lighthouse was not run (axe + manual metrics only).
+- Supabase adapter / migration 002 / Stripe live checkout still unexercised (no credentials) — unchanged from v2.
+- Hero/product media is still on Shopify's CDN → re-upload to Supabase Storage before cancelling Shopify. `next.config.ts` still allows the Shopify hosts for that reason.
+
+### Dashboard foundation (unchanged architecture, extended content model)
+`media.<slot>` assets now carry `mobileUrl`, `poster`, `webmUrl`, `focal`; section/announcement/nav config rows added. Slot registry: `src/lib/content/slots.ts`.
+
+---
+
+## v4 (Dec 2026) — world-class upgrade
+Done: Calibri/Carlito type system + fluid scale; Arabic-mark-only branding; hero = owner's video (lossless desktop remux + mobile crop); Radix dialogs, Embla rails/gallery + zoom viewer, sheet drag, route fade; ShopBrowser sort/filter; colour swatches; brand section; collections index; SEO icons/OG image. QA: tsc, eslint, vitest (47), `next build` green; Playwright sweep at 375/390/430/768/1024/1440/1920 (no horizontal overflow, no console errors); axe-core 0 violations on 10 page/device pairs; flows verified (sort, tabs, swatch, bag, Esc, zoom, search).
+Not done / limits: Lighthouse and Vercel preview couldn't be run from the sandbox (proxy-blocked) — LCP/CLS/INP targets are **unmeasured**; product photos still carry baked gold frames (owner to replace); Supabase adapter still untested live; Carlito used instead of true Calibri (licence).
+
+## v5 (Dec 2026) — typography, hero loop, discovery, growth foundations
+Done: typography returned to **Inter** (original Shopify font, measured from computed styles) on a new, calmer bold scale; authentic copy restored (see CLAUDE.md v5); 5.5 s seamless hero loop + master preserved; single hero CTA; Bestsellers-first homepage; collections as visible-photo tiles; CSS scroll-driven hero drift + photo reveals; redesigned Our Story; newsletter form/landing/quiet prompt/API; migration 003; CRM event model + consent gate; Organization JSON-LD; docs/ROADMAP.md (CRM comparison, dashboard, AI agents, Ramadan). QA: tsc, eslint, vitest 54, build; axe 0 violations (11 page/device pairs); width sweep 375–1920 no overflow/console errors; prompt timing/cooldown verified with a fake clock.
+Not done: dashboard UI, email sending/double-opt-in (needs provider), discount issuing, Stripe webhook/abandoned checkout, Ramadan pages, cookie banner, product feed, Lighthouse/real CWV (sandbox cannot reach the preview). Newsletter API returns 503 until Supabase is configured.
+
+## Needs owner action (nothing here was done without you)
+
+| Task | Notes |
+|---|---|
+| **Review the Vercel preview** of this branch | Push creates a Preview deployment if the Vercel↔GitHub integration is on. Approve → merge to `main`. |
+| Create Supabase project, run migrations 001 + 002, add yourself to `admins` | See `docs/SETUP.md` |
+| Seed catalogue, set `COMMERCE_PROVIDER=supabase` | `node scripts/seed-supabase.mjs` |
+| Stripe test keys → Vercel env vars | Live keys only when you approve go-live |
+| Upload photos/videos | Slots listed in `src/lib/content/slots.ts` |
+
+## Next phases
+
+1. **Founder dashboard `/admin`** — Supabase Auth login (gated by `admins`), products/variants/prices/stock, image + video upload to Storage, collections ordering, site-content + media-slot editor, read-only orders.
+2. Stripe webhook `/api/webhooks/stripe` → record paid orders, decrement stock.
+3. Judge.me reviews (API only — never hard-coded text).
+4. Gift boxes / personalised gifts (use `products.kind` + `metadata`), customer accounts + CRM, TikTok Shop feed, marketing automation, AI agents.
+5. Go-live (owner approval): live Stripe, DNS → Vercel, verify redirects, then cancel Shopify.
+
+---
+
+## Security notes (never break)
+- No secret keys with `NEXT_PUBLIC_`; `.env*` git-ignored except `.env.example`.
+- Never trust client prices/availability. Writes to the catalogue are admin-only (RLS via `is_admin()`).
+- Preview deployments are `noindex` (`robots.ts`).
+- Review content: only `site.json` aggregates; real reviews via Judge.me API only.
+
+## v6 — Commerce, revenue & automation (branch `claude/youthful-edison-vkgmg0`)
+**Built & verified locally** (tsc, eslint, 67 vitest tests, `next build`, 74-page crawl on desktop+mobile, axe 0 violations): new homepage journey; occasion collections + tiles (Ramadan Nights shown as "Coming soon"); aggregate reviews section + Judge.me import pipeline; compact trust row; Stripe claims made conditional; community sign-up copy/CTA + `/community` landing; type scale nudge; footer rebuilt; `/partnerships`; `/ramadan`; private `/gift/[token]`; `/feeds/google.xml`; migration 004; pure libs (`incentive`, `enquiry`, `gift`, `reviews`, `signup`) with tests.
+**Needs your accounts to go live (code complete, untested against live services):** Supabase (run migrations 003 + 004; set `COMMERCE_PROVIDER=supabase` + keys) for sign-ups, enquiries, interest, gift claims; Stripe key for checkout + welcome codes.
+**Awaiting owner decisions:** approve the 10% incentive (enter real COGS/margin floor first); export Judge.me CSV for real review text/photos; supply copy for Nikah Edit / Give with Intention; choose email provider.
+**Not built (planned in ROADMAP):** /admin command centre, email sending / double opt-in, abandoned-checkout, referrals, giveaways, AI agents, AI-commerce protocol integrations (UK availability unverified).
+**Not changed:** `main`, DNS, Shopify, payments activation, paid services.
+
+## v7 — Final craftsmanship & commerce foundations
+**Built & verified locally** (tsc, eslint, 77 tests, build, Playwright flows at 390/768/1440): Complete the Look; one-item smart bag suggestion; size guide sheet; delivery/returns facts at the buy button; threshold £60 enforced in checkout; footer social icons; Ramadan Reserve options; shared Landing frame; hero re-encode (+WebM); DESIGN.md; INTEGRATIONS.md; consent-aware measurement (off by default) + migration 005.
+**Needs you:** confirm £60 threshold and a real UK shipping price (currently placeholder £3.95); give a YouTube URL; supply a real 4K original if you want 4K delivery (the upload this session was identical to the existing 1080p master); Supabase/Stripe credentials to run forms, codes, analytics live.
+**Not built:** /admin, Stripe webhook → orders, email sending, bundles/gift thresholds in checkout, Gift Studio, shoppable video, referrals, abandoned-checkout, agents.
+
+## v7.1 (Dec 2026)
+Built: variant image switching, product reviews block (import-driven), button polish, shop filter-row fix, trust/reviews/community spacing, gift page restructure (flow per owner reference, within our design system).
+Unverified: the iOS glyph glitch in the trust row could not be reproduced locally; `.route-in` fill-mode change is a hypothesis fix — re-check on a real phone.
+Needs owner: confirm £60 threshold and real UK shipping price (£3.95 placeholder), YouTube URL, Supabase/Stripe credentials, approval of the 10% incentive after margin check, Judge.me CSV export.
+
+## Step 5 — permanent dev toolkit (Dec 2026)
+Verified/installed: Taste, Impeccable, emil-design-eng, animate, review-animations, improve-animations, break-ui (all from official repos, licences checked), Figma connector (View seat), Playwright MCP 0.0.86. Persistence: committed skills + `scripts/restore-dev-toolkit.sh` + SessionStart hook. Details: `docs/THIRD_PARTY_SKILLS.md`, CLAUDE.md. Open: Vercel preview still behind Deployment Protection (owner action); Figma quota/write access unverified.
+
+## Rollback checkpoints (commit hashes on `claude/youthful-edison-vkgmg0`)
+| Hash | Milestone |
+|---|---|
+| `5aa8f62` | v6 — commerce, revenue & automation foundations |
+| `3667b96` | v7 — measurement, Complete the Look, £60 threshold, social, hero re-encode |
+| `9c94f3f` | v7.1 — variant images, reviews block, button/shop/trust/gift refinements |
+| `f3dd351` | PRODUCT.md (Impeccable init) |
+| `0ea3c1a` | Figma integration documented (CLAUDE.md) |
+| `82e1f24` | Playwright MCP pinned (`.mcp.json`) + browser workflow |
+| `2663689` | Third-party skills committed (Emil MIT, Impeccable Apache-2.0) |
+| `0cf27a9` | Dev toolkit v1 — restore script, SessionStart hook, THIRD_PARTY_SKILLS.md |
+| `dc31950` | Checkpoint wording fix |
+| `eae3c70` | Toolkit restore v2 — skip-if-pinned, SHA-256 verify, loud failures, `--check` |
+| `9bdff2f` | Step 7 benchmark findings (docs) |
+| `2ec76dd` | Step 8 implementation (type, header, media roles, collections, cards, config numbers, gifting gate) |
+| `d7cbd34` | Step 8 round 2: homepage de-duplication, footer, skeletons, collection chips, 404 |
+| `a3cf9d9` | Step 10: critique-driven refinements |
+| `37f5ce3` | Step 11: accessibility and touch-target audit fixes |
+| `69876b5` | Step 12: type, spacing and layout system (DESIGN.md section 12) |
+| `e1d6144` | Step 13/14 checkpoint 1: motion system, overlay engine, nav, bag, hero, shop, view transitions |
+| `2a645d3` | Step 13/14/15 checkpoint 2: states, forms, e2e suite, fixes, docs |
+| `7bc3701` | PROGRESS hashes for Steps 13 to 15 |
+| `ba8893b` | Step 16: motion finale (hero develop, morph, bag gesture, magnet, no-JS content) |
+Roll back one step: `git revert <hash>`; inspect: `git show <hash> --stat`.
