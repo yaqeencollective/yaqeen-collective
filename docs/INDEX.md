@@ -1,5 +1,5 @@
 # Codebase index (generated, do not edit)
-fingerprint: a6b76dd8c3d6d89c   files: 567   extraction: regex, not a parser
+fingerprint: d4feab5f7da4e41a   files: 569   extraction: regex, not a parser
 regenerate: npm run index    check: npm run index:check
 Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never load this file whole.
 
@@ -269,6 +269,7 @@ data/site.json                     social, brand, navigation, shipping, faq, pol
 018_analytics_attribution.sql                    018: richer first-party analytics events (additive only).
 019_content_library.sql                          019: content library. The founder's own genuine footage and photographs (vertical product video, lifestyle vid
 020_private_is_admin.sql                         APPLIED to the live project on 9 Dec 2026 on the founder's approval and verified (docs/SECURITY_REVIEW.md). No
+021_gift_invite_creator_link.sql                 NOT APPLIED to the live project (needs the founder's approval, like every migration). Additive and safe to run
 
 ## Tests
 tests/admin-commerce.test.ts                 every admin API route is behind withAdmin
@@ -317,6 +318,7 @@ tests/pg/ai-queue.test.ts                    approvals bound to the exact action
 tests/pg/ai-workflow.test.ts
 tests/pg/concurrency.test.ts
 tests/pg/content-library.test.ts
+tests/pg/gift-creator-link.test.ts
 tests/pg/security.test.ts
 tests/pg/vat.test.ts
 tests/pg/webhook.test.ts                     marketing attribution (one record per order, consent-gated, authoritative orders)

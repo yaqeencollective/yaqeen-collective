@@ -41,6 +41,7 @@ Own-authored skills in `.claude/skills/` (written and installed, none passed its
 7. Approve or change AI provider plan; confirm VAT threshold on GOV.UK; approve legal drafts when ready.
 
 ## Open engineering items (none started unless stated)
+- Gift-to-creator link (Step 26/27 gap): migration `021_gift_invite_creator_link.sql` and `--creator` flag written; real PostgreSQL tests pass (6 tests, mutation check proved the delete-behaviour test can fail). **Not applied to the live project (needs founder approval); admin screens do not display it yet.**
 - Part 2 (gated on the first genuine model workflow): Content and Creator Discovery agents, Instagram/TikTok content, outreach drafts, gifting links, affiliate, Ramadan campaigns, SEO, Merchant Center feed submission, review requests, retention, email marketing. Task 36 (creators, affiliate codes, Ramadan content plan foundations) folds into this.
 - Content Agent claim checks: DONE 9 Dec (unit level, 550 tests pass): spelled-out figures, unsubstantiated superlatives and comparisons, social proof, first-person and people claims, unsourced material and provenance claims are now rejected in `checkEntry` (`src/lib/agents/content-pack.ts`). Never run against a real model reply; the false-positive rate on live output is unknown until the first genuine run. Probe: 17 real catalogue sentences, 1 flagged, because the catalogue copy itself says "best-selling" (founder to confirm that claim is evidenced or reword it).
 - Dedicated creative phase (immersive cinematic site) is reserved; do not start before production readiness (`DIRECTION.md`, `docs/claude/design-and-motion.md`).
@@ -48,4 +49,4 @@ Own-authored skills in `.claude/skills/` (written and installed, none passed its
 - `docs/INDEX.md` codebase map: built and committed 9 Dec (`npm run index`, `npm run index:check`).
 
 ## Tests at last full run (9 Dec 2026)
-Unit: 545 passed, 133 skipped without a database (43 files). Real Postgres: 136 passed on a throwaway cluster. Browser suites run against fixture builds; see `CLAUDE.md` for commands.
+Unit: 550 passed, 133 skipped without a database (43 files). Real Postgres: 142 passed on a throwaway cluster (9 Dec, after migration 021 test). Browser suites run against fixture builds; see `CLAUDE.md` for commands.
