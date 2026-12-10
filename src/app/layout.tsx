@@ -3,7 +3,7 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { preload } from "react-dom";
-import { Jost, Cormorant_Garamond } from "next/font/google";
+import { Inter, Cormorant_Garamond } from "next/font/google";
 import { Nav } from "@/components/nav";
 import { ScrollMemory } from "@/components/scroll-memory";
 import { BrandLockup } from "@/components/logo";
@@ -31,11 +31,11 @@ import { IconInstagram, IconTikTok, IconYouTube } from "@/components/ui/icons";
 import "./globals.css";
 
 /**
- * Jost (SIL OFL), a Futura-descended geometric sans. Replaces Inter (the default face of generic SaaS and AI sites),
- * which was kept from the Shopify (Horizon) theme. The original layout, colours and imagery are unchanged; only the face
- * and its tracking differ. Variable weight axis, Latin subset, self-hosted by next/font.
+ * Inter (SIL OFL) — the same family the original Shopify (Horizon) theme used for body, headings and buttons
+ * (400 body / 700 headings, 14px body). Kept as the foundation, refined with the optical-size axis so large
+ * headings get the tighter "Display" cut (the Apple / Revolut feel) while text stays open and legible.
  */
-const sans = Jost({ subsets: ["latin"], variable: "--font-sans-face", display: "swap" });
+const sans = Inter({ subsets: ["latin"], axes: ["opsz"], variable: "--font-sans-face", display: "swap" });
 /** Italic accent — hadith and scripture only. */
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
