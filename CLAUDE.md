@@ -116,6 +116,7 @@ import type { BagItem } from "@/context/bag-context";
 - Do not serve a raw 4K file as the hero; encode renditions (`scripts/encode-hero.sh`).
 - Do not read `searchParams`/`cookies()` outside `<Suspense>` (Cache Components build error — see `checkout/success/page.tsx`).
 - Do not use `useActionState` for cart operations.
+- **Font is Inter, permanently (founder decision, 10 Dec 2026).** Do not change the site typeface, its tracking or its size scale without the founder asking for it in their own words. A Jost trial was rejected and reverted (556ecab). Font experiments stay on isolated `/preview` routes only.
 - Do not use serif (Cormorant) outside hadith/scripture, and do not set heading sizes by hand — use the `.t-*` scale.
 - Do not use `new Date()` in server components (causes prerender warning). Use static values or client components.
 - Do not commit `.env.local` or any file containing real keys.
