@@ -1,5 +1,5 @@
 # Codebase index (generated, do not edit)
-fingerprint: 97058ad848a6c0f4   files: 600   extraction: regex, not a parser
+fingerprint: 35b1023334c6ebd8   files: 577   extraction: regex, not a parser
 regenerate: npm run index    check: npm run index:check
 Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never load this file whole.
 
@@ -55,26 +55,13 @@ Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never lo
 /checkout/success                            page.tsx     src/app/checkout/success/page.tsx
 /collections/[handle]                        page.tsx     src/app/collections/[handle]/page.tsx
 /community                                   page.tsx     src/app/community/page.tsx
-/concept                                     page.tsx     src/app/concept/page.tsx
 /feeds/google.xml                            route.ts   GET  src/app/feeds/google.xml/route.ts
 /gift/[token]                                page.tsx     src/app/gift/[token]/page.tsx
 /gifts                                       page.tsx     src/app/gifts/page.tsx
 /gifts/build                                 page.tsx     src/app/gifts/build/page.tsx
-/lab                                         layout.tsx   src/app/lab/layout.tsx
-/lab                                         page.tsx     src/app/lab/page.tsx
-/lab/a                                       page.tsx     src/app/lab/a/page.tsx
-/lab/b                                       page.tsx     src/app/lab/b/page.tsx
-/lab/c                                       page.tsx     src/app/lab/c/page.tsx
 /newsletter                                  page.tsx     src/app/newsletter/page.tsx
 /pages/[slug]                                page.tsx     src/app/pages/[slug]/page.tsx
 /partnerships                                page.tsx     src/app/partnerships/page.tsx
-/preview                                     layout.tsx   src/app/preview/layout.tsx
-/preview                                     page.tsx     src/app/preview/page.tsx
-/preview/geist                               page.tsx     src/app/preview/geist/page.tsx
-/preview/hero                                page.tsx     src/app/preview/hero/page.tsx
-/preview/instrument                          page.tsx     src/app/preview/instrument/page.tsx
-/preview/inter                               page.tsx     src/app/preview/inter/page.tsx
-/preview/type                                page.tsx     src/app/preview/type/page.tsx
 /products/[handle]                           page.tsx     src/app/products/[handle]/page.tsx
 /ramadan                                     page.tsx     src/app/ramadan/page.tsx
 /reviews                                     page.tsx     src/app/reviews/page.tsx
@@ -224,15 +211,6 @@ src/components/admin/
   stock-count.tsx                    StockCount
   ui.tsx                             money, pounds, toPence, toInt, field, Field, Stat, Table, Td, Save
   vat.tsx                            VatScreen, VatApp
-src/components/lab/
-  cursor.tsx                         LabCursor
-  data.ts                            IMG, MENU, ROWS
-  index-list.tsx                     IndexList
-  nav.tsx                            LabNav
-  scene.tsx                          Scene
-src/components/preview/
-  refined-home.tsx                   RefinedHome
-  station.tsx                        Station
 src/components/reviews/
   rating-summary.tsx                 RatingSummary
   review-list.tsx                    ReviewList, ReviewListFromUrl
@@ -241,7 +219,6 @@ src/components/sections/
   index.tsx                          SectionView
 src/components/ui/
   button.ts                          btn
-  hero-pointer.tsx                   HeroPointer
   hero-video.tsx                     HeroVideo
   icons.tsx                          IconBag, IconSearch, IconMenu, IconClose, IconPlus, IconMinus, IconCheck, IconArrow, IconChevron, IconPlay, IconPause, IconStar, IconInstagram, IconTikTok, IconYouTube
   magnet.tsx                         Magnet
@@ -395,6 +372,7 @@ README.md                                Yaqeen Collective — website
 docs/AI_OPERATIONS.md                    AI-powered growth: foundations (Steps 24-25), 7 Dec 2026
 docs/AI_PROVIDERS.md                     AI model provider: recommendation, costs and how to connect (nothing is connected or paid for yet)
 docs/ATTRIBUTION.md                      Marketing attribution: rules and limits
+docs/CINEMATIC_STORYBOARD.md             Cinematic storyboard, shot list and generation prompts
 docs/CONTENT_LIBRARY.md                  Content library: your genuine footage, reused by the Content agent
 docs/CONTENT_PRODUCTION.md               Low-cost content production (evaluated 8 Dec 2026)
 docs/COSTS.md                            Running costs

@@ -1,3 +1,5 @@
+> **Status: cancelled by the founder on 10 Dec 2026. The original site (commit 9f2e214) is kept exactly as it is. Nothing in this document is applied, and the preview routes it describes were removed. Kept as a record only.**
+
 # Creative A: flagship hero prototype (isolated, 9 Dec 2026)
 
 Status: **implemented and locally browser-tested** (dev server, Chromium, desktop 1440x900 and mobile 390x844, reduced-motion emulation). Not deployed to production, not merged. Route `/lab`, `/lab/a`, `/lab/b`, `/lab/c` (noindex, no storefront or commerce code touched, zero new dependencies). Preview deploys of the branch serve it behind Vercel login.

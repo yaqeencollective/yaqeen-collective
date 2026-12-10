@@ -1,3 +1,5 @@
+> **Status: cancelled by the founder on 10 Dec 2026. The original site (commit 9f2e214) is kept exactly as it is. Nothing in this document is applied, and the preview routes it describes were removed. Kept as a record only.**
+
 # Cinematic storyboard, shot list and generation prompts
 
 Planning only. Nothing has been generated, bought or uploaded. Spend: £0. Written 10 Dec 2026 for the dedicated cinematic phase.

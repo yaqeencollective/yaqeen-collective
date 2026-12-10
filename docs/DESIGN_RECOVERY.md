@@ -1,3 +1,5 @@
+> **Status: cancelled by the founder on 10 Dec 2026. The original site (commit 9f2e214) is kept exactly as it is. Nothing in this document is applied, and the preview routes it describes were removed. Kept as a record only.**
+
 # Design recovery (9 Dec 2026)
 
 Status: **implemented and locally browser-tested (desktop 1440, mobile 390); production build passes; not merged, not on production.** Previews: `/preview`, `/preview/type`, `/preview/hero`, `/preview/inter`, `/preview/geist`, `/preview/instrument` (noindex).
