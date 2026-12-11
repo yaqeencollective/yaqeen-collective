@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { btn } from "../ui/button";
 import { AdminScreen, Async, Empty, dateShort, useAdminGet } from "./admin-frame";
 import { adminFetch } from "./api";
@@ -33,6 +34,7 @@ function GrowthScreen({ token }: { token: string }) {
       {data && data.ready && (
         <div className="grid grid-cols-[minmax(0,1fr)] gap-16">
           <p role="status" className="max-w-2xl text-meta text-silver">This screen only keeps records. It does not message anyone, post anything or pay anyone. Any outreach is drafted for you to approve first. {msg}</p>
+          <p className="max-w-2xl text-meta text-silver">Content calendar, creator research, affiliates and gifting are on the <Link href="/admin/acquisition" className="underline">customer acquisition</Link> screen.</p>
           <Plan tasks={data.plan} busy={busy} post={post} />
           <Creators rows={data.creators} perf={data.performance} busy={busy} post={post} />
         </div>

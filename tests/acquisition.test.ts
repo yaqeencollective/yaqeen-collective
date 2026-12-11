@@ -224,3 +224,45 @@ describe("Ramadan calendar", () => {
     expect(ramadanCalendar(null, null, false).tasks).toEqual([]);
   });
 });
+
+import { planSync, type EntryRow, type OrderRow, type CreatorRow } from "../src/lib/acquisition/ledger";
+
+describe("commission ledger plan", () => {
+  const creator: CreatorRow = { id: "c1", code: "ytest0001", name: "Test Creator", business_contact: "creator@example.invalid", contact_channel: "email" };
+  const terms = [{ id: "t1", creator_id: "c1", commission_bps: 1000, window_days: 30, discount_code: null, status: "approved" as const }];
+  const order = (o: Partial<OrderRow> = {}): OrderRow => ({ id: "o1", email: "buyer@example.invalid", customer_name: "Buyer", total_pence: 6000, shipping_pence: 500, discount_pence: 0, refunded_pence: 0, payment_status: "paid", fulfilment_status: "unfulfilled", paid_at: "2026-12-01T10:00:00Z", ...o });
+  const base = { touches: [{ creator_code: "ytest0001", order_id: "o1" }], creators: [creator], terms, orders: [order()], entries: [] as EntryRow[] };
+
+  it("creates one pending entry on goods only (shipping excluded)", () => {
+    const p = planSync(base);
+    expect(p.inserts).toHaveLength(1);
+    expect(p.inserts[0]).toMatchObject({ base_pence: 5500, commission_pence: 550, rate_bps: 1000, terms_id: "t1" });
+  });
+  it("does nothing without approved terms, and says why", () => {
+    const p = planSync({ ...base, terms: [{ ...terms[0], status: "proposed" as const }] });
+    expect(p.inserts).toHaveLength(0); expect(p.skipped[0].reasons.join(" ")).toMatch(/approved affiliate terms/i);
+  });
+  it("refuses a self-referral, including a gmail dot trick", () => {
+    const c = { ...creator, business_contact: "ab.c@gmail.com" };
+    const p = planSync({ ...base, creators: [c], orders: [order({ email: "abc+x@gmail.com" })] });
+    expect(p.inserts).toHaveLength(0); expect(p.skipped[0].reasons.join(" ")).toMatch(/self-referral/i);
+  });
+  it("counts one order once even with two touches, and never duplicates an existing entry", () => {
+    const twice = planSync({ ...base, touches: [...base.touches, ...base.touches] });
+    expect(twice.inserts).toHaveLength(1);
+    const e: EntryRow = { id: "e1", order_id: "o1", creator_id: "c1", base_pence: 5500, commission_pence: 550, paid_pence: 0, status: "pending", rate_bps: 1000, flags: [], approved_by: null };
+    expect(planSync({ ...base, entries: [e] }).inserts).toHaveLength(0);
+  });
+  it("reduces commission after a refund and voids it after a cancellation", () => {
+    const e: EntryRow = { id: "e1", order_id: "o1", creator_id: "c1", base_pence: 5500, commission_pence: 550, paid_pence: 0, status: "approved", rate_bps: 1000, flags: [], approved_by: "f" };
+    const refunded = planSync({ ...base, entries: [e], orders: [order({ refunded_pence: 2500, payment_status: "partially_refunded" })] });
+    expect(refunded.adjustments[0]).toMatchObject({ base_pence: 3000, commission_pence: 300, status: "approved" });
+    const cancelled = planSync({ ...base, entries: [e], orders: [order({ fulfilment_status: "cancelled" })] });
+    expect(cancelled.adjustments[0]).toMatchObject({ commission_pence: 0, status: "void" });
+  });
+  it("reports money owed back when commission was already paid and the order is later refunded", () => {
+    const e: EntryRow = { id: "e1", order_id: "o1", creator_id: "c1", base_pence: 5500, commission_pence: 550, paid_pence: 550, status: "paid", rate_bps: 1000, flags: [], approved_by: "f" };
+    const p = planSync({ ...base, entries: [e], orders: [order({ refunded_pence: 6000, payment_status: "refunded" })] });
+    expect(p.adjustments[0].owed_back_pence).toBe(550); expect(p.adjustments[0].status).toBe("paid");
+  });
+});
