@@ -85,3 +85,6 @@ Marketing email (campaigns) is **not** built and not required to launch. When wa
 | Email provider | Resend free tier, upgrade only if needed | £0 |
 | Stripe | Test mode now; live when launching | per-sale fees |
 | Shopify | Pause or cancel after Gate A (see `SHOPIFY_EXIT.md`) | saves the Shopify plan and app fees |
+
+## Part 2A additions (11 Dec 2026)
+No new recurring cost. The content calendar, creator CRM, affiliate ledger, gifting economics, carousel renderer and video script run on the existing stack, Inter (open licence) and local ffmpeg. Not bought and not approved: Higgsfield generation, Instagram/TikTok API work (free to apply but costs review time), any creator tool, scheduler, CRM or sponsorship. Any podcast sponsorship or paid creator fee is a founder commercial decision and belongs in the expenses ledger.

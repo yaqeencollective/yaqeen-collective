@@ -15,6 +15,7 @@ Read this file in full before writing any code. It captures every architectural 
 | AI agents, spend caps, approvals, cost principle, security review, knowledge base | `docs/claude/ai-operations-and-cost.md`, `docs/ROADMAP_24_33.md`, `docs/COST_PRINCIPLE.md` | `PROGRESS.md` |
 | Figma, Playwright, Taste/Impeccable toolkit, browser testing | `docs/claude/dev-tooling.md` | `docs/THIRD_PARTY_SKILLS.md` |
 | Third-party skills, plugins, MCP servers | skill `vet-third-party-skills` first, then `docs/KNOWLEDGE_BASE.md` | `docs/KNOWLEDGE_BASE.md` |
+| Content calendar, creators, affiliates, commission, gifting economics, carousel/video tools (Part 2A) | `docs/ACQUISITION_ENGINE.md`, `docs/SOCIAL_INTEGRATIONS.md`, `docs/CREATOR_RESEARCH.md` | `PROGRESS.md` |
 | Finding code in this repo | `grep -n "<name>" docs/INDEX.md` (generated; `npm run index` after adding files; skill `codebase-map`), then read only the lines needed | `docs/INDEX.md` |
 
 ## Standing guardrails (digest; the detail files are authoritative)

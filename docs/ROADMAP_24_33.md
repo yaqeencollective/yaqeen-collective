@@ -40,6 +40,16 @@ Verification levels: unit = pure code tests; pg = real local PostgreSQL; fixture
 
 **All Growth screens depend on migration 015, which is not applied to the live database yet.** Until it is, `/admin/growth` shows "tables are not set up", not fake data.
 
+## Status 11 Dec 2026 (Part 2A, Steps 26 and 27: foundations built, not live)
+Full detail and verification levels: `docs/ACQUISITION_ENGINE.md`, `docs/SOCIAL_INTEGRATIONS.md`, `docs/CREATOR_RESEARCH.md`. Summary against the table above:
+- **Carousels and video:** a real PNG carousel renderer (Inter, seven templates, Instagram and TikTok sizes, ZIP) and an ffmpeg 9:16 motion-slideshow video script now exist as local tools, inspected visually. The video is a slideshow, not cinematic. No generative imagery; paid generation stays £0.
+- **Content calendar:** migration 022 plus `/admin/acquisition` (stages, versions, approvals, batch approval, religious-content gate, export pack, manual-post record). Nothing can be marked scheduled or published without a platform confirmation or the founder's own record.
+- **Creators:** 15-stage CRM, evidence rules (two read sources, unavailable stays unavailable), outreach checker and founder approval. **No prospect has been added**: the sites could not be opened from this environment, so `docs/CREATOR_RESEARCH.md` lists unverified leads only. Hifdh Club is entered as a founder-provided relationship with a simple proposal and nothing promised.
+- **Affiliates:** approved terms, commission ledger (goods only, one per order, refunds and cancellations, self-referral refusal, owed-back after refunds), manual payment record, content-rights record, gifting budget and proposals (unconditional, founder limits, costs never assumed). Gifting-led landing page: data model only, off.
+- **Still blocked on the founder:** applying migration 022 (and 021) to the live database; the Anthropic key (no genuine model run has happened, so the Content Agent has produced nothing); Instagram and TikTok developer apps; allowing the research hosts if verified platform and creator facts are wanted.
+- **Carried forward:** see "Not built yet" in `docs/ACQUISITION_ENGINE.md` (agent output into the calendar, performance intelligence, profitability panel, in-dashboard carousel download, Social Media/Ramadan/Affiliate/Creator agents in the registry).
+- **Later parts preserved:** Part 2B (Steps 28 to 29), Part 3A (30 to 31), Part 3B (32 to 33) are unchanged and not started.
+
 ## The three-part master plan (supplied by the founder 8 Dec 2026, preserved verbatim in substance)
 
 Business objective: a profitable, premium, highly automated Deen-driven British Muslim lifestyle business that needs minimal routine founder involvement (the founder works full-time). The aim is **genuinely operational** agents that generate revenue, cut cost, find opportunities and save time. No decorative dashboards, simulated activity, or generic recommendations. Manage the whole business from one founder dashboard.

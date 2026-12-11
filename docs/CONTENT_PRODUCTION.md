@@ -30,3 +30,7 @@ A reel template that uses true vertical clips with animated captions; a carousel
 
 ## Genuine footage and the content library (8 Dec 2026)
 Vertical product footage, photographs, packaging and demonstration clips, and authorised creator content are uploaded, rights-checked and approved in **Dashboard → Content library**. The Content agent reuses only approved, rights-cleared assets and must say what still needs filming. See `docs/CONTENT_LIBRARY.md`.
+
+
+## Update 11 Dec 2026 (Part 2A)
+New free local tools: `scripts/render-deck.mjs` (carousel PNGs in Inter at Instagram portrait, square or TikTok photo size, plus a ZIP; seven templates; own catalogue photographs only) and `scripts/render-video.mjs` (1080x1920 H.264 motion slideshow with captions; silent; a slideshow, not cinematic video). `scripts/render-carousel.mjs` (Playwright) is unchanged. See `docs/ACQUISITION_ENGINE.md` and `docs/SOCIAL_INTEGRATIONS.md`.

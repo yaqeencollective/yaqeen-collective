@@ -1,5 +1,5 @@
 # Codebase index (generated, do not edit)
-fingerprint: 35b1023334c6ebd8   files: 577   extraction: regex, not a parser
+fingerprint: b39c12cb411955c5   files: 602   extraction: regex, not a parser
 regenerate: npm run index    check: npm run index:check
 Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never load this file whole.
 
@@ -8,6 +8,7 @@ Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never lo
 /                                            page.tsx     src/app/page.tsx
 /admin                                       layout.tsx   src/app/admin/layout.tsx
 /admin                                       page.tsx     src/app/admin/page.tsx
+/admin/acquisition                           page.tsx     src/app/admin/acquisition/page.tsx
 /admin/agents                                page.tsx     src/app/admin/agents/page.tsx
 /admin/content-library                       page.tsx     src/app/admin/content-library/page.tsx
 /admin/finance                               page.tsx     src/app/admin/finance/page.tsx
@@ -21,6 +22,8 @@ Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never lo
 /admin/products                              page.tsx     src/app/admin/products/page.tsx
 /admin/settings                              page.tsx     src/app/admin/settings/page.tsx
 /admin/vat                                   page.tsx     src/app/admin/vat/page.tsx
+/api/admin/acquisition                       route.ts   GET POST  src/app/api/admin/acquisition/route.ts
+/api/admin/affiliates                        route.ts   GET POST  src/app/api/admin/affiliates/route.ts
 /api/admin/agents                            route.ts   GET POST  src/app/api/admin/agents/route.ts
 /api/admin/attribution                       route.ts   GET  src/app/api/admin/attribution/route.ts
 /api/admin/catalogue                         route.ts   GET PATCH  src/app/api/admin/catalogue/route.ts
@@ -103,6 +106,13 @@ src/lib/
   newsletter.ts                      EMAIL_RE, SubscribeInput, SubscribeResult, parseSubscribe, promptDue
   occasions.ts                       VALIDATED_TAG, occasionVisible
   ... 32 more file(s) not listed (budget)
+src/lib/acquisition/
+  affiliate.ts                       Terms, CreatorFacts, OrderFacts, canonicalEmail, goodsPence, commissionOf, Eligibility, eligibility, EntryState, reconcile, summarise, Fee, EconomicsInput, Economics, contribution, Verdict, projectAgreement, validDiscountCode, referralLink
+  content.ts                         STAGES, Stage, STAGE_LABEL, PILLARS, Pillar, PILLAR_LABEL, DEFAULT_WEIGHTS, PublishState, Item, normaliseWeights, allocatePillars, Verdict, approvalBlockers, canMove, batchEligible, claimFlags, EDITABLE, ContentOp, cleanFields, parseContentOp, PLATFORM_LIMITS, PlatformVersion, platformVersions, exportManifest, eligibleForExport
+  creators.ts                        CREATOR_STAGES, CreatorStage, STAGE_LABEL, KINDS, CHANNELS, PLATFORMS, legacyStatus, CreatorFacts, canAdvance, Source, Prospect, dedupeKey, validateProspect, needsRefresh, newAffiliateCode, OUTREACH_MODELS, OutreachDraft, checkOutreach, CreatorOp, parseCreatorOp
+  gifting.ts                         Budget, GiftLine, Proposal, Economics, giftEconomics, approvalBlockers, isConditionalWording, committedPence
+  ledger.ts                          Touch, CreatorRow, OrderRow, EntryRow, Plan, planSync, runSync
+  ramadan.ts                         RamadanTask, ramadanCalendar
 src/lib/agents/
   approvals.ts                       canonical, hashAction, Proposal, propose, Decision, approve, reject, requestRevision, edit, approveBatch
   content-pack.ts                    ContentStatus, CatalogueItem, SITE_ASSETS, contentStatusOf, CONTENT_PACK_SCHEMA, CONTENT_SYSTEM, catalogueLine, contentPackPrompt, Pack, checkEntry, Sanitised, MIN_ACCEPTED, sanitisePack
@@ -120,6 +130,9 @@ src/lib/ai/
   schema.ts                          Schema, validate, parseJsonReply
   untrusted.ts                       UNTRUSTED_PREAMBLE, wrapUntrusted
   value.ts                           ServiceCost, ValueInput, Verdict, AgentValue, NOT_MEASURED, agentValues, serviceFloor
+src/lib/carousel/
+  render.ts                          ImageResolver, fileImage, catalogueResolver, slideElement, renderSlidePng, zipStore
+  spec.ts                            SIZES, SizeKey, TEMPLATES, Template, TEMPLATE_LABEL, Slide, Deck, isSafeImage, validateDeck
 src/lib/commerce/
   checkout.ts                        MAX_LINES, MAX_QTY, CheckoutRequestItem, CheckoutLine, ResolvedBundle, CheckoutResult, buildCheckoutLines
   index.ts                           getProducts, getProduct, getCollections, getCollection, formatMoney
@@ -187,6 +200,9 @@ src/components/
   upcoming-panel.tsx                 UpcomingPanel
   waitlist-form.tsx                  WaitlistProduct, WaitlistGift, WaitlistForm
 src/components/admin/
+  acquisition-creators.tsx           CreatorRow, ContactRow, Creators
+  acquisition-money.tsx              Affiliates, Gifting
+  acquisition.tsx                    Post, Item, AcquisitionApp
   admin-frame.tsx                    AdminScreen, useAdminGet, Async, Empty, dateShort, dateTime
   admin-gate.tsx                     AdminGate
   admin-nav.tsx                      AdminNav
@@ -270,13 +286,16 @@ data/site.json                     social, brand, navigation, shipping, faq, pol
 019_content_library.sql                          019: content library. The founder's own genuine footage and photographs (vertical product video, lifestyle vid
 020_private_is_admin.sql                         APPLIED to the live project on 9 Dec 2026 on the founder's approval and verified (docs/SECURITY_REVIEW.md). No
 021_gift_invite_creator_link.sql                 NOT APPLIED to the live project (needs the founder's approval, like every migration). Additive and safe to run
+022_acquisition_engine.sql                       022: customer acquisition engine (roadmap Steps 26-27, Part 2A). NOT APPLIED to the live project: needs the fo
 
 ## Tests
+tests/acquisition.test.ts                    pillar balance
 tests/admin-commerce.test.ts                 every admin API route is behind withAdmin
 tests/agents.test.ts                         schedules
 tests/ai.test.ts                             pricing
 tests/bag.test.ts                            bag reducer
 tests/card.test.ts                           sortCards
+tests/carousel.test.ts                       carousel specification
 tests/catalogue.test.ts                      catalogue matches Shopify source
 tests/commerce-checkout.test.ts              checkout re-pricing (the browser never supplies prices)
 tests/content-library.test.ts                file checks
@@ -312,6 +331,7 @@ tests/migration-safety.test.ts               additive migrations
 tests/newsletter.test.ts                     parseSubscribe
 tests/part2.test.ts                          Part 2 stress-test regressions (Step 16)
 tests/payment-methods.test.ts                payment methods: the founder
+tests/pg/acquisition.test.ts                 content calendar rules
 tests/pg/ai-generate.test.ts
 tests/pg/ai-ops.test.ts
 tests/pg/ai-queue.test.ts                    approvals bound to the exact action
@@ -354,7 +374,9 @@ scripts/import-judgeme.mjs               Import genuine reviews from a Judge.me 
 scripts/migrate-shopify-media.mjs        Shopify media independence. Downloads every image the catalogue references from the Shopify CDN, byt
 scripts/pg-test.sh                       Runs tests/pg (real parallel connections, RLS as the real roles) against a THROWAWAY local PostgreSQ
 scripts/render-carousel.mjs              Programmatic carousel renderer (zero cost, no new dependency).
+scripts/render-deck.mjs                  Renders a carousel deck (JSON) to PNG files and a ZIP. Local, free and offline: no model, no network
 scripts/render-reel.sh                   Low-cost reel: genuine Yaqeen footage (the site's own hero loop) set in a 9:16 frame with Inter type
+scripts/render-video.mjs                 Local 9:16 video assembly with ffmpeg: free, offline, no model, no upload.
 scripts/restore-dev-toolkit.sh           Dev-toolkit restore + verify. Pinned, idempotent, cheap when everything is already in place.
 scripts/seed-supabase.mjs                Loads the catalogue (data/catalogue.json, the verified Shopify snapshot) into Supabase.
 scripts/shopify-import.mjs               Brings Shopify export files into Supabase. SAFE BY DEFAULT: dry run unless --apply; never deletes; n
