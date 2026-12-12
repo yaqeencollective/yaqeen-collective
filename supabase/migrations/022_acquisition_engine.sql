@@ -3,7 +3,7 @@
 -- table loses a column. It needs 014 (agents, approvals), 015 (creators), 019 (content_assets) and 020 (private.is_admin).
 --
 -- What it adds:
---   * content_settings, content_items, content_item_versions, content_approval_events   the content calendar, with version history and an append-only audit trail
+--   * content_items, content_item_versions, content_approval_events   the content calendar, with version history and an append-only audit trail
 --   * content_metrics                                                                   performance numbers, each labelled platform / site / estimate
 --   * social_connections                                                                which platform is connected (status only; no tokens are ever stored here)
 --   * creators (new columns), creator_contacts, creator_rights                          the creator CRM, contact history and content-usage rights

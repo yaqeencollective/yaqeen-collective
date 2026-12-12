@@ -1,6 +1,7 @@
 import type { AdminDb } from "../admin-route";
 import { generate, type GenerateDeps } from "../ai/generate";
 import { propose } from "./approvals";
+import { packToDrafts } from "../acquisition/pack-items";
 import { CONTENT_PACK_SCHEMA, CONTENT_SYSTEM, contentPackPrompt, contentStatusOf, sanitisePack, type CatalogueItem, type Pack } from "./content-pack";
 import { libraryCoverage, toLibrary, type AssetRow, type LibraryAsset } from "../content-library";
 import { BlockedError, type Handler, type Job } from "./queue";
@@ -42,7 +43,15 @@ export async function loadContentLibrary(db: AdminDb): Promise<LibraryAsset[]> {
   } catch { return []; }
 }
 
-export async function runContentPlan(db: AdminDb, job: Pick<Job, "id">, deps: GenerateDeps & { now?: Date } = {}): Promise<{ runId: string; proposals: number; costPence: number }> {
+/** A pack already made in the last five days. Scheduled runs stop here so the same week is never paid for twice; a manual run by the founder always goes ahead. */
+async function recentPack(db: AdminDb, now: Date): Promise<string | null> {
+  const since = new Date(now.getTime() - 5 * 86_400_000).toISOString();
+  const { data } = await db.from("ai_runs").select("started_at").eq("agent_key", "content").eq("status", "succeeded").gte("started_at", since).order("started_at", { ascending: false }).limit(1);
+  return data && data.length ? String(data[0].started_at) : null;
+}
+
+export async function runContentPlan(db: AdminDb, job: Pick<Job, "id"> & Partial<Pick<Job, "kind">>, deps: GenerateDeps & { now?: Date } = {}): Promise<{ runId: string; proposals: number; costPence: number; drafts?: number }> {
+  if (job.kind === "scheduled") { const at = await recentPack(db, deps.now ?? new Date()); if (at) throw new BlockedError(`A weekly pack was already made on ${at.slice(0, 10)}. Run it by hand if you want another.`); }
   const catalogue = await loadContentCatalogue(db);
   const library = await loadContentLibrary(db);
   if (catalogue.length === 0) throw new BlockedError("There are no available products to plan content for.");
@@ -62,6 +71,18 @@ export async function runContentPlan(db: AdminDb, job: Pick<Job, "id">, deps: Ge
   if (!ok) {
     await finish({ status: "failed", error: `Too little of the pack passed the content rules (${dropped.slice(0, 3).join("; ")})`.slice(0, 400), est_cost_pence: r.usage.costPence, output: { ...meter, dropped } });
     throw new Error("The pack broke the content rules and was discarded.");
+  }
+  // The calendar is where the founder edits and approves. If it is not there (database update 022 not applied), fall back to approval proposals.
+  const now = deps.now ?? new Date();
+  const drafts = packToDrafts(pack, catalogue, library, now.toISOString().slice(0, 10));
+  const { data: existing } = await db.from("content_items").select("title,publish_on").eq("source", "agent").neq("stage", "archived").limit(500);
+  const have = new Set(((existing ?? []) as { title: string; publish_on: string | null }[]).map((r) => `${r.title}|${r.publish_on ?? ""}`));
+  const fresh = drafts.filter((d) => !have.has(`${d.title}|${d.publish_on ?? ""}`));
+  const ins = fresh.length ? await db.from("content_items").insert(fresh.map((d) => ({ ...d, agent_run_id: run.id, updated_by: "agent:content" }))).select("id") : { data: [], error: null };
+  if (!ins.error) {
+    await finish({ status: "succeeded", summary: `${fresh.length} editable drafts added to the content calendar (${drafts.length - fresh.length} already there)`.slice(0, 300), est_cost_pence: r.usage.costPence,
+      output: { ...meter, destination: "content_calendar", library: libraryCoverage(library), counts: { drafts: fresh.length, skipped_duplicates: drafts.length - fresh.length, education: pack.education.length }, education: pack.education, dropped } });
+    return { runId: run.id, proposals: 0, drafts: fresh.length, costPence: r.usage.costPence };
   }
   const base = { agentKey: "content" as const, runId: run.id, kind: "social_post" as const, estimatedCostPence: 0, riskLevel: "normal" as const, risks: "Nothing is posted until you approve and publish it yourself." };
   const evidence = (handle: string) => ({ source: "catalogue", handle, status: catalogue.find((c) => c.handle === handle)?.status ?? "unknown" });

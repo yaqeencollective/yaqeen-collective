@@ -147,4 +147,18 @@ describe.skipIf(!hasPg)("acquisition engine (PostgreSQL)", () => {
     expect((await db.one<{ n: number }>("select count(*)::int n from content_items")).n).toBe(before);
     expect((await db.one<{ n: number }>("select count(*)::int n from acquisition_settings")).n).toBe(1);
   });
+  it("the rollback script removes only what 021 and 022 added, and the migrations can then be applied again", async () => {
+    const { readFileSync } = await import("node:fs");
+    const productsBefore = (await db.one<{ n: number }>("select count(*)::int n from products")).n;
+    await db.pool.query(readFileSync("supabase/rollback/021_022_rollback.sql", "utf8"));
+    const gone = await db.one<{ n: number }>("select count(*)::int n from information_schema.tables where table_schema='public' and table_name in ('content_items','commission_entries','gift_proposals','acquisition_settings')");
+    expect(gone.n).toBe(0);
+    const cols = await db.one<{ n: number }>("select count(*)::int n from information_schema.columns where table_name='creators' and column_name in ('stage','evidence','dedupe_key')");
+    expect(cols.n).toBe(0);
+    expect((await db.one<{ n: number }>("select count(*)::int n from products")).n).toBe(productsBefore);
+    expect((await db.one<{ n: number }>("select count(*)::int n from creators")).n).toBeGreaterThanOrEqual(0);   // the original creators table survives
+    await db.pool.query(readFileSync("supabase/migrations/021_gift_invite_creator_link.sql", "utf8"));
+    await db.pool.query(readFileSync("supabase/migrations/022_acquisition_engine.sql", "utf8"));
+    expect((await db.one<{ n: number }>("select count(*)::int n from acquisition_settings")).n).toBe(1);
+  });
 });

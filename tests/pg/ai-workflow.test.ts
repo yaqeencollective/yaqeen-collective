@@ -22,33 +22,38 @@ describe.skipIf(!hasPg)("first model workflow, weekly content plan (PostgreSQL, 
   }, 120_000);
   afterAll(async () => { await db?.drop(); });
   const ready = async () => {
-    await db.q("delete from ai_usage; delete from ai_approvals; delete from ai_runs; delete from ai_jobs;");
+    await db.q("delete from content_items; delete from ai_usage; delete from ai_approvals; delete from ai_runs; delete from ai_jobs;");
     await db.q("update ai_budget set monthly_cap_pence=500, daily_cap_pence=100, emergency_pause=false");
     await db.q("update ai_agents set status='active', emergency_stopped=false, allowed_models=array['claude-haiku-5-5'], monthly_cap_pence=300, daily_cap_pence=50, max_cost_per_run_pence=20 where key='content'");
   };
   const job = async () => (await enqueue(adb, { agentKey: "content", workflow: "weekly_content_plan", idempotencyKey: `t-${Math.random()}`, kind: "manual" })).id!;
 
-  it("turns a valid reply into 11 approvals bound to their hashes, records tokens and a few pence, and posts nothing", async () => {
+  it("turns a valid reply into 11 editable calendar drafts (none approved), records tokens and a few pence, and posts nothing", async () => {
     await ready();
     const r = await runContentPlan(adb, { id: await job() }, { env: ENV, provider: prov(pack()) });
-    expect(r.proposals).toBe(11);
-    const rows = await db.q<{ status: string; action_hash: string; kind: string; action_type: string }>("select status, action_hash, kind, action_type from ai_approvals order by created_at");
+    expect(r.drafts).toBe(11);
+    const rows = await db.q<{ stage: string; source: string; format: string; approved_at: string | null; publish_state: string; agent_run_id: string; publish_on: string | null }>("select stage, source, format, approved_at, publish_state, agent_run_id, publish_on::text from content_items order by created_at");
     expect(rows).toHaveLength(11);
-    expect(rows.every((x) => x.status === "proposed" && /^[0-9a-f]{64}$/.test(x.action_hash) && x.kind === "social_post")).toBe(true);
-    expect(rows.filter((x) => x.action_type === "social_video_concept")).toHaveLength(2);
-    expect(rows.filter((x) => x.action_type === "social_carousel_concept")).toHaveLength(2);
+    expect(rows.every((x) => ["draft", "awaiting_assets"].includes(x.stage) && x.source === "agent" && x.approved_at === null && x.publish_state === "none" && !!x.agent_run_id)).toBe(true);
+    expect(rows.filter((x) => x.format === "carousel")).toHaveLength(2);
+    expect(rows.filter((x) => x.publish_on).length).toBeGreaterThanOrEqual(5);
+    expect(await db.q("select 1 from ai_approvals")).toHaveLength(0);          // the calendar is the approval surface; no duplicate proposals
+    // running it again for the same pack adds nothing (no duplicate drafts for the same week)
+    const again = await runContentPlan(adb, { id: await job() }, { env: ENV, provider: prov(pack()) });
+    expect(again.drafts).toBe(0);
+    expect(await db.q("select 1 from content_items")).toHaveLength(11);
     const spent = (await db.one<{ n: number }>("select coalesce(sum(cost_pence),0)::int n from ai_usage")).n;
     expect(spent).toBeLessThanOrEqual(20);
-    const run = await db.one<{ status: string; est_cost_pence: number; output: { model: string; input_tokens: number; output_tokens: number; quality: { accepted: number } } }>("select status, est_cost_pence, output from ai_runs where workflow='weekly_content_plan'");
+    const run = await db.one<{ status: string; est_cost_pence: number; output: { model: string; input_tokens: number; output_tokens: number; destination: string; counts: { drafts: number } } }>("select status, est_cost_pence, output from ai_runs where workflow='weekly_content_plan'");
     expect(run.status).toBe("succeeded");
-    expect(run.output).toMatchObject({ model: "claude-haiku-5-5", input_tokens: 2400, output_tokens: 1800, quality: { accepted: 11 } });
+    expect(run.output).toMatchObject({ model: "claude-haiku-5-5", input_tokens: 2400, output_tokens: 1800, destination: "content_calendar", counts: { drafts: 11 } });
   });
   it("drops only the bad entries (a stock claim, an unknown product) and keeps the rest", async () => {
     await ready();
     const days = DAYS.map((d) => day({ day: d }));
     days[0] = day({ caption: "In stock and selling fast, order now." }) as never;
     const r = await runContentPlan(adb, { id: await job() }, { env: ENV, provider: prov(pack({ days, carousels: [car(), car({ title: "Thobe guide", product_handle: "white-thobe" }), car({ product_handle: "invented-cloak" })] })) });
-    expect(r.proposals).toBe(6 + 2 + 2);
+    expect(r.drafts).toBe(6 + 2 + 2);
     const run = await db.one<{ output: { dropped: string[] } }>("select output from ai_runs where workflow='weekly_content_plan'");
     expect(run.output.dropped.join()).toMatch(/availability claim/);
   });
