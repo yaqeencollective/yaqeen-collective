@@ -108,7 +108,9 @@ const agents = { insights: { key: "insights", name: "Weekly insights", status: "
 describe("agent runner", () => {
   it("declares which agents run on rules and which need a model", () => {
     expect(AGENT_ENGINES.insights).toBe("rules");
-    for (const k of ["content", "creators", "wholesale", "ramadan"]) expect(AGENT_ENGINES[k]).toBe("model");
+    for (const k of ["content", "creators", "wholesale"]) expect(AGENT_ENGINES[k]).toBe("model");
+    // Part 2A: these three only calculate from data we hold, so they cost nothing and need no provider.
+    for (const k of ["social", "affiliate", "ramadan"]) expect(AGENT_ENGINES[k]).toBe("rules");
   });
   it("runs the weekly report: records the run, files a report for the founder, emails nobody on a manual run", async () => {
     const { db, t } = fakeDb({ agents });

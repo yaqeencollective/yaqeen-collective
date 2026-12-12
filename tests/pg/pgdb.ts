@@ -21,7 +21,7 @@ export function pgAdapter(db: TestDb) {
       insert(r: Record<string, unknown> | Record<string, unknown>[]) { op = "insert"; if (Array.isArray(r)) { rows = r; row = r[0] ?? {}; } else row = r; return q; },
       neq(c: string, v: unknown) { where.push([c, "<>", v]); return q; },
       gte(c: string, v: unknown) { where.push([c, ">=", v]); return q; },
-      not(c: string, o: string, v: unknown) { where.push([c, o === "is" && v === null ? "is not" : "<>", v]); return q; },
+      not(c: string, o: string, v: unknown) { if (o === "is" && v === null) where.push([`${c} is not null and 1`, "=", 1]); else where.push([c, "<>", v]); return q; },
       update(r: Record<string, unknown>) { op = "update"; row = r; return q; },
       eq(c: string, v: unknown) { where.push([c, "=", v]); return q; },
       gt(c: string, v: unknown) { where.push([c, ">", v]); return q; },
@@ -30,6 +30,7 @@ export function pgAdapter(db: TestDb) {
       in(c: string, v: unknown[]) { where.push([c, "= any", v]); return q; },
       order(c: string, o?: { ascending?: boolean }) { orderBy = ` order by ${c} ${o?.ascending === false ? "desc" : "asc"}`; return q; },
       limit(n: number) { lim = ` limit ${n}`; return q; },
+      range(from: number, to: number) { lim = ` limit ${to - from + 1} offset ${from}`; return q; },
       single() { return run(true, true); },
       maybeSingle() { return run(true, false); },
       then(res: (v: unknown) => void, rej: (e: unknown) => void) { return run(false, false).then(res, rej); },
@@ -58,8 +59,10 @@ export function pgAdapter(db: TestDb) {
           sql = `select ${cols} from ${table}${w()}${orderBy}${lim}`;
         }
         const r = await db.pool.query(sql, params);
-        if (one) { if (!r.rows[0] && must) return { data: null, error: { message: "no rows" } }; return { data: r.rows[0] ?? null, error: null }; }
-        return { data: r.rows, error: null };
+        // supabase-js returns timestamps as ISO strings, not Date objects.
+        const iso = (row: Record<string, unknown> | undefined) => (row ? Object.fromEntries(Object.entries(row).map(([k, v]) => [k, v instanceof Date ? v.toISOString() : v])) : row);
+        if (one) { if (!r.rows[0] && must) return { data: null, error: { message: "no rows" } }; return { data: iso(r.rows[0]) ?? null, error: null }; }
+        return { data: r.rows.map(iso), error: null };
       } catch (e) { return { data: null, error: { message: (e as Error).message } }; }
     }
     return q;

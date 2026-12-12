@@ -8,6 +8,7 @@ import { BlockedError, type Handler, type Job } from "./queue";
 import { agentDef } from "./registry";
 import { gatherDigestInput } from "./data";
 import { runAgent } from "./runner";
+import { RULES_COMPOSERS, runRulesReport } from "./acquisition-agents";
 
 /**
  * The workflows agents can run, keyed `${agent}:${workflow}`. Rules workflows cost nothing. Model workflows go through generate(),
@@ -111,6 +112,11 @@ export function buildHandlers(db: AdminDb, env: { ownerEmail: string; generate?:
       if (!r.ok) { if (r.status === 409) throw new BlockedError(r.error); throw new Error(r.error); }
       return { runId: r.runId };
     },
+    ...Object.fromEntries(Object.entries({ social: "publishing_queue", affiliate: "partner_monitor", ramadan: "readiness" }).map(([agent, wf]) => [`${agent}:${wf}`, (async () => {
+      const r = await runRulesReport(db, agent, "schedule", RULES_COMPOSERS[agent]);
+      if (!r.ok) { if (r.status === 409) throw new BlockedError(r.error); throw new Error(r.error); }
+      return { runId: r.runId };
+    }) as Handler])),
     "content:weekly_content_plan": async (job) => ({ runId: (await runContentPlan(db, job, env.generate)).runId }),
   };
 }

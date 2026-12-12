@@ -270,10 +270,15 @@ describe("agent registry and readiness", () => {
     expect(stopped.blockers.join()).toMatch(/emergency-stopped/);
     expect(deriveState(d, { ...a, scheduleEnabled: true, successfulRuns30: 3 }, { ...budget, emergencyPause: true }).state).toBe("paused");
   });
-  it("names missing integrations as the blocker (social needs Instagram and TikTok)", () => {
+  it("names a missing integration as the blocker (SEO needs Search Console)", () => {
+    const d = agentDef("seo")!;
+    const s = sys({ providerConnected: true, providerKeyPresent: true, overallCapPence: 800, overallDailyCapPence: 100, have: { search_console: false } });
+    expect(deriveState(d, ag(), s).blockers.join()).toMatch(/Search Console/i);
+  });
+  it("the Social Media agent is manual-first: it needs no Instagram or TikTok connection to run", () => {
     const d = agentDef("social")!;
-    const s = sys({ providerConnected: true, providerKeyPresent: true, overallCapPence: 800, overallDailyCapPence: 100, have: { instagram: false, tiktok: false } });
-    expect(deriveState(d, ag(), s).blockers.join()).toMatch(/Instagram is not connected.*TikTok is not connected/);
+    expect(d.engine).toBe("rules"); expect(d.needs).toEqual([]);
+    expect(deriveState(d, ag({ status: "active", scheduleEnabled: true, successfulRuns30: 1 }), sys({ have: { instagram: false, tiktok: false } })).blockers).toEqual([]);
   });
   it("the rules-based weekly agent does not need a provider or budget", () => {
     const d = agentDef("insights")!;
@@ -298,7 +303,8 @@ describe("agent operations are validated", () => {
   it("caps autonomy at the agent's ceiling and only allows priced models", () => {
     expect(parseAgentOp({ op: "agent_controls", key: "content", autonomy: 2 })).toMatchObject({ ok: false });
     expect(parseAgentOp({ op: "agent_controls", key: "content", autonomy: 1 }).ok).toBe(true);
-    expect(parseAgentOp({ op: "agent_controls", key: "social", autonomy: 2 }).ok).toBe(true);
+    expect(parseAgentOp({ op: "agent_controls", key: "creators", autonomy: 1 }).ok).toBe(true);
+    expect(parseAgentOp({ op: "agent_controls", key: "social", autonomy: 2 })).toMatchObject({ ok: false });   // prepares and reports only; it cannot post
     expect(parseAgentOp({ op: "agent_controls", key: "content", autonomy: 3 })).toMatchObject({ ok: false });
     expect(parseAgentOp({ op: "agent_controls", key: "content", allowedModels: ["gpt-5.4-mini"] })).toMatchObject({ ok: false });
     expect(parseAgentOp({ op: "agent_controls", key: "content", allowedModels: ["claude-haiku-5-5"] }).ok).toBe(true);

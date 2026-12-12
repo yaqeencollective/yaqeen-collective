@@ -5,6 +5,7 @@ import { loadSalesForMonitor } from "@/lib/vat-data";
 import site from "../../../../../data/site.json";
 import { gatherDigestInput } from "@/lib/agents/data";
 import { AGENT_ENGINES, runAgent } from "@/lib/agents/runner";
+import { RULES_COMPOSERS, runRulesReport } from "@/lib/agents/acquisition-agents";
 import { describeSchedule, parseSchedule } from "@/lib/agents/schedule";
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -78,7 +79,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: true });
     }
     if (o.op === "run") {
-      const r = await runAgent(db, o.key, "manual", { gather: gatherDigestInput, ownerEmail: process.env.ADMIN_ALERT_EMAIL || site.brand.supportEmail });
+      const composer = RULES_COMPOSERS[o.key];   // social, affiliate and ramadan have their own reports; only Insights uses the weekly digest
+      const r = composer ? await runRulesReport(db, o.key, "manual", composer) : await runAgent(db, o.key, "manual", { gather: gatherDigestInput, ownerEmail: process.env.ADMIN_ALERT_EMAIL || site.brand.supportEmail });
       if (!r.ok) return bad(r.error, r.status);
       await audit(db, userId, "ai.run", o.key, { runId: r.runId });
       return NextResponse.json({ ok: true, summary: r.summary });

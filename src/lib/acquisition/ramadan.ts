@@ -33,3 +33,32 @@ export function ramadanCalendar(start: string | null, eid: string | null, confir
   ];
   return { tasks: tasks.sort((a, b) => a.due_on.localeCompare(b.due_on)), caveat };
 }
+
+// ─────────────────────────────────────────────────────────────────────────── readiness (stock and supplier risk)
+
+export type ProductReadiness = { handle: string; title: string; status: "purchasable" | "showcase" | "coming_soon"; countedUnits: number; leadTimeDays: number | null; incomingQty?: number; incomingEta?: string | null };
+export type Readiness = { handle: string; title: string; state: "ready" | "waitlist_only" | "at_risk" | "unknown"; canAdvertiseAsAvailable: boolean; reasons: string[]; orderByDate: string | null };
+
+/**
+ * Which products can honestly be featured for Ramadan. A product is "ready" only with counted stock and, when more must arrive, a supplier
+ * lead time that still fits before the start. An unknown lead time is a risk, not a pass. Nothing is advertised as available unless it is.
+ */
+export function ramadanReadiness(products: ProductReadiness[], start: string | null, today: string, minUnits = 5, bufferDays = 7): { products: Readiness[]; risks: string[] } {
+  const out = products.map((p): Readiness => {
+    const reasons: string[] = [];
+    if (p.status !== "purchasable") reasons.push(p.status === "coming_soon" ? "Not on sale yet: use the waiting list wording only." : "Showcase only: not for sale.");
+    const orderBy = start && p.leadTimeDays != null ? new Date(Date.parse(`${start}T00:00:00Z`) - (p.leadTimeDays + bufferDays) * 86_400_000).toISOString().slice(0, 10) : null;
+    if (p.status === "purchasable" && p.countedUnits < minUnits) {
+      if (p.leadTimeDays == null) reasons.push(`Only ${p.countedUnits} counted. Supplier lead time is not recorded, so a restock cannot be promised.`);
+      else if (orderBy && orderBy < today) reasons.push(`Only ${p.countedUnits} counted and the restock order-by date (${orderBy}) has passed.`);
+      else reasons.push(`Only ${p.countedUnits} counted. Reorder by ${orderBy} to be ready.`);
+    }
+    const atRisk = p.status === "purchasable" && p.countedUnits < minUnits;
+    if (atRisk && p.incomingQty && p.incomingEta) reasons.push(start && p.incomingEta <= new Date(Date.parse(`${start}T00:00:00Z`) - bufferDays * 86_400_000).toISOString().slice(0, 10)
+      ? `${p.incomingQty} due ${p.incomingEta}, in time. Not sellable or advertisable until counted on arrival.` : `${p.incomingQty} due ${p.incomingEta}, which leaves too little time before Ramadan.`);
+    const state: Readiness["state"] = p.status !== "purchasable" ? "waitlist_only" : !atRisk ? "ready" : p.leadTimeDays == null ? "unknown" : "at_risk";
+    return { handle: p.handle, title: p.title, state, canAdvertiseAsAvailable: state === "ready", reasons, orderByDate: orderBy };
+  });
+  const risks = out.filter((r) => r.state === "at_risk" || r.state === "unknown").map((r) => `${r.title}: ${r.reasons[0]}`);
+  return { products: out, risks };
+}
