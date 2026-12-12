@@ -104,6 +104,12 @@ export function parsePatch(b: unknown, current?: { kind: AssetKind; rights: Righ
   if (b.rights !== undefined) { const r = RIGHTS.find((x) => x === b.rights); if (!r) return { ok: false, error: "Unknown rights option." }; patch.rights = r; }
   if (b.rightsNote !== undefined) patch.rights_note = text(b.rightsNote, 300);
   if (b.creatorHandle !== undefined) patch.creator_handle = text(b.creatorHandle, 60);
+  if (b.rightsOwner !== undefined) patch.rights_owner = text(b.rightsOwner, 120);
+  if (b.restrictions !== undefined) patch.restrictions = text(b.restrictions, 500);
+  for (const [k, col] of [["canRepost", "can_repost"], ["canEdit", "can_edit"], ["canWebsite", "can_website"], ["canAdvertise", "can_advertise"]] as const) {
+    if (b[k] !== undefined) { if (b[k] !== null && typeof b[k] !== "boolean") return { ok: false, error: "A permission is yes, no or not recorded." }; patch[col] = b[k]; }
+  }
+  if (b.rightsExpiresOn !== undefined) { if (b.rightsExpiresOn !== null && b.rightsExpiresOn !== "" && !(typeof b.rightsExpiresOn === "string" && /^\d{4}-\d{2}-\d{2}$/.test(b.rightsExpiresOn) && !Number.isNaN(Date.parse(b.rightsExpiresOn)))) return { ok: false, error: "Use a date such as 2027-06-30." }; patch.rights_expires_on = b.rightsExpiresOn || null; }
   let approving = false;
   if (b.status !== undefined) {
     const s = (["pending", "approved", "retired"] as const).find((x) => x === b.status);
@@ -128,16 +134,39 @@ export function parsePatch(b: unknown, current?: { kind: AssetKind; rights: Righ
 
 /** What the Content agent may know about one asset. */
 export type LibraryAsset = { code: string; kind: AssetKind; title: string; orientation: Orientation; durationSeconds: number | null; products: string[]; tags: string[] };
-export type AssetRow = { id: string; kind: string; title: string; width: number | null; height: number | null; duration_seconds: number | string | null; product_handles: string[] | null; tags: string[] | null; status: string; rights: string; creator_handle?: string | null };
+export type AssetRow = { id: string; kind: string; title: string; width: number | null; height: number | null; duration_seconds: number | string | null; product_handles: string[] | null; tags: string[] | null; status: string; rights: string; creator_handle?: string | null } & Partial<RightsFields>;
+
+/** What a permission covers. null / undefined means "not recorded", which is never treated as permitted. */
+export type RightsFields = { rights_owner: string | null; can_repost: boolean | null; can_edit: boolean | null; can_website: boolean | null; can_advertise: boolean | null; restrictions: string | null; rights_expires_on: string | null };
+export const USES = ["repost", "edit", "website", "advertise"] as const;
+export type Use = (typeof USES)[number];
+export const USE_LABEL: Record<Use, string> = { repost: "Post as it is", edit: "Cut, crop or caption", website: "Show on the website", advertise: "Paid advertising" };
+
+/**
+ * Pure: may this asset be used this way today? Our own footage: yes. Anything else needs the specific permission recorded as true,
+ * and an expiry date that has not passed. Not recorded is a no. Returns the reason so the screen can say it.
+ */
+export function usable(a: Pick<AssetRow, "rights" | "status"> & Partial<RightsFields>, use: Use, today: string): { ok: true } | { ok: false; reason: string } {
+  if (a.status !== "approved") return { ok: false, reason: "Not approved." };
+  if (!(CLEARED as readonly string[]).includes(a.rights)) return { ok: false, reason: "Rights not recorded." };
+  if (a.rights_expires_on && a.rights_expires_on < today) return { ok: false, reason: `Permission expired on ${a.rights_expires_on}.` };
+  if (a.rights === "own") return { ok: true };
+  const flag = { repost: a.can_repost, edit: a.can_edit, website: a.can_website, advertise: a.can_advertise }[use];
+  return flag === true ? { ok: true } : { ok: false, reason: flag === false ? `Not permitted to ${USE_LABEL[use].toLowerCase()}.` : `Permission to ${USE_LABEL[use].toLowerCase()} is not recorded.` };
+}
+/** The uses a file is cleared for today, for display. */
+export const clearedUses = (a: Parameters<typeof usable>[0], today: string): Use[] => USES.filter((u) => usable(a, u, today).ok);
 
 export const assetCode = (id: string) => id.replace(/-/g, "").slice(0, 8);
 
 /** Pure: only approved, rights-cleared assets, with unique codes, reduced to what the agent may see. */
-export function toLibrary(rows: AssetRow[]): LibraryAsset[] {
+export function toLibrary(rows: AssetRow[], today = new Date().toISOString().slice(0, 10)): LibraryAsset[] {
   const seen = new Set<string>(); const out: LibraryAsset[] = [];
   for (const r of rows) {
     const kind = ASSET_KINDS.find((k) => k === r.kind);
     if (!kind || r.status !== "approved" || !(CLEARED as readonly string[]).includes(r.rights)) continue;
+    // Production use (organic posts and carousels built from it) needs the right to post it and to cut or caption it. Our own footage always has both.
+    if (!usable(r as never, "repost", today).ok || !usable(r as never, "edit", today).ok) continue;
     if (kind === "creator_content" && (r.rights !== "creator_permission" || !r.creator_handle)) continue;
     const code = assetCode(r.id);
     if (seen.has(code)) continue;

@@ -38,7 +38,11 @@ export async function loadContentCatalogue(db: AdminDb): Promise<CatalogueItem[]
 /** Approved, rights-cleared assets only, reduced to what the agent may see. A missing table (migration 019 not applied) means an empty library, never a failed run. */
 export async function loadContentLibrary(db: AdminDb): Promise<LibraryAsset[]> {
   try {
-    const { data, error } = await db.from("content_assets").select("id,kind,title,width,height,duration_seconds,product_handles,tags,status,rights,creator_handle").eq("status", "approved").in("rights", ["own", "licensed", "creator_permission"]).order("created_at", { ascending: false }).limit(200);
+    // Database update 023 adds usage permissions. Without it, only our own footage passes (third-party permissions are "not recorded").
+    const base = "id,kind,title,width,height,duration_seconds,product_handles,tags,status,rights,creator_handle";
+    const withRights = await db.from("content_assets").select(`${base},rights_owner,can_repost,can_edit,can_website,can_advertise,restrictions,rights_expires_on`).eq("status", "approved").in("rights", ["own", "licensed", "creator_permission"]).order("created_at", { ascending: false }).limit(200);
+    if (!withRights.error) return toLibrary((withRights.data ?? []) as AssetRow[]);
+    const { data, error } = await db.from("content_assets").select(base).eq("status", "approved").in("rights", ["own", "licensed", "creator_permission"]).order("created_at", { ascending: false }).limit(200);
     if (error) return [];
     return toLibrary((data ?? []) as AssetRow[]);
   } catch { return []; }

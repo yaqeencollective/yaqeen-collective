@@ -149,3 +149,40 @@ describe("content pack with the library", () => {
     expect(s.dropped.join()).toMatch(/different product/); expect(s.dropped.join()).toMatch(/still format/);
   });
 });
+
+describe("usage permissions (migration 023)", async () => {
+  const { usable, clearedUses, toLibrary, parsePatch } = await import("@/lib/content-library");
+  const TODAY = "2026-12-12";
+  const base = { id: "11111111-aaaa-bbbb-cccc-000000000001", kind: "lifestyle_video", title: "Walk", width: 1080, height: 1920, duration_seconds: 8, product_handles: ["a"], tags: [], status: "approved", creator_handle: null as string | null };
+  it("our own footage is cleared for every use", () => {
+    expect(clearedUses({ rights: "own", status: "approved" }, TODAY)).toEqual(["repost", "edit", "website", "advertise"]);
+  });
+  it("third-party media is cleared only for what is recorded as true; not recorded is a no", () => {
+    const a = { rights: "licensed", status: "approved", can_repost: true, can_edit: null, can_website: false };
+    expect(usable(a, "repost", TODAY)).toEqual({ ok: true });
+    expect(usable(a, "edit", TODAY)).toMatchObject({ ok: false, reason: expect.stringMatching(/not recorded/) });
+    expect(usable(a, "website", TODAY)).toMatchObject({ ok: false, reason: expect.stringMatching(/Not permitted/) });
+    expect(usable(a, "advertise", TODAY)).toMatchObject({ ok: false });
+  });
+  it("an expired permission blocks every use, even our own recorded expiry", () => {
+    expect(usable({ rights: "own", status: "approved", rights_expires_on: "2026-12-01" }, "repost", TODAY)).toMatchObject({ ok: false, reason: expect.stringMatching(/expired/) });
+    expect(usable({ rights: "licensed", status: "approved", can_repost: true, rights_expires_on: "2026-12-12" }, "repost", TODAY)).toEqual({ ok: true });
+  });
+  it("production (the Content Agent library) takes third-party media only with post AND edit permission, unexpired", () => {
+    const id = (n: number) => `${n}0000000-0000-4000-8000-000000000000`;
+    const rows = [
+      { ...base, id: id(1), rights: "own" },
+      { ...base, id: id(2), rights: "licensed", can_repost: true, can_edit: true },
+      { ...base, id: id(3), rights: "licensed", can_repost: true },                                   // edit not recorded
+      { ...base, id: id(4), rights: "licensed" },                                                      // nothing recorded (a pre-023 row)
+      { ...base, id: id(5), rights: "licensed", can_repost: true, can_edit: true, rights_expires_on: "2026-01-01" },
+    ];
+    expect(toLibrary(rows, TODAY).map((x) => x.code)).toEqual(["10000000", "20000000"]);
+  });
+  it("accepts permission fields on a patch, refuses a bad date or a non-boolean", () => {
+    const id = "11111111-aaaa-bbbb-cccc-000000000001";
+    expect(parsePatch({ id, canRepost: true, canEdit: null, rightsOwner: "Studio X", restrictions: "No ads", rightsExpiresOn: "2027-06-30" })).toMatchObject({ ok: true, row: { patch: { can_repost: true, can_edit: null, rights_owner: "Studio X", restrictions: "No ads", rights_expires_on: "2027-06-30" } } });
+    expect(parsePatch({ id, canRepost: "yes" })).toMatchObject({ ok: false });
+    expect(parsePatch({ id, rightsExpiresOn: "June" })).toMatchObject({ ok: false });
+  });
+});
