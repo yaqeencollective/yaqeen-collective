@@ -57,6 +57,8 @@ All of this is local code with unit and real-PostgreSQL tests; the dashboard was
 - **Performance, profit and partners:** manual results entry (a number nobody entered is "unavailable", never zero; estimates are excluded from totals), marketing profit that stops at "Incomplete" when a cost is missing, partner monitor, Ramadan panel, publishing routes.
 - **Content rights** (migration 023, not applied): ownership and per-use permissions on library media; third-party media without recorded repost and edit permission, or past expiry, is excluded from production use. Editor in the library screen.
 
+**Deployed preview (level: deployed, unauthenticated only):** commit `ee1b6c2` built and went READY on the existing Vercel preview (so the production build, including the carousel route, compiles on Vercel). The acquisition page is served noindex, and `/api/admin/acquisition/carousel` and `/api/admin/acquisition/insights` answer 401 "Sign in required" without a session. **Not verified on the deployment:** a signed-in session, the live database (022 and 023 not applied), a carousel render on Vercel (needs sign-in), any model run.
+
 ## Not built yet (carried forward, not dropped)
 - Instagram and TikTok official publishing and metrics collection (manual entry works; needs developer apps).
 - Personalised gifting landing pages (data model exists, not activated, by instruction).
