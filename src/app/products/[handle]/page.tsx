@@ -25,6 +25,7 @@ import { loadReviews } from "@/lib/reviews-source";
 import { statsOf } from "@/lib/review-stats";
 import { Stars } from "@/components/reviews/stars";
 import site from "../../../../data/site.json";
+import { futureFeaturesPublic } from "@/lib/launch-flags";
 
 export async function generateStaticParams() {
   return (await getProducts()).map((p) => ({ handle: p.handle }));
@@ -65,6 +66,8 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
     .filter((c) => c.hex);
 
   const upcoming = isUpcomingProduct(product);
+  // A product that has not launched is not shown at all until the founder approves it (data/site.json launch switch).
+  if (upcoming && product.lifecycle !== "live" && !futureFeaturesPublic()) notFound();
   const [{ newsletter }, ship] = await Promise.all([getConfig(), getShippingConfig()]);
   const single = galleryOrder(product.images).length <= 1;
   const sizeGuide = product.sizeGuideRows ?? null;

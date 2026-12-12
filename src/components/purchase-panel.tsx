@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useBag } from "@/context/bag-context";
 import { formatMoney } from "@/lib/format";
+import { UNAVAILABLE_LABEL, variantAvailability } from "@/lib/availability";
 import type { Product } from "@/lib/commerce/types";
 import { btn } from "./ui/button";
 import { IconCheck } from "./ui/icons";
@@ -67,7 +68,8 @@ export function PurchasePanel({ product, colours = [], sizeGuide, facts = [] }: 
     setTimeout(() => setAdded(false), 2200);
   }
 
-  const label = !canBuy ? "Sold out" : added ? "Added" : "Add to bag";
+  // Genuinely sold out reads "Sold out"; an existing product whose stock has not been counted yet reads "Currently unavailable".
+  const label = !canBuy ? (variant && variantAvailability(product, variant).state === "sold_out" ? "Sold out" : UNAVAILABLE_LABEL) : added ? "Added" : "Add to bag";
   const selectionText = product.options.map((o) => (selected[o.name] ? `${o.name} ${selected[o.name]}` : "")).filter(Boolean).join(" · ");
 
   return (

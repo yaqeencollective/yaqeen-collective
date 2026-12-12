@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import catalogue from "./data/catalogue.json";
 import redirectData from "./data/redirects.json";
 import { buildRedirects } from "./src/lib/redirects";
+import site from "./data/site.json";
 
 const nextConfig: NextConfig = {
   // The stress-test build writes to its own folder so it never touches the normal build (see tests/fixtures/README).
@@ -33,7 +34,11 @@ const nextConfig: NextConfig = {
   },
   /** Keep every old Shopify URL working (SEO + existing links/ads). The map is generated from the catalogue; see src/lib/redirects.ts. */
   async redirects() {
-    return buildRedirects(catalogue, redirectData.redirects);
+    const base = buildRedirects(catalogue, redirectData.redirects);
+    // Contingency (inactive unless data/site.json launch.mode is "enquiries"): every shopping page points at the plain enquiries page.
+    if ((site as { launch?: { mode?: string } }).launch?.mode !== "enquiries") return base;
+    const to = [{ source: "/", destination: "/enquiries", permanent: false }, ...["/shop", "/cart", "/checkout", "/search", "/gifts", "/winter"].map((s) => ({ source: s, destination: "/enquiries", permanent: false })), ...["/products/:handle", "/collections/:handle"].map((s) => ({ source: s, destination: "/enquiries", permanent: false }))];
+    return [...to, ...base.filter((r) => !to.some((t) => t.source === r.source))];
   },
   /** Previews and staging are never indexed (robots.txt also disallows everything there). */
   async headers() {

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { futureFeaturesPublic } from "@/lib/launch-flags";
 import Link from "next/link";
 import { getProducts } from "@/lib/commerce";
 import { cachedGiftConfig } from "@/lib/gifts/load";
@@ -22,6 +24,7 @@ const STEPS = [
 ] as const;
 
 export default async function GiftsPage() {
+  if (!futureFeaturesPublic()) notFound();
   const [all, config] = await Promise.all([getProducts(), cachedGiftConfig()]);
   const products = all.filter((p) => p.giftCategory);
   const rows = config.presets.map((pr) => {

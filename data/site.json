@@ -1,4 +1,9 @@
 {
+  "launch": {
+    "futureFeaturesPublic": false,
+    "mode": "store",
+    "note": "false = the public site shows only live products. Winter, gifting, Ramadan and coming-soon product pages stay hidden until the founder approves a launch."
+  },
   "social": {
     "instagram": "https://www.instagram.com/yaqeencollective",
     "tiktok": "https://www.tiktok.com/@yaqeencollective",

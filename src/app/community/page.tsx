@@ -7,7 +7,7 @@ import { Mark } from "@/components/logo";
 
 export const metadata: Metadata = {
   title: "Join the Yaqeen Community",
-  description: "Early access to new collections, exclusive Ramadan releases and member-only offers from Yaqeen Collective.",
+  description: "New arrivals, restocks and member-only offers from Yaqeen Collective.",
   alternates: { canonical: "/community" },
 };
 

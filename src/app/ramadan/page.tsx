@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { futureFeaturesPublic } from "@/lib/launch-flags";
 import { getConfig } from "@/lib/content";
 import { Landing } from "@/components/landing";
 import { InterestForm } from "@/components/interest-form";
@@ -13,6 +15,7 @@ export const metadata: Metadata = {
 
 /** Coming-soon / reserve page. Nothing on this page is offered for sale or described as in stock. */
 export default async function RamadanPage() {
+  if (!futureFeaturesPublic()) notFound();
   const { newsletter } = await getConfig();
   return (
     <Landing

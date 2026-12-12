@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { futureFeaturesPublic } from "@/lib/launch-flags";
 import Link from "next/link";
 import { getProduct } from "@/lib/commerce";
 import { getConfig } from "@/lib/content";
@@ -23,6 +25,7 @@ const STEPS = [
 ] as const;
 
 export default async function WinterPage() {
+  if (!futureFeaturesPublic()) notFound();
   const product = await getProduct("heavyweight-moroccan-djellaba");
   const { newsletter } = await getConfig();
   if (!product) return null;

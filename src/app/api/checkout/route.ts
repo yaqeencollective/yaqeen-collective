@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getProducts } from "@/lib/commerce";
+import { enquiriesOnly } from "@/lib/launch-flags";
 import { buildCheckoutLines } from "@/lib/commerce/checkout";
 import { getStripeServer } from "@/lib/stripe";
 import { loadShippingConfigFresh } from "@/lib/shipping-settings";
@@ -22,6 +23,8 @@ const MAX_BODY = 40_000;
  * or quantity cannot change what is charged. Never takes payment unless the order can also be recorded (database) and stock held.
  */
 export async function POST(req: NextRequest) {
+  // Contingency mode: no payment is taken through the site at all.
+  if (enquiriesOnly()) return NextResponse.json({ error: "Online ordering is paused. Please email support@yaqeencollective.com and we will help you." }, { status: 503 });
   if (!(await allowRequest(req, "checkout", 30, 600))) return NextResponse.json({ error: "Too many attempts. Please wait a few minutes and try again." }, { status: 429 });
   const text = await req.text();
   if (text.length > MAX_BODY) return NextResponse.json({ error: "Invalid request." }, { status: 413 });

@@ -1,5 +1,5 @@
 # Codebase index (generated, do not edit)
-fingerprint: 0ea74d5a43494d38   files: 636   extraction: regex, not a parser
+fingerprint: 515a1ba9e9da0d4d   files: 638   extraction: regex, not a parser
 regenerate: npm run index    check: npm run index:check
 Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never load this file whole.
 
@@ -82,7 +82,7 @@ src/lib/
   admin-validate.ts                  Parsed, parseLaunchItem, parseLaunchSettings, parseProductPatch, parseGiftBox, parseGiftSettings, parseGiftPreset
   analytics.ts                       EVENT_NAMES, EventName, Attribution, AnalyticsEvent, TAG, cleanTag, attributionFrom, cleanAttribution, consentGranted, parseEvent, funnel
   attribution.ts                     META_KEYS, attributionMetadata, attributionFromMetadata, TouchLike, channelName, EventRow, OrderRow, TouchRow, ChannelRow, attributionReport
-  availability.ts                    AvailabilityState, Availability, DEFAULT_LOW_STOCK, STATE_LABEL, availabilityOf, variantAvailability, productAvailability, isUpcoming, isUpcomingProduct
+  availability.ts                    AvailabilityState, Availability, DEFAULT_LOW_STOCK, UNAVAILABLE_LABEL, STATE_LABEL, availabilityOf, variantAvailability, productAvailability, isUpcoming, isUpcomingProduct
   card.ts                            CardProduct, priceLabel, quickItem, optionSummary, toCard, SortKey, SORTS, sortCards
   checkout-branding.ts               CHECKOUT_BRAND, CheckoutBranding, publicHttpsUrl, checkoutBranding
   colours.ts                         colourHex
@@ -106,8 +106,7 @@ src/lib/
   mailer.ts                          makeMailer
   media-roles.ts                     galleryOrder, cardImage, hoverImage, frameStyle, productCardImage
   newsletter.ts                      EMAIL_RE, SubscribeInput, SubscribeResult, parseSubscribe, promptDue
-  order-mail.ts                      sendOrderEmail
-  ... 32 more file(s) not listed (budget)
+  ... 33 more file(s) not listed (budget)
 src/lib/acquisition/
   affiliate.ts                       Terms, CreatorFacts, OrderFacts, canonicalEmail, goodsPence, commissionOf, Eligibility, eligibility, EntryState, reconcile, summarise, Fee, EconomicsInput, Economics, contribution, Verdict, projectAgreement, validDiscountCode, referralLink
   content.ts                         STAGES, Stage, STAGE_LABEL, PILLARS, Pillar, PILLAR_LABEL, DEFAULT_WEIGHTS, PublishState, Item, normaliseWeights, allocatePillars, Verdict, approvalBlockers, canMove, batchEligible, claimFlags, EDITABLE, ContentOp, cleanFields, parseContentOp, PLATFORM_LIMITS, PlatformVersion, platformVersions, exportManifest, eligibleForExport
@@ -278,7 +277,7 @@ data/media-manifest.json           files, _meta
 data/redirects.json                _note, redirects
 data/reviews.json                  [array of 0]
 data/services.json                 readOn, note, services
-data/site.json                     social, brand, navigation, shipping, faq, policies, reviews
+data/site.json                     launch, social, brand, navigation, shipping, faq, policies, reviews
 
 ## Migrations
 001_initial_schema.sql                           Yaqeen Collective — initial Supabase schema
@@ -454,6 +453,8 @@ docs/OPERATIONS.md                       Operations: monitoring, recovery and th
 docs/OWNER_CHECKLIST.md                  Owner checklist: the only things left that need you (7 Dec 2026)
 docs/PART2.md                            Part 2 brief: stress testing, SEO, cinematic media, performance (Steps 16 to 19 as one milestone)
 docs/PART4C_PREP.md                      Part 4C preparation: production launch and Shopify exit (6 Dec 2026)
+docs/PART_2A_FOUNDER_CHECKLIST.md        Part 2A: everything only the founder can do, in one list
+docs/PART_2A_MIGRATIONS.md               Part 2A migrations 021, 022, 023: purpose, state, recovery, verification
 docs/PERFORMANCE.md                      Performance (Part 2, Step 19)
 docs/PHOTOGRAPHY_BRIEF.md                Photography brief (for the next shoot)
 docs/POLICIES_FOR_APPROVAL.md            Legal policies for your approval (draft, 7 Dec 2026)

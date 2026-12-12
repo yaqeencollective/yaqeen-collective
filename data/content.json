@@ -232,7 +232,7 @@
     "newsletter": {
       "enabled": true,
       "headline": "Join the Yaqeen Community.",
-      "body": "New arrivals, restocks, early access to new collections and exclusive Ramadan releases, sent sparingly.",
+      "body": "New arrivals and restocks, sent sparingly.",
       "incentive": {
         "enabled": false,
         "percent": 10,
@@ -247,7 +247,7 @@
         "cooldownDays": 30
       },
       "cta": "Unlock my 10% off",
-      "incentiveBody": "Enjoy 10% off your first order, early access to new collections, exclusive Ramadan releases and member-only offers."
+      "incentiveBody": "Enjoy 10% off your first order and member-only offers."
     }
   }
 }

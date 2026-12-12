@@ -5,6 +5,13 @@ Full history, verbatim: `docs/progress/INDEX.md` (39 sections in 5 archive files
 
 Verification levels used everywhere: **unit** (vitest) · **pg** (real local PostgreSQL) · **fixture** (browser against fake data) · **live schema/DB** (read or apply via Supabase) · **deployed** (Vercel preview) · **external** (real third-party call) · **scheduled** (observed cron run) · **real device** · **live**. Never say something "works" beyond the level actually exercised.
 
+## Commercial launch pass (12 Dec 2026)
+Priority is the independent site going commercial before Shopify expires. **Start with `docs/FOUNDER_LAUNCH_CHECKLIST.md`** (one ordered list), then `docs/LAUNCH_AUDIT.md` (mandatory versus optional, with the verification level of each line).
+- Done and tested (unit 651 pass, real local Postgres 176 pass): `data/site.json` `launch.futureFeaturesPublic=false` hides winter, gifting, Ramadan, never-launched product pages, their links and search entries (records untouched); live products awaiting a count read "Currently unavailable"; product readiness pipeline and publication gate (`/admin/readiness`, `docs/PRODUCT_READINESS.md`, no migration); photography audit and standard (`docs/PHOTO_AUDIT.md`); contingency "order by enquiry" mode, **built and off** (`launch.mode`).
+- Live facts read today: 17 products, all variants uncounted, 0 SKUs, 0 orders; Resend domain verified; Vercel Production has none of the Supabase, Stripe or Resend variables (Preview only), project on Hobby, no custom domain.
+- **Migrations 022 and 023: the execution environment declined the apply for 022; I stopped and did not try 023 or any other route.** Acquisition screens stay off; nothing in launch depends on them.
+- Not verified: real devices, live Stripe, production webhook, customer email, custom domain, backup restore from the real database.
+
 ## Where things stand (9 Dec 2026)
 
 | Area | State | Level / evidence | Detail |

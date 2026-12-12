@@ -22,6 +22,9 @@ export type Availability = {
 
 export const DEFAULT_LOW_STOCK = 3;
 
+/** An existing (live) product whose stock has not been counted: unavailable now, with no launch promise and no countdown. */
+export const UNAVAILABLE_LABEL = "Currently unavailable";
+
 export const STATE_LABEL: Record<AvailabilityState, string> = {
   coming_soon: "Coming soon",
   launching_soon: "Launching soon",
@@ -44,7 +47,7 @@ type Input = Pick<Product, "lifecycle" | "purchasable" | "preorderEnabled" | "lo
 
 const make = (state: AvailabilityState, extra: Partial<Availability> = {}): Availability => ({
   state,
-  label: STATE_LABEL[state],
+  label: extra.label ?? STATE_LABEL[state],
   canPurchase: state === "in_stock" || state === "low_stock" || state === "preorder",
   canRegisterInterest: state === "coming_soon" || state === "launching_soon" || state === "sold_out",
   ...extra,
@@ -55,11 +58,12 @@ export function availabilityOf(i: Input): Availability {
   if (life === "concept" || life === "coming_soon") return make("coming_soon");
   if (life === "launching_soon") return make("launching_soon");
   // Live, but the owner has not switched purchasing on: treated as launching soon, never as sold out.
-  if (i.purchasable === false) return make("launching_soon");
+  // (An existing product, not a new one: the label says so, and promises no launch.)
+  if (i.purchasable === false) return make("launching_soon", { label: UNAVAILABLE_LABEL });
 
   const tracked = typeof i.inventory === "number";
   // Not counted yet: not for sale, and not "sold out" either (it never sold). Pre-order stays available when the owner switched it on.
-  if (i.uncounted === true && !tracked && i.preorderEnabled !== true) return make("launching_soon");
+  if (i.uncounted === true && !tracked && i.preorderEnabled !== true) return make("launching_soon", { label: UNAVAILABLE_LABEL });
   const units = tracked ? Math.max(0, i.inventory as number) : null;
   const inStock = tracked ? (units as number) > 0 : i.flag;
   if (!inStock) return i.preorderEnabled === true ? make("preorder") : make("sold_out");

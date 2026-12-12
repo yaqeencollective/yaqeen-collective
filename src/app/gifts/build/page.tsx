@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { futureFeaturesPublic } from "@/lib/launch-flags";
 import { Suspense } from "react";
 import { getProducts } from "@/lib/commerce";
 import { getConfig } from "@/lib/content";
@@ -29,6 +31,7 @@ async function Builder({ searchParams }: { searchParams: Promise<Record<string, 
 }
 
 export default function BuildPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  if (!futureFeaturesPublic()) notFound();
   return (
     <div className="wrap top-pad pb-28 lg:pb-24">
       <header className="max-w-3xl pt-12 md:pt-16">

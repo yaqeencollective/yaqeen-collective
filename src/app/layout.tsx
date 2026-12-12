@@ -24,6 +24,8 @@ import { RANGES } from "@/lib/ranges";
 import { productAvailability } from "@/lib/availability";
 import type { SearchEntry } from "@/lib/search";
 import site from "../../data/site.json";
+import { futureFeaturesPublic } from "@/lib/launch-flags";
+import { isUpcomingProduct } from "@/lib/availability";
 import { gbp } from "@/lib/shipping";
 import { legalApproved } from "@/lib/legal";
 import { SITE_URL, isIndexable, jsonLd, organizationJsonLd } from "@/lib/seo";
@@ -128,7 +130,8 @@ function SocialLinks() {
 /** Reads the (cached) content config + catalogue once, so the header can render announcement, nav and search. */
 async function Chrome() {
   const [config, products] = await Promise.all([getConfig(), getProducts()]);
-  const entries: SearchEntry[] = products.map((p) => ({
+  const open = futureFeaturesPublic();
+  const entries: SearchEntry[] = products.filter((p) => open || !isUpcomingProduct(p)).map((p) => ({
     handle: p.handle,
     title: p.title,
     subtitle: p.subtitle,
@@ -140,7 +143,7 @@ async function Chrome() {
     available: productAvailability(p).canPurchase,
     label: productAvailability(p).canPurchase ? undefined : productAvailability(p).label,
   }));
-  return <Nav links={config.nav.links} announcement={config.announcement} entries={entries} />;
+  return <Nav links={config.nav.links.filter((l) => open || !/^\/(gifts|winter|ramadan)/.test(l.href))} announcement={config.announcement} entries={entries} />;
 }
 
 /** Footer sign-up + the quiet prompt both read the editable newsletter config. */
@@ -231,7 +234,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                     { label: "Prayer essentials", href: "/collections/prayer-essentials" },
                   ]}
                 />
-                <FooterCol title="Ranges" links={[...RANGES.map((r) => ({ label: r.title, href: r.href })), { label: "Winter Collection", href: "/winter" }]} />
+                <FooterCol title="Ranges" links={[...RANGES.filter((r) => futureFeaturesPublic() || r.href !== "/gifts").map((r) => ({ label: r.title, href: r.href })), ...(futureFeaturesPublic() ? [{ label: "Winter Collection", href: "/winter" }] : [])]} />
                 <FooterCol title="Help" links={HELP} />
                 <div className="col-span-2 lg:col-span-1">
                   <p className="t-label !text-white">Support</p>

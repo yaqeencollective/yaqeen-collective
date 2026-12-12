@@ -166,7 +166,7 @@ export function SearchOverlay({
                             <span className="block truncate text-ui font-medium text-white">{r.title}</span>
                             <span className="block truncate text-meta text-silver">{r.subtitle ?? r.type}</span>
                           </span>
-                          <span className="tabular shrink-0 text-meta text-silver">{r.available ? r.price : r.label ?? "Sold out"}</span>
+                          <span className="tabular shrink-0 text-meta text-silver">{r.available ? r.price : r.label ?? "Currently unavailable"}</span>
                         </Link>
                       </li>
                     ))}
