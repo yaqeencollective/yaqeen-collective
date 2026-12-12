@@ -5,6 +5,15 @@ import { localProvider, makeLocalProvider } from "./adapters/local";
 import type { CommerceProvider } from "./types";
 import { isUpcomingProduct } from "../availability";
 import { futureFeaturesPublic } from "../launch-flags";
+import { RANGES } from "../ranges";
+
+/** Collections that exist only for something that has not launched. Never public while the launch switch is off. */
+const FUTURE_COLLECTIONS = new Set(["winter-collection"]);
+/** While the switch is off, a range shows the neutral wording from src/lib/ranges.ts, not stored copy that mentions things not yet launched. */
+const neutral = <C extends { handle: string; description?: string | null }>(c: C): C => {
+  const r = RANGES.find((x) => x.handle === c.handle);
+  return r ? { ...c, description: r.purpose } : c;
+};
 
 export type * from "./types";
 
@@ -45,7 +54,7 @@ export async function getCollections() {
   if (futureFeaturesPublic()) return collections;
   // Products that have not launched are not listed in any public collection while the launch switch is off.
   const hidden = new Set(products.filter(isUpcomingProduct).map((p) => p.handle));
-  return collections.map((c) => ({ ...c, productHandles: c.productHandles.filter((h) => !hidden.has(h)) }));
+  return collections.filter((c) => !FUTURE_COLLECTIONS.has(c.handle)).map(neutral).map((c) => ({ ...c, productHandles: c.productHandles.filter((h) => !hidden.has(h)) }));
 }
 
 export async function getCollection(handle: string) {
@@ -54,7 +63,8 @@ export async function getCollection(handle: string) {
   cacheTag("collections", "products", `collection:${handle}`);
   const found = await (await provider()).getCollection(handle);
   if (!found || futureFeaturesPublic()) return found;
-  return { ...found, products: found.products.filter((p) => !isUpcomingProduct(p)), collection: { ...found.collection, productHandles: found.collection.productHandles.filter((h) => !found.products.some((p) => p.handle === h && isUpcomingProduct(p))) } };
+  if (FUTURE_COLLECTIONS.has(handle)) return null;
+  return { ...found, products: found.products.filter((p) => !isUpcomingProduct(p)), collection: { ...neutral(found.collection), productHandles: found.collection.productHandles.filter((h) => !found.products.some((p) => p.handle === h && isUpcomingProduct(p))) } };
 }
 
 export { formatMoney } from "../format";

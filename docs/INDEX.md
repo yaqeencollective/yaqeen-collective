@@ -1,5 +1,5 @@
 # Codebase index (generated, do not edit)
-fingerprint: 515a1ba9e9da0d4d   files: 638   extraction: regex, not a parser
+fingerprint: 113928cc0d410d0e   files: 649   extraction: regex, not a parser
 regenerate: npm run index    check: npm run index:check
 Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never load this file whole.
 
@@ -20,6 +20,7 @@ Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never lo
 /admin/orders                                page.tsx     src/app/admin/orders/page.tsx
 /admin/people                                page.tsx     src/app/admin/people/page.tsx
 /admin/products                              page.tsx     src/app/admin/products/page.tsx
+/admin/readiness                             page.tsx     src/app/admin/readiness/page.tsx
 /admin/settings                              page.tsx     src/app/admin/settings/page.tsx
 /admin/vat                                   page.tsx     src/app/admin/vat/page.tsx
 /api/admin/acquisition                       route.ts   GET POST  src/app/api/admin/acquisition/route.ts
@@ -43,6 +44,7 @@ Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never lo
 /api/admin/overview                          route.ts   GET  src/app/api/admin/overview/route.ts
 /api/admin/people                            route.ts   GET PATCH  src/app/api/admin/people/route.ts
 /api/admin/products                          route.ts   PATCH  src/app/api/admin/products/route.ts
+/api/admin/readiness                         route.ts   GET PUT  src/app/api/admin/readiness/route.ts
 /api/admin/settings                          route.ts   GET PUT  src/app/api/admin/settings/route.ts
 /api/admin/vat                               route.ts   GET PUT POST DELETE  src/app/api/admin/vat/route.ts
 /api/admin/waitlist                          route.ts   GET PATCH  src/app/api/admin/waitlist/route.ts
@@ -60,6 +62,7 @@ Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never lo
 /checkout/success                            page.tsx     src/app/checkout/success/page.tsx
 /collections/[handle]                        page.tsx     src/app/collections/[handle]/page.tsx
 /community                                   page.tsx     src/app/community/page.tsx
+/enquiries                                   page.tsx     src/app/enquiries/page.tsx
 /feeds/google.xml                            route.ts   GET  src/app/feeds/google.xml/route.ts
 /gift/[token]                                page.tsx     src/app/gift/[token]/page.tsx
 /gifts                                       page.tsx     src/app/gifts/page.tsx
@@ -99,14 +102,15 @@ src/lib/
   incentive.ts                       IncentiveInput, IncentiveCheck, checkIncentive, IncentiveConfig, incentiveActive, makeCode
   insights.ts                        MonthRow, ChannelRow, Summary, lastMonths, summarise, CostRow, marginReadiness, UsageRow, monthStartUtc, aiSpend, InsightOp, parseInsightOp
   interest.ts                        RAMADAN_INTERESTS
+  launch-flags.ts                    futureFeaturesPublic, enquiriesOnly
   launch.ts                          LaunchStage, LaunchItem, LaunchSettings, DEFAULT_SETTINGS, COMMITTED, PLANNED, irrecoverableVatPence, landedCostPence, Margin, marginOf, Budget, budgetOf, planWarnings, WaitEntry, ProductDemand, demandByProduct, popularGiftCombos, giftPieceDemand, csvCell, waitlistCsv
   legal.ts                           LegalSlug, LegalSection, LegalPage, REQUIRED_ENTITY, NEW_PAGES, fillEntity, unresolvedPlaceholders, missingEntity, legalPage, legalApproved, legalDraft
   log.ts                             logEvent
   look.ts                            COMPLEMENTS, colourOf, completeTheLook, suggestForBag
   mailer.ts                          makeMailer
   media-roles.ts                     galleryOrder, cardImage, hoverImage, frameStyle, productCardImage
-  newsletter.ts                      EMAIL_RE, SubscribeInput, SubscribeResult, parseSubscribe, promptDue
-  ... 33 more file(s) not listed (budget)
+  order-mail.ts                      sendOrderEmail
+  ... 34 more file(s) not listed (budget)
 src/lib/acquisition/
   affiliate.ts                       Terms, CreatorFacts, OrderFacts, canonicalEmail, goodsPence, commissionOf, Eligibility, eligibility, EntryState, reconcile, summarise, Fee, EconomicsInput, Economics, contribution, Verdict, projectAgreement, validDiscountCode, referralLink
   content.ts                         STAGES, Stage, STAGE_LABEL, PILLARS, Pillar, PILLAR_LABEL, DEFAULT_WEIGHTS, PublishState, Item, normaliseWeights, allocatePillars, Verdict, approvalBlockers, canMove, batchEligible, claimFlags, EDITABLE, ContentOp, cleanFields, parseContentOp, PLATFORM_LIMITS, PlatformVersion, platformVersions, exportManifest, eligibleForExport
@@ -238,6 +242,7 @@ src/components/admin/
   overview.tsx                       OverviewScreen, OverviewApp
   people.tsx                         PeopleScreen, PeopleApp
   products.tsx                       ProductsScreen, ProductsApp
+  readiness.tsx                      ReadinessScreen, ReadinessApp
   settings.tsx                       SettingsScreen, SettingsApp
   stock-count.tsx                    StockCount
   ui.tsx                             money, pounds, toPence, toInt, field, Field, Stat, Table, Td, Save
@@ -367,6 +372,7 @@ tests/pg/security.test.ts
 tests/pg/vat.test.ts
 tests/pg/webhook.test.ts                     marketing attribution (one record per order, consent-gated, authoritative orders)
 tests/public-stock.test.ts                   exact stock is private
+tests/readiness.test.ts                      readiness stages and gate
 tests/referral-webhook.test.ts               creator credit in the payment webhook
 tests/referral.test.ts                       referral codes
 tests/reviews-system.test.ts                 rating maths
@@ -434,6 +440,7 @@ docs/DESIGN_RECOVERY.md                  Design recovery (9 Dec 2026)
 docs/DEVICE_CHECKLIST.md                 Real-device verification checklist
 docs/DOMAIN_CUTOVER.md                   Domain migration readiness
 docs/EMAIL_SETUP.md                      Email setup: Resend sending domain, Supabase sign-in mail, Google Workspace kept intact (6 Dec 2026)
+docs/FOUNDER_LAUNCH_CHECKLIST.md         Founder launch checklist, in the order to do it (12 Dec 2026)
 docs/FOUNDER_SETUP.md                    Founder setup checklist (one list, in order)
 docs/FREE_AND_LOW_COST_ACCESS.md         Free and low-cost model access: comparison and recommendation
 docs/GROWTH_PLAYBOOK.md                  Growth playbook: Ramadan 2027, creators and affiliates
@@ -445,6 +452,7 @@ docs/INTEGRATIONS.md                     Integration architecture
 docs/INTEGRATION_STATUS.md               Integration status and activation path (Part 4B, 6 Dec 2026)
 docs/KNOWLEDGE_BASE.md                   Knowledge base: sources the founder shared (read 9 Dec 2026)
 docs/LAUNCH.md                           Commerce launch readiness (input for Part 4)
+docs/LAUNCH_AUDIT.md                     Commercial launch audit: mandatory versus optional (12 Dec 2026)
 docs/LAUNCH_SETTINGS.md                  Launch settings and policy review (7 Dec 2026)
 docs/MASTER_PROMPTS.md                   Master prompts (copy, fill the brackets, paste into Claude)
 docs/MEDIA.md                            Media & content guide
@@ -457,8 +465,10 @@ docs/PART_2A_FOUNDER_CHECKLIST.md        Part 2A: everything only the founder ca
 docs/PART_2A_MIGRATIONS.md               Part 2A migrations 021, 022, 023: purpose, state, recovery, verification
 docs/PERFORMANCE.md                      Performance (Part 2, Step 19)
 docs/PHOTOGRAPHY_BRIEF.md                Photography brief (for the next shoot)
+docs/PHOTO_AUDIT.md                      Photography audit, standard and approval workflow
 docs/POLICIES_FOR_APPROVAL.md            Legal policies for your approval (draft, 7 Dec 2026)
 docs/POLICY_AUDIT.md                     Policy and legal-copy audit
+docs/PRODUCT_READINESS.md                Product readiness and purchasing safeguards
 docs/RAILWAY_TRIAL.md                    Railway compatibility trial (isolated, no spend, no migration)
 docs/REPO_PRIVATE.md                     Making the repository private: assessment and exact steps (12 Dec 2026)
 docs/RESEARCH_HOSTS.md                   Research hosts: one consolidated request (12 Dec 2026)

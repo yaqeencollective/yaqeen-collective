@@ -7,7 +7,7 @@ export type RangeDef = { handle: string; title: string; purpose: string; types: 
 
 export const RANGES: RangeDef[] = [
   { handle: "yaqeen-clothing", title: "Yaqeen Clothing", purpose: "Thobes and menswear", types: ["Thobe", "Djellaba", "Abaya"], href: "/collections/yaqeen-clothing" },
-  { handle: "yaqeen-essentials", title: "Yaqeen Essentials", purpose: "Qurans, prayer mats and practical accessories", types: ["Quran", "Prayer Mat"], href: "/collections/yaqeen-essentials" },
+  { handle: "yaqeen-essentials", title: "Yaqeen Essentials", purpose: "Prayer mats and practical accessories", types: ["Quran", "Prayer Mat"], href: "/collections/yaqeen-essentials" },
   { handle: "yaqeen-heritage", title: "Yaqeen Heritage", purpose: "Premium shemaghs and kufis", types: ["Shemagh", "Kufi"], href: "/collections/yaqeen-heritage" },
   { handle: "yaqeen-gifting", title: "Yaqeen Gifting", purpose: "Gift pieces", types: [], href: "/gifts" },
 ];
