@@ -9,6 +9,8 @@ import { PILLARS, PILLAR_LABEL, STAGES, STAGE_LABEL, DEFAULT_WEIGHTS, allocatePi
 import { ramadanCalendar } from "@/lib/acquisition/ramadan";
 import { Creators, type CreatorRow, type ContactRow } from "./acquisition-creators";
 import { Affiliates, Gifting } from "./acquisition-money";
+import { Insights } from "./acquisition-insights";
+import { CarouselStudio } from "./acquisition-carousel";
 
 export type Post = (body: unknown, ok: string, url?: string) => Promise<{ ok: boolean; data: Record<string, unknown> }>;
 type Version = { platform: string; caption: string; hashtags: string[]; warnings: string[]; ratio: string };
@@ -22,7 +24,7 @@ type Data = {
   connections: { platform: string; status: string }[]; products: { handle: string; title: string; status: string }[];
 };
 
-const TABS = [["calendar", "Content"], ["creators", "Creators"], ["affiliates", "Affiliates"], ["gifting", "Gifting"], ["settings", "Ramadan and settings"]] as const;
+const TABS = [["calendar", "Content"], ["carousel", "Carousel studio"], ["publishing", "Publishing and results"], ["creators", "Creators"], ["affiliates", "Affiliates"], ["gifting", "Gifting"], ["profit", "Profit and agents"], ["settings", "Ramadan and settings"]] as const;
 
 export function AcquisitionApp({ configured }: { configured: boolean }) {
   return <AdminScreen configured={configured}>{(token) => <Screen token={token} />}</AdminScreen>;
@@ -51,6 +53,9 @@ function Screen({ token }: { token: string }) {
             {TABS.map(([k, label]) => <button key={k} role="tab" type="button" aria-selected={tab === k} onClick={() => setTab(k)} className={`press inline-flex min-h-11 items-center rounded-full px-4 text-meta font-medium ${tab === k ? "bg-white text-black" : "text-silver hover:text-white"}`}>{label}</button>)}
           </div>
           {tab === "calendar" && <Calendar data={data} busy={busy} post={post} />}
+          {tab === "carousel" && <CarouselStudio token={token} items={data.items} busy={busy} post={post} />}
+          {tab === "publishing" && <Insights token={token} busy={busy} post={post} part="publishing" />}
+          {tab === "profit" && <Insights token={token} busy={busy} post={post} part="profit" />}
           {tab === "creators" && <Creators rows={data.creators} contacts={data.contacts} busy={busy} post={post} />}
           {tab === "affiliates" && <Affiliates token={token} busy={busy} post={post} />}
           {tab === "gifting" && <Gifting token={token} busy={busy} post={post} />}

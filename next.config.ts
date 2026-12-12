@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
   // The stress-test build writes to its own folder so it never touches the normal build (see tests/fixtures/README).
   ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}),
   cacheComponents: true,
+  // The carousel studio reads its Inter font files and our product photographs from disk at run time; make sure the deployed function includes them.
+  outputFileTracingIncludes: { "/api/admin/acquisition/carousel": ["./src/lib/carousel/fonts/**", "./public/media/products/**"] },
   partialPrefetching: true,
   turbopack: {
     rules: {
