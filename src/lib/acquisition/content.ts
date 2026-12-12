@@ -138,6 +138,7 @@ export type ContentOp =
   | { op: "item.stage"; id: string; to: Stage }
   | { op: "item.approve"; id: string; acknowledge: boolean }
   | { op: "item.reject"; id: string; note: string }
+  | { op: "item.regenerate"; id: string; section: "hook" | "caption" | "script" | "cta"; note: string | null }
   | { op: "item.religious_approve"; id: string }
   | { op: "item.batch_approve"; ids: string[] }
   | { op: "item.reschedule"; id: string; publishOn: string }
@@ -178,6 +179,7 @@ export function parseContentOp(raw: unknown): { ok: true; value: ContentOp } | {
     case "item.edit": { if (!id) return { ok: false, error: "Unknown item." }; const c = cleanFields(b.fields); if (!c.ok) return c; if (!Object.keys(c.fields).length) return { ok: false, error: "Nothing to change." }; return { ok: true, value: { op: "item.edit", id, fields: c.fields } }; }
     case "item.stage": if (!id || !oneOf(STAGES, b.to)) return { ok: false, error: "Unknown item or stage." }; return { ok: true, value: { op: "item.stage", id, to: b.to } };
     case "item.approve": if (!id) return { ok: false, error: "Unknown item." }; return { ok: true, value: { op: "item.approve", id, acknowledge: b.acknowledge === true } };
+    case "item.regenerate": { const sec = (["hook", "caption", "script", "cta"] as const).find((x) => x === b.section); if (!id || !sec) return { ok: false, error: "Choose an item and a section." }; return { ok: true, value: { op: "item.regenerate", id, section: sec, note: txt(b.note, 300) || null } }; }
     case "item.reject": { const n = txt(b.note, 400); if (!id || !n) return { ok: false, error: "Say briefly why." }; return { ok: true, value: { op: "item.reject", id, note: n } }; }
     case "item.religious_approve": if (!id) return { ok: false, error: "Unknown item." }; return { ok: true, value: { op: "item.religious_approve", id } };
     case "item.batch_approve": if (!Array.isArray(b.ids) || b.ids.length < 1 || b.ids.length > 30 || !b.ids.every((x) => typeof x === "string" && UUID.test(x))) return { ok: false, error: "Choose up to 30 items." }; return { ok: true, value: { op: "item.batch_approve", ids: b.ids as string[] } };

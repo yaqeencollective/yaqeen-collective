@@ -86,3 +86,41 @@ describe.skipIf(!hasPg)("first model workflow, weekly content plan (PostgreSQL, 
     expect((await db.one<{ n: number }>("select count(*)::int n from ai_usage")).n).toBe(0);
   });
 });
+
+import { regenerateSection } from "../../src/lib/agents/regenerate";
+describe.skipIf(!hasPg)("regenerate one section of one calendar item (PostgreSQL, mocked provider)", () => {
+  let db: TestDb; let adb: ReturnType<typeof pgAdapter>; let itemId: string;
+  const cat = [{ handle: "white-thobe", title: "White thobe", subtitle: null, type: "Thobe", summary: "A quiet white thobe for everyday wear.", specs: null, highlights: null, status: "purchasable" as const, images: 3 }];
+  const item = () => ({ id: itemId, title: "Monday reel", hook: "Quiet confidence", caption: "Old caption", script: null, cta: "See the details", format: "reel", platform: "instagram", pillar: "product_education", product_handles: ["white-thobe"], asset_ids: [], on_screen_text: [] }) as never;
+  beforeAll(async () => {
+    db = await createTestDb(5); adb = pgAdapter(db);
+    await db.q("insert into products (handle, title) values ('white-thobe','White thobe')");
+    itemId = (await db.one<{ id: string }>("insert into content_items (pillar, title, hook) values ('product_education','Monday reel','Quiet confidence') returning id")).id;
+    await db.q("update ai_budget set monthly_cap_pence=500, daily_cap_pence=100, emergency_pause=false");
+    await db.q("update ai_agents set status='active', emergency_stopped=false, allowed_models=array['claude-haiku-5-5'], monthly_cap_pence=300, daily_cap_pence=50, max_cost_per_run_pence=20 where key='content'");
+  }, 120_000);
+  afterAll(async () => { await db?.drop(); });
+  const p = (text: string): ProviderCall => async () => ({ ok: true, text: JSON.stringify({ text }), inputTokens: 400, outputTokens: 40 });
+
+  it("returns new text for one field, records one small metered call, and saves nothing by itself", async () => {
+    const r = await regenerateSection(adb, item(), "hook", cat, [], { deps: { env: ENV, provider: p("A calm white thobe for Jumu'ah") } });
+    expect(r).toMatchObject({ ok: true, text: "A calm white thobe for Jumu'ah" });
+    expect((await db.one<{ hook: string }>("select hook from content_items where id=$1", [itemId])).hook).toBe("Quiet confidence");
+    const u = await db.one<{ n: number; c: number }>("select count(*)::int n, coalesce(sum(cost_pence),0)::int c from ai_usage");
+    expect(u.n).toBe(1); expect(u.c).toBeLessThanOrEqual(2);
+  });
+  it("refuses text that breaks the house style and leaves the item as it was", async () => {
+    const r = await regenerateSection(adb, item(), "caption", cat, [], { deps: { env: ENV, provider: p("Buy now! Selling fast") } });
+    expect(r).toMatchObject({ ok: false }); expect((r as { error: string }).error).toMatch(/house style/);
+    expect((await db.one<{ caption: string | null }>("select caption from content_items where id=$1", [itemId])).caption).toBeNull();
+  });
+  it("flags an unsourced claim for the founder rather than hiding it", async () => {
+    const r = await regenerateSection(adb, item(), "caption", cat, [], { deps: { env: ENV, provider: p("Two layer cotton in best selling quality") } });
+    expect(r.ok).toBe(true); expect((r as { flags: string[] }).flags.length).toBeGreaterThan(0);
+  });
+  it("blocks when the agent is paused: no call, no spend", async () => {
+    await db.q("update ai_agents set status='paused' where key='content'"); await db.q("delete from ai_usage");
+    const r = await regenerateSection(adb, item(), "cta", cat, [], { deps: { env: ENV, provider: p("Take a closer look") } });
+    expect(r).toMatchObject({ ok: false }); expect((await db.one<{ n: number }>("select count(*)::int n from ai_usage")).n).toBe(0);
+  });
+});

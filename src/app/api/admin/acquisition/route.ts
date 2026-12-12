@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { audit, bad, withAdmin, type AdminDb } from "@/lib/admin-route";
 import { loadContentCatalogue, loadContentLibrary } from "@/lib/agents/workflows";
+import { regenerateSection } from "@/lib/agents/regenerate";
 import { approvalBlockers, batchEligible, canMove, claimFlags, eligibleForExport, exportManifest, parseContentOp, platformVersions, type Item } from "@/lib/acquisition/content";
 import { canAdvance, checkOutreach, dedupeKey, legacyStatus, newAffiliateCode, parseCreatorOp, validateProspect } from "@/lib/acquisition/creators";
 
@@ -110,6 +111,14 @@ async function contentOp(db: AdminDb, userId: string, body: unknown): Promise<Re
       if (!(await set({ ...o.fields, flags }))) return bad("Could not save.", 500);
       await audit(db, userId, "content.edit", it.id, { fields: Object.keys(o.fields) });
       return NextResponse.json({ ok: true, flags });
+    }
+    case "item.regenerate": {
+      // One field, one small model call. The result is returned for the founder to read; it is not saved until they save it, and an approved item cannot be regenerated.
+      if (it.stage === "approved" || it.stage === "scheduled" || it.stage === "published") return bad("Move it back to draft before changing it.");
+      const r = await regenerateSection(db, it as never, o.section, catalogue, library, { note: o.note ?? undefined });
+      if (!r.ok) return bad(r.error, 409);
+      await audit(db, userId, "content.regenerate", it.id, { section: o.section, costPence: r.costPence, runId: r.runId });
+      return NextResponse.json({ ok: true, section: o.section, text: r.text, flags: r.flags, costPence: r.costPence });
     }
     case "item.stage": {
       if (["approved", "scheduled", "published"].includes(o.to)) return bad("Use the approval, export and posting steps for that.");

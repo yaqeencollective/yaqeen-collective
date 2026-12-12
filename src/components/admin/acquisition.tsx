@@ -145,10 +145,22 @@ function Calendar({ data, busy, post }: { data: Data; busy: boolean; post: Post 
 function Editor({ item, busy, post }: { item: Item; busy: boolean; post: Post }) {
   const [f, setF] = useState({ hook: item.hook ?? "", caption: item.caption ?? "", script: item.script ?? "", cta: item.cta ?? "", publish_on: item.publish_on ?? "" });
   const dirty = (Object.keys(f) as (keyof typeof f)[]).some((k) => f[k] !== (item[k as keyof Item] ?? ""));
+  const [note, setNote] = useState(""); const [regen, setRegen] = useState("");
+  const locked = ["approved", "scheduled", "published"].includes(item.stage);
+  // One section, one small AI call. The new text is only put in the box: nothing is saved until you press Save changes.
+  const regenerate = async (section: "hook" | "caption" | "script" | "cta") => {
+    setRegen(`Writing a new ${section}…`);
+    const r = await post({ op: "item.regenerate", id: item.id, section, note: note || undefined }, `New ${section} ready. Read it, then save.`);
+    if (r.ok) { setF((x) => ({ ...x, [section]: String(r.data.text ?? "") })); setRegen(`New ${section} in the box (cost ${Number(r.data.costPence ?? 0)}p). ${Array.isArray(r.data.flags) && r.data.flags.length ? `Check: ${(r.data.flags as string[]).join(" ")}` : "Nothing flagged."}`); }
+    else setRegen("");
+  };
   return (
     <div className="mt-4 grid max-w-3xl gap-4 border-l border-line pl-4">
       <p className="text-fine text-ash">Version {item.version}. Editing an approved item sends it back for review; every version is kept.</p>
+      <Field label="What to change when you regenerate (optional)"><input value={note} onChange={(e) => setNote(e.target.value)} className={field} maxLength={300} placeholder="For example: calmer, shorter, mention the fabric" /></Field>
       <Field label="Hook"><input value={f.hook} onChange={(e) => setF({ ...f, hook: e.target.value })} className={field} maxLength={200} /></Field>
+      <div className="-mt-2 flex flex-wrap gap-2">{(["hook", "caption", "script", "cta"] as const).map((k) => <button key={k} type="button" disabled={busy || locked} className={btn("outline", "sm")} onClick={() => regenerate(k)}>Regenerate {k === "cta" ? "call to action" : k}</button>)}</div>
+      {regen && <p role="status" aria-live="polite" className="text-fine text-ash">{regen}</p>}
       <Field label="Script"><textarea value={f.script} onChange={(e) => setF({ ...f, script: e.target.value })} rows={5} className={`${field} h-auto py-2`} maxLength={4000} /></Field>
       <Field label="Caption"><textarea value={f.caption} onChange={(e) => setF({ ...f, caption: e.target.value })} rows={4} className={`${field} h-auto py-2`} maxLength={2200} /></Field>
       <div className="grid gap-4 sm:grid-cols-2">
