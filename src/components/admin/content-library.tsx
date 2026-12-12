@@ -8,8 +8,8 @@ import { AdminScreen, Async, Empty, useAdminGet } from "./admin-frame";
 import { adminFetch } from "./api";
 import { Field, Stat, field } from "./ui";
 
-type Asset = { id: string; kind: AssetKind; title: string; description: string | null; product_handles: string[]; tags: string[]; mime: string | null; bytes: number | null; width: number | null; height: number | null; duration_seconds: number | null; rights: Rights; rights_note: string | null; creator_handle: string | null; status: string; previewUrl: string | null };
-type Data = { ready: boolean; note?: string; assets: Asset[]; products: { handle: string; title: string }[]; offered?: { total: number; verticalVideos: number; otherVideos: number; photos: number; creatorContent: number; productsCovered: number } };
+type Asset = { id: string; kind: AssetKind; title: string; description: string | null; product_handles: string[]; tags: string[]; mime: string | null; bytes: number | null; width: number | null; height: number | null; duration_seconds: number | null; rights: Rights; rights_note: string | null; creator_handle: string | null; status: string; previewUrl: string | null; rights_owner?: string | null; can_repost?: boolean | null; can_edit?: boolean | null; can_website?: boolean | null; can_advertise?: boolean | null; restrictions?: string | null; rights_expires_on?: string | null };
+type Data = { ready: boolean; rightsReady?: boolean; note?: string; assets: Asset[]; products: { handle: string; title: string }[]; offered?: { total: number; verticalVideos: number; otherVideos: number; photos: number; creatorContent: number; productsCovered: number } };
 
 const select = "h-11 rounded border border-line-strong bg-black px-2 text-meta text-white";
 
@@ -113,6 +113,7 @@ export function ContentLibraryScreen({ token }: { token: string }) {
                       <p className="text-fine text-ash">{a.product_handles.length ? a.product_handles.join(", ") : "Brand-wide"} · <span className={a.status === "approved" ? "text-white" : ""}>{a.status}</span></p>
                       {a.status !== "uploading" && a.status !== "rejected" && (<>
                         <label className="grid gap-1 text-fine text-ash">Rights<select value={a.rights} onChange={(e) => patch(a.id, { rights: e.target.value })} className={`${select} h-10`}>{RIGHTS.map((r) => <option key={r} value={r}>{RIGHTS_LABEL[r]}</option>)}</select></label>
+                        {data?.rightsReady && <Permissions a={a} save={(b) => patch(a.id, b)} />}
                         <div className="flex flex-wrap gap-3">
                           {a.status !== "approved" && <button type="button" disabled={!cleared} onClick={() => patch(a.id, { status: "approved" })} className="min-h-11 text-white underline underline-offset-4 disabled:opacity-40 disabled:no-underline">Approve</button>}
                           {a.status === "approved" && <button type="button" onClick={() => patch(a.id, { status: "pending" })} className="min-h-11 text-silver underline-offset-4 hover:underline">Pause</button>}
@@ -142,4 +143,30 @@ export function ContentLibraryScreen({ token }: { token: string }) {
 
 export function ContentLibraryApp({ configured }: { configured: boolean }) {
   return <AdminScreen configured={configured}>{(token) => <ContentLibraryScreen token={token} />}</AdminScreen>;
+}
+
+const TRI = [["", "Not recorded"], ["yes", "Yes"], ["no", "No"]] as const;
+const tri = (v: boolean | null | undefined) => (v === true ? "yes" : v === false ? "no" : "");
+const toBool = (v: string) => (v === "yes" ? true : v === "no" ? false : null);
+
+/** What this piece of media may be used for. Not recorded counts as not permitted for anything made by someone else. */
+function Permissions({ a, save }: { a: Asset; save: (b: Record<string, unknown>) => void }) {
+  const [owner, setOwner] = useState(a.rights_owner ?? ""); const [restr, setRestr] = useState(a.restrictions ?? ""); const [until, setUntil] = useState(a.rights_expires_on ?? "");
+  const [v, setV] = useState({ canRepost: tri(a.can_repost), canEdit: tri(a.can_edit), canWebsite: tri(a.can_website), canAdvertise: tri(a.can_advertise) });
+  const own = a.rights === "own";
+  return (
+    <details className="text-fine text-ash">
+      <summary className="min-h-11 cursor-pointer py-3 text-silver">Usage permissions{own ? " (our own footage: always usable)" : ""}</summary>
+      <div className="grid gap-3 pb-2">
+        <label className="grid gap-1">Who owns it<input className={`${field} h-10`} maxLength={120} value={owner} onChange={(e) => setOwner(e.target.value)} /></label>
+        <div className="grid grid-cols-2 gap-3">
+          {([["canRepost", "May repost"], ["canEdit", "May edit"], ["canWebsite", "May use on the website"], ["canAdvertise", "May use in adverts"]] as const).map(([k, label]) => (
+            <label key={k} className="grid gap-1">{label}<select className={`${select} h-10`} value={v[k]} onChange={(e) => setV({ ...v, [k]: e.target.value })}>{TRI.map(([x, l]) => <option key={x} value={x}>{l}</option>)}</select></label>))}
+        </div>
+        <label className="grid gap-1">Restrictions<input className={`${field} h-10`} maxLength={500} value={restr} onChange={(e) => setRestr(e.target.value)} /></label>
+        <label className="grid gap-1">Permission ends on<input type="date" className={`${field} h-10`} value={until} onChange={(e) => setUntil(e.target.value)} /></label>
+        <div><button type="button" className="min-h-11 text-white underline underline-offset-4" onClick={() => save({ rightsOwner: owner, restrictions: restr, rightsExpiresOn: until || null, canRepost: toBool(v.canRepost), canEdit: toBool(v.canEdit), canWebsite: toBool(v.canWebsite), canAdvertise: toBool(v.canAdvertise) })}>Save permissions</button></div>
+      </div>
+    </details>
+  );
 }

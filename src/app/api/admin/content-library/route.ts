@@ -9,11 +9,15 @@ import { EXT, UUID, kindMatchesMime, parseFinish, parsePatch, parseStart, sniffM
  * here deletes a file: "retire" hides an asset from the agent and the originals stay in storage.
  */
 const BUCKET = "content-library";
+const RIGHTS_COLUMNS = ",rights_owner,can_repost,can_edit,can_website,can_advertise,restrictions,rights_expires_on";
 const COLUMNS = "id,kind,title,description,product_handles,tags,storage_path,mime,bytes,width,height,duration_seconds,rights,rights_note,creator_handle,status,approved_at,created_at";
 
 export async function GET(req: Request) {
   return withAdmin(req, async ({ db }) => {
-    const { data, error } = await db.from("content_assets").select(COLUMNS).order("created_at", { ascending: false }).limit(300);
+    // Usage permissions (migration 023) are optional: without them the library still works and shows that permissions are not recorded.
+    let rightsReady = true;
+    let { data, error } = await db.from("content_assets").select(COLUMNS + RIGHTS_COLUMNS).order("created_at", { ascending: false }).limit(300);
+    if (error) { rightsReady = false; ({ data, error } = await db.from("content_assets").select(COLUMNS).order("created_at", { ascending: false }).limit(300)); }
     if (error) return NextResponse.json({ assets: [], ready: false, note: "The content library is not set up yet (migration 019)." });
     const rows = (data ?? []) as (AssetRow & { storage_path: string; mime: string | null; status: string })[];
     // Short-lived signed links so the founder can preview their own files; never stored, never sent to an agent.
@@ -24,7 +28,7 @@ export async function GET(req: Request) {
     }));
     const rest = rows.slice(60).map((r) => ({ ...r, previewUrl: null }));
     const { data: prods } = await db.from("products").select("handle,title").eq("available", true).order("position").limit(80);
-    return NextResponse.json({ ready: true, assets: [...withUrls, ...rest], products: prods ?? [], offered: libraryCoverage(toLibrary(rows)) });
+    return NextResponse.json({ ready: true, rightsReady, assets: [...withUrls, ...rest], products: prods ?? [], offered: libraryCoverage(toLibrary(rows)) });
   });
 }
 
@@ -82,7 +86,7 @@ export async function PATCH(req: Request) {
     if (!p.ok) return bad(p.error);
     const patch = { ...p.row.patch, ...(p.row.approving ? { approved_by: userId } : {}) };
     const { error } = await db.from("content_assets").update(patch).eq("id", id);
-    if (error) return bad("Could not save.", 500);
+    if (error) return bad(Object.keys(patch).some((k) => /^(rights_owner|can_|restrictions|rights_expires_on)/.test(k)) ? "Usage permissions need database update 023, which has not been applied yet." : "Could not save.", 500);
     await audit(db, userId, p.row.approving ? "content_library.approve" : "content_library.edit", id, { fields: Object.keys(p.row.patch).filter((k) => k !== "updated_at") });
     return NextResponse.json({ ok: true });
   });
