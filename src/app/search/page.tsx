@@ -1,3 +1,5 @@
+import { futureFeaturesPublic } from "@/lib/launch-flags";
+import { isUpcomingProduct } from "@/lib/availability";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -13,7 +15,7 @@ export const metadata: Metadata = { title: "Search", robots: { index: false } };
 async function Results({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const { q = "" } = await searchParams;
   const query = q.trim().slice(0, 80);
-  const products = await getProducts();
+  const products = (await getProducts()).filter((p) => futureFeaturesPublic() || !isUpcomingProduct(p));
   const entries = products.map((p) => ({
     handle: p.handle, title: p.title, subtitle: p.subtitle, type: p.type, tags: p.tags ?? [],
     summary: p.summary, price: priceLabel(p), available: productAvailability(p).canPurchase,

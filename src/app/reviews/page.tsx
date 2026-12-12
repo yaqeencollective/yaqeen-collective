@@ -1,3 +1,5 @@
+import { futureFeaturesPublic } from "@/lib/launch-flags";
+import { isUpcomingProduct } from "@/lib/availability";
 import type { Metadata } from "next";
 import { getProducts } from "@/lib/commerce";
 import { loadReviews } from "@/lib/reviews-source";
@@ -19,7 +21,7 @@ export const metadata: Metadata = {
 export default async function ReviewsPage() {
   const [reviews, products] = await Promise.all([loadReviews(), getProducts()]);
   const stats = statsOf(reviews);
-  const list = products.map((p) => ({ handle: p.handle, title: p.title }));
+  const list = products.filter((p) => futureFeaturesPublic() || !isUpcomingProduct(p)).map((p) => ({ handle: p.handle, title: p.title }));
   const google = googleLinks(process.env.GOOGLE_PLACE_ID);
   return (
     <div className="top-pad">

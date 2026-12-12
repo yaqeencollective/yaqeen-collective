@@ -3,6 +3,8 @@ import { cacheLife, cacheTag } from "next/cache";
 import { readFileSync } from "node:fs";
 import { localProvider, makeLocalProvider } from "./adapters/local";
 import type { CommerceProvider } from "./types";
+import { isUpcomingProduct } from "../availability";
+import { futureFeaturesPublic } from "../launch-flags";
 
 export type * from "./types";
 
@@ -38,15 +40,21 @@ export async function getProduct(handle: string) {
 export async function getCollections() {
   "use cache";
   cacheLife("hours");
-  cacheTag("collections");
-  return (await provider()).getCollections();
+  cacheTag("collections", "products");
+  const [collections, products] = await Promise.all([(await provider()).getCollections(), (await provider()).getProducts()]);
+  if (futureFeaturesPublic()) return collections;
+  // Products that have not launched are not listed in any public collection while the launch switch is off.
+  const hidden = new Set(products.filter(isUpcomingProduct).map((p) => p.handle));
+  return collections.map((c) => ({ ...c, productHandles: c.productHandles.filter((h) => !hidden.has(h)) }));
 }
 
 export async function getCollection(handle: string) {
   "use cache";
   cacheLife("hours");
-  cacheTag("collections", `collection:${handle}`);
-  return (await provider()).getCollection(handle);
+  cacheTag("collections", "products", `collection:${handle}`);
+  const found = await (await provider()).getCollection(handle);
+  if (!found || futureFeaturesPublic()) return found;
+  return { ...found, products: found.products.filter((p) => !isUpcomingProduct(p)), collection: { ...found.collection, productHandles: found.collection.productHandles.filter((h) => !found.products.some((p) => p.handle === h && isUpcomingProduct(p))) } };
 }
 
 export { formatMoney } from "../format";

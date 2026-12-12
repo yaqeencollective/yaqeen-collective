@@ -166,7 +166,7 @@ async function FooterSignup() {
 /** Feeds the bag its (tiny, serialised) catalogue so it can suggest one complementary piece. */
 async function BagGate() {
   const [products, best, ship] = await Promise.all([getProducts(), getCollection("bestsellers"), getShippingConfig()]);
-  return <BagDrawer catalog={products.map(toCard)} bestsellers={best?.products.map((p) => p.handle) ?? []} freeThreshold={ship.freeThresholdGBP} />;
+  return <BagDrawer catalog={products.filter((p) => futureFeaturesPublic() || !isUpcomingProduct(p)).map(toCard)} bestsellers={best?.products.map((p) => p.handle) ?? []} freeThreshold={ship.freeThresholdGBP} />;
 }
 /** Footer strip: reads the live delivery threshold (dashboard-editable) rather than a build-time constant. */
 async function FooterNote() {
