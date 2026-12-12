@@ -1,6 +1,6 @@
 # PROGRESS.md: Yaqeen Collective (current state)
 
-Last updated: 2026-12-09. Branch `claude/youthful-edison-vkgmg0` (preview deployments only; `main` untouched; nothing merged, no DNS change, no live payments, no real customers).
+Last updated: 2026-12-12. Branch `claude/youthful-edison-vkgmg0` (preview deployments only; `main` untouched; nothing merged, no DNS change, no live payments, no real customers).
 Full history, verbatim: `docs/progress/INDEX.md` (39 sections in 5 archive files). Rollback checkpoints (every commit is one): `docs/progress/01-design-v3-to-toolkit.md`, section "Rollback checkpoints". Rules and index: `CLAUDE.md`; detail: `docs/claude/*`.
 
 Verification levels used everywhere: **unit** (vitest) · **pg** (real local PostgreSQL) · **fixture** (browser against fake data) · **live schema/DB** (read or apply via Supabase) · **deployed** (Vercel preview) · **external** (real third-party call) · **scheduled** (observed cron run) · **real device** · **live**. Never say something "works" beyond the level actually exercised.
@@ -55,5 +55,8 @@ Own-authored skills in `.claude/skills/` (written and installed, none passed its
 - Playwright deny rules and Supabase connector scope (project, read-only, feature groups): exact changes, consequences and approvals written in `docs/SECURITY_HARDENING_PROPOSAL.md`; **not applied, awaiting founder approval**.
 - `docs/INDEX.md` codebase map: built and committed 9 Dec (`npm run index`, `npm run index:check`).
 
-## Tests at last full run (9 Dec 2026)
-Unit: 550 passed, 133 skipped without a database (43 files). Real Postgres: 142 passed on a throwaway cluster (9 Dec, after migration 021 test). Browser suites run against fixture builds; see `CLAUDE.md` for commands.
+## Part 2A second pass (12 Dec 2026)
+Built and tested locally: calendar drafts from the Content Agent, regenerate one section, carousel studio, Social/Affiliate/Ramadan rules agents, Creator Discovery Agent, performance and profit panels, content rights (migration 023). **Live database:** 021 applied and verified; **022 apply was declined and is awaiting founder approval; 023 awaiting approval.** Browser check was local with a mocked API (46 checks). Nothing deployed from this pass, nothing live, no model call, £0 spent. Detail: `docs/ACQUISITION_ENGINE.md`, `docs/PART_2A_MIGRATIONS.md`, `docs/PART_2A_FOUNDER_CHECKLIST.md`.
+
+## Tests at last full run (12 Dec 2026)
+Unit: 642 passed, 174 skipped without a database (48 files). Real Postgres: 176 passed on a throwaway cluster (all migrations 001-023). Acquisition dashboard browser check: 46/46 (local, mocked API). Browser suites run against fixture builds; see `CLAUDE.md` for commands.

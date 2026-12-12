@@ -1,5 +1,5 @@
 # Codebase index (generated, do not edit)
-fingerprint: b39c12cb411955c5   files: 602   extraction: regex, not a parser
+fingerprint: 0ea74d5a43494d38   files: 636   extraction: regex, not a parser
 regenerate: npm run index    check: npm run index:check
 Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never load this file whole.
 
@@ -23,6 +23,8 @@ Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never lo
 /admin/settings                              page.tsx     src/app/admin/settings/page.tsx
 /admin/vat                                   page.tsx     src/app/admin/vat/page.tsx
 /api/admin/acquisition                       route.ts   GET POST  src/app/api/admin/acquisition/route.ts
+/api/admin/acquisition/carousel              route.ts   GET POST  src/app/api/admin/acquisition/carousel/route.ts
+/api/admin/acquisition/insights              route.ts   GET POST  src/app/api/admin/acquisition/insights/route.ts
 /api/admin/affiliates                        route.ts   GET POST  src/app/api/admin/affiliates/route.ts
 /api/admin/agents                            route.ts   GET POST  src/app/api/admin/agents/route.ts
 /api/admin/attribution                       route.ts   GET  src/app/api/admin/attribution/route.ts
@@ -85,7 +87,7 @@ src/lib/
   checkout-branding.ts               CHECKOUT_BRAND, CheckoutBranding, publicHttpsUrl, checkoutBranding
   colours.ts                         colourHex
   contact.ts                         CONTACT_TOPICS, ContactMessage, ContactResult, parseContact
-  content-library.ts                 ASSET_KINDS, AssetKind, VIDEO_KINDS, PHOTO_KINDS, RIGHTS, Rights, CLEARED, STATUSES, MAX_BYTES, EXT, KIND_LABEL, RIGHTS_LABEL, UUID, Orientation, orientationOf, sniffMedia, isVideoMime, kindMatchesMime, StartRow, parseStart, FinishRow, parseFinish, PatchRow, parsePatch, LibraryAsset, AssetRow, assetCode, toLibrary, libraryLine, libraryCoverage
+  content-library.ts                 ASSET_KINDS, AssetKind, VIDEO_KINDS, PHOTO_KINDS, RIGHTS, Rights, CLEARED, STATUSES, MAX_BYTES, EXT, KIND_LABEL, RIGHTS_LABEL, UUID, Orientation, orientationOf, sniffMedia, isVideoMime, kindMatchesMime, StartRow, parseStart, FinishRow, parseFinish, PatchRow, parsePatch, LibraryAsset, AssetRow, RightsFields, USES, Use, USE_LABEL, usable, clearedUses, assetCode, toLibrary, libraryLine, libraryCoverage
   db-ready.ts                        dbReady
   email-templates.ts                 Mail, esc, gbpPence, OrderLine, OrderMailData, orderConfirmation, shippingUpdate, contactAcknowledgement, wholesaleAcknowledgement, waitlistMail, adminAlert, SITE_BASE
   email.ts                           OutboundEmail, DeliveryResult, emailConfigured, waitlistConfirmation, deliver
@@ -104,22 +106,33 @@ src/lib/
   mailer.ts                          makeMailer
   media-roles.ts                     galleryOrder, cardImage, hoverImage, frameStyle, productCardImage
   newsletter.ts                      EMAIL_RE, SubscribeInput, SubscribeResult, parseSubscribe, promptDue
-  occasions.ts                       VALIDATED_TAG, occasionVisible
+  order-mail.ts                      sendOrderEmail
   ... 32 more file(s) not listed (budget)
 src/lib/acquisition/
   affiliate.ts                       Terms, CreatorFacts, OrderFacts, canonicalEmail, goodsPence, commissionOf, Eligibility, eligibility, EntryState, reconcile, summarise, Fee, EconomicsInput, Economics, contribution, Verdict, projectAgreement, validDiscountCode, referralLink
   content.ts                         STAGES, Stage, STAGE_LABEL, PILLARS, Pillar, PILLAR_LABEL, DEFAULT_WEIGHTS, PublishState, Item, normaliseWeights, allocatePillars, Verdict, approvalBlockers, canMove, batchEligible, claimFlags, EDITABLE, ContentOp, cleanFields, parseContentOp, PLATFORM_LIMITS, PlatformVersion, platformVersions, exportManifest, eligibleForExport
+  creator-store.ts                   saveProspect
   creators.ts                        CREATOR_STAGES, CreatorStage, STAGE_LABEL, KINDS, CHANNELS, PLATFORMS, legacyStatus, CreatorFacts, canAdvance, Source, Prospect, dedupeKey, validateProspect, needsRefresh, newAffiliateCode, OUTREACH_MODELS, OutreachDraft, checkOutreach, CreatorOp, parseCreatorOp
+  discovery.ts                       USER_AGENT, Page, PageResult, htmlToText, extractLinks, normalise, robotsAllows, checkFetchable, fetchPublicPage, CANDIDATES_SCHEMA, PROSPECTS_SCHEMA, DISCOVERY_SYSTEM, Fetched, pageKey, inPage, Candidate, verifyCandidates, verifyProspect, dedupeKey
   gifting.ts                         Budget, GiftLine, Proposal, Economics, giftEconomics, approvalBlockers, isConditionalWording, committedPence
   ledger.ts                          Touch, CreatorRow, OrderRow, EntryRow, Plan, planSync, runSync
-  ramadan.ts                         RamadanTask, ramadanCalendar
+  loaders.ts                         loadMarketingProfit, loadPartnerInputs
+  monitor.ts                         PartnerInput, Alert, PartnerRow, monitorPartners
+  pack-items.ts                      DraftRow, nextMonday, packToDrafts
+  performance.ts                     METRICS, MetricKey, SOURCES, Source, cleanMetrics, MetricRow, PerfItem, ItemPerf, summarisePerformance, Insight, insights
+  profitability.ts                   CostLines, Earned, Profitability, marketingProfitability
+  ramadan.ts                         RamadanTask, ramadanCalendar, ProductReadiness, Readiness, ramadanReadiness
+  social.ts                          QueueItem, Connection, QueueEntry, publishingQueue, publishingRoutes
 src/lib/agents/
+  acquisition-agents.ts              Report, composeSocial, composePartners, composeRamadan, Compose, runRulesReport, RULES_COMPOSERS
   approvals.ts                       canonical, hashAction, Proposal, propose, Decision, approve, reject, requestRevision, edit, approveBatch
   content-pack.ts                    ContentStatus, CatalogueItem, SITE_ASSETS, contentStatusOf, CONTENT_PACK_SCHEMA, CONTENT_SYSTEM, catalogueLine, contentPackPrompt, Pack, checkEntry, Sanitised, MIN_ACCEPTED, sanitisePack
   controls.ts                        MAX_MONTHLY_PENCE, MAX_DAILY_PENCE, MAX_RUN_PENCE, AgentOp, parseAgentOp
+  creator-discovery.ts               runCreatorDiscovery
   data.ts                            gatherDigestInput
   digest.ts                          DigestInput, Digest, buildDigest
   queue.ts                           Job, EnqueueInput, LEASE_MS, BACKOFF_BASE_MS, BACKOFF_MAX_MS, backoffMs, sanitizeError, enqueue, claimNext, complete, fail, recoverStale, BlockedError, Handler, ProcessResult, processQueue, ScheduleRow, slotKey, enqueueDue, missedRuns
+  regenerate.ts                      SECTIONS, Section, RegenResult, regenerateSection
   registry.ts                        AgentTier, Need, AgentDef, AGENTS, AGENT_KEYS, agentDef, ENGINES, AUTONOMY_LABELS, AgentState, AgentFacts, SystemFacts, Readiness, deriveState
   runner.ts                          AGENT_ENGINES, RunDeps, RunResult, runAgent, runDue
   schedule.ts                        Schedule, parseSchedule, formatSchedule, describeSchedule, lastSlot, isDue, weekKey
@@ -131,6 +144,7 @@ src/lib/ai/
   untrusted.ts                       UNTRUSTED_PREAMBLE, wrapUntrusted
   value.ts                           ServiceCost, ValueInput, Verdict, AgentValue, NOT_MEASURED, agentValues, serviceFloor
 src/lib/carousel/
+  deck.ts                            deckFromItem, itemLinesFromDeck
   render.ts                          ImageResolver, fileImage, catalogueResolver, slideElement, renderSlidePng, zipStore
   spec.ts                            SIZES, SizeKey, TEMPLATES, Template, TEMPLATE_LABEL, Slide, Deck, isSafeImage, validateDeck
 src/lib/commerce/
@@ -200,7 +214,9 @@ src/components/
   upcoming-panel.tsx                 UpcomingPanel
   waitlist-form.tsx                  WaitlistProduct, WaitlistGift, WaitlistForm
 src/components/admin/
+  acquisition-carousel.tsx           CarouselStudio
   acquisition-creators.tsx           CreatorRow, ContactRow, Creators
+  acquisition-insights.tsx           Insights
   acquisition-money.tsx              Affiliates, Gifting
   acquisition.tsx                    Post, Item, AcquisitionApp
   admin-frame.tsx                    AdminScreen, useAdminGet, Async, Empty, dateShort, dateTime
@@ -287,8 +303,10 @@ data/site.json                     social, brand, navigation, shipping, faq, pol
 020_private_is_admin.sql                         APPLIED to the live project on 9 Dec 2026 on the founder's approval and verified (docs/SECURITY_REVIEW.md). No
 021_gift_invite_creator_link.sql                 NOT APPLIED to the live project (needs the founder's approval, like every migration). Additive and safe to run
 022_acquisition_engine.sql                       022: customer acquisition engine (roadmap Steps 26-27, Part 2A). NOT APPLIED to the live project: needs the fo
+023_content_rights.sql                           023: usage permissions on the content library (Part 2A). ADDITIVE ONLY: seven nullable columns on content_asse
 
 ## Tests
+tests/acquisition-agents.test.ts             performance intelligence
 tests/acquisition.test.ts                    pillar balance
 tests/admin-commerce.test.ts                 every admin API route is behind withAdmin
 tests/agents.test.ts                         schedules
@@ -302,7 +320,10 @@ tests/content-library.test.ts                file checks
 tests/content-pack.test.ts                   content status
 tests/cron-route.test.ts                     scheduler endpoint security (unit, no database)
 tests/db/stock.test.ts                       migrations
+tests/discovery.test.ts                      reading public pages
+tests/e2e-fixtures.test.ts
 tests/e2e/a11y.cjs
+tests/e2e/acquisition.cjs
 tests/e2e/admin.cjs
 tests/e2e/gesture.cjs
 tests/e2e/hero.cjs
@@ -329,8 +350,10 @@ tests/launch.test.ts                         launch maths
 tests/legal.test.ts                          legal pages: draft until approved
 tests/migration-safety.test.ts               additive migrations
 tests/newsletter.test.ts                     parseSubscribe
+tests/pack-items.test.ts                     nextMonday
 tests/part2.test.ts                          Part 2 stress-test regressions (Step 16)
 tests/payment-methods.test.ts                payment methods: the founder
+tests/pg/acquisition-agents.test.ts
 tests/pg/acquisition.test.ts                 content calendar rules
 tests/pg/ai-generate.test.ts
 tests/pg/ai-ops.test.ts
@@ -338,6 +361,8 @@ tests/pg/ai-queue.test.ts                    approvals bound to the exact action
 tests/pg/ai-workflow.test.ts
 tests/pg/concurrency.test.ts
 tests/pg/content-library.test.ts
+tests/pg/content-rights.test.ts
+tests/pg/creator-discovery.test.ts
 tests/pg/gift-creator-link.test.ts
 tests/pg/security.test.ts
 tests/pg/vat.test.ts
@@ -391,6 +416,7 @@ DIRECTION.md                             DIRECTION.md: Yaqeen creative direction
 PRODUCT.md                               Product
 PROGRESS.md                              PROGRESS.md: Yaqeen Collective (current state)
 README.md                                Yaqeen Collective — website
+docs/ACQUISITION_ENGINE.md               Customer acquisition engine (Part 2A, Steps 26 and 27)
 docs/AI_OPERATIONS.md                    AI-powered growth: foundations (Steps 24-25), 7 Dec 2026
 docs/AI_PROVIDERS.md                     AI model provider: recommendation, costs and how to connect (nothing is connected or paid for yet)
 docs/ATTRIBUTION.md                      Marketing attribution: rules and limits
@@ -402,6 +428,7 @@ docs/COST_PRINCIPLE.md                   Cost principle: maximum value, minimum 
 docs/CREATIVE_A_PROTOTYPE.md             Creative A: flagship hero prototype (isolated, 9 Dec 2026)
 docs/CREATIVE_DIRECTIVE_35.md            YAQEEN — Master cinematic website, advanced interaction design & creative engineering directive
 docs/CREATIVE_VISION.md                  Creative vision and imagery exception
+docs/CREATOR_RESEARCH.md                 Creator, partner and sponsorship research (11 Dec 2026)
 docs/CRON_SETUP.md                       Scheduler setup: CRON_SECRET (about 3 minutes)
 docs/DATABASE.md                         Database runbook (Supabase / PostgreSQL)
 docs/DESIGN_RECOVERY.md                  Design recovery (9 Dec 2026)
@@ -411,6 +438,7 @@ docs/EMAIL_SETUP.md                      Email setup: Resend sending domain, Sup
 docs/FOUNDER_SETUP.md                    Founder setup checklist (one list, in order)
 docs/FREE_AND_LOW_COST_ACCESS.md         Free and low-cost model access: comparison and recommendation
 docs/GROWTH_PLAYBOOK.md                  Growth playbook: Ramadan 2027, creators and affiliates
+docs/HIFDH_PARTNERSHIP.md                Hifdh Club: partnership structures (for the founder to choose and speak to them personally)
 docs/HOSTING.md                          Hosting: can Yaqeen run for less than Vercel Pro?
 docs/INDEX.md                            Codebase index (generated, do not edit)
 docs/INFRA_COSTS.md                      Infrastructure cost assessment (8 Dec 2026)
@@ -431,6 +459,8 @@ docs/PHOTOGRAPHY_BRIEF.md                Photography brief (for the next shoot)
 docs/POLICIES_FOR_APPROVAL.md            Legal policies for your approval (draft, 7 Dec 2026)
 docs/POLICY_AUDIT.md                     Policy and legal-copy audit
 docs/RAILWAY_TRIAL.md                    Railway compatibility trial (isolated, no spend, no migration)
+docs/REPO_PRIVATE.md                     Making the repository private: assessment and exact steps (12 Dec 2026)
+docs/RESEARCH_HOSTS.md                   Research hosts: one consolidated request (12 Dec 2026)
 docs/REVIEWS.md                          Yaqeen unified reviews and customer trust system
 docs/ROADMAP.md                          Yaqeen Collective — growth, CRM, dashboard & AI roadmap
 docs/ROADMAP_24_33.md                    Roadmap, Steps 24 to 33: what exists, what does not, and what is next
@@ -442,8 +472,10 @@ docs/SHOPIFY_ARCHIVE_MANIFEST.md         Shopify archive manifest (6 Dec 2026)
 docs/SHOPIFY_CANCELLATION.md             Shopify cancellation gate
 docs/SHOPIFY_EXIT.md                     Shopify exit plan
 docs/SKILL_BACKBONE_YAQEEN.md            Skill backbone for Yaqeen: DOMAIN, REPEATED TASK, DOCUMENTED SKILL, VERIFIED AUTOMATION
+docs/SOCIAL_INTEGRATIONS.md              Instagram, TikTok and video generation: what is known, what is not (11 Dec 2026)
 docs/STRIPE.md                           Stripe integration (Payments + Tax)
 docs/THIRD_PARTY_SKILLS.md               Third-party design skills — sources, licences, pins
 docs/VAT.md                              VAT: position, monitor and what to do next
+docs/VIDEO_WORKFLOW.md                   Video workflow (Part 2A): honest formats, Higgsfield decision, reusable storyboards
 docs/WINTER_GIFTING_PLAN.md              Winter collection and Build Your Own Gift Box: audit and plan (Dec 2026)
 docs/YAQEEN_OS_CONCEPT.md                Yaqeen OS: future concept (preserved, not started)

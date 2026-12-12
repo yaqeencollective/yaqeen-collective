@@ -9,7 +9,8 @@ Built 11 Dec 2026. Read `docs/COST_PRINCIPLE.md` first: everything here is deter
 | Real local PostgreSQL (throwaway cluster, synthetic rows, dropped afterwards) | Migration 022 invariants in `tests/pg/acquisition.test.ts`: approval needs approver, religious needs sources and founder approval, scheduled/published need proof, append-only history, one commission per order, gifts cannot be conditional, admin-only RLS as anon and as a signed-in customer, migration is re-runnable |
 | Local tooling run | Carousel PNGs (`scripts/render-deck.mjs`) and the ffmpeg video (`scripts/render-video.mjs`), both inspected visually |
 | Type check, lint | `npx tsc --noEmit`, eslint on the new files |
-| NOT done | Migration 022 is **not applied to the live database** (needs founder approval). The admin screens and routes have not been exercised against a live database or a deployed preview. No genuine model run. Instagram and TikTok are not connected. |
+| Local browser, mocked API | `tests/e2e/acquisition.cjs`: calendar, regenerate, carousel preview and real PNG/ZIP downloads, publishing queue, profit, affiliates, accessibility |
+| NOT done | Migrations 022 and 023 are **not applied to the live database** (021 is). The screens have not been exercised against a live database or a deployed preview. No genuine model run. Instagram and TikTok are not connected. Migration detail: `docs/PART_2A_MIGRATIONS.md`. Founder list: `docs/PART_2A_FOUNDER_CHECKLIST.md`. |
 
 ## What exists
 - **Migration 022** (`supabase/migrations/022_acquisition_engine.sql`, additive, re-runnable): `acquisition_settings`, `content_items`, `content_item_versions` and `content_approval_events` (append-only), `content_metrics`, `social_connections` (status only, never tokens), new creator columns (15 stages, evidence, dedupe key), `creator_contacts`, `creator_rights`, `affiliate_terms`, `commission_entries`, `gifting_budget`, `gift_proposals`. RLS on, admin-only through `private.is_admin()`.
@@ -47,11 +48,18 @@ Expected start Mon 8 Feb 2027 (the 7 Feb evening sighting; UK may be a day later
 ## Cost
 Zero recurring cost added. No paid research, image, video, prospecting, scheduling or CRM service. Model use is only the existing Content Agent (Haiku 5.5, 300p/month, 50p/day, 20p per run, paused). Higgsfield, Instagram and TikTok API: see `docs/SOCIAL_INTEGRATIONS.md`.
 
+## Added 12 Dec 2026 (second Part 2A pass)
+All of this is local code with unit and real-PostgreSQL tests; the dashboard was exercised in a **local browser with a mocked API** (`tests/e2e/acquisition.cjs`, 46 checks, 1440 and 390 wide, axe clean). Not run against the live database (022 and 023 are not applied) and not on a deployed preview.
+- **Calendar from the Content Agent:** the weekly pack becomes dated, editable, unapproved drafts (`src/lib/acquisition/pack-items.ts`), de-duplicated, with a guard against a second scheduled pack in a week. **Regenerate one section** (hook, caption, script, call to action) makes one small `generate()` call, checks style and claims, records the run, and never saves: you accept it by editing. Not run with a real model.
+- **Carousel studio** (tab): choose a calendar carousel, edit slides, layout, background, our own product photograph, preview, download one slide (PNG) or all (ZIP), save to the calendar, mark ready, approve. Drawn on the server with next/og in Inter, no model, no cost. Fonts and photos are traced into the route for Vercel (`next.config.ts`); the Vercel render itself is unverified until a preview deploy.
+- **Rules agents (no model, no cost):** Social Media (queue by lane, export is not a post, record confirmed publication only), Affiliate (partner monitor: owed, clawbacks after refunds, loss-making terms, unknown profit), Ramadan (readiness, lead times, unknown lead time counts as a risk, unavailable products never advertised as available). Each writes a report to the approval centre.
+- **Creator Discovery Agent** (model, Haiku tier, paused): you give up to six public https pages; the code reads them (robots.txt respected, never Instagram or TikTok), the model suggests candidates, then every source, quote, link and contact is checked against the pages actually read before a prospect is saved as "Discovered". At most two model calls per run. It contacts nobody and stores no audience figure. Tested with a mocked provider and mocked pages. No prospect exists yet.
+- **Performance, profit and partners:** manual results entry (a number nobody entered is "unavailable", never zero; estimates are excluded from totals), marketing profit that stops at "Incomplete" when a cost is missing, partner monitor, Ramadan panel, publishing routes.
+- **Content rights** (migration 023, not applied): ownership and per-use permissions on library media; third-party media without recorded repost and edit permission, or past expiry, is excluded from production use. Editor in the library screen.
+
 ## Not built yet (carried forward, not dropped)
-- The Content Agent writing into `content_items` (today the agent pack and the calendar are separate); regenerating one section of an item through `generate()`.
-- Deterministic Social Media, Ramadan, Affiliate and Creator Discovery agent entries in the registry and weekly workflow.
-- Collecting content metrics (`content_metrics`) and the weekly performance recommendations; marketing-spend and AI-usage panels in the dashboard.
-- Carousel editor and download inside the admin screen (the renderer is a local script; running it on Vercel needs the font files traced and has not been tested).
-- Profitability panel per creator and per agreement.
-- Content library columns for ownership, aspect ratio and previous use, and gating the Content Agent's library loader on `creator_rights`.
+- Instagram and TikTok official publishing and metrics collection (manual entry works; needs developer apps).
+- Personalised gifting landing pages (data model exists, not activated, by instruction).
+- A real model run of any agent (needs the Anthropic key).
 - Podcast and sponsorship tracking beyond the templates in `docs/CREATOR_RESEARCH.md`.
+- Live verification of 022 and 023, and of the Vercel carousel render.
