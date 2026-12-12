@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
 import { audit, bad, withAdmin, type AdminDb } from "@/lib/admin-route";
-import { loadContentCatalogue, loadContentLibrary } from "@/lib/agents/workflows";
+import { buildHandlers, loadContentCatalogue, loadContentLibrary } from "@/lib/agents/workflows";
 import { regenerateSection } from "@/lib/agents/regenerate";
 import { approvalBlockers, batchEligible, canMove, claimFlags, eligibleForExport, exportManifest, parseContentOp, platformVersions, type Item } from "@/lib/acquisition/content";
-import { canAdvance, checkOutreach, dedupeKey, legacyStatus, newAffiliateCode, parseCreatorOp, validateProspect } from "@/lib/acquisition/creators";
+import { canAdvance, checkOutreach, legacyStatus, parseCreatorOp, validateProspect } from "@/lib/acquisition/creators";
+import { saveProspect } from "@/lib/acquisition/creator-store";
+import { enqueue, processQueue } from "@/lib/agents/queue";
 
 /**
  * Content calendar and creator CRM (Part 2A). Records, drafts and approvals only: nothing here posts, messages or pays anyone.
@@ -196,20 +198,22 @@ async function creatorOp(db: AdminDb, userId: string, body: unknown): Promise<Re
   const o = p.value;
   const by = `admin:${userId}`;
 
+  if (o.op === "creator.discover") {
+    const now = new Date();
+    const q = await enqueue(db, { agentKey: "creators", workflow: "creator_shortlist", kind: "manual", idempotencyKey: `manual:creators:discover:${now.toISOString().slice(0, 16)}`, runAfter: now, payload: { seeds: o.seeds }, maxAttempts: 1 });
+    if (!q.created) return bad("A discovery run was just requested. Give it a minute.", 409);
+    const res = await processQueue(db, buildHandlers(db, { ownerEmail: process.env.ADMIN_ALERT_EMAIL || "" }), { worker: `admin-${userId.slice(0, 8)}`, now, limit: 1 });
+    await audit(db, userId, "creator.discover", "creators", { pages: o.seeds.length, ...res });
+    if (res.blocked) { const { data: j } = await db.from("ai_jobs").select("last_error").eq("id", q.id).maybeSingle(); return NextResponse.json({ ok: false, blocked: true, error: j?.last_error ?? "Blocked." }, { status: 409 }); }
+    return NextResponse.json({ ok: res.succeeded > 0, ...res });
+  }
   if (o.op === "creator.add") {
     const v = validateProspect(o.prospect, today());
     if (!v.ok) return bad(v.errors.join(" "));
     const c = v.value;
-    const key = dedupeKey(c);
-    const { data: taken } = await db.from("creators").select("code").limit(5000);
-    const code = newAffiliateCode(new Set(((taken ?? []) as { code: string }[]).map((r) => r.code)));
-    const { data, error } = await db.from("creators").insert({
-      code, name: c.name, platform: c.platform, handle: c.handle, status: "prospect", stage: "discovered", kind: c.kind, profile_url: c.profile_url,
-      business_contact: c.business_contact, contact_channel: c.contact_channel, relationship: c.relationship, proposed_collaboration: c.proposed_collaboration,
-      suggested_product: c.suggested_product, opportunity: c.opportunity, evidence: c.evidence, unavailable: c.unavailable, researched_on: c.researched_on,
-      dedupe_key: key, notes: c.reason,
-    }).select("id").maybeSingle();
-    if (error || !data) return bad((error as { code?: string } | null)?.code === "23505" ? "Already in the list (same platform and handle, or same profile)." : "Could not save.", (error as { code?: string } | null)?.code === "23505" ? 409 : 500);
+    const saved = await saveProspect(db, c);
+    if (!saved.ok) return bad(saved.duplicate ? "Already in the list (same platform and handle, or same profile)." : "Could not save.", saved.duplicate ? 409 : 500);
+    const data = { id: saved.id }; const key = saved.key;
     await audit(db, userId, "creator.add", data.id, { dedupe: key });
     return NextResponse.json({ ok: true, id: data.id });
   }

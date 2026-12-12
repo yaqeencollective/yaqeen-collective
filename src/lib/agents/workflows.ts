@@ -9,6 +9,7 @@ import { agentDef } from "./registry";
 import { gatherDigestInput } from "./data";
 import { runAgent } from "./runner";
 import { RULES_COMPOSERS, runRulesReport } from "./acquisition-agents";
+import { runCreatorDiscovery } from "./creator-discovery";
 
 /**
  * The workflows agents can run, keyed `${agent}:${workflow}`. Rules workflows cost nothing. Model workflows go through generate(),
@@ -122,6 +123,7 @@ export function buildHandlers(db: AdminDb, env: { ownerEmail: string; generate?:
       return { runId: r.runId };
     }) as Handler])),
     "content:weekly_content_plan": async (job) => ({ runId: (await runContentPlan(db, job, env.generate)).runId }),
+    "creators:creator_shortlist": async (job) => ({ runId: (await runCreatorDiscovery(db, job, env.generate)).runId }),
   };
 }
 export const KNOWN_WORKFLOWS = (agent: string): string | null => agentDef(agent)?.workflows[0] ?? null;

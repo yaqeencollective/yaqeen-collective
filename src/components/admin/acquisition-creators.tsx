@@ -27,6 +27,7 @@ export function Creators({ rows, contacts, busy, post }: { rows: CreatorRow[]; c
       <div>
         <h2 id="ac-cr" className="t-sub">Creators and partners</h2>
         <p className="mt-2 max-w-2xl text-meta text-silver">Every prospect needs at least two public sources. Follower counts, engagement and audience details are never guessed: they show as unavailable unless you add them yourself. Outreach is drafted here and sent by you; nothing is sent from this screen.</p>
+        <Discover busy={busy} post={post} />
         <label className="mt-4 flex items-center gap-2 text-meta text-silver">Stage<select value={stage} onChange={(e) => setStage(e.target.value)} className={`${field} h-10 max-w-60`}><option value="all">All ({rows.length})</option>{CREATOR_STAGES.map((s) => <option key={s} value={s}>{STAGE_LABEL[s]} ({rows.filter((r) => r.stage === s).length})</option>)}</select></label>
       </div>
       {shown.length === 0 ? <Empty>No prospects yet.</Empty> : (
@@ -143,6 +144,19 @@ function AddProspect({ busy, post }: { busy: boolean; post: Post }) {
       <Field label="Suggested product"><input value={f.product} onChange={set("product")} className={field} /></Field>
       <Field label="Relationship"><select value={f.relationship} onChange={set("relationship")} className={field}><option value="cold">New contact</option><option value="founder_provided">Your own relationship</option></select></Field>
       <div><button type="submit" disabled={busy} className={btn("primary", "sm")}>Add prospect</button></div>
+    </form>
+  );
+}
+
+function Discover({ busy, post }: { busy: boolean; post: Post }) {
+  const [text, setText] = useState("");
+  const seeds = text.split(/\s+/).map((x) => x.trim()).filter(Boolean);
+  return (
+    <form className="mt-4 grid max-w-2xl gap-3 border-y border-line py-4" onSubmit={async (e) => { e.preventDefault(); if (seeds.length) await post({ op: "creator.discover", seeds }, "Discovery run finished. New prospects are listed below as Discovered, with their sources."); }}>
+      <Field label="Find prospects from public pages" hint="Paste up to six public https links (a directory, a list, an about or podcast page), one per line. The agent reads only those pages, respects robots.txt, never reads Instagram or TikTok, and saves only people it can back with two pages and exact quotes. It contacts nobody. Uses a small amount of the Creator agent's AI budget and needs the agent to be active.">
+        <textarea className={`${field} h-24 py-2`} value={text} onChange={(e) => setText(e.target.value)} placeholder="https://example.com/list-of-islamic-podcasts" />
+      </Field>
+      <div><button type="submit" disabled={busy || seeds.length === 0 || seeds.length > 6} className={btn("outline", "sm")}>Find prospects</button></div>
     </form>
   );
 }

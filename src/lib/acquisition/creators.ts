@@ -155,6 +155,7 @@ export function checkOutreach(d: OutreachDraft, ctx: { creatorKind: string; rela
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export type CreatorOp =
   | { op: "creator.add"; prospect: unknown }
+  | { op: "creator.discover"; seeds: string[] }
   | { op: "creator.stage"; id: string; to: CreatorStage }
   | { op: "creator.edit"; id: string; fields: Record<string, string | null> }
   | { op: "creator.contact"; id: string; direction: "outbound" | "inbound" | "note"; channel: (typeof CHANNELS)[number]; summary: string; occurredOn: string }
@@ -167,6 +168,12 @@ export function parseCreatorOp(raw: unknown): { ok: true; value: CreatorOp } | {
   if (!b || typeof b !== "object") return { ok: false, error: "Invalid request." };
   const id = typeof b.id === "string" && UUID.test(b.id) ? b.id : null;
   if (b.op === "creator.add") return { ok: true, value: { op: "creator.add", prospect: b.prospect } };
+  if (b.op === "creator.discover") {
+    const seeds = Array.isArray(b.seeds) ? [...new Set((b.seeds as unknown[]).map((x) => String(x).trim()).filter(Boolean))] : [];
+    if (seeds.length < 1 || seeds.length > 6) return { ok: false, error: "Give between one and six public pages to read." };
+    if (seeds.some((u) => u.length > 300 || !isHttps(u))) return { ok: false, error: "Each page must be a public https link." };
+    return { ok: true, value: { op: "creator.discover", seeds } };
+  }
   if (b.op === "creator.stage") { if (!id || !(CREATOR_STAGES as readonly string[]).includes(String(b.to))) return { ok: false, error: "Unknown creator or stage." }; return { ok: true, value: { op: "creator.stage", id, to: b.to as CreatorStage } }; }
   if (b.op === "creator.edit") {
     if (!id || !b.fields || typeof b.fields !== "object") return { ok: false, error: "Unknown creator." };
