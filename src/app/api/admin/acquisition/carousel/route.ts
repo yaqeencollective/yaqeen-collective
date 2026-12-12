@@ -10,7 +10,6 @@ import { catalogueResolver, renderSlidePng, zipStore } from "@/lib/carousel/rend
  * Carousel studio (Part 2A). Draws slides from our own templates and our own product photographs, on this server, with no model call and no cost.
  * GET gives the editable deck for a calendar item; POST renders one slide (PNG) or the whole deck (ZIP). Nothing is posted anywhere.
  */
-export const runtime = "nodejs";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 type Product = { handle: string; title: string; images?: { file: string }[] };
 const products = ((catalogue as unknown as { products?: Product[] }).products ?? (catalogue as unknown as Product[])) as Product[];

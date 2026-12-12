@@ -54,7 +54,7 @@ function Publishing({ d, busy, act }: { d: Data; busy: boolean; act: Act }) {
         <div className="mt-4 flex flex-wrap items-center gap-3"><RunButton k="social" label="Write queue report" busy={busy} act={act} />
           <span className="text-fine text-ash">{Object.entries(d.queue.counts).filter(([, n]) => n > 0).map(([k, n]) => `${LANE[k]} ${n}`).join(" · ") || "Nothing approved yet."}</span></div>
         {d.queue.entries.length === 0 ? <div className="mt-4"><Empty>Nothing approved yet. Approve a post in the Content tab and it appears here.</Empty></div> : (
-          <div className="mt-4"><Table head={["When", "Post", "Where", "Status", "Next step"]} caption="Publishing queue">
+          <div className="mt-4"><Table head={["When", "Post", "Where", "Status", "Next step"]} caption="Approved posts by date">
             {d.queue.entries.map((e) => <tr key={e.id} className="border-t border-line"><Td>{e.publish_on ? dateShort(e.publish_on) : "–"}</Td><Td>{e.title}</Td><Td>{e.platform}</Td><Td>{LANE[e.lane]}</Td><Td>{e.action}</Td></tr>)}
           </Table></div>)}
       </div>

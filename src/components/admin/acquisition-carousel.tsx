@@ -64,8 +64,10 @@ function Body({ s, token, itemId, item, busy, post }: { s: Studio; token: string
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
       <div className="grid content-start gap-5">
-        <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Slides">
-          {deck.slides.map((_, i) => <button key={i} type="button" role="tab" aria-selected={i === at} onClick={() => setAt(i)} className={`press inline-flex h-10 min-w-10 items-center justify-center rounded-full px-3 text-meta ${i === at ? "bg-white text-black" : "border border-line-strong text-silver"}`}>{i + 1}</button>)}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Slides">
+            {deck.slides.map((_, i) => <button key={i} type="button" role="tab" aria-selected={i === at} onClick={() => setAt(i)} className={`press inline-flex h-10 min-w-10 items-center justify-center rounded-full px-3 text-meta ${i === at ? "bg-white text-black" : "border border-line-strong text-silver"}`}>{i + 1}</button>)}
+          </div>
           <button type="button" className={btn("outline", "sm")} onClick={add} disabled={deck.slides.length >= 10}>Add slide</button>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
