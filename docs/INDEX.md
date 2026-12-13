@@ -1,5 +1,5 @@
 # Codebase index (generated, do not edit)
-fingerprint: 2660697a7d8950d5   files: 650   extraction: regex, not a parser
+fingerprint: a8dc1d11ba1ada14   files: 652   extraction: regex, not a parser
 regenerate: npm run index    check: npm run index:check
 Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never load this file whole.
 
@@ -371,6 +371,7 @@ tests/pg/gift-creator-link.test.ts
 tests/pg/security.test.ts
 tests/pg/vat.test.ts
 tests/pg/webhook.test.ts                     marketing attribution (one record per order, consent-gated, authoritative orders)
+tests/private-products.test.ts               private products (launch.privateProducts)
 tests/public-stock.test.ts                   exact stock is private
 tests/readiness.test.ts                      readiness stages and gate
 tests/referral-webhook.test.ts               creator credit in the payment webhook
@@ -455,6 +456,7 @@ docs/LAUNCH.md                           Commerce launch readiness (input for Pa
 docs/LAUNCH_AUDIT.md                     Commercial launch audit: mandatory versus optional (12 Dec 2026)
 docs/LAUNCH_SETTINGS.md                  Launch settings and policy review (7 Dec 2026)
 docs/MASTER_PROMPTS.md                   Master prompts (copy, fill the brackets, paste into Claude)
+docs/MASTER_ROADMAP.md                   MASTER ROADMAP: permanent post-launch order, and the status of every requirement
 docs/MEDIA.md                            Media & content guide
 docs/MIGRATION_MANIFEST.md               Yaqeen Collective — Stage 1 Migration Audit & Manifest
 docs/OPERATIONS.md                       Operations: monitoring, recovery and the road to an AI business OS
