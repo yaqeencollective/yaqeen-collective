@@ -14,7 +14,7 @@ trap cleanup EXIT
 $RUN "$BIN/initdb" -D "$D/data" -A trust -U postgres >/dev/null
 $RUN "$BIN/pg_ctl" -D "$D/data" -o "-p $PORT -k $D -c listen_addresses=127.0.0.1 -c max_connections=200 -c fsync=off" -l "$D/log" -w start >/dev/null
 export PG_TEST_URL="postgres://postgres@127.0.0.1:$PORT/postgres"
-npx vitest run tests/pg
+npx vitest run ${PG_TEST_FILES:-tests/pg}
 if [ "${1:-}" = "--mutate" ]; then
   node -e '
     const s=require("fs").readFileSync("supabase/migrations/007_winter_gifting_launch.sql","utf8");

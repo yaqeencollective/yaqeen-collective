@@ -1,20 +1,24 @@
-# Founder launch checklist, in the order to do it (12 Dec 2026)
+# Founder launch checklist, in the order to do it (updated 13 Dec 2026)
 
 Nothing below has been done for you unless it says so. **Do not paste any key or password into chat.** Keys go only into Vercel (Project, Settings, Environment Variables) or the provider's own page. Items marked **APPROVAL** are ones I will not do without your explicit yes.
 
 **Latest verified website (preview, Stripe test mode, behind your Vercel login):** https://yaqeen-collective-git-claude-youthful-edison-vkgmg0-yaqeen13.vercel.app
 **Stock dashboard:** https://yaqeen-collective-git-claude-youthful-edison-vkgmg0-yaqeen13.vercel.app/admin/inventory (sign in with your admin email; the first tab is "Count stock"). Product readiness: `/admin/readiness`. Orders: `/admin/orders`. Shipping and settings: `/admin/settings`.
 
+## The essential path (the short version; detail below)
+1. Count stock on your phone (A1). 2. Confirm prices, shipping figures and the legal details (A3 to A6, L). 3. Activate your Stripe account, keep it in test mode (C). 4. Approve Vercel Pro, then I add the Production settings (D, E). 5. Test the full journey on your own phone (F). 6. One backup and one restore test (G). 7. Approve the merge to `main`, the domain and the DNS change (H). 8. Approve live Stripe, then place one real order yourself (I). 9. Keep Shopify until that order is confirmed (K).
+Migrations 022 and 023 are **not** on this path: nothing on the shop, bag, checkout, payments, stock, orders, emails or dispatch uses them (proved, see `docs/LAUNCH_AUDIT.md`). The portable prayer mat is private and does not need a count or a photo for launch.
+
 ## A. Today, no money, no approvals (about an hour)
-1. **Count your stock.** Open the stock dashboard on your phone. For each product and size, type how many you physically have. Leave anything you have not counted empty. Press Save. Rules: a variant becomes buyable the moment it has a count above zero; an uncounted or zero variant stays unavailable; nothing from old Shopify figures is used. Count bestsellers first (suggested order: Al-Mukallah and Ar-Rawdah shemaghs, White and Black thobes, kufis, An-Nur and Al-Layl, then prayer mats). Your recount of the roughly 270 prayer mats is the one to do carefully.
-2. **Choose the products that go live.** Only counted variants will sell, so this is automatic. Products to keep hidden (they already are): Heavyweight Moroccan Djellaba, Premium Hardcover Quran, Turkish Prayer Mat, all gift boxes, winter, Ramadan.
-3. **Confirm prices.** Current prices: shemaghs £20.99 to £24.99, thobes £29.99, kufis £14.99, pocket prayer mat £4.99. Tell me any to change.
+1. **Count your stock.** Open the stock dashboard on your phone. For each product and size, type how many you physically have. Leave anything you have not counted empty. Press Save. Rules: a variant becomes buyable the moment it has a count above zero; an uncounted or zero variant stays unavailable; nothing from old Shopify figures is used. Count bestsellers first (suggested order: Al-Mukallah and Ar-Rawdah shemaghs, White and Black thobes, kufis, An-Nur and Al-Layl). The portable prayer mat is private (see below): you can still count it in the dashboard so the number is ready when you decide what to do with it, but it is not needed for launch.
+2. **Choose the products that go live.** Only counted variants will sell, so this is automatic. Products to keep hidden (they already are): **Portable Pocket Prayer Mat** (private: stock and records kept, not sold on the site; to publish it later, remove `portable-pocket-prayer-mat` from `launch.privateProducts` in `data/site.json`, it is a one-line change I make when you ask), Heavyweight Moroccan Djellaba, Premium Hardcover Quran, Turkish Prayer Mat, all gift boxes, winter, Ramadan. I have not created any rule that gives mats away: complimentary gifts, TikTok Shop sales and private prospecting gifts need your approval before any rule exists.
+3. **Confirm prices.** Current prices: shemaghs £20.99 to £24.99, thobes £29.99, kufis £14.99, the pocket prayer mat (private) £4.99. Tell me any to change.
 4. **Confirm the shipping figures** and approve them in `/admin/settings`: £3.95 standard, free UK delivery from £50, dispatch 1 to 3 working days. Do not approve a delivery-time promise you cannot keep.
 5. **Send me, in one message, the legal details I cannot invent** (full list in section L).
 6. **Read and approve or correct the policy text** (`docs/POLICIES_FOR_APPROVAL.md`). Three returns lines currently conflict with UK consumer law and need your decision (`docs/LAUNCH_SETTINGS.md`).
 
 ## B. Photography (does not block launch of counted products)
-Priorities, in order: Al-Mukallah (Royal Black) and Ar-Rawdah (Pristine White) shemaghs; White and Black thobes; kufis; An-Nur and Al-Layl; the pocket prayer mat. Standard, shot list and the original-versus-enhanced approval workflow: `docs/PHOTO_AUDIT.md` and `docs/PHOTOGRAPHY_BRIEF.md`. Upload through `/admin/media`; I will not replace live images without your approval.
+Priorities, in order: Al-Mukallah (Royal Black) and Ar-Rawdah (Pristine White) shemaghs; White and Black thobes; kufis; An-Nur and Al-Layl; (the pocket prayer mat is private, so it comes last). Standard, shot list and the original-versus-enhanced approval workflow: `docs/PHOTO_AUDIT.md` and `docs/PHOTOGRAPHY_BRIEF.md`. Upload through `/admin/media`; I will not replace live images without your approval.
 
 ## C. Stripe (activate the account; live payments are still APPROVAL)
 1. In the Stripe dashboard finish **account activation** (business details, bank account, identity). I cannot do this for you.
@@ -64,4 +68,4 @@ Legal trading name and structure (sole trader or limited company); company numbe
 A temporary **order by enquiry** mode is built and **off**. When you approve it I set `launch.mode` to `"enquiries"` and deploy; every shop page then sends visitors to `/enquiries` (email and contact form for support@yaqeencollective.com, no payment, no stock or delivery claims) and `/api/checkout` refuses. It only helps once the domain points at Vercel (section H), which needs your approval.
 
 ## Deferred, kept intact
-Acquisition migrations 022 and 023 (the environment declined them; I stopped), AI agents (paused, £0 spent), Part 2B/3A/3B, personalised gifting pages, social automation, Higgsfield, Google Reviews.
+Acquisition migrations 022 and 023 (left unapplied by your decision on 13 Dec; the environment had also declined 022; storefront has no dependency; they are resolved in Phase 3 of `docs/MASTER_ROADMAP.md` by an authorised route), AI agents (paused, £0 spent), Part 2B/3A/3B, personalised gifting pages, social automation, Higgsfield, Google Reviews.

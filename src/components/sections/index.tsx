@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getCollection, getProduct, formatMoney } from "@/lib/commerce";
+import { getCollection, getProduct, getPublicCollectionHandles, formatMoney } from "@/lib/commerce";
 import { getMedia } from "@/lib/content";
 import type {
   BrandSection,
@@ -105,14 +105,17 @@ function Brand({ s }: { s: BrandSection }) {
   );
 }
 
-function Statement({ s }: { s: StatementSection }) {
+async function Statement({ s }: { s: StatementSection }) {
+  // A link into a range with nothing public in it (for example its only product is private) goes to the shop instead of an empty page.
+  const open = new Set(await getPublicCollectionHandles());
+  const links = s.links?.map((l) => { const m = /^\/collections\/([^/?#]+)/.exec(l.href); return m && !open.has(m[1]) ? { ...l, href: "/shop" } : l; });
   return (
     <section className="section-y wrap">
       {s.eyebrow && <p className="t-label mb-6">{s.eyebrow}</p>}
       <p className="t-display scroll-flow max-w-[26ch] text-white"><ScrollWords text={s.text} flow /></p>
-      {s.links && s.links.length > 0 && (
+      {links && links.length > 0 && (
         <ul className="mt-12 grid border-t border-line md:mt-16 md:grid-cols-3 md:gap-x-12 md:border-t-0">
-          {s.links.map((l) => (
+          {links.map((l) => (
             <li key={l.href} className="border-b border-line md:border-t md:border-b-0">
               <Link href={l.href} className="group flex min-h-[64px] items-center justify-between gap-4 py-5 md:py-7">
                 <span className="t-sub text-white">{l.label}</span>
@@ -213,12 +216,14 @@ async function Products({ s }: { s: ProductsSection }) {
 }
 
 async function Collections({ s }: { s: CollectionsSection }) {
-  const rows = await Promise.all(
+  const all = await Promise.all(
     s.items.map(async (i) => {
       const c = await getCollection(i.handle);
       return { ...i, count: c?.products.length ?? 0, fallback: c?.products[0] ? cardImage(c.products[0].images)?.url ?? null : null };
     }),
   );
+  // A tile for a range with nothing public in it (for example its only product is private) is left out rather than linking to an empty page.
+  const rows = all.filter((r) => r.count > 0);
   const head = (
     <Reveal className="mb-[var(--space-head)]">
       {s.heading && <h2 className="t-display text-white"><ScrollWords text={s.heading} /></h2>}

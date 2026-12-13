@@ -6,7 +6,7 @@ import site from "../../../data/site.json";
 
 export const metadata: Metadata = {
   title: "Order by enquiry",
-  description: "Our online shop is paused for a short time. Email us about our shemaghs, thobes, kufis and prayer essentials.",
+  description: "Our online shop is paused for a short time. Email us about our shemaghs, thobes and kufis.",
   alternates: { canonical: "/enquiries" },
   robots: { index: false, follow: false },
 };
@@ -23,7 +23,7 @@ export default function EnquiriesPage() {
       <header className="max-w-3xl pt-12 md:pt-16">
         <p className="t-label mb-4">Yaqeen Collective</p>
         <h1 className="t-display text-white">Our online shop is paused for a short time.</h1>
-        <p className="t-lead mt-5 max-w-xl">You can still ask us about our shemaghs, thobes, kufis and prayer essentials. Email us and we will reply with what is available and how to order. We do not take payment on this page.</p>
+        <p className="t-lead mt-5 max-w-xl">You can still ask us about our shemaghs, thobes and kufis. Email us and we will reply with what is available and how to order. We do not take payment on this page.</p>
         <p className="mt-8"><a href={`mailto:${email}`} className="text-row text-white underline underline-offset-4">{email}</a></p>
         <p className="mt-2 text-meta text-silver">We aim to respond within {site.brand.responseTime}.</p>
       </header>

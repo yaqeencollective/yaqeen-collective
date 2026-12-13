@@ -34,3 +34,11 @@ Acquisition migrations 022 and 023 and the Creator, Content, Carousel and Affili
 
 ## What is not yet verified (be sceptical of anything I imply otherwise)
 No real device has opened the site. Apple Pay and Google Pay are unproven. No live Stripe key exists in any environment I can reach. No production webhook exists. No email has reached a real customer. The custom domain has never served this site. The backup has never been restored from the real database. The deployed preview is behind Vercel login, so a customer-facing journey on the real domain has not been run.
+
+
+## Migrations 022 and 023 are not needed for launch (proved 13 Dec 2026)
+Decision (founder, 13 Dec): leave 022 and 023 unapplied until after launch; do not retry or route around the environment's decline.
+- **What they add:** 022 = 12 acquisition tables (content calendar, creator contacts and rights, affiliate terms and commissions, gifting budgets and proposals) plus additive columns on `creators` and `gift_invites`; 023 = 7 nullable rights columns on `content_assets`.
+- **Code that touches them:** only `/api/admin/acquisition*`, `/api/admin/affiliates`, `/api/admin/content-library`, the agent workflows and `/api/cron/agents` (which only acts on enabled schedules; every agent is paused). Reads go through a "soft" wrapper that returns an empty list and a "migration not applied" flag; the content library falls back to its pre-023 columns. `/api/checkout`, `/api/stripe/webhook`, orders, stock, emails and every public page never reference these tables.
+- **Evidence (real local PostgreSQL 16, migrations 001 to 021 only, `PG_MAX_MIGRATION=021`):** concurrency (40 buyers, 7 units: exactly 7; last-unit race; expiry and release), webhook (paid, duplicate, expired, refund, mismatch), security, VAT ledger, AI ops, queue and content-library suites: **121 of 121 pass**. Unit suite: 655 pass. This is database-and-code level evidence, not a live-deployment test.
+- **Effect:** the acquisition screens show "tables are not set up" instead of data; nothing public changes.

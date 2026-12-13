@@ -1,5 +1,5 @@
 # Codebase index (generated, do not edit)
-fingerprint: 113928cc0d410d0e   files: 649   extraction: regex, not a parser
+fingerprint: 2660697a7d8950d5   files: 650   extraction: regex, not a parser
 regenerate: npm run index    check: npm run index:check
 Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never load this file whole.
 
@@ -102,15 +102,14 @@ src/lib/
   incentive.ts                       IncentiveInput, IncentiveCheck, checkIncentive, IncentiveConfig, incentiveActive, makeCode
   insights.ts                        MonthRow, ChannelRow, Summary, lastMonths, summarise, CostRow, marginReadiness, UsageRow, monthStartUtc, aiSpend, InsightOp, parseInsightOp
   interest.ts                        RAMADAN_INTERESTS
-  launch-flags.ts                    futureFeaturesPublic, enquiriesOnly
+  launch-flags.ts                    futureFeaturesPublic, enquiriesOnly, privateProductHandles, isPrivateProduct
   launch.ts                          LaunchStage, LaunchItem, LaunchSettings, DEFAULT_SETTINGS, COMMITTED, PLANNED, irrecoverableVatPence, landedCostPence, Margin, marginOf, Budget, budgetOf, planWarnings, WaitEntry, ProductDemand, demandByProduct, popularGiftCombos, giftPieceDemand, csvCell, waitlistCsv
   legal.ts                           LegalSlug, LegalSection, LegalPage, REQUIRED_ENTITY, NEW_PAGES, fillEntity, unresolvedPlaceholders, missingEntity, legalPage, legalApproved, legalDraft
   log.ts                             logEvent
   look.ts                            COMPLEMENTS, colourOf, completeTheLook, suggestForBag
   mailer.ts                          makeMailer
   media-roles.ts                     galleryOrder, cardImage, hoverImage, frameStyle, productCardImage
-  order-mail.ts                      sendOrderEmail
-  ... 34 more file(s) not listed (budget)
+  ... 35 more file(s) not listed (budget)
 src/lib/acquisition/
   affiliate.ts                       Terms, CreatorFacts, OrderFacts, canonicalEmail, goodsPence, commissionOf, Eligibility, eligibility, EntryState, reconcile, summarise, Fee, EconomicsInput, Economics, contribution, Verdict, projectAgreement, validDiscountCode, referralLink
   content.ts                         STAGES, Stage, STAGE_LABEL, PILLARS, Pillar, PILLAR_LABEL, DEFAULT_WEIGHTS, PublishState, Item, normaliseWeights, allocatePillars, Verdict, approvalBlockers, canMove, batchEligible, claimFlags, EDITABLE, ContentOp, cleanFields, parseContentOp, PLATFORM_LIMITS, PlatformVersion, platformVersions, exportManifest, eligibleForExport
@@ -152,7 +151,7 @@ src/lib/carousel/
   spec.ts                            SIZES, SizeKey, TEMPLATES, Template, TEMPLATE_LABEL, Slide, Deck, isSafeImage, validateDeck
 src/lib/commerce/
   checkout.ts                        MAX_LINES, MAX_QTY, CheckoutRequestItem, CheckoutLine, ResolvedBundle, CheckoutResult, buildCheckoutLines
-  index.ts                           getProducts, getProduct, getCollections, getCollection, formatMoney
+  index.ts                           getProducts, getProduct, getCollections, getPublicCollectionHandles, getCollection, formatMoney
   public.ts                          lowOf, publicProduct
   types.ts                           Money, ImageRole, ProductImage, ProductVariant, Lifecycle, GiftCategory, Product, Collection, CommerceProvider
 src/lib/commerce/adapters/
@@ -319,6 +318,7 @@ tests/bag.test.ts                            bag reducer
 tests/card.test.ts                           sortCards
 tests/carousel.test.ts                       carousel specification
 tests/catalogue.test.ts                      catalogue matches Shopify source
+tests/collections-launch.test.ts             range wording while future features are closed
 tests/commerce-checkout.test.ts              checkout re-pricing (the browser never supplies prices)
 tests/content-library.test.ts                file checks
 tests/content-pack.test.ts                   content status
@@ -440,7 +440,7 @@ docs/DESIGN_RECOVERY.md                  Design recovery (9 Dec 2026)
 docs/DEVICE_CHECKLIST.md                 Real-device verification checklist
 docs/DOMAIN_CUTOVER.md                   Domain migration readiness
 docs/EMAIL_SETUP.md                      Email setup: Resend sending domain, Supabase sign-in mail, Google Workspace kept intact (6 Dec 2026)
-docs/FOUNDER_LAUNCH_CHECKLIST.md         Founder launch checklist, in the order to do it (12 Dec 2026)
+docs/FOUNDER_LAUNCH_CHECKLIST.md         Founder launch checklist, in the order to do it (updated 13 Dec 2026)
 docs/FOUNDER_SETUP.md                    Founder setup checklist (one list, in order)
 docs/FREE_AND_LOW_COST_ACCESS.md         Free and low-cost model access: comparison and recommendation
 docs/GROWTH_PLAYBOOK.md                  Growth playbook: Ramadan 2027, creators and affiliates

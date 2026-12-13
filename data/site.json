@@ -2,7 +2,8 @@
   "launch": {
     "futureFeaturesPublic": false,
     "mode": "store",
-    "note": "false = the public site shows only live products. Winter, gifting, Ramadan and coming-soon product pages stay hidden until the founder approves a launch."
+    "privateProducts": ["portable-pocket-prayer-mat", "untitled-may21_11-49-46"],
+    "note": "false = the public site shows only live products. Winter, gifting, Ramadan and coming-soon product pages stay hidden until the founder approves a launch. privateProducts: handles that exist and keep their stock but are not sold publicly (portable prayer mats: held for TikTok Shop, complimentary gifts and private prospecting gifts); remove a handle to publish it."
   },
   "social": {
     "instagram": "https://www.instagram.com/yaqeencollective",

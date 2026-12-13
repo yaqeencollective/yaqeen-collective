@@ -26,7 +26,9 @@ export async function createTestDb(connections = 60): Promise<TestDb> {
   try { await gate.query("select pg_advisory_lock(727001)"); await pool.query(readFileSync(join(process.cwd(), "tests/db/supabase-stubs.sql"), "utf8")); }
   finally { await gate.query("select pg_advisory_unlock(727001)").catch(() => {}); gate.release(); }
   const dir = join(process.cwd(), "supabase/migrations");
-  for (const f of readdirSync(dir).filter((x) => x.endsWith(".sql")).sort()) await pool.query(readFileSync(join(dir, f), "utf8"));
+  // PG_MAX_MIGRATION=021 applies only 001-021: proves the storefront, checkout and webhook do not depend on 022/023 (acquisition) tables.
+  const max = process.env.PG_MAX_MIGRATION;
+  for (const f of readdirSync(dir).filter((x) => x.endsWith(".sql") && (!max || x.slice(0, 3) <= max)).sort()) await pool.query(readFileSync(join(dir, f), "utf8"));
   // Mutation check (scripts/pg-test.sh --mutate): apply a deliberately broken function to prove these tests can fail.
   if (process.env.PG_TEST_MUTATION_SQL) await pool.query(readFileSync(process.env.PG_TEST_MUTATION_SQL, "utf8"));
   const q = async <T,>(sql: string, params: unknown[] = []) => (await pool.query(sql, params)).rows as T[];

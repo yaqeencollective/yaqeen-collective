@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { localProvider, makeLocalProvider } from "./adapters/local";
 import type { CommerceProvider } from "./types";
 import { isUpcomingProduct } from "../availability";
-import { futureFeaturesPublic } from "../launch-flags";
+import { futureFeaturesPublic, isPrivateProduct } from "../launch-flags";
 import { RANGES } from "../ranges";
 
 /** Collections that exist only for something that has not launched. Never public while the launch switch is off. */
@@ -36,13 +36,14 @@ export async function getProducts() {
   "use cache";
   cacheLife("hours");
   cacheTag("products");
-  return (await provider()).getProducts();
+  return (await (await provider()).getProducts()).filter((p) => !isPrivateProduct(p.handle));
 }
 
 export async function getProduct(handle: string) {
   "use cache";
   cacheLife("hours");
   cacheTag("products", `product:${handle}`);
+  if (isPrivateProduct(handle)) return null;
   return (await provider()).getProduct(handle);
 }
 
@@ -51,10 +52,21 @@ export async function getCollections() {
   cacheLife("hours");
   cacheTag("collections", "products");
   const [collections, products] = await Promise.all([(await provider()).getCollections(), (await provider()).getProducts()]);
-  if (futureFeaturesPublic()) return collections;
-  // Products that have not launched are not listed in any public collection while the launch switch is off.
-  const hidden = new Set(products.filter(isUpcomingProduct).map((p) => p.handle));
-  return collections.filter((c) => !FUTURE_COLLECTIONS.has(c.handle)).map(neutral).map((c) => ({ ...c, productHandles: c.productHandles.filter((h) => !hidden.has(h)) }));
+  const open = futureFeaturesPublic();
+  // Private products (launch.privateProducts) are never listed. Products that have not launched are also hidden while the launch switch is off.
+  const hidden = new Set(products.filter((p) => isPrivateProduct(p.handle) || (!open && isUpcomingProduct(p))).map((p) => p.handle));
+  return collections
+    .filter((c) => open || !FUTURE_COLLECTIONS.has(c.handle))
+    .map((c) => (open ? c : neutral(c)))
+    .map((c) => ({ ...c, productHandles: c.productHandles.filter((h) => !hidden.has(h)), hadHidden: c.productHandles.some((h) => hidden.has(h)) }))
+    // A range that is empty only because everything in it is private or unlaunched disappears instead of showing an empty page.
+    .filter((c) => c.productHandles.length > 0 || !c.hadHidden)
+    .map(({ hadHidden: _h, ...c }) => c);
+}
+
+/** Handles of collections the public may open. Navigation, footer and homepage tiles use this to avoid links to a range that has nothing public in it. */
+export async function getPublicCollectionHandles(): Promise<string[]> {
+  return (await getCollections()).map((c) => c.handle);
 }
 
 export async function getCollection(handle: string) {
@@ -62,9 +74,13 @@ export async function getCollection(handle: string) {
   cacheLife("hours");
   cacheTag("collections", "products", `collection:${handle}`);
   const found = await (await provider()).getCollection(handle);
-  if (!found || futureFeaturesPublic()) return found;
-  if (FUTURE_COLLECTIONS.has(handle)) return null;
-  return { ...found, products: found.products.filter((p) => !isUpcomingProduct(p)), collection: { ...neutral(found.collection), productHandles: found.collection.productHandles.filter((h) => !found.products.some((p) => p.handle === h && isUpcomingProduct(p))) } };
+  if (!found) return found;
+  const open = futureFeaturesPublic();
+  if (!open && FUTURE_COLLECTIONS.has(handle)) return null;
+  const hide = (p: { handle: string; lifecycle?: string; purchasable?: boolean }) => isPrivateProduct(p.handle) || (!open && isUpcomingProduct(p as Parameters<typeof isUpcomingProduct>[0]));
+  const gone = new Set(found.products.filter(hide).map((p) => p.handle));
+  if (gone.size > 0 && found.products.every((p) => gone.has(p.handle))) return null;
+  return { ...found, products: found.products.filter((p) => !gone.has(p.handle)), collection: { ...(open ? found.collection : neutral(found.collection)), productHandles: found.collection.productHandles.filter((h) => !gone.has(h) && !isPrivateProduct(h)) } };
 }
 
 export { formatMoney } from "../format";

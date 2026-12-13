@@ -17,7 +17,7 @@ import { SiteFlagsProvider } from "@/context/site-flags";
 import { resolveSignup } from "@/lib/signup";
 import { issuanceReady } from "@/lib/welcome-code";
 import { BagDrawer } from "@/components/bag-drawer";
-import { getProducts, getCollection } from "@/lib/commerce";
+import { getProducts, getCollection, getPublicCollectionHandles } from "@/lib/commerce";
 import { getConfig } from "@/lib/content";
 import { priceLabel, toCard } from "@/lib/card";
 import { RANGES } from "@/lib/ranges";
@@ -127,10 +127,32 @@ function SocialLinks() {
   );
 }
 
+const SHOP_LINKS = [
+  { label: "Shop all", href: "/shop" },
+  { label: "Shemaghs", href: "/collections/signature-shemaghs" },
+  { label: "Thobes", href: "/collections/saudi-thobes" },
+  { label: "Kufis", href: "/collections/kufis" },
+  { label: "Prayer essentials", href: "/collections/prayer-essentials" },
+];
+/** Drops a link to a collection that has nothing public in it (for example when its only product is private). */
+const hasPublic = (open: Set<string>) => (l: { href: string }) => { const m = /^\/collections\/([^/?#]+)/.exec(l.href); return !m || open.has(m[1]); };
+
+/** The footer "Shop" column: the same links as always, minus any range with nothing public in it. */
+async function FooterShop() {
+  const open = new Set(await getPublicCollectionHandles());
+  return <FooterCol title="Shop" links={SHOP_LINKS.filter(hasPublic(open))} />;
+}
+
+async function FooterRanges() {
+  const open = new Set(await getPublicCollectionHandles());
+  return <FooterCol title="Ranges" links={[...RANGES.filter((r) => futureFeaturesPublic() || r.href !== "/gifts").map((r) => ({ label: r.title, href: r.href })).filter(hasPublic(open)), ...(futureFeaturesPublic() ? [{ label: "Winter Collection", href: "/winter" }] : [])]} />;
+}
+
 /** Reads the (cached) content config + catalogue once, so the header can render announcement, nav and search. */
 async function Chrome() {
   const [config, products] = await Promise.all([getConfig(), getProducts()]);
   const open = futureFeaturesPublic();
+  const publicCollections = new Set(await getPublicCollectionHandles());
   const entries: SearchEntry[] = products.filter((p) => open || !isUpcomingProduct(p)).map((p) => ({
     handle: p.handle,
     title: p.title,
@@ -143,7 +165,7 @@ async function Chrome() {
     available: productAvailability(p).canPurchase,
     label: productAvailability(p).canPurchase ? undefined : productAvailability(p).label,
   }));
-  return <Nav links={config.nav.links.filter((l) => open || !/^\/(gifts|winter|ramadan)/.test(l.href))} announcement={config.announcement} entries={entries} />;
+  return <Nav links={config.nav.links.filter((l) => open || !/^\/(gifts|winter|ramadan)/.test(l.href)).filter(hasPublic(publicCollections))} announcement={config.announcement} entries={entries} />;
 }
 
 /** Footer sign-up + the quiet prompt both read the editable newsletter config. */
@@ -224,17 +246,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   <p className="mt-4 max-w-xs text-meta leading-relaxed text-silver">{site.brand.tagline}</p>
                   <SocialLinks />
                 </div>
-                <FooterCol
-                  title="Shop"
-                  links={[
-                    { label: "Shop all", href: "/shop" },
-                    { label: "Shemaghs", href: "/collections/signature-shemaghs" },
-                    { label: "Thobes", href: "/collections/saudi-thobes" },
-                    { label: "Kufis", href: "/collections/kufis" },
-                    { label: "Prayer essentials", href: "/collections/prayer-essentials" },
-                  ]}
-                />
-                <FooterCol title="Ranges" links={[...RANGES.filter((r) => futureFeaturesPublic() || r.href !== "/gifts").map((r) => ({ label: r.title, href: r.href })), ...(futureFeaturesPublic() ? [{ label: "Winter Collection", href: "/winter" }] : [])]} />
+                <Suspense fallback={<FooterCol title="Shop" links={SHOP_LINKS.slice(0, 4)} />}><FooterShop /></Suspense>
+                <Suspense fallback={<FooterCol title="Ranges" links={RANGES.filter((r) => r.href !== "/gifts" && r.href !== "/collections/yaqeen-essentials").map((r) => ({ label: r.title, href: r.href }))} />}><FooterRanges /></Suspense>
                 <FooterCol title="Help" links={HELP} />
                 <div className="col-span-2 lg:col-span-1">
                   <p className="t-label !text-white">Support</p>

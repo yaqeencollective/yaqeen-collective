@@ -119,7 +119,9 @@ export default async function ContentPageView({ params }: PageProps<"/pages/[slu
 /** Our story — only the brand's own words, set large, over the brand film's first frame. */
 async function About() {
   const best = await getCollection("bestsellers");
-  const pillars = await Promise.all(PILLARS.map(async (pl) => ({ ...pl, image: cardImage((await getCollection(pl.handle))?.products[0]?.images ?? []) })));
+  const pillarRows = await Promise.all(PILLARS.map(async (pl) => { const c = await getCollection(pl.handle); return { ...pl, empty: !c, image: cardImage(c?.products[0]?.images ?? []) }; }));
+  // A pillar whose range has nothing public in it (for example its only product is private) keeps its place but links to the shop, not an empty page.
+  const pillars = pillarRows.map((p) => (p.empty ? { ...p, href: "/shop", image: best?.products[0] ? cardImage(best.products[0].images) : p.image } : p));
   return (
     <article>
       <header className="relative isolate flex min-h-[78svh] items-end overflow-hidden bg-black">

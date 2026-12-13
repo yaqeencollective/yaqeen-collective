@@ -25,3 +25,6 @@ Live baseline before any Part 2A change: 60 public tables, 71 policies, products
 
 ## Verification levels so far
 Real PostgreSQL 16 throwaway cluster (all migrations 001-023): 176 tests pass, including the rollback, the rights gating and the calendar workflow. Live database: 021 only. 022 and 023 have not run live, so no live statement about the calendar, creator, affiliate, or rights tables is made here.
+
+## Update 13 Dec 2026: deferred by the founder, not cancelled
+022 and 023 stay unapplied until after launch (Phase 3 of `docs/MASTER_ROADMAP.md`); they are resolved then through an authorised route, with the procedure above. The environment's earlier decline is not retried or bypassed. Launch independence is proved in `docs/LAUNCH_AUDIT.md` (121 of 121 real-PostgreSQL commerce tests pass with only 001 to 021 applied: `PG_MAX_MIGRATION=021 PG_TEST_FILES="..." bash scripts/pg-test.sh`).

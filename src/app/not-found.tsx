@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { btn } from "@/components/ui/button";
+import { getPublicCollectionHandles } from "@/lib/commerce";
 
 const QUICK = [
   { label: "Shemaghs", href: "/collections/signature-shemaghs" },
@@ -8,7 +9,9 @@ const QUICK = [
   { label: "Prayer essentials", href: "/collections/prayer-essentials" },
 ];
 
-export default function NotFound() {
+export default async function NotFound() {
+  const open = new Set(await getPublicCollectionHandles());
+  const quick = QUICK.filter((q) => open.has(q.href.replace("/collections/", "")));
   return (
     <div className="wrap top-pad pb-24 pt-16">
       <p className="t-label">404</p>
@@ -16,7 +19,7 @@ export default function NotFound() {
       <p className="t-lead mt-5 max-w-sm">The page you&apos;re looking for has moved or no longer exists.</p>
       <Link href="/shop" className={btn("primary", "lg", "mt-10")}>Browse the shop</Link>
       <ul className="mt-14 max-w-md border-t border-line">
-        {QUICK.map((q) => (
+        {quick.map((q) => (
           <li key={q.href} className="border-b border-line">
             <Link href={q.href} className="link flex justify-between py-4 text-row">{q.label}<span aria-hidden>&rarr;</span></Link>
           </li>

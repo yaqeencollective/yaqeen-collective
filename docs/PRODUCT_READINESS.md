@@ -30,7 +30,7 @@ Recorded so nothing is lost. None of it has been checked, contacted or quoted fr
 - **Quran gifting.** OBRNHOMEN (mixed trial of 5 to 10; Turkish chenille mats quoted at US$5 each excluding landed cost), Darussalam, Taj Company, Oriental Trade, Royal Sejadah. Preferred: Arabic-only Uthmani Mushaf, medium size, 15 lines (13 acceptable); simple premium medium Turkish-style prayer mat.
 - **Gift packaging.** Custom Box Point (£152 for 10, £289 for 25: rejected), BoxesGen (minimum 100: unsuitable), Xiamen Usmile (on hold, about £100 sample), Plus Printers (needs dimensions and logo), LD Packaging (alternative). **Do not buy custom packaging until the Quran and mat dimensions are confirmed.**
 - **WuduMate** wudu and istinja bottles: phase two.
-- **Portable prayer mats: about 270 existing.** Not verified stock. Recount first (the product is on the site at £4.99). Before buying more, see whether better photography and positioning would move the existing ones.
+- **Portable prayer mats: about 270 existing.** Not verified stock. **Private since 13 Dec 2026** (`launch.privateProducts` in `data/site.json`): not shown, not searchable, not in the sitemap or Google feed, and not purchasable; stock and records are kept, and admin can still count them. Intended uses, none activated: TikTok Shop, complimentary customer gifts, private prospecting gifts. No automatic gifting rule exists and none is created without approval. Before buying more, see whether better photography and positioning would move the existing ones.
 
 ## Purchasing safeguards (for you and any agent)
 - Initial sourcing budget about £300; **no automatic spending**; nothing is bought without your decision.
