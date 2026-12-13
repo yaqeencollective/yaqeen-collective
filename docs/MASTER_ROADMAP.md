@@ -2,7 +2,7 @@
 
 Created 13 Dec 2026 from the founder's "Permanent post-launch master roadmap". **Launching the website is the beginning of commercial growth, not the end of the development programme.** This is a temporary change in execution order, not a cancellation, reduction or replacement of Steps 24 to 33.
 
-Latest verified checkpoint: **`403b4de`** (deployed preview build READY, Stripe test mode, real Supabase data). The commit that adds this file follows it; `PROGRESS.md` lists later checkpoints.
+Latest verified checkpoint: **`0bf1b8a`** (deployed preview build READY, Stripe test mode, real Supabase data; adds this file). `PROGRESS.md` lists later checkpoints.
 
 ## Rules for reading this file
 - **Status words** (and nothing else): `Not started` · `Deferred` · `In development` · `Built` · `Tested locally` · `Verified on deployed environment` · `Operational` · `Blocked`.
@@ -38,7 +38,7 @@ After launch and the live checks in `docs/FOUNDER_LAUNCH_CHECKLIST.md` section J
 | 1.7 | 23 | Legal policies | Built | approved-text gate | none | local browser | Legal details (checklist L) and approval | Details not supplied | Gated off | `403b4de` |
 | 1.8 | n/a | Product readiness workflow and publication gate | Tested locally | `/admin/readiness`, products PATCH | none (uses `metadata`) | unit, deployed preview | Use it | none | Ready | `403b4de` |
 | 1.9 | n/a | Future products, winter, Ramadan, gifting hidden behind one switch | Verified on deployed environment | `launch.futureFeaturesPublic` | none | deployed preview | none | none | Hidden | `403b4de` |
-| 1.10 | n/a | Portable prayer mats private (kept, not sold) | Tested locally | `launch.privateProducts` | none | unit, local browser (production build) | Decide TikTok Shop, gifts later | Not yet deployed-verified | Private | this commit |
+| 1.10 | n/a | Portable prayer mats private (kept, not sold) | Verified on deployed environment | `launch.privateProducts` | none | unit, local browser, deployed preview (`0bf1b8a`) | Decide TikTok Shop, gifts later | none | Private | `0bf1b8a` |
 | 1.11 | n/a | Product photography audit, standard, approval workflow | Built (documents) | `/admin/media` | none | none (images not visually re-inspected) | Provide photos; approve replacements | Photos | Not started | `403b4de` |
 | 1.12 | n/a | Production hosting (Vercel Pro), domain, HTTPS, redirects | Blocked | Vercel, GoDaddy | none | none | Approve Pro; approve DNS change | Approvals | Not started | n/a |
 | 1.13 | n/a | Backups and restore test; repository private | Blocked | `docs/BACKUP.md`, `docs/REPO_PRIVATE.md` | none | real local PostgreSQL (restore); not the real project | Run backup and restore; decide visibility | Founder | Not started | n/a |
