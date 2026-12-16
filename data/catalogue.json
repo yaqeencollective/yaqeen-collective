@@ -172,8 +172,8 @@
     {
       "shopifyId": 10540595249485,
       "handle": "al-mukallah-royal-black",
-      "title": "Al-Mukallah Edition",
-      "subtitle": "Royal Black",
+      "title": "Al Sitr",
+      "subtitle": "Black",
       "type": "Shemagh",
       "status": "active",
       "inventorySnapshot": 15,
@@ -212,14 +212,17 @@
         }
       ],
       "giftCategory": "shemagh",
-      "packUnits": 2
+      "packUnits": 2,
+      "previousTitle": "Al-Mukallah Edition",
+      "previousSubtitle": "Royal Black",
+      "arabicName": "الستر"
     },
     {
       "shopifyId": 10540260360525,
       "handle": "shemagh-ar-rawdah-pristine-white-with-red-cream-embroidery",
       "proposedHandle": "ar-rawdah",
-      "title": "Ar-Rawdah Edition",
-      "subtitle": "Pristine White",
+      "title": "Al Safa",
+      "subtitle": "White",
       "type": "Shemagh",
       "status": "active",
       "inventorySnapshot": 12,
@@ -258,13 +261,16 @@
         }
       ],
       "giftCategory": "shemagh",
-      "packUnits": 2
+      "packUnits": 2,
+      "previousTitle": "Ar-Rawdah Edition",
+      "previousSubtitle": "Pristine White",
+      "arabicName": "الصفاء"
     },
     {
       "shopifyId": 10540646662477,
       "handle": "al-qafsah",
-      "title": "Al-Qafsah Edition",
-      "subtitle": "Royal Navy",
+      "title": "Al Bahr",
+      "subtitle": "Navy",
       "type": "Shemagh",
       "status": "active",
       "inventorySnapshot": 10,
@@ -303,12 +309,15 @@
         }
       ],
       "giftCategory": "shemagh",
-      "packUnits": 2
+      "packUnits": 2,
+      "previousTitle": "Al-Qafsah Edition",
+      "previousSubtitle": "Royal Navy",
+      "arabicName": "البحر"
     },
     {
       "shopifyId": 10540649120077,
       "handle": "as-sayyani",
-      "title": "As-Sayyani Edition",
+      "title": "Al Raml",
       "subtitle": "Cream Gold",
       "type": "Shemagh",
       "status": "active",
@@ -348,13 +357,16 @@
         }
       ],
       "giftCategory": "shemagh",
-      "packUnits": 2
+      "packUnits": 2,
+      "previousTitle": "As-Sayyani Edition",
+      "previousSubtitle": "Cream Gold",
+      "arabicName": "الرمل"
     },
     {
       "shopifyId": 10540653117773,
       "handle": "ath-thalib",
-      "title": "Ath-Thalib Edition",
-      "subtitle": "Deep Emerald",
+      "title": "Al Zaytun",
+      "subtitle": "Emerald",
       "type": "Shemagh",
       "status": "active",
       "inventorySnapshot": 6,
@@ -393,12 +405,15 @@
         }
       ],
       "giftCategory": "shemagh",
-      "packUnits": 2
+      "packUnits": 2,
+      "previousTitle": "Ath-Thalib Edition",
+      "previousSubtitle": "Deep Emerald",
+      "arabicName": "الزيتون"
     },
     {
       "shopifyId": 10540654100813,
       "handle": "al-bahiyyah",
-      "title": "Al-Bahiyyah Edition",
+      "title": "Al Fiddah",
       "subtitle": "Grey",
       "type": "Shemagh",
       "status": "active",
@@ -438,7 +453,10 @@
         }
       ],
       "giftCategory": "shemagh",
-      "packUnits": 2
+      "packUnits": 2,
+      "previousTitle": "Al-Bahiyyah Edition",
+      "previousSubtitle": "Grey",
+      "arabicName": "الفضة"
     },
     {
       "shopifyId": 10646171648333,

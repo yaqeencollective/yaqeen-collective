@@ -16,7 +16,7 @@ describe("titles and descriptions", async () => {
   const products = await getProducts();
   const by = (h: string) => products.find((p) => p.handle === h)!;
   it("adds the product type only when the name does not already say it", () => {
-    expect(productTitle(by("al-mukallah-royal-black"))).toBe("Al-Mukallah Edition Shemagh, Royal Black");
+    expect(productTitle(by("al-mukallah-royal-black"))).toBe("Al Sitr Shemagh, Black");
     expect(productTitle({ title: "Masri Banded Kufi", subtitle: "White", type: "Kufi" })).toBe("Masri Banded Kufi, White");
   });
   it("every product has a unique title and a description of a sensible length", () => {
