@@ -94,3 +94,19 @@ No code changes are needed when these arrive: add `images[]` entries with roles 
 **4K hero:** the current master is 1920x1080 (`media-masters/hero-master-1080p.mp4`); a 4K file made from it would be an upscale. A genuine 3840x2160 master of 6 to 10 s, shot at 25 or 30 fps, 10-bit if possible, with the subject centred, plugs into `scripts/encode-hero.sh` (see "4K readiness").
 
 **Shopify media independence (done for the catalogue):** all 19 product photographs were downloaded with their original bytes and hashes recorded in `data/media-manifest.json` (source URL, size, sha256, dimensions, where used) by `scripts/migrate-shopify-media.mjs`, served from `public/media/products/`, and `data/catalogue.json` points at the local files. The original Shopify URLs are kept as `originalImageBase` for provenance. **Remaining Shopify-hosted media: none referenced by the site.** Nothing was deleted from Shopify. Upload to Supabase Storage (`node scripts/migrate-shopify-media.mjs --supabase`) needs `SUPABASE_SERVICE_ROLE_KEY` and `NEXT_PUBLIC_SUPABASE_URL`, which are not available here. Until then the files ship with the site (7.5 MB). The Judge.me image hosts stay allowed in `next.config.ts` for imported review photos.
+
+## Replacing photography without touching code (admin, `/admin/media`)
+
+Everything here is done in the founder dashboard. No deploy is needed; the shop refreshes within a minute.
+
+1. Choose the product (the picker shows the current names, e.g. Al Sitr Shemagh, Black).
+2. **Add a photo:** pick the role (front, back, detail, worn, flat, lifestyle, film), add a short description, choose the file. JPEG, PNG or WebP up to 25 MB. The file goes straight from your browser to storage (the old 8 MB route through the web server failed above about 4.5 MB on Vercel), is checked by its bytes server-side, and the untouched original is kept in the private `media-originals` bucket.
+3. **Replace a photo:** press Replace under the picture. The new file takes the same position, role and description; the old picture is only detached from the product and both files stay in storage, so nothing is lost and it can be re-attached by support if needed.
+4. **Reorder:** Earlier / Later. **Remove:** detaches only.
+5. Fabric close-ups use role `detail`, campaign and lifestyle use `lifestyle`, catalogue front/back use `front`/`back`.
+
+Rules that stay in force (see `docs/PHOTO_AUDIT.md`): upload only real photographs of the real product, or an enhanced version you have compared with the original and approved. Never upload generated imagery as the product. Nothing generated is swapped in without approval.
+
+**Not supported in the product gallery (by design, the storefront is frozen):** video. Campaign and social video live in the content library (`/admin/growth`) and the hero video is configured in `content.json` (`scripts/encode-hero.sh`). The `film` role is stored but the product gallery does not play it.
+
+**Verification level:** parsers and guards unit-tested; type-checked. The signed-upload round trip needs an admin sign-in and has NOT been exercised against live Storage; do one test upload on the preview before relying on it.

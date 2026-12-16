@@ -169,3 +169,21 @@ describe("contact form", () => {
     expect(r.ok && Object.keys(r.value)).toEqual(["name", "email", "topic", "orderRef", "message"]);
   });
 });
+
+describe("direct photo uploads", async () => {
+  const { parseMediaFinalize, parseMediaSign } = await import("@/lib/admin-commerce");
+  const uid = "123e4567-e89b-42d3-a456-426614174000";
+  it("signing accepts only images under the cap for a real product handle", () => {
+    expect(parseMediaSign({ handle: "al-sitr", contentType: "image/webp", size: 12_000_000 }).ok).toBe(true);
+    expect(parseMediaSign({ handle: "al-sitr", contentType: "image/svg+xml", size: 100 }).ok).toBe(false);
+    expect(parseMediaSign({ handle: "al-sitr", contentType: "image/jpeg", size: 26 * 1024 * 1024 }).ok).toBe(false);
+    expect(parseMediaSign({ handle: "../etc", contentType: "image/jpeg", size: 100 }).ok).toBe(false);
+  });
+  it("finalising only accepts a path under the same product with a generated name", () => {
+    expect(parseMediaFinalize({ handle: "al-sitr", path: `al-sitr/${uid}.jpg`, role: "detail", replaceId: uid }).ok).toBe(true);
+    expect(parseMediaFinalize({ handle: "al-sitr", path: `ar-rawdah/${uid}.jpg` }).ok).toBe(false);
+    expect(parseMediaFinalize({ handle: "al-sitr", path: "al-sitr/../x.jpg" }).ok).toBe(false);
+    expect(parseMediaFinalize({ handle: "al-sitr", path: `al-sitr/${uid}.jpg`, role: "banner" }).ok).toBe(false);
+    expect(parseMediaFinalize({ handle: "al-sitr", path: `al-sitr/${uid}.jpg`, replaceId: "nope" }).ok).toBe(false);
+  });
+});

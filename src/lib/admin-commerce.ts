@@ -107,6 +107,26 @@ export function parseMediaPatch(b: unknown): Parsed<{ id: string; patch: Obj }> 
 /** Uploaded files are checked by type and size, never by file name. */
 export const UPLOAD_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 export const UPLOAD_MAX_BYTES = 8 * 1024 * 1024;
+/** Direct-to-storage uploads (the browser sends the file straight to Supabase, so the Vercel 4.5 MB request limit never applies). */
+export const DIRECT_UPLOAD_MAX_BYTES = 25 * 1024 * 1024;
+const MEDIA_PATH = /^[a-z0-9][a-z0-9-]{0,100}\/[0-9a-f-]{36}\.(jpg|png|webp)$/;
+export function parseMediaSign(b: unknown): Parsed<{ handle: string; contentType: string; ext: string }> {
+  if (!isObj(b) || typeof b.handle !== "string" || !HANDLE.test(b.handle)) return { ok: false, error: "Choose a product." };
+  const ext = typeof b.contentType === "string" ? UPLOAD_TYPES[b.contentType] : undefined;
+  if (!ext || typeof b.contentType !== "string") return { ok: false, error: "Upload a JPEG, PNG or WebP image." };
+  const size = Number(b.size);
+  if (!Number.isFinite(size) || size <= 0 || size > DIRECT_UPLOAD_MAX_BYTES) return { ok: false, error: "Images must be under 25 MB." };
+  return { ok: true, row: { handle: b.handle, contentType: b.contentType, ext } };
+}
+export function parseMediaFinalize(b: unknown): Parsed<{ handle: string; path: string; role: string | null; alt: string | null; replaceId: string | null }> {
+  if (!isObj(b) || typeof b.handle !== "string" || !HANDLE.test(b.handle)) return { ok: false, error: "Choose a product." };
+  if (typeof b.path !== "string" || !MEDIA_PATH.test(b.path) || !b.path.startsWith(`${b.handle}/`)) return { ok: false, error: "That upload does not belong to this product." };
+  let role: string | null = null;
+  if (b.role !== undefined && b.role !== null && b.role !== "") { const r = IMAGE_ROLES.find((x) => x === b.role); if (!r) return { ok: false, error: "Unknown role." }; role = r; }
+  let replaceId: string | null = null;
+  if (b.replaceId !== undefined && b.replaceId !== null && b.replaceId !== "") { if (typeof b.replaceId !== "string" || !UUID.test(b.replaceId)) return { ok: false, error: "Choose the image to replace." }; replaceId = b.replaceId; }
+  return { ok: true, row: { handle: b.handle, path: b.path, role, alt: text(b.alt ?? "", 200), replaceId } };
+}
 export function sniffImage(buf: Uint8Array): string | null {
   const b = buf;
   if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
