@@ -2,7 +2,7 @@
 
 Created 13 Dec 2026 from the founder's "Permanent post-launch master roadmap". **Launching the website is the beginning of commercial growth, not the end of the development programme.** This is a temporary change in execution order, not a cancellation, reduction or replacement of Steps 24 to 33.
 
-Latest verified checkpoint: **`0bf1b8a`** (deployed preview build READY, Stripe test mode, real Supabase data; adds this file). `PROGRESS.md` lists later checkpoints.
+Latest verified checkpoint: **`86575ef`** plus docs commit (16 Dec: shemagh names, direct photo upload and Replace; deployed preview build READY, Stripe test mode, real Supabase data). Earlier: `0bf1b8a` added this file. `PROGRESS.md` lists later checkpoints.
 
 ## Rules for reading this file
 - **Status words** (and nothing else): `Not started` · `Deferred` · `In development` · `Built` · `Tested locally` · `Verified on deployed environment` · `Operational` · `Blocked`.
@@ -44,6 +44,9 @@ After launch and the live checks in `docs/FOUNDER_LAUNCH_CHECKLIST.md` section J
 | 1.13 | n/a | Backups and restore test; repository private | Blocked | `docs/BACKUP.md`, `docs/REPO_PRIVATE.md` | none | real local PostgreSQL (restore); not the real project | Run backup and restore; decide visibility | Founder | Not started | n/a |
 | 1.14 | n/a | Contingency enquiry page (inactive) | Tested locally | `launch.mode` | none | unit, local browser | Approve only if Shopify expires first | none | Off | `403b4de` |
 | 1.15 | n/a | Real-device and live end-to-end test | Not started | all of the above | none | none | Test on iPhone and Android | Needs 1.2 to 1.5, 1.12 | Not started | n/a |
+| 1.16 | n/a | Six premium shemagh names (Al Sitr, Al Safa, Al Bahr, Al Zaytun, Al Fiddah, Al Raml) with handles, reviews, SKUs and redirects preserved | Verified on deployed environment (title); image alt updated live | `docs/SHEMAGH_RENAMING.md` | none (data only) | unit, deployed preview | Replace the six hero photos that have old names baked in; decide Arabic display; confirm Emerald | Photography | Off | n/a |
+| 1.17 | n/a | Admin photography without code: direct upload to 25 MB, Replace in place, originals kept, detach-only | Tested locally (parsers, guards; typecheck) | `/admin/media`, `docs/MEDIA.md` | none | unit; **signed-upload round trip not run against live Storage** | One test upload on the preview | 1.11 | Off | n/a |
+| 1.18 | n/a | Production environment plan, provider read-only verification, Supabase hibernation finding | Built (document) | `docs/PRODUCTION_ENV_PLAN.md` | none | live read | Approve Vercel Pro and Supabase Pro (confirm final cost) | 1.12 | Off | n/a |
 
 ## PHASE 2: Steps 24 to 25
 | ID | Orig step | Requirement | Status | Integration dependencies | Migrations | Verification level | Founder actions | Blockers | Activation | Checkpoint |
@@ -76,7 +79,7 @@ After launch and the live checks in `docs/FOUNDER_LAUNCH_CHECKLIST.md` section J
 | ID | Orig step | Requirement | Status | Dependencies | Migrations | Verification | Founder actions | Blockers | Activation | Checkpoint |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 4.1 | 28 | SEO intelligence, Search Console, Merchant Center | Not started | live domain, Google accounts | none known | Google feed and sitemap exist (unit); nothing submitted | Google accounts | Domain live | Off | n/a |
-| 4.2 | 28 | Independent customer reviews and post-delivery review requests | In development | reviews, email | 016 | local browser; 31 held pending; requests not built | Publish approved reviews | Orders | Off | n/a |
+| 4.2 | 28 | Independent customer reviews and post-delivery review requests (submission page and sender are NOT built; needed before the first delivery plus a few days, not before first orders) | In development | reviews, email | 016 | local browser; 31 held pending; requests not built | Publish approved reviews | Orders | Off | n/a |
 | 4.3 | 29 | Retention, welcome journeys, eligible abandoned checkout, repeat purchase, consent and suppression | Not started | Resend, consent | 008 (outbox) | none | Approve 10% incentive separately | Orders; consent | Off | n/a |
 | 4.4 | 28 | Google Reviews integration | Deferred | n/a | n/a | n/a | n/a | Founder deferral | Off | n/a |
 

@@ -5,6 +5,12 @@ Full history, verbatim: `docs/progress/INDEX.md` (39 sections in 5 archive files
 
 Verification levels used everywhere: **unit** (vitest) · **pg** (real local PostgreSQL) · **fixture** (browser against fake data) · **live schema/DB** (read or apply via Supabase) · **deployed** (Vercel preview) · **external** (real third-party call) · **scheduled** (observed cron run) · **real device** · **live**. Never say something "works" beyond the level actually exercised.
 
+## Launch priority pass (16 Dec 2026)
+- Six signature shemaghs renamed (Al Sitr, Al Safa, Al Bahr, Al Zaytun, Al Fiddah, Al Raml): live DB titles, subtitles and image alt updated (old values kept in `metadata.rename`, one-statement rollback), repo catalogue and 6 alias redirects, tests. Handles, SKUs, reviews unchanged. Deployed preview shows "Al Bahr Shemagh, Navy" on `/products/al-qafsah`. See `docs/SHEMAGH_RENAMING.md`. The six hero photos still carry the old names and need replacing.
+- Admin photography: direct-to-storage signed uploads up to 25 MB (the old route would fail above about 4.5 MB on Vercel) and an in-place Replace action. Unit and type checks pass (661 tests); the live Storage round trip is not yet exercised. Video is not supported in the product gallery (design frozen).
+- Provider read-only verification and production plan: `docs/PRODUCTION_ENV_PLAN.md`. Finding: the free Supabase project hibernated and failed until restored; Supabase Pro is advisable before real orders. No purchase, DNS or live change made.
+- Not built yet: post-delivery review request submission page and sender (roadmap 4.2).
+
 ## Commercial launch pass (12 Dec 2026)
 Priority is the independent site going commercial before Shopify expires. **Start with `docs/FOUNDER_LAUNCH_CHECKLIST.md`** (one ordered list), then `docs/LAUNCH_AUDIT.md` (mandatory versus optional, with the verification level of each line).
 - Done and tested (unit 651 pass, real local Postgres 176 pass): `data/site.json` `launch.futureFeaturesPublic=false` hides winter, gifting, Ramadan, never-launched product pages, their links and search entries (records untouched); live products awaiting a count read "Currently unavailable"; product readiness pipeline and publication gate (`/admin/readiness`, `docs/PRODUCT_READINESS.md`, no migration); photography audit and standard (`docs/PHOTO_AUDIT.md`); contingency "order by enquiry" mode, **built and off** (`launch.mode`).

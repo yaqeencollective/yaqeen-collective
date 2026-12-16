@@ -1,5 +1,5 @@
 # Codebase index (generated, do not edit)
-fingerprint: a8dc1d11ba1ada14   files: 652   extraction: regex, not a parser
+fingerprint: 82825987408eb8ef   files: 655   extraction: regex, not a parser
 regenerate: npm run index    check: npm run index:check
 Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never load this file whole.
 
@@ -80,7 +80,7 @@ Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never lo
 ## Exports (names only, regex-extracted; shared folders first)
 src/lib/
   admin-auth.ts                      AdminResult, requireAdmin
-  admin-commerce.ts                  UUID, parseOrderAction, ADJUST_REASONS, parseInventoryOp, parseProductEdit, IMAGE_ROLES, parseMediaPatch, UPLOAD_TYPES, UPLOAD_MAX_BYTES, sniffImage, parseSettings, parseStatusPatch
+  admin-commerce.ts                  UUID, parseOrderAction, ADJUST_REASONS, parseInventoryOp, parseProductEdit, IMAGE_ROLES, parseMediaPatch, UPLOAD_TYPES, UPLOAD_MAX_BYTES, DIRECT_UPLOAD_MAX_BYTES, parseMediaSign, parseMediaFinalize, sniffImage, parseSettings, parseStatusPatch
   admin-route.ts                     AdminDb, withAdmin, audit, bad
   admin-validate.ts                  Parsed, parseLaunchItem, parseLaunchSettings, parseProductPatch, parseGiftBox, parseGiftSettings, parseGiftPreset
   analytics.ts                       EVENT_NAMES, EventName, Attribution, AnalyticsEvent, TAG, cleanTag, attributionFrom, cleanAttribution, consentGranted, parseEvent, funnel
@@ -108,7 +108,7 @@ src/lib/
   log.ts                             logEvent
   look.ts                            COMPLEMENTS, colourOf, completeTheLook, suggestForBag
   mailer.ts                          makeMailer
-  media-roles.ts                     galleryOrder, cardImage, hoverImage, frameStyle, productCardImage
+  order-mail.ts                      sendOrderEmail
   ... 35 more file(s) not listed (budget)
 src/lib/acquisition/
   affiliate.ts                       Terms, CreatorFacts, OrderFacts, canonicalEmail, goodsPence, commissionOf, Eligibility, eligibility, EntryState, reconcile, summarise, Fee, EconomicsInput, Economics, contribution, Verdict, projectAgreement, validDiscountCode, referralLink
@@ -381,6 +381,7 @@ tests/search.test.ts                         searchProducts
 tests/sections.test.ts                       normalizeSections
 tests/seed-safety.test.ts                    seed script cannot destroy live data
 tests/seo.test.ts                            titles and descriptions
+tests/shemagh-names.test.ts                  premium shemagh names
 tests/shopify-import.test.ts                 Shopify export parsers
 tests/step14.test.ts                         motion tokens
 tests/step17.test.ts                         step 17 interaction patterns
@@ -470,6 +471,7 @@ docs/PHOTOGRAPHY_BRIEF.md                Photography brief (for the next shoot)
 docs/PHOTO_AUDIT.md                      Photography audit, standard and approval workflow
 docs/POLICIES_FOR_APPROVAL.md            Legal policies for your approval (draft, 7 Dec 2026)
 docs/POLICY_AUDIT.md                     Policy and legal-copy audit
+docs/PRODUCTION_ENV_PLAN.md              Production environment plan and read-only verification (16 Dec 2026)
 docs/PRODUCT_READINESS.md                Product readiness and purchasing safeguards
 docs/RAILWAY_TRIAL.md                    Railway compatibility trial (isolated, no spend, no migration)
 docs/REPO_PRIVATE.md                     Making the repository private: assessment and exact steps (12 Dec 2026)
@@ -481,6 +483,7 @@ docs/SECURITY_HARDENING_PROPOSAL.md      Security hardening proposal: Playwright
 docs/SECURITY_REVIEW.md                  Security review: Supabase advisor warnings and the GitHub repository
 docs/SEO.md                              SEO, structured data and search readiness (Part 2, Step 17)
 docs/SETUP.md                            Setup — Yaqeen Collective
+docs/SHEMAGH_RENAMING.md                 Signature shemagh renaming (16 Dec 2026)
 docs/SHOPIFY_ARCHIVE_MANIFEST.md         Shopify archive manifest (6 Dec 2026)
 docs/SHOPIFY_CANCELLATION.md             Shopify cancellation gate
 docs/SHOPIFY_EXIT.md                     Shopify exit plan

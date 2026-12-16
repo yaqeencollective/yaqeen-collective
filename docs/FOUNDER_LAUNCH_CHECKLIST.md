@@ -18,6 +18,7 @@ Migrations 022 and 023 are **not** on this path: nothing on the shop, bag, check
 6. **Read and approve or correct the policy text** (`docs/POLICIES_FOR_APPROVAL.md`). Three returns lines currently conflict with UK consumer law and need your decision (`docs/LAUNCH_SETTINGS.md`).
 
 ## B. Photography (does not block launch of counted products)
+- **16 Dec:** the six shemaghs are renamed (`docs/SHEMAGH_RENAMING.md`). Their hero photographs still show the OLD names baked into the image, so replace them with the new photography in `/admin/media` (Replace keeps position and role; up to 25 MB; see `docs/MEDIA.md`). Do one test upload on the preview first.
 Priorities, in order: Al-Mukallah (Royal Black) and Ar-Rawdah (Pristine White) shemaghs; White and Black thobes; kufis; An-Nur and Al-Layl; (the pocket prayer mat is private, so it comes last). Standard, shot list and the original-versus-enhanced approval workflow: `docs/PHOTO_AUDIT.md` and `docs/PHOTOGRAPHY_BRIEF.md`. Upload through `/admin/media`; I will not replace live images without your approval.
 
 ## C. Stripe (activate the account; live payments are still APPROVAL)
