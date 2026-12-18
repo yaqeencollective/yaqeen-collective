@@ -1,5 +1,5 @@
 # Codebase index (generated, do not edit)
-fingerprint: e95cdf1f4491463f   files: 656   extraction: regex, not a parser
+fingerprint: 602df110c3644047   files: 660   extraction: regex, not a parser
 regenerate: npm run index    check: npm run index:check
 Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never load this file whole.
 
@@ -54,6 +54,7 @@ Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never lo
 /api/enquiry                                 route.ts   POST  src/app/api/enquiry/route.ts
 /api/events                                  route.ts   POST  src/app/api/events/route.ts
 /api/gift/claim                              route.ts   POST  src/app/api/gift/claim/route.ts
+/api/health                                  route.ts     src/app/api/health/route.ts
 /api/interest                                route.ts   POST  src/app/api/interest/route.ts
 /api/stripe/webhook                          route.ts   POST  src/app/api/stripe/webhook/route.ts
 /api/subscribe                               route.ts   POST  src/app/api/subscribe/route.ts
@@ -349,6 +350,7 @@ tests/finance.test.ts                        expense ledger
 tests/gift-checkout.test.ts                  gift boxes at checkout (server authority)
 tests/growth-admin.test.ts                   parseGrowthOp
 tests/growth.test.ts                         incentive gate
+tests/health.test.ts                         liveness probe
 tests/insights.test.ts                       summarise
 tests/launch.test.ts                         launch maths
 tests/legal.test.ts                          legal pages: draft until approved
@@ -397,6 +399,7 @@ tests/winter-gifts.test.ts                   availability states
 ## Scripts
 scripts/backup-db.sh                     Independent, encrypted backup of the Supabase database (data and schema) for the Free plan, which ha
 scripts/backup-private-exports.sh        Run on YOUR computer (not in Git, not in the cloud session). Downloads the Shopify media listed in
+scripts/check-deployment.mjs             One command that checks a DEPLOYED copy of the site (a Railway trial, a preview, or production). It 
 scripts/create-gift-invite.mjs           Create a private creator-gift invitation (owner-run; the link is shown ONCE, only its hash is stored
 scripts/encode-hero.sh                   Turn one master video (4K recommended) into the renditions the homepage hero serves.
 scripts/env-check.mjs                    Audits which environment variables are configured, without ever printing a value.
@@ -475,6 +478,7 @@ docs/POLICY_AUDIT.md                     Policy and legal-copy audit
 docs/PRODUCTION_ENV_PLAN.md              Production environment plan and read-only verification (16 Dec 2026)
 docs/PRODUCT_READINESS.md                Product readiness and purchasing safeguards
 docs/RAILWAY_TRIAL.md                    Railway compatibility trial (isolated, no spend, no migration)
+docs/RECOVERY.md                         Recovery, monitoring and spending limits (18 Dec 2026)
 docs/REPO_PRIVATE.md                     Making the repository private: assessment and exact steps (12 Dec 2026)
 docs/RESEARCH_HOSTS.md                   Research hosts: one consolidated request (12 Dec 2026)
 docs/REVIEWS.md                          Yaqeen unified reviews and customer trust system

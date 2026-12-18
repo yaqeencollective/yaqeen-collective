@@ -11,6 +11,10 @@ Verification levels used everywhere: **unit** (vitest) · **pg** (real local Pos
 - **Not verified:** any actual Railway deployment (needs the founder's sign-in), backup against live Supabase or a real bucket, Stripe or email or upload or founder sign-in or scheduled job on Railway, Railway usage limit and uptime monitor (founder dashboards).
 - B2B-primary strategy recorded as Phase 1B in `docs/MASTER_ROADMAP.md` and `CLAUDE.md`: starts when the website is operational, retail unchanged, no unvalidated products or wholesale prices published.
 
+## Email, Sales and Procurement Agent recorded (19 Dec 2026)
+- Added as agent 16 and **Phase 1C** in `docs/MASTER_ROADMAP.md` (rows 1C.1 to 1C.14): Gmail (Yaqeen mailbox only), Supabase CRM, Anthropic via `generate()`, Resend, approval queue and budget reuse; seven writing frameworks; supplier sourcing, landed cost, margin check and purchase recommendation (documents only); controls, PECR and UK GDPR, cost per email and per opportunity; graduation to limited automation by separate approvals. B2B Sales (#8) and Supplier Intelligence (#9) are its two lanes.
+- Gate: Phase 1 hosting and payment verification, then the first genuine model run (2.1), then migrations (1B.1). Nothing is implemented, tested or operational yet; no code was written for it. Does not delay launch.
+
 ## Hosting and database assessment (18 Dec 2026)
 - Done: `docs/HOSTING_DECISION.md`. Official pricing re-read (Railway, Vercel, Cloudflare, Supabase, Render). Local tests in a scratch copy: Cloudflare/OpenNext builds but every server page hangs (Cache Components unsupported), vinext check 84% with ViewTransition and Cache Components gaps: rejected. Railway sizing measured: Next server about 212 MB RSS under load, so Hobby is about $5, worst case $8. Supabase real size 15 MB DB, 26 kB storage. Recommendation Option A now (about £7 to £10 a month typical, £16 worst case), pre-agreed switch to Supabase Pro on written triggers. Not verified: any Railway deployment (needs founder sign-in), Railway commercial-use confirmation, cron from Supabase. Nothing purchased or changed. Next step: the founder runs the free Railway trial.
 
