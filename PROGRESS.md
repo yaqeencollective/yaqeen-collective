@@ -5,6 +5,9 @@ Full history, verbatim: `docs/progress/INDEX.md` (39 sections in 5 archive files
 
 Verification levels used everywhere: **unit** (vitest) · **pg** (real local PostgreSQL) · **fixture** (browser against fake data) · **live schema/DB** (read or apply via Supabase) · **deployed** (Vercel preview) · **external** (real third-party call) · **scheduled** (observed cron run) · **real device** · **live**. Never say something "works" beyond the level actually exercised.
 
+## Partnership strategy update (18 Dec 2026)
+- Recorded permanently in `docs/MASTER_ROADMAP.md` (Partnership and community acquisition strategy; new rows 3.13 to 3.18, 5.4, 5.5; 3.11 reworded). No Hifdh Club partnership assumed (`docs/HIFDH_PARTNERSHIP.md` bannered, `CLAUDE.md` updated). Documentation only: no code, data, outreach or spend, and the launch path is unchanged. Nothing in these rows is built beyond the existing creator CRM, affiliate, gifting and finance foundations.
+
 ## Launch priority pass (16 Dec 2026)
 - Six signature shemaghs renamed (Al Sitr, Al Safa, Al Bahr, Al Zaytun, Al Fiddah, Al Raml): live DB titles, subtitles and image alt updated (old values kept in `metadata.rename`, one-statement rollback), repo catalogue and 6 alias redirects, tests. Handles, SKUs, reviews unchanged. Deployed preview shows "Al Bahr Shemagh, Navy" on `/products/al-qafsah`. See `docs/SHEMAGH_RENAMING.md`. The six hero photos still carry the old names and need replacing.
 - Admin photography: direct-to-storage signed uploads up to 25 MB (the old route would fail above about 4.5 MB on Vercel) and an in-place Replace action. Unit and type checks pass (661 tests); the live Storage round trip is not yet exercised. Video is not supported in the product gallery (design frozen).

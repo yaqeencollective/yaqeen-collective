@@ -1,3 +1,5 @@
+> **Update 18 Dec 2026:** the founder's former Qur'an teacher has left Hifdh Club. **No partnership with Hifdh Club is assumed.** Treat this file as a generic menu of structures for any academy, masjid or teacher (see `docs/MASTER_ROADMAP.md`, Partnership and community acquisition strategy). Do not record Hifdh Club as a partner or contact unless the founder enters one.
+
 # Hifdh Club: partnership structures (for the founder to choose and speak to them personally)
 
 Hifdh Club is the founder's own Quran teacher and stays a **founder relationship** (`relationship = founder_provided`). The system sends nothing to them, assumes nothing about their audience, size or finances, and holds no rate, cost or gift for them until the founder enters one. Missing contact details do not block any of this: the founder speaks to them directly and records the outcome in the creator record when ready.

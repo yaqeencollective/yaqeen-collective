@@ -72,8 +72,14 @@ After launch and the live checks in `docs/FOUNDER_LAUNCH_CHECKLIST.md` section J
 | 3.8 | 26 | Social media integrations (Instagram, TikTok) | Not started | platform developer apps | 022 | none | Create apps | Approvals | Off | n/a |
 | 3.9 | 27 | Marketing profitability intelligence | Built | 017, 018, 022 | 022 | unit | none | 3.1; no sales | Off | `403b4de` |
 | 3.10 | 26 | Premium product photography strategy; Higgsfield evaluation (read-only connector, nothing purchased) | Deferred | `docs/CREATIVE_VISION.md`, `docs/PHOTO_AUDIT.md` | none | none | Approve any spend | Approval | Not started | `403b4de` |
-| 3.11 | 27 | Hifdh Club relationship | Built (structures) | creator CRM | 022 | unit | Provide real terms | 3.1; founder-provided | Off | `403b4de` |
+| 3.11 | 27 | Hifdh Club structures (kept as ONE possible partner among many; **no partnership with Hifdh Club is assumed**, see the Partnership section) | Built (structures) | creator CRM | 022 | unit | Provide real terms only if a relationship exists | 3.1; founder-provided | Off | `403b4de` |
 | 3.12 | 27 | Personalised creator gifting experience (Reachdesk-inspired, original): secure links, gift options, samples, redemption, budgets, inventory, CRM, approved outreach, attribution | In development | gift invites, 021, 022 | 004, 007, 021, 022 | pg (links); pages hidden | Approve after launch | 3.1 | Hidden | `403b4de` |
+| 3.13 | 27 | **Partnership CRM** across all partner segments (masjids, academies, events, conferences, nikah and wedding businesses, scholars and creators, institutions): partner record, segment, relationship source (cold, founder_provided, introduced by a named person), status pipeline, contact log, next action | Not started (the creator CRM and contact log in 022 are the base to extend) | 022 | new (after 3.1) | none | Approve segments and pipeline stages | 3.1 | Off | n/a |
+| 3.14 | 27 | **Sponsorship and partnership budget controls**: monthly, per-partner and per-event caps; product-in-kind valued at cost; cash only after the return test and an explicit approval; committed vs spent | Not started (`gifting_budget` caps exist for gifts only) | 017 finance, 022 | new | none | Set the caps; approve each commitment | 3.1 | Off | n/a |
+| 3.15 | 27 | **Referral tracking** per partner and per event (links, codes, QR, commission-sustainable affiliate terms) feeding attribution | Built for creators (affiliate terms, ledger, codes) | orders, 022 | 022 | unit, pg | Approve terms per partner | 3.1; no orders | Off | `403b4de` |
+| 3.16 | 27 | **Partnership profitability reporting**: cost (product at cost, postage, cash, time-free), attributed orders, margin, return on each partner, event and segment; reuse the marketing profitability screen | Not started (marketing profitability exists for creators and affiliates) | 017, 018, 022 | new | none | none | 3.13, 3.14, 3.15; sales data | Off | n/a |
+| 3.17 | 27 | Partnership research and outreach preparation by the Creator Discovery, B2B Sales and Social agents: public sources only, evidence kept, drafts only, held for approval | Not started (discovery evidence rules exist) | model, outreach-guardrails skill | new | none | Approve every send | 2.1, 3.1, 3.13 | Paused | n/a |
+| 3.18 | 27 | **Personalised gifting claim pages** for partners (extends 3.12): per-partner secure link, curated product choice, claim, address capture, no obligation | In development (3.12) | gift invites | 004, 007, 021, 022 | pg (links); pages hidden | Approve after launch | 3.1 | Hidden | `403b4de` |
 
 ## PHASE 4: Steps 28 to 29 (Part 2B)
 | ID | Orig step | Requirement | Status | Dependencies | Migrations | Verification | Founder actions | Blockers | Activation | Checkpoint |
@@ -88,6 +94,8 @@ After launch and the live checks in `docs/FOUNDER_LAUNCH_CHECKLIST.md` section J
 |---|---|---|---|---|---|---|---|---|---|---|
 | 5.1 | 30 | B2B Sales Agent, wholesale discovery, CRM, personalised outreach, quotations, bulk opportunities | Not started | model, outreach guardrails skill | new | none | Approve sends | Phase 4 | Off | n/a |
 | 5.2 | 30 | Private sample and gifting landing pages | Not started | 3.12 | new | none | Approve | 3.12 | Off | n/a |
+| 5.4 | 30 | **Wholesale and institutional enquiry pages** (masjid shops, academies, conferences, nikah and wedding businesses, corporate and institutional gifting): dedicated enquiry form, tiered quotation, minimum quantities, private product list; builds on the existing wholesale enquiry pipeline (004) | Not started (wholesale enquiry table exists) | 004, 5.1 | new | none | Approve terms and tiers | Phase 4 | Off | n/a |
+| 5.5 | 30 | Event and sponsorship opportunity tracker: event, date, audience size as stated by the organiser, product-in-kind offer, expected return, outcome recorded afterwards (feeds 3.16) | Not started | 3.13, 3.14 | new | none | Approve each commitment | 3.13 | Off | n/a |
 | 5.3 | 31 | Supplier Intelligence Agent, comparisons, sample-first procurement, landed cost, product profitability (reuse the founder's research in `docs/PRODUCT_READINESS.md`; do not duplicate the separate Founder Briefing) | Not started | model, 2.2 | new | none | Approve every purchase | Phase 4 | Off | n/a |
 
 ## PHASE 6: Steps 32 to 33 (Part 3B)
@@ -119,6 +127,44 @@ All 15 are registered and **paused** (`ai_agents`, live). A registry row is not 
 
 ## One operating system, no disconnected databases
 Shared: product catalogue, inventory, orders, customers, payments, finance, expenses, content calendar, media library, creator CRM, affiliates, wholesale CRM, supplier research, gifting, retention, analytics, founder approval centre. New phases extend the existing tables and `/admin` workspace; they add no separate dashboards or databases. Agents exchange information through those tables and the approval centre, never by the founder copying data.
+
+## Partnership and community acquisition strategy (founder update, 18 Dec 2026; permanent)
+
+**Context.** The founder's former Qur'an teacher has left Hifdh Club. **No partnership with Hifdh Club is assumed and nothing is to be proposed to, or recorded about, that organisation as a partner.** `docs/HIFDH_PARTNERSHIP.md` is kept only as a menu of generic partnership structures. The founder keeps a **personal** relationship with the former teacher, who has connections to masjids, Islamic institutions, scholars and event organisers. Any introduction through him is the founder's personal call: nothing is sent to him or through him by the system, and his connections are never assumed to endorse or want contact (record an introduction only as `founder_provided`, with who introduced and when, entered by the founder).
+
+**Launch is not delayed by any of this.** Everything below is Phase 3 and Phase 5 work. It starts only after Phase 1 live checks and Phase 2 pass. Until then this section is a plan and a data-model intention, not a feature.
+
+### Segments to pursue (all `Not started` unless stated)
+| # | Segment | Natural offer (product first) | Measured by | Roadmap rows |
+|---|---|---|---|---|
+| 1 | Islamic event sponsorships | Product in kind for goody bags, raffles, speakers or volunteers; cash only if the return test passes | Code or link per event, orders, margin | 3.13, 3.14, 3.15, 5.5 |
+| 2 | Masjid partnerships | Seasonal gifts, community code, shop-table or pre-order list, funds-back arrangement only if commercially sustainable | Code per masjid, orders | 3.13, 3.15, 5.4 |
+| 3 | Qur'an academies and student gifting | Gifts for graduation or milestones, teacher gifts, community code (the Hifdh Club structures are the template, for any academy) | Claim-page redemptions, orders | 3.13, 3.18 |
+| 4 | Shaykhs, ustadhs and Muslim content creators | Gift, then affiliate link or code if they want; authenticity first, no scripted claims | Affiliate ledger | 3.5, 3.6, 3.15, 3.18 |
+| 5 | Islamic conferences and educational events | In-kind sponsorship, stall or merchandise, attendee code | Per-event code, orders | 3.14, 5.5 |
+| 6 | Nikah organisers and wedding businesses | Groom and groomsmen gifting, referral commission on orders | Code per business | 3.13, 3.15, 5.4 |
+| 7 | Institutional gifting and wholesale | Bulk quotation, private product list, sample first | Quotes won, margin | 5.1, 5.4 |
+
+### Principles (permanent)
+1. **Product first, cash last.** Order of preference: (a) product in kind, valued at cost; (b) commercially sustainable affiliate or referral terms (commission only on goods, after refunds, within a margin test); (c) cash sponsorship **only** after a measurable return case and an explicit founder approval. No significant cash before a measured return.
+2. **Measurable return.** Every partner or event gets a tracked link, code or claim page before anything is given. Reporting shows cost, attributed orders and margin per partner, event and segment (3.16). Where attribution is impossible (a stall with no code) the case is judged as brand spend and capped separately.
+3. **Founder approval for everything outward:** every external message, sponsorship commitment, discount, gift, quote and any spend. Agents propose and prepare; humans approve (hash-bound approvals already exist). Nothing is sent, posted, paid or promised by an agent.
+4. **Honest and respectful by design.** No invented endorsements, claims, audience sizes, contacts or prospects. Public business contacts only, from public sources with the evidence link kept; no personal data scraping; UK PECR and GDPR rules in the `outreach-guardrails` skill apply (corporate and institutional contacts, opt-out honoured, suppression list). Religious settings: no pressure, no gift conditional on a post or review, no sale at a place of worship without the masjid's agreement, and respect for scholars and learners (no commercialising a student's milestone without consent from them and their teacher).
+5. **Commercial sustainability.** Margin per product, postage, packaging and commission are checked before any arrangement; arrangements that lose money per order are not offered. Numbers come from `site.json`, `product_costs` and the finance tables, never from copy.
+6. **One operating system.** All of this extends the existing CRM, affiliate, gifting, finance and approval tables. No separate spreadsheet or second database.
+7. **Founder-provided relationships are recorded as such** (`relationship = founder_provided`) and the system adds nothing about the person's status, audience, finances or wishes.
+
+### Agent roles (all paused, none operational; see the 15-agent table)
+- **Creator Discovery and B2B Sales:** identify relevant opportunities from public sources (event listings, masjid and academy websites, conference programmes, wedding directories), research publicly available business contacts with evidence links, draft personalised outreach.
+- **Social, Affiliate and Weekly Insights:** track responses and attribution, recommend follow-ups and the next best action, flag partners with a poor return.
+- **Financial Intelligence:** profitability and budget reports per partner, event and segment.
+- Human review before any send: the outreach pre-send checks (address status, hold rules, frequency) are enforced in code, not left to the model.
+
+### What exists today (honest)
+Creator CRM, contact log, affiliate terms and ledger, gifting budget and proposals, gift invites and claim pages (hidden), wholesale enquiry table, finance and marketing-profitability libraries, and the approval centre are built and tested (unit and real local PostgreSQL) but **not applied live** (022 and 023 pending) and **not operational**. The partnership-specific pieces (3.13, 3.14, 3.16, 3.17, 5.4, 5.5) are `Not started`.
+
+### Founder inputs needed (later, none now)
+Which segments to open first; the monthly partnership budget and per-partner and per-event caps; target return thresholds; which personal introductions to make yourself; commission and discount ceilings; the product list available to partners (private products such as the portable mat stay private unless you release them for a given gift).
 
 ## Product strategy (permanent)
 Portable prayer mats stay private for now (TikTok Shop, complimentary customer gifts, private prospecting gifts); no automatic gifting rule without approval. Future products stay private: no speculative dates, countdowns or commitments; a supplier-dependent product is published only after quality, cost, stock, photography and commercial readiness are approved (the readiness gate enforces it). Photography follows the DAOUD reference: realistic product, cinematic light, premium presentation, bold Inter campaign type; real photography stays the source of truth; nothing generated is presented as the product.
