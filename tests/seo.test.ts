@@ -157,9 +157,12 @@ describe("preview deployments are never indexed", () => {
     try {
       process.env.VERCEL_ENV = "preview";
       const preview = await nextConfig.headers!();
-      expect(preview[0].headers).toContainEqual({ key: "X-Robots-Tag", value: "noindex, nofollow" });
+      const flat = (h: Awaited<ReturnType<NonNullable<typeof nextConfig.headers>>>) => h.flatMap((r) => r.headers);
+      expect(flat(preview)).toContainEqual({ key: "X-Robots-Tag", value: "noindex, nofollow" });
       process.env.VERCEL_ENV = "production";
-      expect(await nextConfig.headers!()).toEqual([]);
+      const prod = flat(await nextConfig.headers!());
+      expect(prod.some((h) => h.key === "X-Robots-Tag")).toBe(false);
+      expect(prod).toContainEqual({ key: "X-Content-Type-Options", value: "nosniff" });
     } finally {
       if (prev === undefined) delete process.env.VERCEL_ENV; else process.env.VERCEL_ENV = prev;
     }

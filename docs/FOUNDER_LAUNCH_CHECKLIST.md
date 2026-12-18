@@ -45,6 +45,13 @@ With Stripe in test mode and your own email: browse, pick a size, add to bag, se
 1. Take one encrypted backup and do **one restore test** into a throwaway free project (`docs/BACKUP.md`). Keep two copies of your originals (photos, footage) on your own drives. Never put backups in GitHub.
 2. Make the repository private if you want it private (`docs/REPO_PRIVATE.md`, five steps, **your decision**). I found no credential in the full history.
 
+## G2. Railway trial (approved 19 Dec, Option A, conditional on commercial use)
+1. Send the drafted support email in `docs/RAILWAY_TRIAL.md` and keep the written answer. If Railway says no or is vague, the fallback is Railway Pro (about £19) or Vercel Pro; do not go live on Hobby without a yes.
+2. Create the Railway account (30-day Trial, no card), deploy the branch with the settings in `docs/RAILWAY_TRIAL.md`, then give me the URL; I run `node scripts/check-deployment.mjs <url>` and the test-mode Stripe, email, upload and sign-in checks.
+3. In Railway set a usage limit near $8 and an alert; add a free uptime monitor on `/api/health`; turn on Stripe failure notifications.
+4. For backups: give me the session-pooler database URL and a passphrase (through the secure form, never chat) so I run one live backup and restore check; optionally create a free Cloudflare R2 bucket for off-site copies.
+5. No purchase, DNS change or live payment happens without your approval.
+
 ## H. Approve the go-live steps (each is an APPROVAL)
 1. Merge the working branch into `main` so Production builds the site.
 2. In Vercel, Settings, Domains: add `yaqeencollective.com` and `www.yaqeencollective.com`; note the records Vercel shows.

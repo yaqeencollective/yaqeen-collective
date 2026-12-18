@@ -42,9 +42,19 @@ const nextConfig: NextConfig = {
   },
   /** Previews and staging are never indexed (robots.txt also disallows everything there). */
   async headers() {
-    return process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production"
-      ? [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }]
-      : [];
+    // Baseline hardening on every host (Vercel, Railway or any Node server): no MIME sniffing, no framing, minimal referrer, no camera, microphone or location.
+    const security = [
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "X-Frame-Options", value: "SAMEORIGIN" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+    ];
+    return [
+      { source: "/:path*", headers: security },
+      ...(process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production"
+        ? [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }]
+        : []),
+    ];
   },
 };
 

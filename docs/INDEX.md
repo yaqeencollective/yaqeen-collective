@@ -1,5 +1,5 @@
 # Codebase index (generated, do not edit)
-fingerprint: cb801bffdbf41a8a   files: 655   extraction: regex, not a parser
+fingerprint: e95cdf1f4491463f   files: 656   extraction: regex, not a parser
 regenerate: npm run index    check: npm run index:check
 Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never load this file whole.
 
@@ -448,6 +448,7 @@ docs/FREE_AND_LOW_COST_ACCESS.md         Free and low-cost model access: compari
 docs/GROWTH_PLAYBOOK.md                  Growth playbook: Ramadan 2027, creators and affiliates
 docs/HIFDH_PARTNERSHIP.md                Hifdh Club: partnership structures (for the founder to choose and speak to them personally)
 docs/HOSTING.md                          Hosting: can Yaqeen run for less than Vercel Pro?
+docs/HOSTING_DECISION.md                 Hosting and database decision (18 Dec 2026)
 docs/INDEX.md                            Codebase index (generated, do not edit)
 docs/INFRA_COSTS.md                      Infrastructure cost assessment (8 Dec 2026)
 docs/INTEGRATIONS.md                     Integration architecture
