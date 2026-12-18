@@ -1,4 +1,5 @@
 # Railway compatibility trial (isolated, no spend, no migration)
+> **18 Dec 2026:** this is now the recommended path. Start with step 1 of the migration steps in `docs/HOSTING_DECISION.md`; the pass/fail list below is the test. Measured locally: the production server needs about 212 MB RAM.
 
 Prepared 8 Dec 2026. **Nothing has been deployed to Railway.** Decision for now: **stay on Vercel** for development and previews, do not buy Vercel Pro yet, and upgrade to a plan that permits commercial use before launch or any genuine order (Vercel's Hobby plan is non-commercial). Nothing in this file changes DNS, moves the website or buys anything.
 

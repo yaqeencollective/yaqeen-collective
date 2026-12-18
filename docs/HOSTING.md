@@ -1,3 +1,5 @@
+> **Superseded 18 Dec 2026 by `docs/HOSTING_DECISION.md`** (fresh official pricing, local Cloudflare test, measured Railway sizing, options A/B/C). The table below is kept as history.
+
 # Hosting: can Yaqeen run for less than Vercel Pro?
 
 Prepared 8 Dec 2026. **Nothing was deployed to any alternative host.** Compatibility below comes from inspecting this repository and from provider documentation read through search results (the sandbox cannot open most provider sites, so prices are list prices and several are second-hand; every figure that matters must be re-read on the provider's own page before buying). The only thing actually *tested* is that this build runs under a plain Node server (`next build && next start`), because every browser suite in `tests/e2e` runs that way.

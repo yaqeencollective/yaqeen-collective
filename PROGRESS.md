@@ -5,6 +5,9 @@ Full history, verbatim: `docs/progress/INDEX.md` (39 sections in 5 archive files
 
 Verification levels used everywhere: **unit** (vitest) · **pg** (real local PostgreSQL) · **fixture** (browser against fake data) · **live schema/DB** (read or apply via Supabase) · **deployed** (Vercel preview) · **external** (real third-party call) · **scheduled** (observed cron run) · **real device** · **live**. Never say something "works" beyond the level actually exercised.
 
+## Hosting and database assessment (18 Dec 2026)
+- Done: `docs/HOSTING_DECISION.md`. Official pricing re-read (Railway, Vercel, Cloudflare, Supabase, Render). Local tests in a scratch copy: Cloudflare/OpenNext builds but every server page hangs (Cache Components unsupported), vinext check 84% with ViewTransition and Cache Components gaps: rejected. Railway sizing measured: Next server about 212 MB RSS under load, so Hobby is about $5, worst case $8. Supabase real size 15 MB DB, 26 kB storage. Recommendation Option A now (about £7 to £10 a month typical, £16 worst case), pre-agreed switch to Supabase Pro on written triggers. Not verified: any Railway deployment (needs founder sign-in), Railway commercial-use confirmation, cron from Supabase. Nothing purchased or changed. Next step: the founder runs the free Railway trial.
+
 ## Infrastructure cost decision (18 Dec 2026)
 - Founder declined Vercel Pro and Supabase Pro for now; target about £25-£30/month. Brief saved permanently in `docs/MASTER_ROADMAP.md` (Infrastructure cost strategy, row 1.19), `docs/COST_PRINCIPLE.md`, and the superseded note in `docs/PRODUCTION_ENV_PLAN.md`. The assessment itself (Railway, Cloudflare, Render, Supabase threshold, options A/B/C) has **not** been run yet. Nothing purchased or changed.
 
