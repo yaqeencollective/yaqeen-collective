@@ -5,6 +5,9 @@ Full history, verbatim: `docs/progress/INDEX.md` (39 sections in 5 archive files
 
 Verification levels used everywhere: **unit** (vitest) · **pg** (real local PostgreSQL) · **fixture** (browser against fake data) · **live schema/DB** (read or apply via Supabase) · **deployed** (Vercel preview) · **external** (real third-party call) · **scheduled** (observed cron run) · **real device** · **live**. Never say something "works" beyond the level actually exercised.
 
+## Infrastructure cost decision (18 Dec 2026)
+- Founder declined Vercel Pro and Supabase Pro for now; target about £25-£30/month. Brief saved permanently in `docs/MASTER_ROADMAP.md` (Infrastructure cost strategy, row 1.19), `docs/COST_PRINCIPLE.md`, and the superseded note in `docs/PRODUCTION_ENV_PLAN.md`. The assessment itself (Railway, Cloudflare, Render, Supabase threshold, options A/B/C) has **not** been run yet. Nothing purchased or changed.
+
 ## Partnership strategy update (18 Dec 2026)
 - Recorded permanently in `docs/MASTER_ROADMAP.md` (Partnership and community acquisition strategy; new rows 3.13 to 3.18, 5.4, 5.5; 3.11 reworded). No Hifdh Club partnership assumed (`docs/HIFDH_PARTNERSHIP.md` bannered, `CLAUDE.md` updated). Documentation only: no code, data, outreach or spend, and the launch path is unchanged. Nothing in these rows is built beyond the existing creator CRM, affiliate, gifting and finance foundations.
 

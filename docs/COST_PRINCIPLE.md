@@ -19,3 +19,6 @@ Founder instruction, 8 Dec 2026. Yaqeen is a small business and does not accumul
 - Spend caps are **maximums, not targets**. Automatic top-ups stay off. Nothing is bought beyond the approved $5 one-off API credit without the founder's separate approval.
 - Spending decisions follow evidence: the Agents screen shows cost, outputs approved and cost per approved output per agent, and flags agents that spend without producing approved work. Time saved and revenue are shown as "not measured" until genuinely measured; never estimated.
 - Reassess `data/services.json` and `docs/INFRA_COSTS.md` whenever a service is added.
+
+## Founder cost decision, 18 Dec 2026
+Target essential website infrastructure of about £25 to £30 a month or less. No Vercel Pro or Supabase Pro purchase approved; hosting and database options are to be assessed (Railway and Cloudflare first) with GBP, VAT and overage assumptions, billing alerts, and no circumvention of provider limits. Prefer free tiers where permitted, pay-as-you-go AI, model-free automation, and the existing dashboard over new subscriptions. Full scope and deliverable: `docs/MASTER_ROADMAP.md`, "Infrastructure cost strategy".

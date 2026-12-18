@@ -1,5 +1,7 @@
 # Production environment plan and read-only verification (16 Dec 2026)
 
+> **18 Dec 2026:** the founder declined the Vercel Pro and Supabase Pro upgrades at this stage. The cost recommendations below are superseded by the assessment in `docs/MASTER_ROADMAP.md` (row 1.19). The variable list, verification table and cutover notes remain valid.
+
 Nothing here was changed. Everything below was read from the live providers today. No paid resource was created, DNS is untouched, Stripe is test mode only.
 
 ## Verified today (read-only)
