@@ -1,6 +1,44 @@
 # Domain migration readiness
 
-**Nothing in this document has been done.** No DNS record has been read or changed from here, the domain has not been transferred, and the new site is not on `yaqeencollective.com`. Every step below needs the owner, and the cut-over itself needs the owner's explicit go-ahead.
+## Exact records and current state (19 Dec 2026)
+Prepared 19 Dec 2026. Status: **domains attached to the Vercel project (done); DNS NOT changed; no live traffic moved.** Nothing here transfers or cancels the domain (renews 15 Feb 2027 at GoDaddy).
+
+### What is already done (verified through the Vercel API)
+- `yaqeencollective.com` (primary) and `www.yaqeencollective.com` (308 redirect to the apex) are attached to the `yaqeen-collective` project, team `yaqeen13`.
+- Production environment variables added (public values only): Supabase URL and anon key, `NEXT_PUBLIC_SITE_URL=https://yaqeencollective.com`, `EMAIL_FROM`, `ADMIN_ALERT_EMAIL`; `COMMERCE_PROVIDER=supabase`.
+- Today the apex still points at Shopify (`23.227.38.32`) and `www` has no record, so visitors still see the Shopify shop.
+
+### The only two records to change in GoDaddy (at the moment of cutover, after approval)
+GoDaddy > My Products > yaqeencollective.com > DNS (Manage DNS).
+
+| Type | Name | Change to | TTL |
+|---|---|---|---|
+| A | `@` | **76.76.21.21** (replace the existing value `23.227.38.32`) | 600 seconds (the GoDaddy minimum; set it a day early) |
+| CNAME | `www` | **cname.vercel-dns.com** (add; if a `www` record exists, edit it) | 1 hour or default |
+
+Vercel also reports the newer pair `216.150.1.1` and `216.150.16.1` as its first choice. Either works; use only the one above to keep it simple. Do not add AAAA records.
+
+### Records that must NOT be touched
+Do not edit or delete any of these. They carry email and none collides with the two rows above:
+- **MX** records at `@` (Google Workspace mail for support@).
+- **TXT** at `@` (SPF `v=spf1 ...` and any Google site verification).
+- **TXT** `_dmarc` (DMARC) and the Google DKIM record `google._domainkey`.
+- Resend (verified today; sending enabled): **TXT** `resend._domainkey` (DKIM), **MX** `send` (feedback-smtp.eu-west-1.amazonses.com, priority 10), **TXT** `send` (`v=spf1 include:amazonses.com ~all`), **CNAME** `rsend` (send.forge.rmta.net).
+- Any Shopify-only records (a `shops.myshopify.com` CNAME, or a `_dmarc` from Shopify) are harmless; leave them until Shopify is cancelled.
+
+### Order of events at cutover (each needs the founder's go-ahead)
+1. Production deployment exists and passes `scripts/check-deployment.mjs` and the phone/desktop checks on its `*.vercel.app` URL (Claude does this after the merge you approve).
+2. You lower the A record TTL to 600 a day before.
+3. You change the two records above. Vercel issues the TLS certificate automatically (usually within minutes).
+4. Claude verifies: apex 200, `www` 308 to apex, robots/sitemap, an email to support@ still arrives, Resend still verified.
+5. Rollback (about 5 to 10 minutes): put `23.227.38.32` back on the A record and remove the `www` CNAME. Shopify answers again. Do not cancel Shopify until your first successful live order.
+
+### Stripe links that must follow the domain
+After the domain is live, Stripe Checkout return URLs come from `NEXT_PUBLIC_SITE_URL` (already the apex). The live webhook endpoint is `https://yaqeencollective.com/api/stripe/webhook` (confirm the exact path in `docs/STRIPE.md`). Delete the old test-mode endpoint whose URL contains a Vercel bypass token at go-live.
+
+---
+
+**Update 19 Dec 2026: see the exact records section first.** DNS has not been changed and the domain has not been transferred. Every step below needs the owner, and the cut-over itself needs the owner's explicit go-ahead.
 
 ## Principles
 
