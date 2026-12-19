@@ -1,5 +1,5 @@
 # Codebase index (generated, do not edit)
-fingerprint: e95405a0c1cda779   files: 661   extraction: regex, not a parser
+fingerprint: fe6201e977ebe986   files: 668   extraction: regex, not a parser
 regenerate: npm run index    check: npm run index:check
 Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never load this file whole.
 
@@ -178,6 +178,9 @@ src/lib/gifts/
   load.ts                            configFromRows, loadGiftConfig, cachedGiftConfig
   slim.ts                            slimProduct
   types.ts                           GiftBox, CategoryRule, BundleTier, PresetItem, GiftPreset, GiftConfig, SelectionItem, Selection
+src/lib/outreach/
+  crm.ts                             Segment, Evidence, qualify, Framework, DraftInput, composeDraft, Inbound, classifyInbound, Quote, landedUnitPence, compareQuotes, PurchaseCheck, recommendPurchase, STAGES, Opp, pipeline, costPer, laneOf
+  gate.ts                            AddressStatus, Lane, Draft, Ctx, MAX_WORDS, BANNED, Result, gate, Event, ThreadState, Thread, FOLLOWUP, applyEvent, daysBetween, nextFollowUp, shouldSuppress
 src/lib/supabase/
   client.ts                          createClient
   server.ts                          createServerClient
@@ -308,6 +311,7 @@ data/site.json                     launch, social, brand, navigation, shipping, 
 021_gift_invite_creator_link.sql                 NOT APPLIED to the live project (needs the founder's approval, like every migration). Additive and safe to run
 022_acquisition_engine.sql                       022: customer acquisition engine (roadmap Steps 26-27, Part 2A). NOT APPLIED to the live project: needs the fo
 023_content_rights.sql                           023: usage permissions on the content library (Part 2A). ADDITIVE ONLY: seven nullable columns on content_asse
+024_sales_procurement_crm.sql                    024: Email, Sales and Procurement CRM (roadmap 1C.1). NOT APPLIED to any live project: needs the founder's app
 
 ## Tests
 tests/acquisition-agents.test.ts             performance intelligence
@@ -356,6 +360,8 @@ tests/launch.test.ts                         launch maths
 tests/legal.test.ts                          legal pages: draft until approved
 tests/migration-safety.test.ts               additive migrations
 tests/newsletter.test.ts                     parseSubscribe
+tests/outreach-crm.test.ts                   qualification
+tests/outreach-gate.test.ts                  pre-send gate
 tests/pack-items.test.ts                     nextMonday
 tests/part2.test.ts                          Part 2 stress-test regressions (Step 16)
 tests/payment-methods.test.ts                payment methods: the founder
@@ -370,6 +376,7 @@ tests/pg/content-library.test.ts
 tests/pg/content-rights.test.ts
 tests/pg/creator-discovery.test.ts
 tests/pg/gift-creator-link.test.ts
+tests/pg/sales-crm.test.ts
 tests/pg/security.test.ts
 tests/pg/vat.test.ts
 tests/pg/webhook.test.ts                     marketing attribution (one record per order, consent-gated, authoritative orders)
