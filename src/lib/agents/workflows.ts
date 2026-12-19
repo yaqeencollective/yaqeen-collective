@@ -2,7 +2,7 @@ import type { AdminDb } from "../admin-route";
 import { generate, type GenerateDeps } from "../ai/generate";
 import { propose } from "./approvals";
 import { packToDrafts } from "../acquisition/pack-items";
-import { CONTENT_PACK_SCHEMA_CHECK, CONTENT_PACK_SCHEMA, CONTENT_SYSTEM, contentPackPrompt, contentStatusOf, sanitisePack, type CatalogueItem, type Pack } from "./content-pack";
+import { CONTENT_PACK_SCHEMA_API, CONTENT_PACK_SCHEMA_CHECK, CONTENT_PACK_SCHEMA, CONTENT_SYSTEM, contentPackPrompt, contentStatusOf, sanitisePack, type CatalogueItem, type Pack } from "./content-pack";
 import { libraryCoverage, toLibrary, type AssetRow, type LibraryAsset } from "../content-library";
 import { BlockedError, type Handler, type Job } from "./queue";
 import { agentDef } from "./registry";
@@ -65,7 +65,7 @@ export async function runContentPlan(db: AdminDb, job: Pick<Job, "id"> & Partial
   if (!run) throw new Error("Could not start the run.");
   const finish = (patch: Record<string, unknown>) => db.from("ai_runs").update({ ...patch, finished_at: new Date().toISOString() }).eq("id", run.id);
   const p = contentPackPrompt(catalogue, library);
-  const r = await generate(db, { agentKey: "content", runId: run.id, workflow: "weekly_content_plan", system: CONTENT_SYSTEM, user: p.user, untrusted: p.untrusted, schema: CONTENT_PACK_SCHEMA_CHECK, promptSchema: CONTENT_PACK_SCHEMA, maxOutputTokens: 9000, effort: "low" }, deps);
+  const r = await generate(db, { agentKey: "content", runId: run.id, workflow: "weekly_content_plan", system: CONTENT_SYSTEM, user: p.user, untrusted: p.untrusted, schema: CONTENT_PACK_SCHEMA_CHECK, promptSchema: CONTENT_PACK_SCHEMA_API, apiSchema: CONTENT_PACK_SCHEMA_API, maxOutputTokens: 9000, effort: "low" }, deps);
   if (!r.ok) {
     await finish({ status: "failed", error: r.message.slice(0, 400), est_cost_pence: r.usage?.costPence ?? 0 });
     // Reasons a retry cannot fix are blocked, not retried; transient provider errors may retry.

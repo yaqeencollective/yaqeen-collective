@@ -36,6 +36,8 @@ export type GenerateRequest = {
   effort?: "low" | "medium" | "high";
   /** The schema shown to the model in the prompt, when it should state tighter limits than the widened one used to check the reply. */
   promptSchema?: Schema;
+  /** The schema the provider is held to while writing (it may be stricter than the check we apply to the reply, e.g. requiring an optional section). */
+  apiSchema?: Schema;
   /** Internal: set on the single bounded repair attempt. Never set by callers. */
   _repair?: number;
 };
@@ -205,7 +207,7 @@ export async function generate(db: AdminDb, req: GenerateRequest, deps: Generate
       attempts++;
       const ctl = new AbortController();
       const timer = setTimeout(() => ctl.abort(), deps.timeoutMs ?? 45_000);
-      try { reply = await call({ model, system, user, maxOutputTokens: maxOut, signal: ctl.signal, apiKey: key, schema: req.schema, effort: req.effort }); }
+      try { reply = await call({ model, system, user, maxOutputTokens: maxOut, signal: ctl.signal, apiKey: key, schema: req.apiSchema ?? req.schema, effort: req.effort }); }
       catch { reply = { ok: false, status: null, retryable: true, message: "connection error" }; }
       finally { clearTimeout(timer); }
       if (reply.ok || !reply.retryable || i === maxRetries) break;

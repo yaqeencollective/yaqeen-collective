@@ -344,7 +344,7 @@ describe("agent operations are validated", () => {
 });
 
 import { toApiSchema } from "../src/lib/ai/generate";
-import { CONTENT_PACK_SCHEMA, CONTENT_PACK_SCHEMA_CHECK, relaxed } from "../src/lib/agents/content-pack";
+import { CONTENT_PACK_SCHEMA, CONTENT_PACK_SCHEMA_API, CONTENT_PACK_SCHEMA_CHECK, relaxed } from "../src/lib/agents/content-pack";
 describe("generate: structured output, truncation and bounded repair (19 Dec 2026 live failure)", () => {
   const SC = { type: "object" as const, required: ["a"], properties: { a: { type: "string" as const, minLength: 2, maxLength: 10 }, n: { type: "integer" as const } } };
   const withSchema = { ...base, schema: SC };
@@ -397,6 +397,6 @@ describe("generate: structured output, truncation and bounded repair (19 Dec 202
   });
   it("the widened check accepts a slightly long caption instead of discarding a whole paid pack, while the prompt keeps the tight limits", () => {
     const long = { a: "x".repeat(15) }; expect(validate(SC, long).length).toBeGreaterThan(0); expect(validate(relaxed(SC), long)).toEqual([]);
-    expect(JSON.stringify(CONTENT_PACK_SCHEMA)).toContain('"maxLength":600'); expect(JSON.stringify(CONTENT_PACK_SCHEMA_CHECK)).toContain('"maxLength":960'); expect(CONTENT_PACK_SCHEMA_CHECK.required).toContain("b2b"); expect(CONTENT_PACK_SCHEMA.required).not.toContain("b2b");
+    expect(JSON.stringify(CONTENT_PACK_SCHEMA)).toContain('"maxLength":600'); expect(JSON.stringify(CONTENT_PACK_SCHEMA_CHECK)).toContain('"maxLength":960'); expect(CONTENT_PACK_SCHEMA_API.required).toContain("b2b"); expect(CONTENT_PACK_SCHEMA_CHECK.required).not.toContain("b2b"); expect(CONTENT_PACK_SCHEMA.required).not.toContain("b2b");
   });
 });

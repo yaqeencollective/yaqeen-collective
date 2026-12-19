@@ -75,8 +75,10 @@ export function relaxed(sc: Schema): Schema {
   if (o.items) o.items = relaxed(o.items);
   return o;
 }
-/** What the live workflow sends and checks against: b2b concepts are required here (a reply without them is repaired once), optional in the base schema. */
-export const CONTENT_PACK_SCHEMA_CHECK: Schema = { ...relaxed(CONTENT_PACK_SCHEMA), required: [...(CONTENT_PACK_SCHEMA.required ?? []), "b2b"] };
+/** The check applied to the reply: widened limits, b2b optional (a pack without B2B concepts is still a usable pack and is never discarded or re-bought). */
+export const CONTENT_PACK_SCHEMA_CHECK: Schema = relaxed(CONTENT_PACK_SCHEMA);
+/** What the provider is made to write: the same, but B2B concepts are required so the model always produces them. */
+export const CONTENT_PACK_SCHEMA_API: Schema = { ...CONTENT_PACK_SCHEMA_CHECK, required: [...(CONTENT_PACK_SCHEMA.required ?? []), "b2b"] };
 
 export const CONTENT_SYSTEM = [
   "You are the content planner for Yaqeen Collective, a Deen-driven British Muslim lifestyle brand selling thoughtfully chosen menswear and everyday Islamic essentials.",

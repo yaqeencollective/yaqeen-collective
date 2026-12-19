@@ -1,5 +1,5 @@
 # Codebase index (generated, do not edit)
-fingerprint: 371d7a7f9dbf545f   files: 700   extraction: regex, not a parser
+fingerprint: 94b4fba63cac1c5b   files: 700   extraction: regex, not a parser
 regenerate: npm run index    check: npm run index:check
 Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never load this file whole.
 
@@ -136,7 +136,7 @@ src/lib/acquisition/
 src/lib/agents/
   acquisition-agents.ts              Report, composeSocial, composePartners, composeRamadan, Compose, runRulesReport, RULES_COMPOSERS
   approvals.ts                       canonical, hashAction, Proposal, propose, Decision, approve, reject, requestRevision, edit, approveBatch
-  content-pack.ts                    ContentStatus, CatalogueItem, SITE_ASSETS, contentStatusOf, CONTENT_PACK_SCHEMA, relaxed, CONTENT_PACK_SCHEMA_CHECK, CONTENT_SYSTEM, catalogueLine, contentPackPrompt, Pack, checkEntry, Sanitised, MIN_ACCEPTED, sanitisePack
+  content-pack.ts                    ContentStatus, CatalogueItem, SITE_ASSETS, contentStatusOf, CONTENT_PACK_SCHEMA, relaxed, CONTENT_PACK_SCHEMA_CHECK, CONTENT_PACK_SCHEMA_API, CONTENT_SYSTEM, catalogueLine, contentPackPrompt, Pack, checkEntry, Sanitised, MIN_ACCEPTED, sanitisePack
   controls.ts                        MAX_MONTHLY_PENCE, MAX_DAILY_PENCE, MAX_RUN_PENCE, AgentOp, parseAgentOp
   creator-discovery.ts               runCreatorDiscovery
   data.ts                            gatherDigestInput
