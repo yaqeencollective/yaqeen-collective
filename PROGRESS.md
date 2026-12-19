@@ -11,6 +11,9 @@ Verification levels used everywhere: **unit** (vitest) · **pg** (real local Pos
 - **Not verified:** any actual Railway deployment (needs the founder's sign-in), backup against live Supabase or a real bucket, Stripe or email or upload or founder sign-in or scheduled job on Railway, Railway usage limit and uptime monitor (founder dashboards).
 - B2B-primary strategy recorded as Phase 1B in `docs/MASTER_ROADMAP.md` and `CLAUDE.md`: starts when the website is operational, retail unchanged, no unvalidated products or wholesale prices published.
 
+## Railway deployment: blocked on the API token (19 Dec 2026)
+- Railway API host allowed and reachable; no token saved (credential card refused twice: session too long). Added `railway.json` (config as code, health check `/api/health`). Resume steps are in `docs/RAILWAY_TRIAL.md`. Nothing deployed; no Railway verification of any kind has happened.
+
 ## Email, Sales and Procurement Agent recorded (19 Dec 2026)
 - Added as agent 16 and **Phase 1C** in `docs/MASTER_ROADMAP.md` (rows 1C.1 to 1C.14): Gmail (Yaqeen mailbox only), Supabase CRM, Anthropic via `generate()`, Resend, approval queue and budget reuse; seven writing frameworks; supplier sourcing, landed cost, margin check and purchase recommendation (documents only); controls, PECR and UK GDPR, cost per email and per opportunity; graduation to limited automation by separate approvals. B2B Sales (#8) and Supplier Intelligence (#9) are its two lanes.
 - Gate: Phase 1 hosting and payment verification, then the first genuine model run (2.1), then migrations (1B.1). Nothing is implemented, tested or operational yet; no code was written for it. Does not delay launch.
