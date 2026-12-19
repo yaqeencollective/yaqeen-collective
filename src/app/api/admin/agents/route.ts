@@ -178,7 +178,7 @@ export async function POST(req: Request) {
       case "connection_test": {
         const def = AGENTS.find((a) => a.key === o.key);
         if (!def || def.engine !== "model") return bad("Only AI agents have a connection to test.", 400);
-        const r = await generate(db, { agentKey: o.key, workflow: "connection_test", system: "You are a connection test. Reply with the JSON object {\"ok\": true} and nothing else.", user: "Connection test.", schema: { type: "object", required: ["ok"], properties: { ok: { type: "boolean" } } }, maxOutputTokens: 20 });
+        const r = await generate(db, { agentKey: o.key, workflow: "connection_test", system: "You are a connection test. Reply with the JSON object {\"ok\": true} and nothing else.", user: "Connection test.", schema: { type: "object", required: ["ok"], properties: { ok: { type: "boolean" } } }, maxOutputTokens: 200, effort: "low" });
         await audit(db, userId, "ai.connection_test", o.key, r.ok ? { ok: true, tokens: r.usage.inputTokens + r.usage.outputTokens, costPence: r.usage.costPence } : { ok: false, reason: r.reason });
         if (!r.ok) return NextResponse.json({ ok: false, reason: r.reason, message: r.message }, { status: r.reason === "provider_error" || r.reason === "timeout" ? 502 : 409 });
         return NextResponse.json({ ok: true, model: r.usage.model, inputTokens: r.usage.inputTokens, outputTokens: r.usage.outputTokens, costPence: r.usage.costPence, message: "The AI provider answered. This agent is connected." });

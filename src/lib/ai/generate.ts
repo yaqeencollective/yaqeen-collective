@@ -32,16 +32,22 @@ export type GenerateRequest = {
   model?: string;
   /** Tried, in order, only if the primary fails outright. Each must be allowed. */
   fallbackModels?: string[];
+  /** How hard the model may think. Thinking tokens count against the output limit, so structured workflows ask for "low". */
+  effort?: "low" | "medium" | "high";
+  /** The schema shown to the model in the prompt, when it should state tighter limits than the widened one used to check the reply. */
+  promptSchema?: Schema;
+  /** Internal: set on the single bounded repair attempt. Never set by callers. */
+  _repair?: number;
 };
 
 export type Usage = { model: string; inputTokens: number; outputTokens: number; costPence: number; reservedPence: number; attempts: number };
 export type GenerateResult =
   | { ok: true; data: unknown; text: string; usage: Usage }
   | { ok: false; reason: GenerateFailure; message: string; usage?: Usage };
-export type GenerateFailure = "not_connected" | "unknown_agent" | "not_allowed" | "paused" | "budget" | "request_limit" | "provider_error" | "timeout" | "invalid_output" | "bad_request";
+export type GenerateFailure = "truncated" | "refused" | "not_connected" | "unknown_agent" | "not_allowed" | "paused" | "budget" | "request_limit" | "provider_error" | "timeout" | "invalid_output" | "bad_request";
 
-export type ProviderRequest = { model: string; system: string; user: string; maxOutputTokens: number; signal: AbortSignal; apiKey: string };
-export type ProviderReply = { ok: true; text: string; inputTokens: number; outputTokens: number } | { ok: false; status: number | null; retryable: boolean; message: string };
+export type ProviderRequest = { model: string; system: string; user: string; maxOutputTokens: number; signal: AbortSignal; apiKey: string; schema?: Schema; effort?: "low" | "medium" | "high" };
+export type ProviderReply = { ok: true; text: string; inputTokens: number; outputTokens: number; stopReason?: string; mode?: "structured" | "plain" } | { ok: false; status: number | null; retryable: boolean; message: string };
 export type ProviderCall = (r: ProviderRequest) => Promise<ProviderReply>;
 
 export type GenerateDeps = {
@@ -55,20 +61,37 @@ export type GenerateDeps = {
 };
 
 const DEFAULT_MAX_OUT = 1500;
-const HARD_MAX_OUT = 4000;
+const HARD_MAX_OUT = 10_000;
 const MAX_PROMPT_CHARS = 60_000;
 
 // ───────────────────────────────────────────────────────────────────────── Anthropic adapter
 
+/**
+ * The schema we send to the provider: types, properties, required, enums and items only. Length and count limits are not sent (the provider's grammar
+ * does not need them and may reject them); they are still enforced here, on our side, against the full schema after the reply arrives.
+ */
+export function toApiSchema(sc: Schema): Record<string, unknown> {
+  const out: Record<string, unknown> = { type: sc.type };
+  if (sc.enum) out.enum = sc.enum;
+  if (sc.type === "object") { out.properties = Object.fromEntries(Object.entries(sc.properties ?? {}).map(([k, v]) => [k, toApiSchema(v)])); out.required = sc.required ?? []; out.additionalProperties = false; }
+  if (sc.type === "array" && sc.items) out.items = toApiSchema(sc.items);
+  return out;
+}
+
 export const anthropicCall = (fetchImpl: typeof fetch = fetch): ProviderCall => async (r) => {
   let res: Response;
+  let mode: "structured" | "plain" = "plain";
+  const post = (withOutputConfig: boolean) => fetchImpl("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-api-key": r.apiKey, "anthropic-version": "2023-06-01" },
+    body: JSON.stringify({ model: r.model, max_tokens: r.maxOutputTokens, system: r.system, messages: [{ role: "user", content: r.user }],
+      ...(withOutputConfig && (r.schema || r.effort) ? { output_config: { ...(r.effort ? { effort: r.effort } : {}), ...(r.schema ? { format: { type: "json_schema", schema: toApiSchema(r.schema) } } : {}) } } : {}) }),
+    signal: r.signal,
+  });
   try {
-    res = await fetchImpl("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-api-key": r.apiKey, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({ model: r.model, max_tokens: r.maxOutputTokens, system: r.system, messages: [{ role: "user", content: r.user }] }),
-      signal: r.signal,
-    });
+    res = await post(true); mode = r.schema ? "structured" : "plain";
+    // A 400 means the provider rejected the request shape (nothing was billed). Try once more in plain mode, with the same local validation afterwards.
+    if (res.status === 400 && (r.schema || r.effort)) { res = await post(false); mode = "plain"; }
   } catch (e) {
     if ((e as Error).name === "AbortError") return { ok: false, status: null, retryable: false, message: "timeout" };
     return { ok: false, status: null, retryable: true, message: "connection error" };
@@ -80,9 +103,9 @@ export const anthropicCall = (fetchImpl: typeof fetch = fetch): ProviderCall => 
     return { ok: false, status: res.status, retryable: res.status === 429 || res.status >= 500, message: `provider ${res.status}${kind ? ` ${kind}` : ""}` };
   }
   try {
-    const j = (await res.json()) as { content?: { type: string; text?: string }[]; usage?: { input_tokens?: number; output_tokens?: number } };
+    const j = (await res.json()) as { content?: { type: string; text?: string }[]; stop_reason?: string; usage?: { input_tokens?: number; output_tokens?: number } };
     const text = (j.content ?? []).filter((c) => c.type === "text").map((c) => c.text ?? "").join("");
-    return { ok: true, text, inputTokens: j.usage?.input_tokens ?? 0, outputTokens: j.usage?.output_tokens ?? 0 };
+    return { ok: true, text, inputTokens: j.usage?.input_tokens ?? 0, outputTokens: j.usage?.output_tokens ?? 0, stopReason: j.stop_reason, mode };
   } catch {
     return { ok: false, status: res.status, retryable: false, message: "unreadable reply" };
   }
@@ -116,10 +139,10 @@ export async function providerStatus(db: AdminDb, env: Record<string, string | u
   return { keyPresent, connected: keyPresent && last !== null, lastSuccess: last };
 }
 
-export function buildPrompts(req: Pick<GenerateRequest, "system" | "user" | "untrusted" | "schema">) {
+export function buildPrompts(req: Pick<GenerateRequest, "system" | "user" | "untrusted" | "schema" | "promptSchema">) {
   const parts = [req.system.trim()];
   if (req.untrusted?.length) parts.push(UNTRUSTED_PREAMBLE);
-  if (req.schema) parts.push("Reply with ONE JSON object only, no prose and no code fence, that matches this JSON schema:\n" + JSON.stringify(req.schema));
+  if (req.schema) parts.push("Reply with ONE JSON object only, no prose and no code fence, that matches this JSON schema:\n" + JSON.stringify(req.promptSchema ?? req.schema));
   const user = [req.user.trim(), ...(req.untrusted ?? []).map((u) => wrapUntrusted(u.label, u.text))].join("\n\n");
   return { system: parts.join("\n\n"), user };
 }
@@ -182,7 +205,7 @@ export async function generate(db: AdminDb, req: GenerateRequest, deps: Generate
       attempts++;
       const ctl = new AbortController();
       const timer = setTimeout(() => ctl.abort(), deps.timeoutMs ?? 45_000);
-      try { reply = await call({ model, system, user, maxOutputTokens: maxOut, signal: ctl.signal, apiKey: key }); }
+      try { reply = await call({ model, system, user, maxOutputTokens: maxOut, signal: ctl.signal, apiKey: key, schema: req.schema, effort: req.effort }); }
       catch { reply = { ok: false, status: null, retryable: true, message: "connection error" }; }
       finally { clearTimeout(timer); }
       if (reply.ok || !reply.retryable || i === maxRetries) break;
@@ -205,10 +228,22 @@ export async function generate(db: AdminDb, req: GenerateRequest, deps: Generate
     await db.from("ai_usage").update({ input_tokens: reply.inputTokens, output_tokens: reply.outputTokens, cost_pence: actual, actual_cost_pence: actual }).eq("id", row.id);
     const usage: Usage = { model, inputTokens: reply.inputTokens, outputTokens: reply.outputTokens, costPence: actual, reservedPence: reserved, attempts };
 
+    // The provider says why it stopped. A reply cut off at the output limit is incomplete by definition: it is a failure, whatever it looks like.
+    const diag = `stop reason ${reply.stopReason ?? "unknown"}, ${reply.outputTokens} of ${maxOut} output tokens, ${reply.mode ?? "plain"} mode`;
+    if (reply.stopReason === "max_tokens") return { ok: false, reason: "truncated", message: `The reply was cut off at the output limit (${diag}). Nothing was saved. It was billed for the tokens used.`, usage };
+    if (reply.stopReason === "refusal") return { ok: false, reason: "refused", message: `The model declined to answer (${diag}). Nothing was saved.`, usage };
     if (!req.schema) return { ok: true, data: reply.text, text: reply.text, usage };
     const parsed = parseJsonReply(reply.text);
     const errs = parsed === null ? ["not JSON"] : validate(req.schema, parsed);
-    if (errs.length) return { ok: false, reason: "invalid_output", message: `The model's reply did not match the required shape (${errs.slice(0, 3).join("; ")}).`, usage };
+    if (errs.length) {
+      // One bounded repair: asked once, under the same caps and request limit, only for a complete reply that did not fit. Never for a truncated one.
+      if (!req._repair) {
+        const again = await generate(db, { ...req, _repair: 1, user: `${req.user}\n\nYour previous reply could not be used (${errs.slice(0, 2).join("; ")}). Reply again with ONLY the JSON object that matches the schema, with no text before or after it.` }, deps);
+        if (again.ok) return { ...again, usage: { ...again.usage, inputTokens: again.usage.inputTokens + usage.inputTokens, outputTokens: again.usage.outputTokens + usage.outputTokens, costPence: again.usage.costPence + usage.costPence, attempts: again.usage.attempts + usage.attempts } };
+        return { ...again, message: `${again.message} (the first reply also failed: ${errs.slice(0, 2).join("; ")}; ${diag})` };
+      }
+      return { ok: false, reason: "invalid_output", message: `The model's reply did not match the required shape (${errs.slice(0, 3).join("; ")}; ${diag}).`, usage };
+    }
     return { ok: true, data: parsed, text: reply.text, usage };
   }
   return lastFailure ?? { ok: false, reason: "provider_error", message: "The request could not be completed." };

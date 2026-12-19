@@ -10,7 +10,7 @@ import { CANDIDATES_SCHEMA, DISCOVERY_SYSTEM, PROSPECTS_SCHEMA, checkFetchable, 
  * prospect with its evidence. It never contacts anyone, never invents a contact and never stores an audience figure. At most two model calls per run.
  */
 const MAX_SEEDS = 6; const MAX_PROFILES = 8;
-const FAIL_BLOCKED = ["not_connected", "paused", "budget", "request_limit", "not_allowed", "unknown_agent", "bad_request"];
+const FAIL_BLOCKED = ["not_connected", "paused", "budget", "request_limit", "not_allowed", "unknown_agent", "bad_request", "truncated", "refused", "invalid_output"];
 type Deps = GenerateDeps & { pageFetch?: typeof fetch; now?: Date };
 
 export async function runCreatorDiscovery(db: AdminDb, job: Pick<Job, "id"> & Partial<Pick<Job, "payload">>, deps: Deps = {}): Promise<{ runId: string; saved: number; costPence: number }> {
@@ -33,7 +33,7 @@ export async function runCreatorDiscovery(db: AdminDb, job: Pick<Job, "id"> & Pa
   if (pages.size === 0) { await finish({ status: "failed", error: "No page could be read.", output: { ...notes, cost_pence: 0 } }); throw new BlockedError(`None of the pages could be read: ${notes.pages_skipped.join("; ").slice(0, 300)}`); }
 
   const call = async (workflow: "creator_shortlist", user: string, untrusted: { label: string; text: string }[], schema: typeof CANDIDATES_SCHEMA) => {
-    const r = await generate(db, { agentKey: "creators", runId: run.id, workflow, system: DISCOVERY_SYSTEM, user, untrusted, schema, maxOutputTokens: 3000 }, deps);
+    const r = await generate(db, { agentKey: "creators", runId: run.id, workflow, system: DISCOVERY_SYSTEM, user, untrusted, schema, maxOutputTokens: 5000, effort: "low" }, deps);
     if (!r.ok) { await finish({ status: "failed", error: r.message.slice(0, 400), est_cost_pence: cost + (r.usage?.costPence ?? 0), output: { ...notes } }); if (FAIL_BLOCKED.includes(r.reason)) throw new BlockedError(r.message); throw new Error(r.message); }
     cost += r.usage.costPence; return r.data;
   };

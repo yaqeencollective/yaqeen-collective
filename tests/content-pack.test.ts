@@ -101,3 +101,14 @@ describe("content pack rules", () => {
     expect(validate(CONTENT_PACK_SCHEMA, { ...pack(), videos: [video({ extra: 1 })] })).not.toEqual([]);
   });
 });
+
+describe("b2b marketing concepts (19 Dec 2026)", () => {
+  const items = [{ handle: "al-sitr", title: "Al Sitr Shemagh", subtitle: null, type: "shemagh", summary: "A cotton shemagh.", status: "purchasable" as const, images: 2 }];
+  const base = { days: [], videos: [], carousels: [], education: [] };
+  it("keeps a grounded concept and drops ones that claim, price, name unknown products or invent popularity", () => {
+    const good = { segment: "nikah_wedding", product_handle: "al-sitr", hook: "A gift worth keeping", concept: "A boxed shemagh as a keepsake for the groom's family.", angle: "Families often want something lasting to mark the day.", ask: "A private quote for your guests" };
+    const r = sanitisePack({ ...base, b2b: [good, { ...good, concept: "Boxes from £20 for every guest." }, { ...good, product_handle: "made-up" }, { ...good, angle: "Customers love it and thousands of masjids buy it." }, { ...good, hook: "Best shemagh ever!" }] } as never, items);
+    expect(r.pack.b2b).toHaveLength(1); expect(r.dropped.filter((d) => d.startsWith("b2b")).length).toBe(4);
+  });
+  it("the prompt asks for B2B concepts with no prices, stock or delivery claims", () => { expect(contentPackPrompt(items).user).toMatch(/b2b: two or three marketing concepts[\s\S]*No prices, no offers/); });
+});

@@ -2,7 +2,7 @@ import type { AdminDb } from "../admin-route";
 import { generate, type GenerateDeps } from "../ai/generate";
 import { propose } from "./approvals";
 import { packToDrafts } from "../acquisition/pack-items";
-import { CONTENT_PACK_SCHEMA, CONTENT_SYSTEM, contentPackPrompt, contentStatusOf, sanitisePack, type CatalogueItem, type Pack } from "./content-pack";
+import { CONTENT_PACK_SCHEMA_CHECK, CONTENT_PACK_SCHEMA, CONTENT_SYSTEM, contentPackPrompt, contentStatusOf, sanitisePack, type CatalogueItem, type Pack } from "./content-pack";
 import { libraryCoverage, toLibrary, type AssetRow, type LibraryAsset } from "../content-library";
 import { BlockedError, type Handler, type Job } from "./queue";
 import { agentDef } from "./registry";
@@ -65,11 +65,11 @@ export async function runContentPlan(db: AdminDb, job: Pick<Job, "id"> & Partial
   if (!run) throw new Error("Could not start the run.");
   const finish = (patch: Record<string, unknown>) => db.from("ai_runs").update({ ...patch, finished_at: new Date().toISOString() }).eq("id", run.id);
   const p = contentPackPrompt(catalogue, library);
-  const r = await generate(db, { agentKey: "content", runId: run.id, workflow: "weekly_content_plan", system: CONTENT_SYSTEM, user: p.user, untrusted: p.untrusted, schema: CONTENT_PACK_SCHEMA, maxOutputTokens: 4000 }, deps);
+  const r = await generate(db, { agentKey: "content", runId: run.id, workflow: "weekly_content_plan", system: CONTENT_SYSTEM, user: p.user, untrusted: p.untrusted, schema: CONTENT_PACK_SCHEMA_CHECK, promptSchema: CONTENT_PACK_SCHEMA, maxOutputTokens: 9000, effort: "low" }, deps);
   if (!r.ok) {
     await finish({ status: "failed", error: r.message.slice(0, 400), est_cost_pence: r.usage?.costPence ?? 0 });
     // Reasons a retry cannot fix are blocked, not retried; transient provider errors may retry.
-    if (["not_connected", "paused", "budget", "request_limit", "not_allowed", "unknown_agent", "bad_request"].includes(r.reason)) throw new BlockedError(r.message);
+    if (["not_connected", "paused", "budget", "request_limit", "not_allowed", "unknown_agent", "bad_request", "truncated", "refused", "invalid_output"].includes(r.reason)) throw new BlockedError(r.message);
     throw new Error(r.message);
   }
   const { pack, dropped, ok } = sanitisePack(r.data as Pack, catalogue, library);
@@ -79,6 +79,9 @@ export async function runContentPlan(db: AdminDb, job: Pick<Job, "id"> & Partial
     throw new Error("The pack broke the content rules and was discarded.");
   }
   // The calendar is where the founder edits and approves. If it is not there (database update 022 not applied), fall back to approval proposals.
+  for (const it of pack.b2b ?? []) {
+    await propose(db, { agentKey: "content", runId: run.id, kind: "other", title: `B2B concept: ${String(it.segment).replace("_", " ")}: ${it.product_handle}`.slice(0, 160), actionType: "b2b_campaign_concept", action: it, reason: `Marketing idea for ${String(it.segment).replace("_", " ")} organisations`, evidence: { source: "catalogue", handle: it.product_handle, status: catalogue.find((c) => c.handle === it.product_handle)?.status ?? "unknown" }, estimatedCostPence: 0, riskLevel: "normal", risks: "An idea only. Nothing is sent to any organisation; real outreach is drafted separately with sourced evidence." });
+  }
   const now = deps.now ?? new Date();
   const drafts = packToDrafts(pack, catalogue, library, now.toISOString().slice(0, 10));
   const { data: existing } = await db.from("content_items").select("title,publish_on").eq("source", "agent").neq("stage", "archived").limit(500);

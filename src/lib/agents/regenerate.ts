@@ -37,7 +37,7 @@ export async function regenerateSection(db: AdminDb, item: Item & { title: strin
     item.hook && section !== "hook" ? `Hook: ${item.hook}` : "",
     opts.note ? `Founder's note on what to change: ${opts.note.slice(0, 300)}` : "Make it clearly different from the current text.",
   ].filter(Boolean).join("\n");
-  const r = await generate(db, { agentKey: "content", runId: run.id, workflow: "regenerate_item", system: SYSTEM, user, untrusted: [{ label: "product", text: catalogueLine(product) }], schema: SCHEMA as never, maxOutputTokens: 700 }, opts.deps);
+  const r = await generate(db, { agentKey: "content", runId: run.id, workflow: "regenerate_item", system: SYSTEM, user, untrusted: [{ label: "product", text: catalogueLine(product) }], schema: SCHEMA as never, maxOutputTokens: 1500, effort: "low" }, opts.deps);
   if (!r.ok) { await finish({ status: "failed", error: r.message.slice(0, 300), est_cost_pence: r.usage?.costPence ?? 0 }); return { ok: false, error: r.message }; }
   const text = String((r.data as { text?: unknown }).text ?? "").trim();
   const meter = { model: r.usage.model, input_tokens: r.usage.inputTokens, output_tokens: r.usage.outputTokens, cost_pence: r.usage.costPence };

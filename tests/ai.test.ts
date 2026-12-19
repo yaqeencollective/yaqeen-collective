@@ -204,7 +204,7 @@ describe("anthropic adapter (mocked network)", () => {
     let seen: { url: string; init: RequestInit } | null = null;
     const call = anthropicCall((async (u: string, i: RequestInit) => { seen = { url: u, init: i }; return res(200, { content: [{ type: "text", text: "hi" }], usage: { input_tokens: 12, output_tokens: 3 } }); }) as never);
     const r = await call({ model: "claude-haiku-5-5", system: "s", user: "u", maxOutputTokens: 100, signal: new AbortController().signal, apiKey: "k".repeat(30) });
-    expect(r).toEqual({ ok: true, text: "hi", inputTokens: 12, outputTokens: 3 });
+    expect(r).toMatchObject({ ok: true, text: "hi", inputTokens: 12, outputTokens: 3 });
     expect(seen!.url).toBe("https://api.anthropic.com/v1/messages");
     expect((seen!.init.headers as Record<string, string>)["x-api-key"]).toBe("k".repeat(30));
     expect(JSON.parse(String(seen!.init.body))).toMatchObject({ model: "claude-haiku-5-5", max_tokens: 100 });
@@ -340,5 +340,63 @@ describe("agent operations are validated", () => {
     expect(parseAgentOp({ op: "batch", items: [{ id: ID, hash: H }] }).ok).toBe(true);
     expect(parseAgentOp({ op: "run_now", key: "content", workflow: "send_everything" })).toMatchObject({ ok: false });
     expect(parseAgentOp({ op: "run_now", key: "content" }).ok).toBe(true);
+  });
+});
+
+import { toApiSchema } from "../src/lib/ai/generate";
+import { CONTENT_PACK_SCHEMA, CONTENT_PACK_SCHEMA_CHECK, relaxed } from "../src/lib/agents/content-pack";
+describe("generate: structured output, truncation and bounded repair (19 Dec 2026 live failure)", () => {
+  const SC = { type: "object" as const, required: ["a"], properties: { a: { type: "string" as const, minLength: 2, maxLength: 10 }, n: { type: "integer" as const } } };
+  const withSchema = { ...base, schema: SC };
+  const reply = (text: string, stopReason = "end_turn", out = 200): ProviderCall => async () => ({ ok: true, text, inputTokens: 500, outputTokens: out, stopReason, mode: "structured" });
+  it("a reply cut off at the output limit is a failure, billed honestly, and is never retried or presented as success", async () => {
+    const f = fakeDb(); let calls = 0;
+    const r = await generate(f.db, { ...withSchema, maxOutputTokens: 4000 }, { env: ENV, provider: async () => { calls++; return { ok: true, text: '{"a": "trunc', inputTokens: 5653, outputTokens: 4000, stopReason: "max_tokens", mode: "structured" }; } });
+    expect(r).toMatchObject({ ok: false, reason: "truncated" }); expect(calls).toBe(1);
+    expect((r as { message: string }).message).toMatch(/cut off at the output limit.*4000 of 4000/);
+    expect(f.usage[0].output_tokens).toBe(4000); expect(f.usage[0].actual_cost_pence).toBeGreaterThan(0);
+  });
+  it("a refusal is a failure with its own reason", async () => { expect(await generate(fakeDb().db, withSchema, { env: ENV, provider: reply("", "refusal", 5) })).toMatchObject({ ok: false, reason: "refused" }); });
+  it("accepts JSON wrapped in a code fence or prose without spending a second call", async () => {
+    let calls = 0; const p: ProviderCall = async () => { calls++; return { ok: true, text: 'Here you go:\n```json\n{"a": "fine"}\n```', inputTokens: 10, outputTokens: 10, stopReason: "end_turn" }; };
+    expect(await generate(fakeDb().db, withSchema, { env: ENV, provider: p })).toMatchObject({ ok: true, data: { a: "fine" } }); expect(calls).toBe(1);
+  });
+  it("one complete but unusable reply gets exactly one repair call, with usage and cost added up", async () => {
+    let calls = 0; const p: ProviderCall = async () => { calls++; return calls === 1 ? { ok: true, text: "I cannot format that", inputTokens: 100, outputTokens: 20, stopReason: "end_turn" } : { ok: true, text: '{"a":"ok"}', inputTokens: 120, outputTokens: 10, stopReason: "end_turn" }; };
+    const f = fakeDb(); const r = await generate(f.db, withSchema, { env: ENV, provider: p });
+    expect(r).toMatchObject({ ok: true, data: { a: "ok" } }); expect(calls).toBe(2); expect(f.usage).toHaveLength(2);
+    expect((r as { usage: { inputTokens: number; attempts: number } }).usage.inputTokens).toBe(220);
+  });
+  it("repair is bounded: two bad replies make exactly two calls, then a clear failure that mentions both", async () => {
+    let calls = 0; const f = fakeDb();
+    const r = await generate(f.db, withSchema, { env: ENV, provider: async () => { calls++; return { ok: true, text: "nope", inputTokens: 10, outputTokens: 5, stopReason: "end_turn" }; } });
+    expect(calls).toBe(2); expect(r).toMatchObject({ ok: false, reason: "invalid_output" }); expect((r as { message: string }).message).toMatch(/first reply also failed/);
+  });
+  it("a truncated reply is never repaired (it would truncate again)", async () => {
+    let calls = 0; await generate(fakeDb().db, withSchema, { env: ENV, provider: async () => { calls++; return { ok: true, text: "{", inputTokens: 10, outputTokens: 4000, stopReason: "max_tokens" }; } }); expect(calls).toBe(1);
+  });
+  it("the repair still passes through the spending caps: no room means no second call", async () => {
+    const f = fakeDb({ monthlyCap: 1 }); let calls = 0;
+    const r = await generate(f.db, withSchema, { env: ENV, provider: async () => { calls++; return { ok: true, text: "nope", inputTokens: 10, outputTokens: 5, stopReason: "end_turn" }; } });
+    expect(calls).toBeLessThanOrEqual(1); expect(r.ok).toBe(false);
+  });
+  it("sends the provider a structured-output request with effort, and strips limits the grammar does not need", async () => {
+    let body: Record<string, unknown> = {};
+    const f = (async (_u: string, init: { body: string }) => { body = JSON.parse(init.body); return new Response(JSON.stringify({ content: [{ type: "text", text: '{"a":"ok"}' }], stop_reason: "end_turn", usage: { input_tokens: 5, output_tokens: 3 } }), { status: 200 }); }) as never;
+    const out = await anthropicCall(f)({ model: "claude-haiku-5-5", system: "s", user: "u", maxOutputTokens: 100, signal: new AbortController().signal, apiKey: "k", schema: SC, effort: "low" });
+    expect(out).toMatchObject({ ok: true, stopReason: "end_turn", mode: "structured" });
+    const oc = body.output_config as { effort: string; format: { type: string; schema: Record<string, unknown> } };
+    expect(oc.effort).toBe("low"); expect(oc.format.type).toBe("json_schema"); expect(JSON.stringify(oc.format.schema)).not.toMatch(/minLength|maxLength/);
+    expect(toApiSchema(SC)).toMatchObject({ type: "object", additionalProperties: false, required: ["a"] });
+  });
+  it("if the provider rejects the structured request (400, not billed) it retries once in plain mode", async () => {
+    const seen: boolean[] = [];
+    const f = (async (_u: string, init: { body: string }) => { const has = "output_config" in JSON.parse(init.body); seen.push(has); return has ? new Response(JSON.stringify({ error: { type: "invalid_request_error" } }), { status: 400 }) : new Response(JSON.stringify({ content: [{ type: "text", text: "{}" }], stop_reason: "end_turn", usage: { input_tokens: 5, output_tokens: 3 } }), { status: 200 }); }) as never;
+    const out = await anthropicCall(f)({ model: "claude-haiku-5-5", system: "s", user: "u", maxOutputTokens: 100, signal: new AbortController().signal, apiKey: "k", schema: SC, effort: "low" });
+    expect(seen).toEqual([true, false]); expect(out).toMatchObject({ ok: true, mode: "plain" });
+  });
+  it("the widened check accepts a slightly long caption instead of discarding a whole paid pack, while the prompt keeps the tight limits", () => {
+    const long = { a: "x".repeat(15) }; expect(validate(SC, long).length).toBeGreaterThan(0); expect(validate(relaxed(SC), long)).toEqual([]);
+    expect(JSON.stringify(CONTENT_PACK_SCHEMA)).toContain('"maxLength":600'); expect(JSON.stringify(CONTENT_PACK_SCHEMA_CHECK)).toContain('"maxLength":960'); expect(CONTENT_PACK_SCHEMA_CHECK.required).toContain("b2b"); expect(CONTENT_PACK_SCHEMA.required).not.toContain("b2b");
   });
 });

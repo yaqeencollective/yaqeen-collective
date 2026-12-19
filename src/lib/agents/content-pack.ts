@@ -34,6 +34,7 @@ export function contentStatusOf(p: { lifecycle?: string | null; purchasable?: bo
 const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 const OBJECTIVES = ["acquire", "educate", "prepare_ramadan", "brand", "waitlist"];
 const CTA_TYPES = ["explore", "learn", "waitlist", "shop"];
+const B2B_SEGMENTS = ["masjid", "academy", "nikah_wedding", "corporate_gifting", "retailer", "event", "creator"];
 const str = (min: number, max: number): Schema => ({ type: "string", minLength: min, maxLength: max });
 const strs = (min: number, max: number, each = 160): Schema => ({ type: "array", minItems: min, maxItems: max, items: str(2, each) });
 const cta: Schema = { type: "object", required: ["type", "text"], properties: { type: { type: "string", enum: CTA_TYPES }, text: str(2, 60) } };
@@ -58,8 +59,24 @@ export const CONTENT_PACK_SCHEMA: Schema = {
         properties: { headline: str(2, 80), body: str(2, 200) } } } }) } },
     education: { type: "array", minItems: 1, maxItems: 5, items: { type: "object", required: ["product_handle", "point"],
       properties: { product_handle: str(2, 120), point: str(10, 240) } } },
+    b2b: { type: "array", minItems: 1, maxItems: 3, items: { type: "object", required: ["segment", "product_handle", "hook", "concept", "angle", "ask"],
+      properties: { segment: { type: "string", enum: B2B_SEGMENTS }, product_handle: str(2, 120), hook: str(8, 140), concept: str(20, 320), angle: str(10, 240), ask: str(5, 160) } } },
   },
 };
+
+/** Length and count limits are enforced by our content rules and by storage, not by rejecting a whole paid reply for one long caption: widened for the reply check only. */
+export function relaxed(sc: Schema): Schema {
+  const o: Schema = { ...sc };
+  if (o.maxLength !== undefined) o.maxLength = Math.ceil(o.maxLength * 1.6);
+  if (o.minLength !== undefined) o.minLength = Math.max(1, Math.floor(o.minLength / 2));
+  if (o.maxItems !== undefined) o.maxItems = o.maxItems + 3;
+  if (o.minItems !== undefined) o.minItems = Math.min(o.minItems, 1);
+  if (o.properties) o.properties = Object.fromEntries(Object.entries(o.properties).map(([k, v]) => [k, relaxed(v)]));
+  if (o.items) o.items = relaxed(o.items);
+  return o;
+}
+/** What the live workflow sends and checks against: b2b concepts are required here (a reply without them is repaired once), optional in the base schema. */
+export const CONTENT_PACK_SCHEMA_CHECK: Schema = { ...relaxed(CONTENT_PACK_SCHEMA), required: [...(CONTENT_PACK_SCHEMA.required ?? []), "b2b"] };
 
 export const CONTENT_SYSTEM = [
   "You are the content planner for Yaqeen Collective, a Deen-driven British Muslim lifestyle brand selling thoughtfully chosen menswear and everyday Islamic essentials.",
@@ -91,6 +108,8 @@ export function contentPackPrompt(items: CatalogueItem[], library: LibraryAsset[
     "2. videos: three short-form video concepts (15 to 30 seconds): title, hook for the first two seconds, three to six beats, on-screen text lines, audience, objective, assets, call to action.",
     "3. carousels: three carousel concepts of four to eight slides: headline and body per slide, hook, audience, objective, assets, call to action.",
     "4. education: three to five product facts worth teaching, taken only from the catalogue text.",
+    "5. b2b: two or three marketing concepts for selling to organisations (masjids, Qur'an academies, nikah and wedding businesses, corporate gifting, retailers, events, creators). Each has a segment, a product from the catalogue, a hook, the concept in a few plain sentences, the angle (why this kind of organisation might care, as a reasonable idea and never as a claim about a real organisation), and one clear ask such as a private quote or a short call. No prices, no offers, no stock or delivery claims.",
+    "Keep every field short and concrete. Quality over length.",
     "Mix: Islamic lifestyle, premium quality, modesty, practical essentials, product education, first-time customer acquisition and Ramadan preparation. Prefer products with real photographs.",
   ].join("\n");
   const untrusted = [{ label: "catalogue", text: items.map(catalogueLine).join("\n") }];
@@ -99,7 +118,7 @@ export function contentPackPrompt(items: CatalogueItem[], library: LibraryAsset[
 }
 
 export type Pack = {
-  days: Record<string, unknown>[]; videos: Record<string, unknown>[]; carousels: Record<string, unknown>[]; education: Record<string, unknown>[];
+  days: Record<string, unknown>[]; videos: Record<string, unknown>[]; carousels: Record<string, unknown>[]; education: Record<string, unknown>[]; b2b?: Record<string, unknown>[];
 };
 type Entry = { product_handle: string; cta: { type: string; text: string }; assets: string[] } & Record<string, unknown>;
 
@@ -207,6 +226,13 @@ export function sanitisePack(raw: Pack, items: CatalogueItem[], library: Library
     if (errs.length) dropped.push(`education ${i + 1}: ${errs[0]}`);
     return errs.length === 0;
   });
-  const pack = { days, videos, carousels, education };
+  const b2b = (raw.b2b ?? []).filter((e, i) => {
+    const handle = items.find((p) => p.handle === e.product_handle);
+    // The words are held to the same style, price, availability, figure, superlative, social-proof and provenance rules; the call to action is always a private enquiry.
+    const errs = handle ? checkEntry({ ...e, cta: { type: handle.status === "coming_soon" ? "waitlist" : "explore", text: "Enquire" }, assets: ["site:brand-mark"], product_handle: String(e.product_handle), segment: undefined } as Entry, items, source, library) : ["unknown product"];
+    if (errs.length) dropped.push(`b2b ${i + 1}: ${errs[0]}`);
+    return errs.length === 0;
+  });
+  const pack = { days, videos, carousels, education, b2b };
   return { pack, dropped, ok: days.length >= MIN_ACCEPTED.days && videos.length >= MIN_ACCEPTED.videos && carousels.length >= MIN_ACCEPTED.carousels };
 }
