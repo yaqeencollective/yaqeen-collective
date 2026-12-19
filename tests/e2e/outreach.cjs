@@ -22,6 +22,8 @@ const DATA = () => ({
     { supplier_id: U(8), product_handle: "shemagh", currency: "USD", unit_price_minor: 400, moq: 500, shipping_minor: 20000, duty_bps: 800, other_minor: 0, fx_to_gbp: 0.8, lead_time_days: 45, sample_status: "none", quote_source: "SYNTHETIC email 3 Jan" }],
   suppressions: [{ value: "blocked.invalid", reason: "opt_out" }], communications: [],
   approvals: [{ id: U(6), status: "proposed", action_hash: H, title: "Outreach: SYNTHETIC Acme Masjid", risk_level: "high" }],
+  links: [{ id: U(9), organisation_id: U(1), kind: "wholesale", headline: "SYNTHETIC private quote", status: "active", expires_at: "2099-01-01T00:00:00Z", views: 3, gift_handle: null, gift_max_qty: 0 }],
+  leads: [{ id: "423e4567-e89b-42d3-a456-426614174010", link_id: U(9), organisation_id: U(1), kind: "quote_request", quantity: 200, contact_name: "Aisha", contact_email: "aisha@acme.invalid", message: "For Eid", status: "new" }],
   pipeline: { by: { prospect: { count: 0, valuePence: 0 }, contacted: { count: 0, valuePence: 0 }, replied: { count: 0, valuePence: 0 }, meeting: { count: 0, valuePence: 0 }, quoted: { count: 1, valuePence: 250000 }, won: { count: 0, valuePence: 0 }, lost: { count: 0, valuePence: 0 } }, replyRatePct: null, meetingRatePct: null, winRatePct: null, wonRevenuePence: 0 },
 });
 async function session(browser, vp, mode = "ok") {
@@ -29,6 +31,11 @@ async function session(browser, vp, mode = "ok") {
   await ctx.addInitScript(() => { const exp = Math.floor(Date.now() / 1000) + 86400 * 30; localStorage.setItem("sb-127-auth-token", JSON.stringify({ access_token: "fake.access.token", refresh_token: "fake", token_type: "bearer", expires_in: 86400 * 30, expires_at: exp, user: { id: "11111111-1111-4111-8111-111111111111", aud: "authenticated", role: "authenticated", email: "founder@example.invalid" } })); });
   const page = await ctx.newPage(); const errors = []; const posts = [];
   page.on("console", (m) => m.type() === "error" && !/Failed to load resource/.test(m.text()) && errors.push(m.text())); page.on("pageerror", (e) => errors.push(String(e)));
+  await page.route("**/api/admin/outreach/gmail", async (route) => {
+    const req = route.request();
+    if (req.method() === "GET") return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ connected: false, connection: null, missingSettings: ["GOOGLE_OAUTH_CLIENT_ID", "GOOGLE_OAUTH_CLIENT_SECRET", "GMAIL_TOKEN_KEY"], mailbox: "support@yaqeencollective.com", canSend: false }) });
+    return route.fulfill({ status: 409, contentType: "application/json", body: JSON.stringify({ error: "Not set up yet." }) });
+  });
   await page.route("**/api/admin/outreach", async (route) => {
     const req = route.request();
     if (mode === "error") return route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ error: "Something went wrong." }) });
@@ -85,8 +92,26 @@ module.exports = async function outreach(browser) {
     await page.getByRole("button", { name: "Approve" }).click(); await page.waitForTimeout(300);
     const ap = posts.find((p) => p.op === "decide"); check(W, "approve sends the reviewed action hash (hash-bound)", !!ap && ap.hash === H && ap.decision === "approve" && ap.approvalId === U(6));
     check(W, "approval message says nothing was sent", /Nothing was sent/.test(await page.locator("[role=status]").last().innerText()));
+    await page.getByRole("button", { name: "Today" }).click(); await page.waitForTimeout(300);
+    const td = await page.locator("main").innerText();
+    check(W, "Gmail panel says not connected, read and draft only, lists what is missing, no connect button yet", /Gmail \(support@yaqeencollective.com\)/.test(td) && /Still missing on the server: GOOGLE_OAUTH_CLIENT_ID/.test(td) && !/Connect Gmail/.test(td));
+    check(W, "new enquiry from a personalised link is shown with its quantity", /quote request/.test(td) && /aisha@acme.invalid/.test(td));
+    await page.getByRole("button", { name: "Mark handled" }).click(); await page.waitForTimeout(200);
+    check(W, "marking an enquiry handled posts lead_status", posts.some((p) => p.op === "lead_status" && p.status === "handled"));
+    await page.getByRole("button", { name: "Prospects" }).click(); await page.getByRole("button", { name: /SYNTHETIC Acme Masjid/ }).first().click();
+    const lt = await page.locator("main").innerText(); check(W, "organisation shows its personalised link with views and a revoke action", /SYNTHETIC private quote/.test(lt) && /3 views/.test(lt) && /Revoke/.test(lt));
+    await page.getByLabel("Headline").fill("A private quote for Acme"); await page.getByLabel("Approved gift (product handle)").fill("al-sitr"); await page.getByLabel("Gift quantity (max 20)").fill("1"); await page.getByRole("button", { name: "Create link" }).click(); await page.waitForTimeout(250);
+    const cl = posts.find((p) => p.op === "create_link"); check(W, "create link sends only founder-approved fields (no token, no price)", !!cl && cl.giftHandle === "al-sitr" && cl.giftMaxQty === 1 && !("token" in cl) && !("price" in cl));
     const ax = await axe(page); check(W, "accessibility (axe) no violations", ax.violations.length === 0, ax.violations.map((v) => `${v.id}(${v.nodes.length}): ${v.nodes[0].target.join(" ").slice(0, 60)}`).join(" | "));
     check(W, "no console errors", errors.length === 0, errors.join(" | ").slice(0, 200));
+    await ctx.close();
+  }
+  { // public landing link: an invalid token shows a calm message, is never indexed, and the lead API refuses it
+    const ctx = await browser.newContext(); const page = await ctx.newPage(); await page.goto(ADMIN + "/o/not-a-real-link-token-0000000000000000", { waitUntil: "load" }); await page.waitForTimeout(500);
+    const t = await page.locator("main").innerText(); check(S, "invalid personalised link: calm message, no form, no data", /isn.t valid/.test(t) && !/Send|quote/i.test(t));
+    check(S, "personalised links are noindex and send no referrer", /noindex/.test((await page.locator('meta[name="robots"]').getAttribute("content")) || "") && /no-referrer/.test((await page.locator('meta[name="referrer"]').getAttribute("content")) || ""));
+    const r = await page.request.post(ADMIN + "/api/outreach/lead", { data: { token: "x", kind: "quote_request", name: "A", email: "a@b.org" } }); check(S, "lead API refuses a bad token", [400, 409, 503].includes(r.status()), String(r.status()));
+    const cb = await page.request.get(ADMIN + "/api/outreach/gmail/callback?code=x&state=forged", { maxRedirects: 0 }); check(S, "Gmail callback with a forged state is bounced to the dashboard and stores nothing", cb.status() === 303 && /gmail=(expired|error|not_configured)/.test(cb.headers()["location"] || ""), `${cb.status()} ${cb.headers()["location"]}`);
     await ctx.close();
   }
   { const { ctx, page } = await session(browser, VIEWPORTS[1], "error"); await page.goto(ADMIN + "/admin/outreach", { waitUntil: "load" }); await page.waitForTimeout(1200); const t = await page.locator("main").innerText(); check(S, "API failure shows an error with Try again, not a blank page", /Something went wrong/.test(t) && /Try again/.test(t)); await ctx.close(); }

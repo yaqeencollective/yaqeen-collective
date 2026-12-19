@@ -8,7 +8,7 @@ import { btn } from "@/components/ui/button";
 import { FRAMEWORKS, FRAMEWORK_LABEL, compareQuotes, recommendPurchase, type Framework, type Quote } from "@/lib/outreach/crm";
 
 type R = Record<string, unknown>;
-type Data = { migration: "applied" | "not_applied"; organisations: R[]; contacts: R[]; evidence: R[]; opportunities: R[]; drafts: R[]; suppliers: R[]; quotes: R[]; suppressions: R[]; communications: R[]; approvals: R[]; pipeline: { by: Record<string, { count: number; valuePence: number }>; replyRatePct: number | null; meetingRatePct: number | null; winRatePct: number | null; wonRevenuePence: number }; gmail: string; sends: string };
+type Data = { migration: "applied" | "not_applied"; organisations: R[]; contacts: R[]; evidence: R[]; opportunities: R[]; drafts: R[]; suppliers: R[]; quotes: R[]; suppressions: R[]; communications: R[]; approvals: R[]; links: R[]; leads: R[]; pipeline: { by: Record<string, { count: number; valuePence: number }>; replyRatePct: number | null; meetingRatePct: number | null; winRatePct: number | null; wonRevenuePence: number }; gmail: string; sends: string };
 const SEGMENTS: [string, string][] = [["masjid", "Masjid or institution"], ["academy", "Qur'an academy"], ["event", "Event organiser"], ["nikah_wedding", "Nikah and wedding"], ["retailer", "Clothing retailer"], ["corporate_gifting", "Corporate gifting"], ["creator", "Creator or affiliate"], ["other", "Other"]];
 const SIGNALS: [string, string][] = [["audience", "Has an audience for our products"], ["gifting_occasion", "Gifting occasion"], ["buys_apparel", "Buys apparel or gifts"], ["uk_based", "UK based"], ["contact_published", "Contact is published"], ["recent_activity", "Recent activity"]];
 const TABS = [["today", "Today"], ["prospects", "Prospects"], ["pipeline", "Pipeline"], ["suppliers", "Suppliers"], ["drafts", "Drafts"]] as const;
@@ -28,7 +28,7 @@ export function OutreachScreen({ token }: { token: string }) {
           <nav aria-label="Sections" className="mt-6 flex gap-1 overflow-x-auto">{TABS.map(([id, label]) => <button key={id} type="button" onClick={() => setTab(id)} aria-current={tab === id ? "page" : undefined} className={`press inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-meta font-medium ${tab === id ? "bg-white text-black" : "text-silver hover:text-white"}`}>{label}{id === "drafts" && data.approvals.length > 0 ? ` (${data.approvals.length})` : ""}</button>)}</nav>
           <p role="status" className="mt-4 min-h-6 text-meta text-silver">{msg}</p>
           <div className="mt-4">
-            {tab === "today" && <Today d={data} go={setTab} />}
+            {tab === "today" && <Today d={data} go={setTab} token={token} post={post} />}
             {tab === "prospects" && <Prospects d={data} post={post} />}
             {tab === "pipeline" && <Pipeline d={data} post={post} />}
             {tab === "suppliers" && <Suppliers d={data} post={post} />}
@@ -42,7 +42,27 @@ export function OutreachScreen({ token }: { token: string }) {
 
 type Post = (b: Record<string, unknown>, ok?: string) => Promise<unknown>;
 
-function Today({ d, go }: { d: Data; go: (t: (typeof TABS)[number][0]) => void }) {
+type GmailState = { connected: boolean; connection: { account_email: string; last_sync_at: string | null; last_error: string | null; status: string } | null; missingSettings: string[]; mailbox: string; canSend: boolean };
+function GmailPanel({ token }: { token: string }) {
+  const { data, loading, reload } = useAdminGet<GmailState>(token, "/api/admin/outreach/gmail");
+  const [note, setNote] = useState("");
+  async function act(action: string) { const r = await adminFetch<{ url?: string; recorded?: number; ignored?: number; needsReview?: number }>(token, "/api/admin/outreach/gmail", { method: "POST", body: { action } }); if (!r.ok) { setNote(r.data.error ?? "Could not do that."); return; } if (r.data.url) { window.location.href = r.data.url; return; } setNote(action === "sync" ? `Synced: ${r.data.recorded} recorded, ${r.data.ignored} ignored, ${r.data.needsReview} need a look.` : "Done."); await reload(); }
+  if (loading || !data) return null;
+  return (
+    <section aria-labelledby="gm-h"><h2 id="gm-h" className="t-label mb-3">Gmail ({data.mailbox})</h2>
+      {data.connected ? <p className="text-meta text-silver">Connected for reading and drafts only. It cannot send. Last sync {data.connection?.last_sync_at ? dateShort(data.connection.last_sync_at) : "never"}.{data.connection?.last_error ? ` Last error: ${data.connection.last_error}` : ""}</p>
+        : data.missingSettings.length ? <p className="max-w-2xl text-meta text-silver">Not connected. Still missing on the server: {data.missingSettings.join(", ")}. Once they are added, a Connect button appears here.</p>
+        : <p className="text-meta text-silver">Not connected yet.</p>}
+      <div className="mt-3 flex flex-wrap gap-3">
+        {!data.connected && data.missingSettings.length === 0 && <button type="button" className={btn("primary", "sm")} onClick={() => act("start")}>Connect Gmail</button>}
+        {data.connected && <><button type="button" className={btn("outline", "sm")} onClick={() => act("sync")}>Sync replies now</button><button type="button" className={btn("outline", "sm")} onClick={() => act("disconnect")}>Disconnect</button></>}
+      </div>
+      <p role="status" className="mt-2 text-meta text-silver">{note}</p>
+    </section>
+  );
+}
+
+function Today({ d, go, token, post }: { d: Data; go: (t: (typeof TABS)[number][0]) => void; token: string; post: Post }) {
   const today = new Date().toISOString().slice(0, 10);
   const due = d.organisations.filter((o) => o.next_action_on && s(o.next_action_on) <= today && !["won", "lost", "suppressed", "disqualified"].includes(s(o.status)));
   const open = d.opportunities.filter((o) => !["won", "lost"].includes(s(o.stage)));
@@ -60,6 +80,10 @@ function Today({ d, go }: { d: Data; go: (t: (typeof TABS)[number][0]) => void }
         <Stat label="Meeting rate" value={d.pipeline.meetingRatePct == null ? "No data" : `${d.pipeline.meetingRatePct}%`} />
         <Stat label="Win rate" value={d.pipeline.winRatePct == null ? "No data" : `${d.pipeline.winRatePct}%`} sub={`${weighted.won?.count ?? 0} won, ${weighted.lost?.count ?? 0} lost`} />
       </div>
+      <GmailPanel token={token} />
+      <section aria-labelledby="lead-h"><h2 id="lead-h" className="t-label mb-3">New enquiries from your links</h2>
+        {d.leads.filter((l) => l.status === "new").length === 0 ? <Empty>No enquiries yet.</Empty> : <ul className="divide-y divide-line border-t border-line">{d.leads.filter((l) => l.status === "new").map((l) => <li key={s(l.id)} className="flex flex-wrap items-center justify-between gap-3 py-3 text-meta text-silver"><span><span className="text-white">{s(d.organisations.find((o) => o.id === l.organisation_id)?.name)}</span> · {s(l.kind).replace("_", " ")}{l.quantity ? ` · ${s(l.quantity)}` : ""} · {s(l.contact_name)} ({s(l.contact_email)}){l.message ? ` · "${s(l.message)}"` : ""}</span><button type="button" className={btn("outline", "sm")} onClick={() => post({ op: "lead_status", leadId: s(l.id), status: "handled" })}>Mark handled</button></li>)}</ul>}
+      </section>
       <section aria-labelledby="due-h"><h2 id="due-h" className="t-label mb-3">Follow-up tasks</h2>
         {due.length === 0 ? <Empty>Nothing due. Add a next action to a prospect to see it here.</Empty> : <ul className="divide-y divide-line border-t border-line">{due.map((o) => <li key={s(o.id)} className="py-3 text-meta text-silver"><span className="text-white">{s(o.name)}</span> · {s(o.next_action)} · due {dateShort(s(o.next_action_on))}</li>)}</ul>}
       </section>
@@ -99,6 +123,8 @@ function OrgDetail({ d, org, post }: { d: Data; org: R; post: Post }) {
   const [c, setC] = useState({ name: "", email: "", addressStatus: "guess", lawfulBasis: "" });
   const [dr, setDr] = useState({ contactId: "", framework: "prospecting" as Framework, ask: "", product: "", useModel: false });
   const [opp, setOpp] = useState({ title: "", value: "" });
+  const [lk, setLk] = useState({ kind: "wholesale", headline: "", intro: "", days: "14", giftHandle: "", giftMaxQty: "0", qty: "" });
+  const [url, setUrl] = useState("");
   return (
     <div className="grid gap-8">
       <div><h2 className="t-title text-white">{s(org.name)}</h2><p className="mt-1 text-fine text-ash">{s(org.domain) || "No domain recorded"} · {s(org.status)}</p></div>
@@ -130,6 +156,19 @@ function OrgDetail({ d, org, post }: { d: Data; org: R; post: Post }) {
           <label className="flex min-h-11 items-center gap-2 text-meta text-silver"><input type="checkbox" checked={dr.useModel} onChange={(x) => setDr({ ...dr, useModel: x.target.checked })} />Write with AI from the evidence (uses your spending cap; blocked until the provider is connected)</label>
           <button className={btn("primary", "sm")} type="submit">Create draft</button>
         </form>
+      </section>
+      <section><h3 className="t-label mb-3">Personalised link for this organisation</h3>
+        <ul className="mb-3 divide-y divide-line border-t border-line">{d.links.filter((x) => x.organisation_id === id).map((x) => <li key={s(x.id)} className="flex items-center justify-between gap-3 py-2 text-meta text-silver"><span>{s(x.headline)} · {s(x.kind).replace("_", " ")} · {s(x.status)} · {s(x.views)} views</span>{x.status === "active" && <button type="button" className={btn("outline", "sm")} onClick={() => post({ op: "revoke_link", linkId: s(x.id) })}>Revoke</button>}</li>)}</ul>
+        <form className="grid gap-2" onSubmit={async (ev2) => { ev2.preventDefault(); const r = await post({ op: "create_link", organisationId: id, kind: lk.kind, headline: lk.headline, intro: lk.intro || undefined, days: Number(lk.days), giftHandle: lk.giftHandle || undefined, giftMaxQty: Number(lk.giftMaxQty), qtyOptions: lk.qty.split(",").map((x) => Number(x.trim())).filter(Boolean) }, "Link created.") as { data?: { url?: string } } | undefined; setUrl(r?.data?.url ?? ""); }}>
+          <Field label="Type"><select className={field} value={lk.kind} onChange={(x) => setLk({ ...lk, kind: x.target.value })}>{[["wholesale", "Wholesale and institutional"], ["corporate_gifting", "Corporate gifting"], ["nikah_gifting", "Nikah and wedding"], ["event_sponsorship", "Event sponsorship"], ["affiliate", "Affiliate"], ["creator_gift", "Creator gifting"]].map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></Field>
+          <Field label="Headline"><input className={field} value={lk.headline} onChange={(x) => setLk({ ...lk, headline: x.target.value })} required minLength={5} placeholder="A private quote for Acme Academy" /></Field>
+          <Field label="Short intro (optional)"><input className={field} value={lk.intro} onChange={(x) => setLk({ ...lk, intro: x.target.value })} /></Field>
+          <Field label="Quantity choices (optional)" hint="Comma separated, e.g. 50, 100, 250"><input className={field} value={lk.qty} onChange={(x) => setLk({ ...lk, qty: x.target.value })} /></Field>
+          <div className="grid grid-cols-2 gap-2"><Field label="Approved gift (product handle)" hint="Leave empty for no gift"><input className={field} value={lk.giftHandle} onChange={(x) => setLk({ ...lk, giftHandle: x.target.value })} /></Field><Field label="Gift quantity (max 20)"><input className={field} inputMode="numeric" value={lk.giftMaxQty} onChange={(x) => setLk({ ...lk, giftMaxQty: x.target.value })} /></Field></div>
+          <Field label="Expires after (days)"><input className={field} inputMode="numeric" value={lk.days} onChange={(x) => setLk({ ...lk, days: x.target.value })} /></Field>
+          <button className={btn("outline", "sm")} type="submit">Create link</button>
+        </form>
+        {url && <p className="mt-3 break-all text-meta text-white">{url}<span className="mt-1 block text-fine text-ash">Copy it now. It is shown once. It offers nothing beyond what you set above; no prices are shown.</span></p>}
       </section>
       <section><h3 className="t-label mb-3">Add an opportunity</h3>
         <form className="grid gap-2" onSubmit={(ev2) => { ev2.preventDefault(); post({ op: "add_opportunity", organisationId: id, title: opp.title, valuePence: opp.value ? Math.round(Number(opp.value) * 100) : null }).then(() => setOpp({ title: "", value: "" })); }}>

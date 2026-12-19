@@ -52,3 +52,16 @@ export async function createDraft(token: string, d: { to: string; subject: strin
   const r = await f(`${GMAIL}/drafts`, { method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, body: JSON.stringify({ message: { raw, threadId: d.threadId } }) });
   if (!r.ok) throw new Error(`Gmail draft failed (${r.status})`); return ((await r.json()) as { id: string }).id;
 }
+
+/** Exchanges the one-time code from Google for a refresh token. The caller seals it immediately; it is never returned to the browser. */
+export async function exchangeCode(o: { clientId: string; clientSecret: string; code: string; redirectUri: string }, f: typeof fetch = fetch): Promise<{ refreshToken: string; accessToken: string; scopes: string[] }> {
+  const r = await f(GOOGLE_TOKEN, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ client_id: o.clientId, client_secret: o.clientSecret, code: o.code, redirect_uri: o.redirectUri, grant_type: "authorization_code" }) });
+  if (!r.ok) throw new Error(`Google code exchange failed (${r.status})`);
+  const j = (await r.json()) as { refresh_token?: string; access_token?: string; scope?: string };
+  if (!j.refresh_token || !j.access_token) throw new Error("Google returned no refresh token (revoke access and connect again)");
+  return { refreshToken: j.refresh_token, accessToken: j.access_token, scopes: (j.scope ?? "").split(" ").filter(Boolean) };
+}
+export async function profileEmail(token: string, f: typeof fetch = fetch): Promise<string> {
+  const r = await f(`${GMAIL}/profile`, { headers: { authorization: `Bearer ${token}` } }); if (!r.ok) throw new Error(`Gmail profile failed (${r.status})`);
+  return ((await r.json()) as { emailAddress: string }).emailAddress.toLowerCase();
+}

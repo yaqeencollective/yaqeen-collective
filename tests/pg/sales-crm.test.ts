@@ -38,6 +38,26 @@ describe.skipIf(!hasPg)("sales and procurement CRM (migration 024, PostgreSQL)",
     await db.q(readFileSync("supabase/migrations/025_crm_evidence_signal.sql", "utf8"));
     expect((await db.q("select 1 from information_schema.columns where table_name='crm_evidence' and column_name='signal'")).length).toBe(1);
   });
+  it("026: links, leads and Gmail tables enforce their rules, are admin-only, and roll back cleanly", async () => {
+    const o = await db.one<{ id: string }>("select id from crm_organisations limit 1");
+    const base = (extra: string) => db.q(`insert into crm_landing_links (token_hash, organisation_id, kind, headline, expires_at ${extra.split("|")[0]}) values (repeat('a', 64), $1, 'wholesale', 'A private quote for Acme', now() + interval '14 days' ${extra.split("|")[1] ?? ""})`, [o.id]);
+    await expect(db.q("insert into crm_landing_links (token_hash, organisation_id, kind, headline, expires_at) values ('short', $1, 'wholesale', 'A private quote', now())", [o.id])).rejects.toThrow();
+    await expect(base(", gift_handle|, 'al-sitr'")).rejects.toThrow(); // a gift without a quantity is refused
+    await expect(base(", gift_max_qty|, 3")).rejects.toThrow(); // a quantity without an approved gift is refused
+    await expect(base(", kind2|, 1")).rejects.toThrow();
+    const l = await db.one<{ id: string }>("insert into crm_landing_links (token_hash, organisation_id, kind, headline, expires_at, gift_handle, gift_max_qty) values (repeat('b', 64), $1, 'creator_gift', 'A piece for you to try', now() + interval '7 days', 'al-sitr', 1) returning id", [o.id]);
+    await expect(db.q("insert into crm_landing_links (token_hash, organisation_id, kind, headline, expires_at) values (repeat('b', 64), $1, 'wholesale', 'Duplicate token', now())", [o.id])).rejects.toThrow();
+    await db.q("insert into crm_leads (link_id, organisation_id, kind, quantity, contact_email) values ($1,$2,'quote_request',200,'a@b.org')", [l.id, o.id]);
+    await expect(db.q("insert into crm_leads (link_id, organisation_id, kind, quantity) values ($1,$2,'quote_request',0)", [l.id, o.id])).rejects.toThrow();
+    await expect(db.q("insert into crm_leads (link_id, organisation_id, kind, contact_email) values ($1,$2,'interest','Upper@Case.org')", [l.id, o.id])).rejects.toThrow();
+    await expect(db.q("insert into integration_connections (provider, account_email, sealed_refresh_token, scopes) values ('outlook','x@y.z','s','{a}')")).rejects.toThrow();
+    const c = await db.pool.connect();
+    try { await c.query("begin"); await c.query("set local role anon"); const e = await c.query("select count(*) from crm_leads").then(() => "", (x: Error) => x.message); expect(e).toMatch(/permission denied/i); } finally { await c.query("rollback"); c.release(); }
+    await db.q(readFileSync("supabase/rollback/026_rollback.sql", "utf8"));
+    expect((await db.q("select relname from pg_class where relname in ('crm_leads','crm_landing_links','oauth_states','integration_connections') and relkind='r'")).length).toBe(0);
+    expect((await db.q("select relname from pg_class where relname='crm_organisations' and relkind='r'")).length).toBe(1);
+    await db.q(readFileSync("supabase/migrations/026_gmail_and_landing_links.sql", "utf8"));
+  });
   it("rollback drops only the 024 tables and re-applying works", async () => {
     await db.q(readFileSync("supabase/rollback/024_rollback.sql", "utf8"));
     expect((await db.q("select relname from pg_class where relname = any($1) and relkind='r'", [T])).length).toBe(0);

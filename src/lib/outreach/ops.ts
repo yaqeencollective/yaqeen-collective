@@ -1,5 +1,6 @@
 // Validation for founder writes to the sales and procurement CRM. Pure: the route does the database work.
 import { FRAMEWORKS, type Framework } from "./crm";
+import { parseLinkCreate, type LinkKind } from "./landing";
 const SEG = ["masjid", "academy", "event", "nikah_wedding", "retailer", "corporate_gifting", "creator", "other"] as const;
 const SIGNALS = ["audience", "gifting_occasion", "buys_apparel", "uk_based", "contact_published", "recent_activity"] as const;
 const STAGES = ["prospect", "contacted", "replied", "meeting", "quoted", "won", "lost"] as const;
@@ -15,6 +16,9 @@ export type Op =
   | { op: "add_quote"; supplierId: string; productHandle: string | null; currency: (typeof CUR)[number]; unitMinor: number; moq: number; shippingMinor: number; dutyBps: number; otherMinor: number; fxToGbp: number; leadTimeDays: number | null; paymentTerms: string | null; sampleStatus: "none" | "requested" | "received" | "approved" | "rejected"; quoteSource: string }
   | { op: "draft"; organisationId: string; contactId: string; framework: Framework; ask: string; product: string | null; useModel: boolean }
   | { op: "decide"; approvalId: string; hash: string; decision: "approve" | "reject"; note: string | null }
+  | { op: "create_link"; organisationId: string; contactId: string | null; kind: LinkKind; headline: string; intro: string | null; days: number; giftHandle: string | null; giftMaxQty: number; qtyOptions: number[]; featuredHandles: string[] }
+  | { op: "lead_status"; leadId: string; status: "handled" | "spam" }
+  | { op: "revoke_link"; linkId: string }
   | { op: "suppress"; value: string; reason: (typeof SUPPRESS)[number] };
 const str = (v: unknown, min = 1, max = 400): string | null => (typeof v === "string" && v.trim().length >= min && v.trim().length <= max ? v.trim() : null);
 const opt = (v: unknown, max = 400) => (v === undefined || v === null || v === "" ? null : str(v, 1, max));
@@ -37,6 +41,9 @@ export function parseOp(raw: unknown): { ok: true; value: Op } | { ok: false; er
     case "draft": { const o = uuid(r.organisationId); const c = uuid(r.contactId); const ask = str(r.ask, 5, 300); if (!o || !c) return e("Organisation and contact are required."); if (!FRAMEWORKS.includes(r.framework as never)) return e("Choose a framework."); if (!ask) return e("Write the one clear ask (5 to 300 characters)."); return { ok: true, value: { op: "draft", organisationId: o, contactId: c, framework: r.framework as Framework, ask, product: opt(r.product, 120), useModel: r.useModel === true } }; }
     case "decide": { const id = uuid(r.approvalId); const h = typeof r.hash === "string" && /^[0-9a-f]{64}$/.test(r.hash) ? r.hash : null; if (!id || !h) return e("Approval and its hash are required."); if (r.decision !== "approve" && r.decision !== "reject") return e("Decision must be approve or reject."); return { ok: true, value: { op: "decide", approvalId: id, hash: h, decision: r.decision, note: opt(r.note, 500) } }; }
     case "suppress": { const v = str(r.value, 3, 200)?.toLowerCase(); if (!v) return e("Address or domain is required."); if (!SUPPRESS.includes(r.reason as never)) return e("Unknown reason."); return { ok: true, value: { op: "suppress", value: v, reason: r.reason as never } }; }
+    case "create_link": { const o = uuid(r.organisationId); if (!o) return e("Organisation is required."); const c = parseLinkCreate(r); if (!c.ok) return e(c.error); return { ok: true, value: { op: "create_link", organisationId: o, contactId: uuid(r.contactId), ...c.value } }; }
+    case "lead_status": { const id = uuid(r.leadId); if (!id || !["handled", "spam"].includes(r.status as string)) return e("Lead and status are required."); return { ok: true, value: { op: "lead_status", leadId: id, status: r.status as never } }; }
+    case "revoke_link": { const id = uuid(r.linkId); if (!id) return e("Link is required."); return { ok: true, value: { op: "revoke_link", linkId: id } }; }
     default: return e("Unknown operation.");
   }
 }
