@@ -1,249 +1,206 @@
 "use client";
 
-import { useState } from "react";
-import Image from "next/image";
+import * as Dialog from "@radix-ui/react-dialog";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { useBag, type BagItem, type BagAction } from "@/context/bag-context";
+import { useBag } from "@/context/bag-context";
+import { useReturnFocus } from "@/lib/use-return-focus";
+import { usePresence } from "@/lib/use-presence";
+import { useSiteFlags } from "@/context/site-flags";
+import { useCheckout } from "@/lib/use-checkout";
 import { formatMoney } from "@/lib/format";
-import site from "../../data/site.json";
+import { BagLine } from "./bag-line";
+import { suggestForBag } from "@/lib/look";
+import type { CardProduct } from "@/lib/card";
+import { SmartImage } from "./ui/smart-image";
+import { DeliveryProgress } from "./bag-summary";
+import { btn } from "./ui/button";
+import { CheckoutAction } from "./checkout-action";
+import { Tick } from "./ui/tick";
+import { Mark } from "./logo";
+import { IconClose } from "./ui/icons";
 
-function XIcon({ size = 18 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <line x1="18" y1="6" x2="6" y2="18" />
-      <line x1="6" y1="6" x2="18" y2="18" />
-    </svg>
-  );
-}
+const EMPTY_LINKS = [
+  { label: "Shemaghs", href: "/collections/signature-shemaghs" },
+  { label: "Thobes", href: "/collections/saudi-thobes" },
+  { label: "Kufis", href: "/collections/kufis" },
+];
 
-function EmptyBagIcon() {
-  return (
-    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" className="text-zinc-300">
-      <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
-      <line x1="3" y1="6" x2="21" y2="6" />
-      <path d="M16 10a4 4 0 01-8 0" />
-    </svg>
-  );
-}
-
-export function BagDrawer() {
+/**
+ * The bag. A bottom sheet on phones, a right-hand panel from 768px.
+ *  - Springs in (restrained: ~4% overshoot, with a bleed so it never shows a gap), leaves with a quick ease-out.
+ *  - Driven by transitions on [data-shown] through usePresence, so open-then-close in a heartbeat reverses from where it is.
+ *  - Phone: drag the handle (pointer capture, rubber-banded, velocity-aware); Esc and the close button are the non-gesture routes.
+ *  - Radix Dialog supplies the focus trap, scroll lock and aria; focus returns to whatever opened it.
+ */
+export function BagDrawer({ catalog = [], bestsellers = [], freeThreshold }: { catalog?: CardProduct[]; bestsellers?: string[]; freeThreshold?: number }) {
   const { state, dispatch } = useBag();
-  const [checkingOut, setCheckingOut] = useState(false);
+  const rf = useReturnFocus();
+  const { checkoutLive } = useSiteFlags();
+  const { checkout, busy, error } = useCheckout(state.items);
+  const pres = usePresence(state.isOpen, 240);
+  const sheet = useRef<HTMLDivElement>(null);
+  const veil = useRef<HTMLDivElement>(null);
+  // y0/dy: finger offset; ly/lt/v: the last two samples, so release velocity is what the finger was doing at the end, not the average
+  const drag = useRef<{ y0: number; dy: number; ly: number; lt: number; v: number; handle: boolean } | null>(null);
 
-  const subtotal = state.items.reduce(
-    (sum, item) => sum + parseFloat(item.price.amount) * item.quantity,
-    0,
-  );
+  const subtotal = state.items.reduce((s, i) => s + Number(i.price.amount) * i.quantity, 0);
+  const qty = state.items.reduce((n, i) => n + i.quantity, 0);
   const currency = state.items[0]?.price.currencyCode ?? "GBP";
-  const freeThreshold = site.shipping.freeThresholdGBP;
-  const remaining = Math.max(0, freeThreshold - subtotal);
-  const progressPct = Math.min(100, (subtotal / freeThreshold) * 100);
-  const totalQty = state.items.reduce((n, i) => n + i.quantity, 0);
+  const close = () => dispatch({ type: "CLOSE" });
+  // Smart bag: at most ONE relevant, in-stock, one-tap piece that completes what is already in the bag.
+  const suggestion = suggestForBag(state.items.map((i) => i.productHandle), catalog, bestsellers);
 
-  async function handleCheckout() {
-    if (!state.items.length) return;
-    setCheckingOut(true);
-    try {
-      const res = await fetch("/api/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items: state.items }),
-      });
-      const data: { url?: string; error?: string } = await res.json();
-      if (data.url) {
-        window.location.href = data.url;
-      } else {
-        alert(data.error ?? "Checkout is not yet available. Please contact support@yaqeencollective.com");
-      }
-    } catch {
-      alert("Something went wrong. Please try again.");
-    } finally {
-      setCheckingOut(false);
+  // A drag that dismissed the sheet leaves an inline offset; clear it if the bag is reopened before it unmounted.
+  useEffect(() => {
+    if (state.isOpen && sheet.current) sheet.current.style.translate = "";
+    if (state.isOpen && veil.current) veil.current.style.opacity = "";
+  }, [state.isOpen]);
+
+  const onDown = (e: React.PointerEvent) => {
+    if (window.matchMedia("(min-width: 768px)").matches || drag.current) return;
+    const t = e.target as HTMLElement;
+    if (t.closest("[data-nodrag]")) return; // the close button keeps its own tap (pointer capture would swallow the click)
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    drag.current = { y0: e.clientY, dy: 0, ly: e.clientY, lt: performance.now(), v: 0, handle: !!t.closest("[data-handle]") };
+    if (sheet.current) sheet.current.style.transition = "none";
+    if (veil.current) veil.current.style.transition = "none";
+  };
+  const onMove = (e: React.PointerEvent) => {
+    const d = drag.current;
+    if (!d || !sheet.current) return;
+    const raw = e.clientY - d.y0;
+    d.dy = raw > 0 ? raw : raw / 6; // friction instead of a wall when pulling up
+    const now = performance.now();
+    if (now - d.lt > 8) {
+      d.v = d.v * 0.4 + ((e.clientY - d.ly) / (now - d.lt)) * 0.6; // smoothed px/ms
+      d.ly = e.clientY;
+      d.lt = now;
     }
-  }
+    sheet.current.style.translate = `0 ${d.dy}px`;
+    // the backdrop lets go as the sheet does, so the drag feels connected to the page behind it
+    if (veil.current) veil.current.style.opacity = String(Math.max(0, 1 - Math.max(0, d.dy) / (sheet.current.offsetHeight * 0.85)));
+  };
+  const onUp = () => {
+    const d = drag.current;
+    drag.current = null;
+    const el = sheet.current;
+    if (!d || !el) return;
+    el.style.transition = ""; // hand control back to the stylesheet's spring
+    if (veil.current) veil.current.style.transition = "";
+    if (d.handle && Math.abs(d.dy) < 6) return close(); // a tap on the handle closes it (the drag's accessible twin)
+    const projected = d.dy + d.v * 140; // where the finger's momentum would carry the sheet
+    if (d.dy > 110 || d.v > 0.5 || (d.dy > 40 && projected > el.offsetHeight * 0.45)) {
+      if (veil.current) veil.current.style.opacity = "0";
+      close(); // exit continues downward from the finger's position
+    } else {
+      el.style.translate = "";
+      if (veil.current) veil.current.style.opacity = "";
+    }
+  };
 
   return (
-    <>
-      {/* Backdrop */}
-      <div
-        aria-hidden="true"
-        onClick={() => dispatch({ type: "CLOSE" })}
-        className={`fixed inset-0 z-40 bg-black/50 backdrop-blur-sm transition-opacity duration-300 ${
-          state.isOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
-        }`}
-      />
-
-      {/* Drawer panel */}
-      <aside
-        aria-label="Your bag"
-        role="dialog"
-        aria-modal="true"
-        className={`fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col bg-white shadow-2xl transition-transform duration-300 ease-in-out ${
-          state.isOpen ? "translate-x-0" : "translate-x-full"
-        }`}
-      >
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-zinc-100 px-6 py-5">
-          <div className="flex items-center gap-3">
-            <h2 className="text-base font-semibold text-zinc-900">Your bag</h2>
-            {totalQty > 0 && (
-              <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-600">
-                {totalQty}
-              </span>
-            )}
-          </div>
-          <button
-            onClick={() => dispatch({ type: "CLOSE" })}
-            aria-label="Close bag"
-            className="rounded-full p-2 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-900"
-          >
-            <XIcon />
-          </button>
-        </div>
-
-        {/* Empty state */}
-        {state.items.length === 0 ? (
-          <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 py-16">
-            <div className="rounded-full bg-zinc-50 p-6">
-              <EmptyBagIcon />
-            </div>
-            <p className="text-sm font-semibold text-zinc-900">Your bag is empty</p>
-            <p className="text-xs text-zinc-400">Add something beautiful to get started</p>
+    <Dialog.Root open={pres.mounted} onOpenChange={(o) => dispatch({ type: o ? "OPEN" : "CLOSE" })}>
+      <Dialog.Portal>
+        <Dialog.Overlay ref={veil} data-shown={pres.shown} className="ov-fade fixed inset-0 z-50 bg-black/70" />
+        <Dialog.Content
+          ref={sheet}
+          data-shown={pres.shown}
+          aria-describedby={undefined}
+          onOpenAutoFocus={rf.remember}
+          onCloseAutoFocus={rf.onCloseAutoFocus}
+          className="ov-sheet fixed inset-x-0 bottom-0 z-50 flex max-h-[88dvh] flex-col rounded-t-[var(--radius-sheet)] border-t border-line bg-[#0a0a0a] md:inset-y-0 md:left-auto md:right-0 md:max-h-none md:w-[460px] md:rounded-none md:border-l md:border-t-0"
+        >
+          <div onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} className="touch-none select-none md:touch-auto">
             <button
-              onClick={() => dispatch({ type: "CLOSE" })}
-              className="mt-2 rounded-full bg-black px-8 py-3 text-sm font-medium text-white transition-opacity hover:opacity-80"
+              type="button"
+              data-handle
+              aria-label="Dismiss bag"
+              onClick={(e) => e.detail === 0 && close()} /* keyboard and assistive tech; a pointer tap is handled in onUp */
+              className="mx-auto -mb-4 flex h-11 w-24 items-center justify-center md:hidden" /* 44px hit area; the negative margin keeps the header where it was */
             >
-              Continue shopping
+              <span className="h-1 w-10 rounded-full bg-white/20" aria-hidden />
             </button>
+            <div className="flex items-center justify-between px-6 pb-3 pt-4 md:pt-6">
+              <Dialog.Title className="t-sub flex items-baseline text-white">
+                Bag
+                {qty > 0 && (
+                  <span className="tabular ml-2 text-ui font-normal text-silver">
+                    (<Tick n={qty}>{qty}</Tick>)
+                  </span>
+                )}
+              </Dialog.Title>
+              <Dialog.Close data-nodrag aria-label="Close bag" className="press -mr-2 flex h-11 w-11 items-center justify-center rounded-full text-white hover:bg-white/10">
+                <IconClose size={20} />
+              </Dialog.Close>
+            </div>
           </div>
-        ) : (
-          <>
-            {/* Free delivery progress */}
-            <div className="border-b border-zinc-100 px-6 py-4">
-              {remaining > 0 ? (
-                <p className="mb-2.5 text-xs text-zinc-500">
-                  Add{" "}
-                  <span className="font-semibold text-zinc-900">
-                    {formatMoney({ amount: remaining.toFixed(2), currencyCode: currency })}
-                  </span>{" "}
-                  more for free UK delivery
-                </p>
-              ) : (
-                <p className="mb-2.5 text-xs font-medium text-emerald">✓ Free UK delivery unlocked</p>
+
+          {state.items.length === 0 ? (
+            <div className="animate-swap flex flex-1 flex-col items-start justify-center gap-5 px-6 py-14">
+              <Mark className="h-14 !bg-white/25" />
+              <div>
+                <p className="t-title">Your bag is empty.</p>
+                <p className="t-body mt-2 max-w-xs">Pieces you add will wait here for you.</p>
+              </div>
+              <Link href="/shop" onClick={close} className={btn("primary", "md")}>Explore the collection</Link>
+              <ul className="mt-2 flex flex-wrap gap-2">
+                {EMPTY_LINKS.map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} onClick={close} className="press inline-flex min-h-11 items-center rounded-full border border-line-strong px-4 text-meta font-medium text-white transition-colors hover:border-white">
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : (
+            <>
+              <div className="px-6 pb-2 pt-1"><DeliveryProgress subtotal={subtotal} threshold={freeThreshold} /></div>
+              <ul className="min-h-0 flex-1 divide-y divide-line overflow-y-auto overscroll-contain px-6">
+                {state.items.map((item) => (
+                  <BagLine
+                    key={item.variantId}
+                    item={item}
+                    dispatch={dispatch}
+                    onNavigate={close}
+                    fresh={state.lastAdded?.id === item.variantId ? state.lastAdded.n : undefined}
+                  />
+                ))}
+              </ul>
+              {suggestion?.quick && (
+                <div key={suggestion.handle} className="animate-swap border-t border-line px-6 py-4">
+                  <p className="mb-3 text-meta text-ash">Goes well with your bag</p>
+                  <div className="flex items-center gap-4">
+                    <Link href={`/products/${suggestion.handle}`} onClick={close} aria-label={suggestion.title} className="relative h-16 w-16 shrink-0 overflow-hidden bg-obsidian">
+                      <SmartImage src={suggestion.image?.url} alt="" fill sizes="64px" className="object-cover" />
+                    </Link>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-meta font-medium text-white">{suggestion.title}</p>
+                      <p className="tabular text-meta text-silver">{suggestion.priceLabel}</p>
+                    </div>
+                    <button type="button" onClick={() => suggestion.quick && dispatch({ type: "ADD", item: suggestion.quick })} className={btn("outline", "sm", "min-h-11")}>Add</button>
+                  </div>
+                </div>
               )}
-              <div className="h-1 w-full overflow-hidden rounded-full bg-zinc-100">
-                <div
-                  className="h-full rounded-full bg-gold transition-all duration-500"
-                  style={{ width: `${progressPct}%` }}
-                />
+              <div className="safe-bottom border-t border-line px-6 pb-6 pt-5">
+                <div className="flex items-baseline justify-between">
+                  <span className="text-ui text-silver">Subtotal</span>
+                  <span className="tabular text-[1.25rem] font-medium tracking-[-0.02em] text-white">
+                    <Tick n={subtotal}>{formatMoney({ amount: subtotal.toFixed(2), currencyCode: currency })}</Tick>
+                  </span>
+                </div>
+                <p className="mt-1 text-meta text-ash">Delivery is calculated at checkout.</p>
+                <CheckoutAction live={checkoutLive} items={state.items} checkout={checkout} busy={busy} error={error} className="mt-4" />
+                <div className="mt-4 flex items-center justify-between text-meta text-ash">
+                  <span>{checkoutLive ? "Secure payment via Stripe" : "14-day returns on unworn items"}</span>
+                  <Link href="/cart" onClick={close} className="-my-3 inline-flex min-h-11 items-center text-silver underline-offset-4 hover:text-white hover:underline">View full bag</Link>
+                </div>
               </div>
-            </div>
-
-            {/* Items */}
-            <ul className="flex-1 overflow-y-auto divide-y divide-zinc-50 px-6">
-              {state.items.map((item) => (
-                <BagLineItem key={item.variantId} item={item} dispatch={dispatch} />
-              ))}
-            </ul>
-
-            {/* Footer */}
-            <div className="space-y-4 border-t border-zinc-100 px-6 py-6">
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-zinc-500">Subtotal</span>
-                <span className="text-base font-bold text-zinc-900">
-                  {formatMoney({ amount: subtotal.toFixed(2), currencyCode: currency })}
-                </span>
-              </div>
-              <p className="text-xs text-zinc-400">Taxes and shipping calculated at checkout.</p>
-              <button
-                onClick={handleCheckout}
-                disabled={checkingOut}
-                className="w-full rounded-2xl bg-black py-4 text-sm font-semibold text-white transition-opacity hover:opacity-80 disabled:opacity-50"
-              >
-                {checkingOut ? "Redirecting…" : "Checkout"}
-              </button>
-              <div className="text-center">
-                <Link
-                  href="/cart"
-                  onClick={() => dispatch({ type: "CLOSE" })}
-                  className="text-xs text-zinc-400 underline underline-offset-2 hover:text-zinc-700 transition-colors"
-                >
-                  View full bag
-                </Link>
-              </div>
-            </div>
-          </>
-        )}
-      </aside>
-    </>
-  );
-}
-
-function BagLineItem({ item, dispatch }: { item: BagItem; dispatch: React.Dispatch<BagAction> }) {
-  return (
-    <li className="flex gap-4 py-5">
-      <div className="relative h-20 w-16 shrink-0 overflow-hidden rounded-xl bg-zinc-100">
-        {item.image && (
-          <Image
-            src={item.image.url}
-            alt={item.image.alt}
-            fill
-            sizes="64px"
-            className="object-cover"
-          />
-        )}
-      </div>
-      <div className="flex flex-1 flex-col justify-between gap-2">
-        <div className="flex justify-between gap-2">
-          <div className="min-w-0">
-            <Link
-              href={`/products/${item.productHandle}`}
-              className="block truncate text-sm font-medium text-zinc-900 hover:text-gold transition-colors"
-            >
-              {item.productTitle}
-            </Link>
-            {item.variantTitle && (
-              <p className="mt-0.5 text-xs text-zinc-400">{item.variantTitle}</p>
-            )}
-          </div>
-          <button
-            onClick={() => dispatch({ type: "REMOVE", variantId: item.variantId })}
-            aria-label={`Remove ${item.productTitle}`}
-            className="shrink-0 text-zinc-300 transition-colors hover:text-zinc-700"
-          >
-            <XIcon size={14} />
-          </button>
-        </div>
-        <div className="flex items-center justify-between">
-          <div className="inline-flex items-center gap-0.5 rounded-xl border border-zinc-200 overflow-hidden">
-            <button
-              onClick={() =>
-                dispatch({ type: "UPDATE_QTY", variantId: item.variantId, quantity: item.quantity - 1 })
-              }
-              aria-label="Decrease quantity"
-              className="flex h-7 w-8 items-center justify-center text-sm text-zinc-500 transition-colors hover:bg-zinc-50 hover:text-zinc-900"
-            >
-              −
-            </button>
-            <span className="w-6 text-center text-sm font-medium text-zinc-900">{item.quantity}</span>
-            <button
-              onClick={() =>
-                dispatch({ type: "UPDATE_QTY", variantId: item.variantId, quantity: item.quantity + 1 })
-              }
-              aria-label="Increase quantity"
-              className="flex h-7 w-8 items-center justify-center text-sm text-zinc-500 transition-colors hover:bg-zinc-50 hover:text-zinc-900"
-            >
-              +
-            </button>
-          </div>
-          <span className="text-sm font-semibold text-zinc-900">
-            {formatMoney({
-              amount: (parseFloat(item.price.amount) * item.quantity).toFixed(2),
-              currencyCode: item.price.currencyCode,
-            })}
-          </span>
-        </div>
-      </div>
-    </li>
+            </>
+          )}
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

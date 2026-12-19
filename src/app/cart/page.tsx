@@ -1,22 +1,15 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { ClientCart } from "./client-cart";
+import { getShippingConfig } from "@/lib/shipping-settings";
 
-export const metadata: Metadata = {
-  title: "Your bag",
-  robots: { index: false },
-};
+export const metadata: Metadata = { title: "Your bag", robots: { index: false } };
 
-export default function CartPage() {
+export default async function CartPage() {
+  const ship = await getShippingConfig();
   return (
-    <div className="mx-auto max-w-6xl px-6 pb-28 pt-14 lg:px-10">
-      <div className="mb-2">
-        <Link href="/shop" className="text-xs text-zinc-400 hover:text-gold transition-colors">
-          ← Continue shopping
-        </Link>
-      </div>
-      <h1 className="mt-4 text-3xl font-bold tracking-tight">Your bag</h1>
-      <ClientCart />
+    <div className="wrap top-pad pb-8">
+      <h1 className="t-display">Your bag</h1>
+      <ClientCart freeThreshold={ship.freeThresholdGBP} />
     </div>
   );
 }

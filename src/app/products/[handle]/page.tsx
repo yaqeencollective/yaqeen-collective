@@ -1,10 +1,31 @@
+import { getShippingConfig } from "@/lib/shipping-settings";
 import type { Metadata } from "next";
-import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProduct, getProducts } from "@/lib/commerce";
-import { AddToCart } from "@/components/add-to-cart";
-import catalogue from "../../../../data/catalogue.json";
+import { publicProduct } from "@/lib/commerce/public";
+import { UpcomingPanel } from "@/components/upcoming-panel";
+import { isUpcomingProduct } from "@/lib/availability";
+import { getConfig } from "@/lib/content";
+import { PurchasePanel, type Colour } from "@/components/purchase-panel";
+import { ProductGallery } from "@/components/product-gallery";
+import { Accordion } from "@/components/accordion";
+import { ProductRail } from "@/components/product-card";
+import { LookSection } from "@/components/look-section";
+import { Words } from "@/components/ui/words";
+import { toCard } from "@/lib/card";
+import { galleryOrder } from "@/lib/media-roles";
+import { completeTheLook } from "@/lib/look";
+import { getCollection } from "@/lib/commerce";
+import { gbp } from "@/lib/shipping";
+import { forProduct } from "@/lib/reviews";
+import { IconStar } from "@/components/ui/icons";
+import { breadcrumbJsonLd, jsonLd, productDescription, productJsonLd, productTitle } from "@/lib/seo";
+import { loadReviews } from "@/lib/reviews-source";
+import { statsOf } from "@/lib/review-stats";
+import { Stars } from "@/components/reviews/stars";
 import site from "../../../../data/site.json";
+import { futureFeaturesPublic } from "@/lib/launch-flags";
 
 export async function generateStaticParams() {
   return (await getProducts()).map((p) => ({ handle: p.handle }));
@@ -13,175 +34,220 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/products/[handle]">): Promise<Metadata> {
   const product = await getProduct((await params).handle);
   if (!product) return {};
-  const title = product.subtitle ? `${product.title} – ${product.subtitle}` : product.title;
+  const title = productTitle(product);
+  const description = productDescription(product);
+  const lead = product.images[0];
   return {
     title,
-    description: product.summary,
+    description,
     alternates: { canonical: `/products/${product.handle}` },
-    openGraph: { title, description: product.summary, images: product.images.slice(0, 1).map((i) => i.url) },
+    // A product that is not on sale is not advertised to search engines until it launches.
+    ...(isUpcomingProduct(product) && { robots: { index: false, follow: true } }),
+    openGraph: { title, description, url: `/products/${product.handle}`, type: "website", images: lead ? [{ url: lead.url, width: lead.width, height: lead.height, alt: lead.alt }] : undefined },
   };
 }
 
+/** Colour families: designs sold as separate products (kufis by subtitle, thobes by leading colour word). */
+const HEX: Record<string, string> = { white: "#f4f1ea", black: "#0b0b0b", grey: "#8b8d8f", gray: "#8b8d8f", "royal black": "#0b0b0b", "pristine white": "#f4f1ea", "royal navy": "#1b2a4a", "cream gold": "#d9c79a", "deep emerald": "#0f5b4a" };
+const LEAD = /^(white|black|grey|gray)\s+/i;
+const familyOf = (p: { title: string; type: string }) => `${p.type}|${p.title.replace(LEAD, "").toLowerCase()}`;
+const labelOf = (p: { title: string; subtitle?: string }) => (LEAD.test(p.title) ? p.title.match(LEAD)![1] : p.subtitle ?? "");
+
+const row = "flex items-center justify-between gap-6 border-b border-line py-3 text-meta last:border-0";
+
 export default async function ProductPage({ params }: PageProps<"/products/[handle]">) {
-  const product = await getProduct((await params).handle);
+  const { handle } = await params;
+  const [product, all] = await Promise.all([getProduct(handle), getProducts()]);
   if (!product) notFound();
 
-  const sizeGuide = product.sizeGuide
-    ? (catalogue.sizeGuides as Record<string, { height: string; size: string }[]>)[product.sizeGuide]
-    : null;
+  const fam = all.filter((p) => familyOf(p) === familyOf(product) && (p.type === "Kufi" || p.type === "Thobe"));
+  const colours: Colour[] = fam
+    .map((p) => ({ handle: p.handle, label: labelOf(p), hex: HEX[labelOf(p).toLowerCase()] ?? "", active: p.handle === product.handle }))
+    .filter((c) => c.hex);
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: product.title,
-    description: product.summary,
-    image: product.images.map((i) => i.url),
-    brand: { "@type": "Brand", name: "Yaqeen Collective" },
-    offers: product.variants.map((v) => ({
-      "@type": "Offer",
-      price: v.price.amount,
-      priceCurrency: v.price.currencyCode,
-      availability: v.availableForSale
-        ? "https://schema.org/InStock"
-        : "https://schema.org/OutOfStock",
-    })),
-  };
+  const upcoming = isUpcomingProduct(product);
+  // A product that has not launched is not shown at all until the founder approves it (data/site.json launch switch).
+  if (upcoming && product.lifecycle !== "live" && !futureFeaturesPublic()) notFound();
+  const [{ newsletter }, ship] = await Promise.all([getConfig(), getShippingConfig()]);
+  const single = galleryOrder(product.images).length <= 1;
+  const sizeGuide = product.sizeGuideRows ?? null;
+  const facts = [
+    { text: `Free UK delivery on orders of ${gbp(ship.freeThresholdGBP)} or more`, href: "/pages/shipping" },
+    { text: `Dispatched in ${site.shipping.processing.split(" (")[0].replace("business", "working")}`, href: "/pages/shipping" },
+    { text: "14-day returns on unworn items", href: "/pages/returns" },
+  ];
+  const allReviews = await loadReviews();
+  const allProductReviews = forProduct(allReviews, product.handle);
+  const productStats = statsOf(allProductReviews);
+  const productReviews = allProductReviews.slice(0, 3);
+  const bestsellers = (await getCollection("bestsellers"))?.products.map((p) => p.handle) ?? [];
+  const look = upcoming ? [] : completeTheLook(toCard(product), all.map(toCard), { bestsellers });
+
+  const buyable = all.filter((p) => !isUpcomingProduct(p));
+  const related = [
+    ...buyable.filter((p) => p.type === product.type && p.handle !== product.handle),
+    ...buyable.filter((p) => p.type !== product.type && p.handle !== product.handle),
+  ].slice(0, 6);
+
+  const structured = [
+    productJsonLd(product, { checkoutLive: Boolean(process.env.STRIPE_SECRET_KEY), reviews: forProduct(allReviews, product.handle) }),
+    breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Shop", path: "/shop" }, { name: productTitle(product), path: `/products/${product.handle}` }]),
+  ];
+
+  const items = [
+    {
+      id: "overview",
+      title: "Overview",
+      open: true,
+      content: (
+        <div className="space-y-5">
+          <p className="t-body">{product.body}</p>
+          {product.highlights.length > 0 && (
+            <ul className="space-y-2.5">
+              {product.highlights.map((h) => (
+                <li key={h} className="flex gap-3 text-ui text-white">
+                  <span className="mt-[10px] h-px w-3 shrink-0 bg-white/40" />
+                  {h}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ),
+    },
+    ...(Object.keys(product.specs).length
+      ? [
+          {
+            id: "specs",
+            title: "Details",
+            content: (
+              <dl>
+                {Object.entries(product.specs).map(([k, v]) => (
+                  <div key={k} className={row}>
+                    <dt className="text-silver">{k}</dt>
+                    <dd className="text-right text-white">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            ),
+          },
+        ]
+      : []),
+    ...(sizeGuide
+      ? [
+          {
+            id: "size",
+            title: "Size guide",
+            open: true,
+            content: (
+              <div>
+                <div className={`${row} text-fine text-ash`}>
+                  <span>Your height</span>
+                  <span>Size</span>
+                </div>
+                {sizeGuide.map((r) => (
+                  <div key={r.size} className={row}>
+                    <span className="text-silver">{r.height}</span>
+                    <span className="font-medium text-white">{r.size}</span>
+                  </div>
+                ))}
+              </div>
+            ),
+          },
+        ]
+      : []),
+    ...(upcoming ? [] : [{
+      id: "delivery",
+      title: "Delivery",
+      content: (
+        <div>
+          <div className={row}><span className="text-silver">UK standard</span><span className="text-white">{ship.deliveryDays ? `${ship.deliveryDays.min}\u2013${ship.deliveryDays.max} business days` : gbp(ship.ukStandardPriceGBP)}</span></div>
+          <div className={row}><span className="text-silver">Free UK delivery</span><span className="text-white">Over {gbp(ship.freeThresholdGBP)}</span></div>
+          <div className={row}><span className="text-silver">Dispatch</span><span className="text-white">{site.shipping.processing.split(" (")[0]}</span></div>
+          <div className={row}><span className="text-silver">Returns</span><span className="text-white">14 days, unworn</span></div>
+        </div>
+      ),
+    }]),
+  ];
 
   return (
-    <div className="mx-auto max-w-7xl px-6 pt-10 pb-24 md:pt-14 lg:px-10">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
-      />
+    <div className="pb-8">
+      {structured.map((d, i) => <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(d) }} />)}
 
-      <div className="md:grid md:grid-cols-2 md:gap-16 lg:gap-24">
-        {/* Images */}
-        <div className="space-y-3">
-          {product.images.map((img, i) => (
-            <div key={img.url} className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-zinc-100">
-              <Image
-                src={img.url}
-                alt={img.alt}
-                fill
-                priority={i === 0}
-                sizes="(min-width: 768px) 50vw, 100vw"
-                className="object-cover"
-              />
-            </div>
-          ))}
-          {product.images.length === 0 && (
-            <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-zinc-100 flex items-end p-6">
-              <span className="text-sm text-zinc-400">{product.title}</span>
-            </div>
-          )}
+      <div className="pt-[calc(var(--bar-h)+var(--ann-h))] md:grid md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:items-start lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        <div className={single ? "md:sticky md:top-[var(--bar-h)]" : undefined}>
+          <ProductGallery images={product.images} title={product.title} handle={product.handle} />
         </div>
 
-        {/* Product info — sticky on desktop */}
-        <div className="mt-10 md:mt-0 md:sticky md:top-24 md:self-start">
-          <p className="text-xs font-semibold uppercase tracking-widest text-zinc-400">{product.type}</p>
-
-          <h1 className="mt-3 text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
-            {product.title}
-          </h1>
-          {product.subtitle && (
-            <p className="mt-3 text-base font-light text-zinc-500">{product.subtitle}</p>
+        <div className={`px-[var(--pad)] pb-10 pt-7 md:px-8 md:py-14 lg:px-14 lg:py-20 xl:px-24 ${single ? "" : "md:sticky md:top-[var(--bar-h)]"}`}>
+          <nav aria-label="Breadcrumb" className="mb-6 hidden items-center gap-2 text-meta text-ash md:flex">
+            <Link href={upcoming && product.type === "Djellaba" ? "/winter" : "/shop"} className="transition-colors hover:text-white">{upcoming && product.type === "Djellaba" ? "Winter" : "Shop"}</Link>
+            <span aria-hidden>/</span>
+            <span className="text-silver">{product.type}</span>
+          </nav>
+          <h1 className="t-title text-white [text-wrap:balance]"><Words text={product.title} start={110} step={55} duration="620ms" /></h1>
+          {product.subtitle && <p className="pdp-in mt-1.5 text-ui text-silver" style={{ "--i": 1 } as React.CSSProperties}>{product.subtitle}</p>}
+          {productStats.count > 0 && productStats.average !== null && (
+            <p className="t-small mt-3 flex items-center gap-1.5">
+              <Stars n={productStats.average} size={14} label={`Rated ${productStats.average.toFixed(1)} out of 5 from ${productStats.count} ${productStats.count === 1 ? "review" : "reviews"}`} />
+              <span className="tabular text-white">{productStats.average.toFixed(1)}</span>
+              <a href="#reviews" className="underline-offset-4 hover:underline">· {productStats.count} {productStats.count === 1 ? "review" : "reviews"}</a>
+            </p>
           )}
 
-          <p className="mt-7 font-light leading-relaxed text-zinc-600">{product.summary}</p>
-
-          <AddToCart product={product} />
-
-          {/* Delivery note */}
-          <p className="mt-3 text-xs text-zinc-400">
-            {site.shipping.ukStandard} UK delivery · 14-day returns
-          </p>
-
-          {/* Accordions */}
-          <div className="mt-10 space-y-0 border-t border-zinc-100">
-            <details className="group py-5 border-b border-zinc-100" open>
-              <summary className="cursor-pointer list-none flex items-center justify-between text-sm font-semibold uppercase tracking-widest">
-                Details
-                <span className="text-zinc-400 transition-transform group-open:rotate-180">▾</span>
-              </summary>
-              <div className="mt-4 space-y-3">
-                <p className="text-sm font-light leading-relaxed text-zinc-500">{product.body}</p>
-                {product.highlights.length > 0 && (
-                  <ul className="list-disc space-y-1.5 pl-5 text-sm font-light text-zinc-500">
-                    {product.highlights.map((h) => (
-                      <li key={h}>{h}</li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            </details>
-
-            {Object.keys(product.specs).length > 0 && (
-              <details className="group py-5 border-b border-zinc-100">
-                <summary className="cursor-pointer list-none flex items-center justify-between text-sm font-semibold uppercase tracking-widest">
-                  Specifications
-                  <span className="text-zinc-400 transition-transform group-open:rotate-180">▾</span>
-                </summary>
-                <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-8 gap-y-2 text-sm">
-                  {Object.entries(product.specs).map(([k, v]) => (
-                    <div key={k} className="contents">
-                      <dt className="font-light text-zinc-400">{k}</dt>
-                      <dd className="font-light text-zinc-700">{v}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </details>
+          <div className="pdp-in mt-5" style={{ "--i": 2 } as React.CSSProperties}>
+            {upcoming ? (
+              <UpcomingPanel product={product} consentText={newsletter.consentText} source={product.type === "Djellaba" ? "winter" : "product"} />
+            ) : (
+              <PurchasePanel product={publicProduct(product)} colours={colours} sizeGuide={sizeGuide} facts={facts} />
             )}
-
-            {sizeGuide && (
-              <details className="group py-5 border-b border-zinc-100">
-                <summary className="cursor-pointer list-none flex items-center justify-between text-sm font-semibold uppercase tracking-widest">
-                  Size guide
-                  <span className="text-zinc-400 transition-transform group-open:rotate-180">▾</span>
-                </summary>
-                <table className="mt-4 w-full text-left text-sm">
-                  <thead>
-                    <tr>
-                      <th className="pb-2 font-semibold text-zinc-400 text-xs uppercase tracking-wider">Height</th>
-                      <th className="pb-2 font-semibold text-zinc-400 text-xs uppercase tracking-wider">Size</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-zinc-100">
-                    {sizeGuide.map((r) => (
-                      <tr key={r.size}>
-                        <td className="py-2.5 font-light text-zinc-600">{r.height}</td>
-                        <td className="font-light text-zinc-900">{r.size}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </details>
-            )}
-
-            <details className="group py-5 border-b border-zinc-100">
-              <summary className="cursor-pointer list-none flex items-center justify-between text-sm font-semibold uppercase tracking-widest">
-                Delivery &amp; returns
-                <span className="text-zinc-400 transition-transform group-open:rotate-180">▾</span>
-              </summary>
-              <p className="mt-4 text-sm font-light leading-relaxed text-zinc-500">
-                UK Standard {site.shipping.ukStandard}. Free UK delivery on orders over £
-                {site.shipping.freeThresholdGBP}. Returns accepted within 14 days on unused, unworn
-                items in original packaging.
-              </p>
-            </details>
+            {upcoming && product.preview && product.images.length > 0 && <p className="mt-5 text-meta text-ash">Concept preview. Not the confirmed product.</p>}
           </div>
 
-          {product.hadith && (
-            <figure className="mt-10 rounded-2xl bg-zinc-50 p-6">
-              <blockquote className="font-serif text-lg font-light italic leading-relaxed text-zinc-700">
-                &ldquo;{product.hadith.text}&rdquo;
-              </blockquote>
-              <figcaption className="mt-3 text-xs font-medium text-zinc-400">{product.hadith.source}</figcaption>
-            </figure>
+          <p className="t-body pdp-in mt-10 max-w-lg" style={{ "--i": 4 } as React.CSSProperties}>{product.summary}</p>
+
+          <div className="mt-10">
+            <Accordion items={items} />
+          </div>
+
+          {productReviews.length > 0 && (
+            <section id="reviews" aria-labelledby="rev-h" className="mt-12 border-t border-line pt-8">
+              <h2 id="rev-h" className="t-sub">Customer reviews</h2>
+              <ul className="mt-6 space-y-8">
+                {productReviews.map((r) => (
+                  <li key={r.id}>
+                    <span className="flex gap-0.5 text-gold" role="img" aria-label={`${r.rating} out of 5`}>
+                      {Array.from({ length: 5 }, (_, i) => <IconStar key={i} size={14} className={i < r.rating ? "" : "opacity-25"} />)}
+                    </span>
+                    {r.title && <p className="mt-2 text-ui font-medium text-white">{r.title}</p>}
+                    <p className="t-body mt-1.5 !text-white/80">{r.body}</p>
+                    <p className="t-small mt-2">{r.name}{r.verified ? " · Verified purchase" : ""}</p>
+                  </li>
+                ))}
+              </ul>
+              <a href={`/reviews?product=${product.handle}`} className="mt-6 inline-flex min-h-11 items-center text-meta text-silver underline-offset-4 hover:text-white hover:underline">{productStats.count > productReviews.length ? `Read all ${productStats.count} reviews` : "All customer reviews"}</a>
+            </section>
           )}
 
-          <p className="mt-10 font-serif text-xl font-light italic text-gold/80">{site.brand.tagline}</p>
+          {product.hadith && (
+            <figure className="mt-12">
+              <blockquote className="font-serif text-[1.5rem] italic leading-snug text-white">
+                &ldquo;{product.hadith.text}&rdquo;
+              </blockquote>
+              <figcaption className="mt-3 text-meta text-silver">{product.hadith.source}</figcaption>
+            </figure>
+          )}
         </div>
       </div>
+
+      <LookSection pieces={look} />
+
+      {related.length > 0 && (
+        <section className="wrap pt-20 md:pt-28">
+          <h2 className="t-title mb-8 md:mb-10">You may also like</h2>
+          <ProductRail products={related.filter((p) => !look.some((l) => l.handle === p.handle))} />
+        </section>
+      )}
     </div>
   );
 }

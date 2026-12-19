@@ -1,0 +1,11 @@
+{
+  "title": "Al-Mukallah: what is in it (motion slideshow sample)",
+  "fade": 0.5,
+  "intro": { "text": "Al-Mukallah Edition", "sub": "A closer look", "seconds": 2 },
+  "clips": [
+    { "src": "photo:al-mukallah-royal-black:1", "seconds": 3.5, "caption": "80% cotton, 20% viscose" },
+    { "src": "photo:al-mukallah-royal-black:1", "seconds": 3.5, "caption": "58 x 58 inches" },
+    { "src": "photo:al-mukallah-royal-black:1", "seconds": 3.5, "caption": "Red and cream embroidery on royal black" }
+  ],
+  "outro": { "text": "Yaqeen Collective", "sub": "yaqeencollective.com", "seconds": 2.5 }
+}

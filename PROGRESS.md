@@ -1,130 +1,202 @@
-# PROGRESS.md — Yaqeen Collective
+# PROGRESS.md: Yaqeen Collective (current state)
 
-Last updated: 2026-12-02  
-Branch: `main`  
-Latest commit: `e598620` — feat: complete platform rebuild — Supabase + Stripe, no Shopify
+Last updated: 2026-12-12. Branch `claude/youthful-edison-vkgmg0` (preview deployments only; `main` untouched; nothing merged, no DNS change, no live payments, no real customers).
+Full history, verbatim: `docs/progress/INDEX.md` (39 sections in 5 archive files). Rollback checkpoints (every commit is one): `docs/progress/01-design-v3-to-toolkit.md`, section "Rollback checkpoints". Rules and index: `CLAUDE.md`; detail: `docs/claude/*`.
 
----
+Verification levels used everywhere: **unit** (vitest) · **pg** (real local PostgreSQL) · **fixture** (browser against fake data) · **live schema/DB** (read or apply via Supabase) · **deployed** (Vercel preview) · **external** (real third-party call) · **scheduled** (observed cron run) · **real device** · **live**. Never say something "works" beyond the level actually exercised.
 
-## Completed
+## Railway trial kit, backups and B2B strategy (19 Dec 2026)
+- Founder approved Option A for an isolated Railway trial, subject to Railway confirming commercial use. **Not confirmed:** Railway's Terms (effective 20 Apr 2026) allow "internal, personal, and/or business use" on every plan, but its pricing pages describe Hobby as for personal projects and its FAQ recommends Pro for commercial apps. A written answer is needed (draft in `docs/RAILWAY_TRIAL.md`); fallback is Railway Pro (about £19) or another host.
+- Built and tested locally: `scripts/backup-db.sh --verify` and optional encrypted off-site upload (restore into a scratch PostgreSQL, row counts compared; wrong passphrase, non-empty target and changed source all handled; upload signed and hash-checked against a mock bucket); `ops/backup/Dockerfile` for a daily Railway cron backup (image not built: no Docker daemon here); `/api/health` liveness route (no database call, so not a keep-alive); baseline security headers in `next.config.ts` (nosniff, frame, referrer, permissions); `scripts/check-deployment.mjs` (19 read-only checks for any deployed URL: 17/19 pass against a local production server, the two failures being missing Supabase and Stripe variables as intended); `docs/RECOVERY.md` (outage, Supabase pause, monitoring, spending limits).
+- **Not verified:** any actual Railway deployment (needs the founder's sign-in), backup against live Supabase or a real bucket, Stripe or email or upload or founder sign-in or scheduled job on Railway, Railway usage limit and uptime monitor (founder dashboards).
+- B2B-primary strategy recorded as Phase 1B in `docs/MASTER_ROADMAP.md` and `CLAUDE.md`: starts when the website is operational, retail unchanged, no unvalidated products or wholesale prices published.
 
-### Platform rebuild (2026-12-02)
-Full removal of Shopify. New stack: Next.js 16 + Supabase + Stripe + Tailwind 4.
+## Vercel Pro approved; costs and protection confirmed; ordered founder checklist (19 Dec 2026)
+- **Decision:** the founder approved Vercel Pro as the launch host (subject to the VAT-inclusive total at checkout) and stopped Railway as a launch requirement. Railway research is kept for later cost optimisation (`docs/RAILWAY_TRIAL.md`, `docs/HOSTING_DECISION.md`).
+- **Costs confirmed from Vercel's own pages (read 19 Dec 2026):** Pro $20 a month per seat, prices exclude VAT and tax is added from the billing address (about $24 with UK VAT, about £18 to £20; repo rate $1 = £0.85 gives £20.40); includes a $20 monthly usage credit; extra seats $20; usage beyond the credit is on demand. Traps found: the "Holiday Bundle" renews at $25 a month, and trial Pro content may be used for AI training under the terms, so buy plain Pro. I cannot see the final VAT-inclusive amount (it appears at checkout); I told the founder to stop if it exceeds $25. I did not purchase anything and have no tool to.
+- **Spend protection:** Spend Management exists on Pro; new teams default to a $200 on-demand budget with email, web and SMS alerts, and a team budget can pause production deployments at 100%. Recommended setting: Team budget $30, pause production on. The check is every few minutes, so it is a safety net. It can only be set by the founder in the dashboard after upgrading. Anthropic caps unchanged (£8 a month, £1 a day, Anthropic £4; agents 50p and 30p a day).
+- **Supabase and Resend stay free:** project healthy; security advisors only the existing leaked-password setting; performance advisors only low-impact notes at this size (unindexed foreign keys, duplicate read policies, one `admins` policy evaluated per row). Free-tier risks stated plainly: no automatic backups and pausing after about a week idle; mitigations are the daily Production cron, the founder's weekly backup until automated, and one verified restore before real money (needs the founder's pooled database URL via the secure form; I will not take it in chat).
+- **Domain and Stripe facts:** the Vercel project has no custom domain yet (only `yaqeen-collective.vercel.app`); Production has only `COMMERCE_PROVIDER` and `ANTHROPIC_API_KEY`. The only Stripe account visible is a sandbox (`charges_enabled` false, details not submitted); a live account must be activated by the founder. One test-mode webhook exists on the preview.
+- **Checklist:** `docs/FOUNDER_LAUNCH_CHECKLIST.md` now opens with one ordered list of 18 personal actions, beginning with Vercel Pro (1), spend protection (2) and live Stripe activation (3), each with link, time, mandatory or optional, and cost.
+- **Not done (needs the founder or an approval):** upgrading, live Stripe, stock counts, legal details, production secrets, backup and restore test, domain cutover, end-to-end purchase (blocked until stock is counted and the Stripe live account exists). Not touched this round: Gmail OAuth (needs the Google client), Higgsfield, Instagram and TikTok, supplier negotiation drafts, affiliates and gifting campaigns; they remain in the roadmap.
 
-**Design system**
-- [x] Apple-inspired palette: `#1d1d1f` / `#6e6e73` / `#e5e5ea` / `#c9a84c` gold
-- [x] Inter (variable font, all weights) as primary — replaces DM Sans
-- [x] Cormorant Garamond kept for tagline / hadith / brand story only
-- [x] `globals.css` rewritten with Tailwind 4 `@theme` block and CSS variables
-- [x] `rounded-2xl` / `rounded-3xl` component system, `shadow-sm` only
+## Content run inspected; approvals made readable; production packs; launch route decided (19 Dec 2026)
+- **Content run (live database):** two successful runs 26 seconds apart (Run pressed twice), each 8,352 tokens in and about 6,700 out on `claude-haiku-5-5`: real token cost about 0.33p each, recorded 1p each (our per-request minimum), month total recorded 4p of £8. Each pack: 7-day plan, 3 videos, 3 carousels, 5 education points, 13 of 13 passed the content rules, 0 dropped. **Quality, honestly:** safe, accurate and compliant (education facts match the catalogue copy), but the hooks are functional rather than gripping ("A kufi for everyday comfort") and the B2B ideas are thin; a second pass (production packs below) is where creative depth is added. The double run created duplicate proposals (33 items: 12 approved, 21 pending, with repeats). I did not touch your approvals.
+- **Fixed:** a repeated run no longer creates proposals whose title is already waiting or approved (skipped and counted in the summary).
+- **Approval centre rebuilt for a non-technical reader:** each proposal shows kind, hook, audience, goal, beats or slides, on-screen text, footage still needed, call to action, estimated cost in cash (£0 unless generated media, which stays disabled) and estimated time; the raw JSON is under "Show the raw action". New **Approved concepts** section: preview, **Download** (plain text, or all), and **Develop production pack** (about 1p, once per concept, idempotent): script beat by beat, storyboard, shot list, voiceover, on-screen typography, camera movement, image and animation prompts (each must start by naming the real product photograph as the reference and forbid altering the product; not run), editing, Instagram and TikTok captions, CTA and assets. The pack passes the same claim rules (no invented figures, prices, superlatives, popularity, provenance or religious attribution). Verified at unit (785) and fixture browser (135 checks) level; **not yet run live**: press Develop on one approved concept and I will report tokens, cost and quality.
+- **Launch route (evidence):** Vercel Terms section 4 limit Hobby to personal or non-commercial use, so real orders need Pro ($20 a month per Vercel's pricing page). Recommended: Vercel Pro, skip Railway for launch. About £16 to £24 a month all in. Production has only `COMMERCE_PROVIDER` and `ANTHROPIC_API_KEY`; Supabase, Stripe live keys, Resend and the site URL are not set there yet (they follow the Pro approval). The only Stripe account visible to me is a sandbox (details not submitted, charges disabled). One consolidated checklist with links, times, costs and mandatory versus optional is at the top of `docs/FOUNDER_LAUNCH_CHECKLIST.md`.
+- **Prayer mat:** unchanged (private for the shop, still in content and marketing; nothing removed). Future products stay waitlist or private; no availability or dates invented.
+- **Not done this round:** Google OAuth (needs your Google client), supplier negotiation drafts, Railway (deferred by the recommendation), Instagram and TikTok integration, Higgsfield spend, photography replacement (the dashboard flow exists; needs your photos), other agents' live verification.
 
-**Navigation**
-- [x] Fixed position nav (`z-40`)
-- [x] Transparent at top → frosted glass (`bg-white/92 backdrop-blur-md`) on scroll > 10px
-- [x] Mobile hamburger with slide-down menu
-- [x] Bag icon with item count badge, opens BagDrawer
+## First live content run failed: cause found and the model pipeline rebuilt (19 Dec 2026)
+- **Evidence (live database, no response bodies are stored by design):** the connection test succeeded (112 tokens in, 9 out) so the key is valid. The Content run used **5,653 tokens in and exactly 4,000 out, which is our own hard output cap**: the reply was **truncated mid-JSON**, not Markdown and not a schema mismatch. The model's adaptive thinking also draws on the same output budget. The code ignored the provider's `stop_reason`, so a cut-off reply surfaced as "not JSON". Recorded cost 1p (our minimum; real token cost was about 0.2p). The failed job was also left queued and would have retried with the same settings, each retry paying again.
+- **Provider facts checked against the current docs (read 19 Dec 2026):** JSON outputs use `output_config.format` with `type: json_schema` (no beta header); parse only when `stop_reason` is `end_turn` (a refusal or `max_tokens` can end a reply that does not fit); thinking is adaptive and steered with `output_config.effort`; the `anthropic-version` we send is unchanged and a provider 400 triggers one plain-mode retry.
+- **Fix (all agents, one pipeline in `generate()`):** structured output requested from the provider (schema simplified to types, enums, required fields); effort `low` for JSON workflows so thinking cannot eat the budget; output limit raised (content pack 9,000, creators 5,000, drafts 2,000, hard ceiling 10,000, still reserved at worst case under every cap); `stop_reason` checked: `max_tokens` is a failure `truncated` (billed honestly, never retried, never "succeeded"), refusal is `refused`; tolerant parse (fences, prose); **one** bounded repair call for a complete but unusable reply, under the same caps and request limit, never for a truncated one; length limits are widened for the reply check so one long caption cannot discard a whole paid pack (content rules still drop individual items); truncated, refused and invalid replies are blocked, not retried, in the content and creator workflows. The stale queued job was cancelled.
+- **Creative scope:** the pack now also asks for 2 to 3 **B2B marketing concepts** (segment, product, hook, concept, angle, ask) that pass the same claim rules; they become approval proposals. Hooks, 7-day plan, video concepts, carousels and product education are unchanged. The creator, outreach and supplier agents use the same pipeline.
+- **Verified:** unit 778 pass (new tests reproduce the live failure: truncation at 4,000 of 4,000 is a billed failure, repair bounded to two calls, caps still apply, structured request body, 400 fallback). **Not verified:** the corrected content run against the provider; it needs the founder to press Run now on the redeployed dashboard.
 
-**Homepage**
-- [x] Hero: full-bleed video bg (`opacity-55`), gradient overlay, `-mt-16` to extend behind nav
-- [x] "Worn With Yaqeen" heading (Inter heavy), gold pill CTA, ghost "Our story" button
-- [x] Trust strip: ★4.97 rating / free UK delivery / 14-day returns / worldwide shipping
-- [x] Bestsellers grid (ProductGrid, 4 items)
-- [x] Collections grid: dark `rounded-3xl` cards with gold shimmer radial gradient
-- [x] Brand story: serif italic blockquote
+## Agents dashboard fixed: readiness logic, visible controls, real connection test (19 Dec 2026)
+- **Diagnosis (evidence):** the screenshot's deployment was the latest commit and the database was correct (the same Supabase project; content, wholesale, supplier and insights are `active` with caps; no jobs or runs yet, no errors). The dashboard was truthful about the code it ran, and the code was wrong in three ways: (1) **Weekly Insights** is rules-based but declared `needs: ["orders"]`, and "No genuine orders yet" was treated as a missing connection, so it read "Needs connection" (0 orders exist); (2) **AI agents** treated a present key as a missing connection until a real billed request had succeeded, a chicken-and-egg state, with no button to make that first request; (3) **Run now** and the other controls were hidden inside an expandable panel, and wholesale and supplier have no Run now workflow at all (their drafting lives in Sales and sourcing). Also `supplier_data` was hard-coded false.
+- **Fix:** connections and limits block; data availability (orders, costs, email list, supplier quotations) is now a note, never a blocker; a key present but unproven is a note and the agent is "Ready for testing"; every AI agent gets a **Test connection** (a tiny real request, recorded cost minimum 1p by our rounding, audit logged, spending caps and pause still enforced); controls are visible on each row (Switch on, Run now, Test connection, Open drafting for B2B and supplier); the page shows the provider line, counts by state and a legend (Ready, Paused, Running, Awaiting approval, Failed, Needs connection, Not configured). A manual Run now of Weekly Insights does not email anyone (only the scheduled run does).
+- **Verified (level: unit and local browser against fixtures):** 766 unit tests, 77 admin browser checks. **Not verified:** a live request to the provider from the deployed app; that needs the founder to press Test connection while signed in.
 
-**Cart (no Shopify)**
-- [x] `BagContext` — React Context + `useReducer` + localStorage (`yaqeen-bag-v2`)
-- [x] `BagDrawer` — slide-in panel, free delivery progress bar (£40 threshold), +/- qty, remove
-- [x] `AddToCart` component dispatches to context (no server action, no Shopify cookie)
-- [x] Cart page: server wrapper + `ClientCart` client component
-- [x] Checkout button POSTs to `/api/checkout` → redirects to Stripe hosted checkout
+## Anthropic connected; agents armed for the first controlled tests (19 Dec 2026)
+- **Key:** `ANTHROPIC_API_KEY` is in Vercel (the founder saved it for Preview on the branch and also for Production; nothing runs in Production, no agent is scheduled there). It is Sensitive, never read or printed by me. Redeployed `48b86d1` to the preview (deployment READY, key included). Provider status can only be read from the signed-in dashboard (`/admin/agents`), so the connection is not yet verified by a real call.
+- **Limits verified in the live database before arming:** global £8 a month, £1 a day, Anthropic £4, no emergency pause; Haiku 5.5 only. Armed (status `active`, audit logged): `content` (existing 50p a day, 300p a month, 20p a run), `wholesale` and `supplier` (new: 30p a day, 200p a month, 10p a run, 3 requests, Haiku 5.5 only). All other agents paused. Weekly Insights active (rules, £0).
+- **Gap closed:** supplier emails could not be drafted from the suppliers list (the form needed a CRM organisation). Added a supplier draft path (own system prompt: sample first, no commitments, no invented facts) with the same evidence, number and claim checks, and fixed a checker bug that rejected valid drafts when a number ended a sentence ("10.").
+- **Why I have not run the tests myself:** the model calls run inside the deployed app behind founder sign-in (admin bearer) and I hold no admin session or `CRON_SECRET`; I will not mint credentials. The founder clicks, I read the result from the database (`ai_runs`, `ai_usage`, `crm_drafts`) and report real tokens, pence and quality.
 
-**Stripe**
-- [x] `/api/checkout` route — creates Stripe Checkout Session server-side
-- [x] 2 shipping options: Free UK (£0), Standard International (£6.95)
-- [x] 12 allowed shipping countries (GB, US, AU, CA, DE, FR, NL, BE, AE, SA, MY, SG)
-- [x] Graceful fallback if `STRIPE_SECRET_KEY` not set (HTTP 503, friendly message)
-- [x] `/checkout/success` confirmation page
+## 027 and pilot data fix applied live; Weekly Insights on; Gmail draft-only enforced (19 Dec 2026)
+- **Applied live (founder-approved, no security warning raised):** migration 027 and the pilot data correction. Pre-change snapshot taken of all 8 pilot records and the business counts (17 products, 48 variants, 0 orders, 31 reviews, 0 customers, 1 admin, 85 policies, 74 tables). After: same business counts, 75 tables, 86 policies (one new admin-only policy), `crm_link_events` RLS on and anon blocked, unique gift-claim index present, 8 verified evidence rows added beside the 5 flagged ones, one risky-status contact (info@apex-forum.com, published for commercial enquiries), no quotes. Security advisors unchanged (existing leaked-password warning only).
+- **Duplicate gift-claim prevention tested on the live database** inside a rolled-back transaction: first claim ok, second blocked, other enquiry kinds unaffected, bad event type blocked, non-admin sees 0 rows, anon blocked; afterwards 0 links, 0 leads, 0 events remain. Customer-facing and founder tables were not touched.
+- **Weekly Insights switched to `active`** in `ai_agents` with an audit row (rules only, no model, £0). Not scheduled: needs `CRON_SECRET` and a deployment. The other 14 agents remain paused.
+- **Gmail draft-only is now enforced in code:** every Gmail call goes through an allow-list (profile, list, read, create draft); send, drafts.send, delete, trash, modify and other hosts are blocked; a test scans the whole source tree for send endpoints. Unit-tested (18 tests).
+- **Setup guide with exact links, scopes, redirect URIs and variable names:** `docs/EMAIL_SETUP.md`, section "Activation guide". Could not determine from here whether support@ is Google Workspace (no DNS access from this network); a 10-second check is in the guide.
+- **Draft quality fix:** duplicated signature removed. One real draft prepared for approval (Apex Forum, event sponsorship, product in kind); it is correctly held by the gate until the risky address is explicitly approved.
+- **Not done (needs founder input or network approval):** first model call (no `ANTHROPIC_API_KEY`), Gmail connection (no Google client), wider prospect research (each new source host needs allowlisting; only 9 hosts were approved), supplier outreach, Phase 1D builds.
 
-**Supabase**
-- [x] Browser client (`src/lib/supabase/client.ts`)
-- [x] Server client (`src/lib/supabase/server.ts`, service role)
-- [x] Full schema migration (`supabase/migrations/001_initial_schema.sql`):
-  - Tables: products, product_variants, product_images, product_options, collections, collection_products, site_content, orders, size_guides
-  - RLS on all tables, public read, authenticated write
-  - `updated_at` triggers on products + orders
-  - Default `site_content` rows (hero heading, video URL, announcement bar)
+## Migration 026 applied; pilot verification; landing engine v2 (19 Dec 2026)
+- **026 applied live (founder-approved):** additive (no delete, drop or truncate). Checked on the live project: existing data unchanged (17 products, 48 variants, 0 orders), 4 new tables, RLS on, anon and non-admin blocked, constraints work, test rows rolled back, no new advisor findings. **Correction to an earlier message:** the operation Supabase flagged and the founder declined was NOT 026 (already applied and recorded in `list_migrations`); it was a separate data-correction batch for the pilot records that contained a `DELETE` of 5 placeholder evidence rows. It was not retried.
+- **Replacement data fix (not applied, awaiting approval):** `supabase/data-fixes/2026-12-19_pilot_verification.sql` plus its rollback. No delete, drop or truncate; new verified evidence is added beside the old flagged rows; UPDATEs only on the 8 pilot rows by name; rollback restores the old text and neutralises additions without deleting. Verified on real local PostgreSQL (`tests/pg/pilot-fix.test.ts`, 4 tests): row counts of products, orders, reviews, customers, admins and policies unchanged; idempotent; rollback restores. Backup: the 8 rows are my own placeholders, restorable by the rollback file; a read-only snapshot will be taken just before applying.
+- **Pilot pages read directly (the sub-agent fetcher cannot reach the allowlisted hosts; curl can):** Apex Forum (summit 26 Apr 2026, about 300 delegates, sponsorship and exhibition via info@apex-forum.com, event passed), East London Mosque (annual huffaz graduation, 29 Jan 2025, eight students), Al Falah (12th convocation 18 Apr 2026, Harrow, 16 huffadh; its listing is on Al Kawthar Academy's site, so the earlier domain was wrong), Riwaya (marketplace, not a stockist), Ibadah London (halal dessert boxes, not nikah-specific). Suppliers: Womanscarf (MOQ 10, 5 to 7 day sample, 30% down on custom, but 100% polyester made in China), Maison Bouchra Filali Lahlou (couture house, silk and similar, no wool statement, not a fit for heavyweight winter djellabas), Faire (403, still unverified). Two earlier search-result notes were wrong and are corrected in the fix file.
+- **Landing engine v2 (code built; migration 027 NOT applied):** opening a link never consumes or records anything; a browser event after load records one visit per session, form start recorded separately, intentional submit records the lead; duplicate gift claim refused in code and (027) by a unique index; expiry and revoke; no personal data shown; noindex; per-kind original copy with reveals. Verified at **local browser + real server code + fake PostgREST** level (`npm run e2e -- landing`, 37 checks at 390 and 1440, axe clean, scanner simulation) and pg (027 constraints). Not verified on the live project (027 and a live link are needed).
+- **Model ID:** `claude-haiku-5-5` confirmed against the provider's models page (read 19 Dec 2026): input from $0.10 and output from $0.50 per million tokens, same as `pricing.ts`; the page lists a 1M-token context for all current models, while `pricing.ts` records 200,000 (conservative; not changed). Still no API key, so no model call, no Content, B2B or supplier test, and no Weekly Insights run.
+- **Tests:** unit 748, pg 187, fixture browser 131 (outreach plus admin).
 
-**Product / collection pages**
-- [x] Product detail: image gallery, sticky sidebar, variant buttons, accordion details, hadith card
-- [x] Collection listing: heading with product count, ProductGrid
-- [x] Shop all page
+## Gmail OAuth, AI drafting, landing links, pilot, agent audit (19 Dec 2026)
+- **Blocked on two founder inputs (checked in Vercel and this environment):** no `ANTHROPIC_API_KEY` and no Google OAuth client exist anywhere, so the first real model call and the Gmail connection cannot happen yet. Everything on my side is built so these are the only missing pieces (see the founder steps in the report).
+- **Bug found and fixed:** `submitDraft` used agent key `sales_procurement`, which `ai_approvals` rejects (foreign key to `ai_agents`); now `wholesale` or `supplier`. Would have failed on first live use.
+- **Built (unit 742, pg 182, fixture browser 55 outreach + 76 admin checks):** model-written drafts with evidence ids and deterministic claim checks; Gmail OAuth connect, sealed tokens, read-only sync planner and reply and opt-out detection; migration 026 (Gmail connection, OAuth state, landing links, leads), **not applied**; public `/o/[token]` landing and `/api/outreach/lead` (rate limited, token-hashed, noindex); dashboard Gmail panel, link creation and leads inbox.
+- **Pilot (live CRM, level: unverified leads):** 5 organisations (an event organiser, a masjid, an academy, a gift retailer, a nikah gifting seller) and 3 supplier leads (shemagh, Moroccan djellaba, UK wholesale thobes) from search results. The pages could not be opened (hosts not on this environment's network allowlist), so every fact is stored as `inferred = true` and labelled UNVERIFIED: drafts are correctly refused for them until a human confirms the sources. No contacts, no quotations, no creator found, nothing sent. Not a verified pilot.
+- **Agents (live DB):** all 15 paused, 0 runs, £0 spend; none connected. Classification table in `docs/MASTER_ROADMAP.md`.
 
-**Infrastructure**
-- [x] `.env.example` with all required vars documented
-- [x] `package.json` updated: `@supabase/supabase-js ^2`, `stripe ^17`, `@stripe/stripe-js ^4`
-- [x] `docs/SETUP.md` updated (remove Shopify, add Supabase/Stripe instructions — **to do**)
-- [x] Node.js 26.14.0 installed on dev machine
-- [x] `npm install` completed (403 packages, 0 vulnerabilities)
-- [x] Dev server running: `http://localhost:3000`
-- [x] Verified in browser: hero, trust strip, bestsellers, collections, bag drawer, product page
+## Migrations 024/025 applied live; sales and sourcing dashboard (19 Dec 2026)
+- **Live database (level: live schema/DB, founder-approved):** project `pfeabqpmnkjlfrkwynpc` confirmed; migration 024 (10 CRM and supplier tables) and 025 (`crm_evidence.signal`) applied. Additive only (no drops or deletes in the SQL). Checked live: products 17, variants 48, orders 0 unchanged; RLS on and one admin-only policy per table; anon cannot read; a non-admin authenticated user sees 0 rows and cannot insert; duplicate domains and bad evidence links rejected; all test rows rolled back and tables confirmed empty; security advisors show only the existing leaked-password warning. No synthetic data remains in production. No row-level data backup was taken because nothing existing is modified; rollback files are in `supabase/rollback/`.
+- **Dashboard `/admin/outreach`** (Today, Prospects, Pipeline, Suppliers, Drafts): organisations by type (masjid, academy, event, nikah and wedding, retailer, corporate gifting, creator, other), evidence with source links, contacts with address status and lawful-basis note, opportunities and stages, supplier quotes with landed cost, MOQ exclusion, retail and wholesale margin against a founder floor, drafts with evidence and holds, hash-bound approval, do-not-contact list. Existing design system and admin sign-in gate reused.
+- **Verification levels:** unit 710 pass; real local PostgreSQL 181 pass (024/025 constraints, RLS, rollback); **local browser against fixtures** (Playwright at 390 and 1440 px, 41 outreach checks plus the 76 existing admin checks, axe clean, duplicate message, error and not-set-up states). **Not verified:** the server route against the live database with a real founder sign-in, Gmail (not connected), any model call, any sent email. Nothing is operational: there are no prospects, suppliers or quotes in the system yet.
+- **Fixed on the way:** the admin e2e fixture lacked the agents `value` block, which made `/admin/agents` fail in the suite since the value panel was added (fixture drift, not an app bug); agents panel heading order.
+- Twelve email frameworks added (deterministic templates; no model; refuse unsupported personalisation; no long dashes).
 
-**Design quality verified**
-- Hero video + frosted nav scroll effect ✓
-- Product images loading from catalogue.json ✓
-- Bag drawer: add item, qty controls, delivery progress bar ✓
-- Footer: dark bg, gold italic tagline, all columns ✓
+## Engineering fix, Phase 1C build-out, Railway manual route (19 Dec 2026)
+- **LayoutProps/PageProps:** root cause shown, not assumed: they are globals generated by `next typegen` into the git-ignored `.next/types`, so `tsc` failed on any clean clone before a build. `npm run typecheck` now runs `next typegen && tsc --noEmit`. Verified from a clean state (`.next` and `next-env.d.ts` deleted): typecheck exit 0, `npm run build` exit 0, vitest 696 pass, real local PostgreSQL 180 pass (level: unit and pg; nothing deployed).
+- **Phase 1C built (rules and data model, not operational):** migration 024 (not applied) with pg tests; qualification, draft composition (refuses personalisation without a sourced fact), reply classification, landed cost, quote ranking, purchase check, pipeline metrics (`src/lib/outreach/crm.ts`); Gmail module for support@ with sealed tokens, read sync and drafts only, no send function (`gmail.ts`); `submitDraft` into the existing hash-bound approvals (`propose.ts`); read-only `/api/admin/outreach`. No mailbox is connected, no email was sent, no prospect or supplier data exists, no model was called.
+- **Not built yet:** founder dashboard page and approval screen for outreach, campaign scheduler, live Gmail sync job, supplier research automation. These need 024 applied and the Google grant.
+- **Railway:** manual GitHub deploy steps added to `docs/RAILWAY_TRIAL.md` (one sitting, no token). Vercel remains the fallback.
 
----
+## Railway auth diagnosis and 1C controls (19 Dec 2026)
+- **Diagnosis (evidence, level: external HTTP):** `https://backboard.railway.com/graphql/v2` is the correct endpoint (schema introspection works unauthenticated; `railway.app` alias is not allowed here and is not needed). `apiToken`, `me`, `projects` return "Not Authorized" identically with a dummy bearer, an empty bearer and no header, so no request carries a valid credential. The session's proxy-credential list (set at session start) names only `mcp.stripe.com`; the environment lists the Railway secret (host, `Authorization`), so it was saved after this session's proxy started. Over 20 minutes of retries showed no pickup, so waiting is not supported by evidence. The CLI is not installed and every official route (GitHub app, CLI, API) needs the same token or a browser sign-in.
+- **Not proven:** whether the saved value carries the `Bearer ` prefix (Railway rejects a bare token in `Authorization`); the value cannot be read from here. Not a token-scope problem as far as can be shown: workspace tokens use `Authorization: Bearer` and the `projects`/`apiToken` queries.
+- **Single unavoidable action:** open the environment's Network secrets, confirm the Railway entry's value begins `Bearer ` then the token, and start ONE new session (the existing credential entry does not need regenerating).
+- **Built meanwhile (unit, 674 pass):** `src/lib/outreach/gate.ts` and `tests/outreach-gate.test.ts`: roadmap 1C.4, 1C.6, 1C.12 rule layer only (no storage, mailbox, UI or send path; not operational). Roadmap rows updated. Vercel remains the fallback; nothing purchased, no DNS, no live payments, no merge.
 
-## Outstanding tasks
+## Railway deployment: blocked on the API token (19 Dec 2026)
+- Update (19 Dec 2026, later session): the credential card reported the Railway network secret saved (environment lists it: host backboard.railway.com, header Authorization). Over about 6 minutes of retries, `apiToken`, `me` and `projects` all returned "Not Authorized" with a dummy bearer, so either the proxy is not injecting it yet (can take up to an hour) or the token is invalid or the wrong type. Nothing created on Railway; no further retries made. Next session: re-test with `{ apiToken { workspaces { id name } } }`; if still refused, regenerate the workspace token and re-save it with value `Bearer <token>`.
+- Railway API host allowed and reachable; no token saved (credential card refused twice: session too long). Added `railway.json` (config as code, health check `/api/health`). Resume steps are in `docs/RAILWAY_TRIAL.md`. Nothing deployed; no Railway verification of any kind has happened.
 
-### Must do before go-live
+## Email, Sales and Procurement Agent recorded (19 Dec 2026)
+- Added as agent 16 and **Phase 1C** in `docs/MASTER_ROADMAP.md` (rows 1C.1 to 1C.14): Gmail (Yaqeen mailbox only), Supabase CRM, Anthropic via `generate()`, Resend, approval queue and budget reuse; seven writing frameworks; supplier sourcing, landed cost, margin check and purchase recommendation (documents only); controls, PECR and UK GDPR, cost per email and per opportunity; graduation to limited automation by separate approvals. B2B Sales (#8) and Supplier Intelligence (#9) are its two lanes.
+- Gate: Phase 1 hosting and payment verification, then the first genuine model run (2.1), then migrations (1B.1). Nothing is implemented, tested or operational yet; no code was written for it. Does not delay launch.
 
-| Task | Notes |
-|---|---|
-| **Push to GitHub** | Commit `e598620` (+ CLAUDE.md/PROGRESS.md) is local. Run `git push origin main` |
-| **Create Supabase project** | supabase.com → new project → copy URL + anon key + service role key |
-| **Run SQL migration** | Supabase Dashboard → SQL Editor → paste `supabase/migrations/001_initial_schema.sql` |
-| **Create Stripe account** | dashboard.stripe.com → get test keys first (`pk_test_` / `sk_test_`) |
-| **Add env vars to Vercel** | Project → Settings → Environment Variables (see `.env.example`) |
-| **Set up Stripe webhook** | Vercel URL + `/api/webhooks/stripe` → add `STRIPE_WEBHOOK_SECRET` |
-| **Write Stripe webhook handler** | `src/app/api/webhooks/stripe/route.ts` — record paid orders to Supabase `orders` table |
-| **Update docs/SETUP.md** | Remove Shopify references, add Supabase + Stripe setup steps |
+## Hosting and database assessment (18 Dec 2026)
+- Done: `docs/HOSTING_DECISION.md`. Official pricing re-read (Railway, Vercel, Cloudflare, Supabase, Render). Local tests in a scratch copy: Cloudflare/OpenNext builds but every server page hangs (Cache Components unsupported), vinext check 84% with ViewTransition and Cache Components gaps: rejected. Railway sizing measured: Next server about 212 MB RSS under load, so Hobby is about $5, worst case $8. Supabase real size 15 MB DB, 26 kB storage. Recommendation Option A now (about £7 to £10 a month typical, £16 worst case), pre-agreed switch to Supabase Pro on written triggers. Not verified: any Railway deployment (needs founder sign-in), Railway commercial-use confirmation, cron from Supabase. Nothing purchased or changed. Next step: the founder runs the free Railway trial.
 
-### Next development phase — Admin dashboard (`/admin`)
+## Infrastructure cost decision (18 Dec 2026)
+- Founder declined Vercel Pro and Supabase Pro for now; target about £25-£30/month. Brief saved permanently in `docs/MASTER_ROADMAP.md` (Infrastructure cost strategy, row 1.19), `docs/COST_PRINCIPLE.md`, and the superseded note in `docs/PRODUCTION_ENV_PLAN.md`. The assessment itself (Railway, Cloudflare, Render, Supabase threshold, options A/B/C) has **not** been run yet. Nothing purchased or changed.
 
-The Supabase schema is ready. Admin UI needs building:
+## Partnership strategy update (18 Dec 2026)
+- Recorded permanently in `docs/MASTER_ROADMAP.md` (Partnership and community acquisition strategy; new rows 3.13 to 3.18, 5.4, 5.5; 3.11 reworded). No Hifdh Club partnership assumed (`docs/HIFDH_PARTNERSHIP.md` bannered, `CLAUDE.md` updated). Documentation only: no code, data, outreach or spend, and the launch path is unchanged. Nothing in these rows is built beyond the existing creator CRM, affiliate, gifting and finance foundations.
 
-- [ ] Supabase Auth login (email/password) protecting `/admin`
-- [ ] Product management: list / create / edit / delete products + variants
-- [ ] Image upload to Supabase Storage (`product-images` bucket)
-- [ ] Collection management
-- [ ] Order view (read-only, Stripe is source of truth)
-- [ ] Site content editor (hero heading, announcement bar, video URL via `site_content` table)
+## Launch priority pass (16 Dec 2026)
+- Six signature shemaghs renamed (Al Sitr, Al Safa, Al Bahr, Al Zaytun, Al Fiddah, Al Raml): live DB titles, subtitles and image alt updated (old values kept in `metadata.rename`, one-statement rollback), repo catalogue and 6 alias redirects, tests. Handles, SKUs, reviews unchanged. Deployed preview shows "Al Bahr Shemagh, Navy" on `/products/al-qafsah`. See `docs/SHEMAGH_RENAMING.md`. The six hero photos still carry the old names and need replacing.
+- Admin photography: direct-to-storage signed uploads up to 25 MB (the old route would fail above about 4.5 MB on Vercel) and an in-place Replace action. Unit and type checks pass (661 tests); the live Storage round trip is not yet exercised. Video is not supported in the product gallery (design frozen).
+- Provider read-only verification and production plan: `docs/PRODUCTION_ENV_PLAN.md`. Finding: the free Supabase project hibernated and failed until restored; Supabase Pro is advisable before real orders. No purchase, DNS or live change made.
+- Not built yet: post-delivery review request submission page and sender (roadmap 4.2).
 
-### Future phases
+## Commercial launch pass (12 Dec 2026)
+Priority is the independent site going commercial before Shopify expires. **Start with `docs/FOUNDER_LAUNCH_CHECKLIST.md`** (one ordered list), then `docs/LAUNCH_AUDIT.md` (mandatory versus optional, with the verification level of each line).
+- Done and tested (unit 651 pass, real local Postgres 176 pass): `data/site.json` `launch.futureFeaturesPublic=false` hides winter, gifting, Ramadan, never-launched product pages, their links and search entries (records untouched); live products awaiting a count read "Currently unavailable"; product readiness pipeline and publication gate (`/admin/readiness`, `docs/PRODUCT_READINESS.md`, no migration); photography audit and standard (`docs/PHOTO_AUDIT.md`); contingency "order by enquiry" mode, **built and off** (`launch.mode`).
+- Live facts read today: 17 products, all variants uncounted, 0 SKUs, 0 orders; Resend domain verified; Vercel Production has none of the Supabase, Stripe or Resend variables (Preview only), project on Hobby, no custom domain.
+- **Migrations 022 and 023: the execution environment declined the apply for 022; I stopped and did not try 023 or any other route.** Acquisition screens stay off; nothing in launch depends on them.
+- Not verified: real devices, live Stripe, production webhook, customer email, custom domain, backup restore from the real database.
 
-- [ ] Supabase commerce adapter (`src/lib/commerce/adapters/supabase.ts`) — switch `COMMERCE_PROVIDER=supabase`
-- [ ] Judge.me reviews integration (API, not hard-coded text)
-- [ ] Customer accounts (Supabase Auth on storefront)
-- [ ] Wishlist (Supabase table, auth-gated)
-- [ ] Announcement bar editable via admin → `site_content` table
-- [ ] TikTok Shop / Instagram product feed
-- [ ] Klaviyo / marketing automation
-- [ ] AI agents (CRM, personalisation)
+## Where things stand (9 Dec 2026)
 
----
+| Area | State | Level / evidence | Detail |
+|---|---|---|---|
+| Storefront (Next.js 16, black/white editorial design, search, bag, PDP, collections, gifting, winter, Ramadan) | Built, many rounds of browser, a11y, motion and stress testing | unit + fixture + local browser; preview behind Vercel login | archives 1-3 |
+| Commerce: Stripe Checkout, webhook, orders, stock (SQL functions), shipping config, VAT monitor (not VAT-registered) | Built; test-mode purchase verified end to end on the deployed preview (Part 4B-3); purchasing switched **off** | pg + deployed (test mode) | archives 3-4 |
+| Founder workspace `/admin` (orders, products, inventory, media, settings, reviews, finance, insights, growth, agents, content library) | Built, all routes behind `withAdmin`; sign-in is magic link | fixture + live schema; a real browser sign-in after migration 020 not yet re-verified | archives 3-5 |
+| Supabase (live project), migrations 001-020 applied | `is_admin()` moved to `private` schema 9 Dec (020), rolled-back live tests passed, rollback rehearsed | live DB (rolled back tests) | `docs/SECURITY_REVIEW.md` |
+| Email (Resend), sign-in link | Domain and path live; transactional only; no marketing sent | external (sign-in link sent) | archive 4 |
+| AI infrastructure: single `generate()`, spend guard, queue, approvals (hash-bound), 15 agents defined, all **paused** | Built and tested; limits applied live (800p/month, 100p/day, Anthropic 400p; Content 300p/50p/20p; Haiku 5.5 only) | unit + pg + live (rolled-back) | archive 5, `docs/ROADMAP_24_33.md` |
+| Content agent (weekly pack, honesty rules), content library (migration 019) | Built | unit + pg with a **mocked** provider | archive 5 |
+| Reviews, legal drafts, referral credit, attribution | Built; legal text gated by `approved`; reviews only genuine | unit + pg | archives 4-5 |
+| CLAUDE.md restructure (9 Dec) | Done: 121-line rulebook + verbatim `docs/claude/*`; `scripts/verify-claude-split.py` proves 304/304 lines kept | script | commit f21702a |
+| PROGRESS.md restructure (9 Dec) | Done: this file + verbatim archive; `scripts/verify-split.py` | script | this commit |
+| Private AI skills library and research bundle | Written outside this repo (private bundle); skills are **written, not tested** | see bundle `AI_SKILLS_REGISTRY.md` | not in repo except own-authored skills listed below |
 
-## Design reference
+Own-authored skills in `.claude/skills/` (written and installed, none passed its TEST.md in a fresh session, so none is called operational): `vet-third-party-skills` (rewritten 9 Dec; grep checklist run once on a planted sample, a defect found and fixed), `security-code-audit`, `token-discipline` (replaces `minimal-change`), `cost-optimisation`, `codebase-map` (index generator tested: deterministic, stale check works), `ecommerce-seo-audit`, `unit-economics-pricing`, `motion-spec-verify`, `outreach-guardrails`. Other skills are staged in the private bundle and copied in only when their work starts. Third-party skills installed and in use: Impeccable, Taste (pinned restore), Emil Kowalski set (see `docs/THIRD_PARTY_SKILLS.md`).
 
-The target quality level is **Hifdh Club app** (deep rounded cards, clean milestone timelines, bottom nav, forest-green palette as a reference for polish — not colour). Match Apple.com + Monzo.com in terms of whitespace discipline and typographic precision.
+## Blocked, honestly
+- **No model call has ever been made, no money spent, nothing bought.** `ANTHROPIC_API_KEY` is not in Vercel (checked 9 Dec): first Content Agent run, cost record, Weekly Insights live run, content-library upload verification all wait on the founder's approved one-off $5 credit and key (`docs/AI_PROVIDERS.md`).
+- Scheduled execution (needs `CRON_SECRET` and a production deployment); real scheduled run never observed.
+- Physical stock count, product costs, expenses, legal entity and approved policies, 2026-27 VAT figures, Vercel Pro before launch, live Stripe, DNS, Shopify exit: founder decisions.
+- Repo is **public** until the founder makes it private (steps: `docs/SECURITY_REVIEW.md` section 3). Backups run from the founder's computer (`docs/BACKUP.md`, not yet run for real).
+- Video research: YouTube is blocked from the cloud environment; transcripts come from a separate local session (bundle intake).
+- Google Reviews deferred by the owner. Railway trial not run.
 
----
+## Founder actions, in order
+1. Add `ANTHROPIC_API_KEY` (Vercel Preview, branch scope) after the $5 credit; then I redeploy, confirm the provider only after a real request, set Content agent to Active for manual draft-only runs, record tokens and pence.
+2. Sign in, `/admin/agents`, Run now on Weekly insights, report what it says.
+3. Make the repo private; watch the next Vercel deployment.
+4. Run the first backup and a restore test (`docs/BACKUP.md`).
+5. Upload genuine vertical footage to the content library.
+6. Enter expenses and product costs (`/admin/finance`) so profit is real; do the stock count.
+7. Approve or change AI provider plan; confirm VAT threshold on GOV.UK; approve legal drafts when ready.
 
-## Security notes (never break)
+## Open engineering items (none started unless stated)
+- **Part 2A (11 Dec 2026, built locally, NOT applied live, NOT on production):** content calendar, creator CRM, affiliate and commission ledger, creator rights and gifting economics (migration 022, libraries in `src/lib/acquisition/`, routes `/api/admin/acquisition` and `/api/admin/affiliates`, screen `/admin/acquisition`), carousel PNG renderer (`scripts/render-deck.mjs`) and ffmpeg video script (`scripts/render-video.mjs`). Verified: unit (42 acquisition tests), real local PostgreSQL (migration 022 invariants, 17 tests), local tool runs inspected visually, type check. Not verified: any live database, deployed preview, genuine model run (none made, £0 spent), Instagram or TikTok (not connected; manual export only), creator research (sites unreachable; leads unverified, no prospect recorded). Details: `docs/ACQUISITION_ENGINE.md`, `docs/SOCIAL_INTEGRATIONS.md`, `docs/CREATOR_RESEARCH.md`.
+- Gift-to-creator link (Step 26/27 gap): migration `021_gift_invite_creator_link.sql` and `--creator` flag written; real PostgreSQL tests pass (6 tests, mutation check proved the delete-behaviour test can fail). **Not applied to the live project (needs founder approval); admin screens do not display it yet.**
+- Part 2 (gated on the first genuine model workflow): Content and Creator Discovery agents, Instagram/TikTok content, outreach drafts, gifting links, affiliate, Ramadan campaigns, SEO, Merchant Center feed submission, review requests, retention, email marketing. Task 36 (creators, affiliate codes, Ramadan content plan foundations) folds into this.
+- Content Agent claim checks: DONE 9 Dec (unit level, 550 tests pass): spelled-out figures, unsubstantiated superlatives and comparisons, social proof, first-person and people claims, unsourced material and provenance claims are now rejected in `checkEntry` (`src/lib/agents/content-pack.ts`). Never run against a real model reply; the false-positive rate on live output is unknown until the first genuine run. Probe: 17 real catalogue sentences, 1 flagged, because the catalogue copy itself says "best-selling" (founder to confirm that claim is evidenced or reword it).
+- Creative intelligence, Yaqeen OS and skill-backbone addendum (9 Dec): planning documents only, nothing built or bought. Repo: `docs/YAQEEN_OS_CONCEPT.md`, `docs/SKILL_BACKBONE_YAQEEN.md` (domain matrix against the 15 registered agents; costs and values "not measured"). Private bundle: coverage matrix, concepts draft, Higgsfield pilot plan (account is free with 10 credits; connector is read-only; credit costs unknown; generation needs the full connector, a credit cap and an amendment of the no-invented-imagery rule). **Gaps: the earlier 35-section creative prompt, screenshots and all transcripts were not available.**
+- Creative consolidation (9 Dec, planning and documents only, no production change, nothing generated or bought): imagery rule amended by founder approval to a controlled exception (`docs/CREATIVE_VISION.md` section 3; `CLAUDE.md` and `DIRECTION.md` carry one clause); founder capture list added to `docs/PHOTOGRAPHY_BRIEF.md` (finding: the supplied posters have baked-in logo/calligraphy and some a person, so **no clean product cut-out exists**). Private library: Scroll Craft vetted (MIT, method read, engine code not read, nothing installed), Hairline, OpenMontage (AGPL, ideas only), UI/UX Pro Max, Open Design (app has opt-out telemetry, not installed), Awesome DESIGN.md reviewed; Prompt Motion blocked (not reviewed); Higgsfield catalogue read in full (Kling is present; cost per model still unknown; free plan 10 credits; plan gating exists). **Still missing:** the 35-section creative directive was not attached (`docs/CREATIVE_VISION.md` section 9 awaits it), the SoundHound/Starburst/Elliptic studies, video transcripts. One-generation pilot plan with acceptance criteria prepared; no connector added, no credits spent.
+- **Creative reconciliation and cost access (9 Dec 2026, docs only).** The 35-section directive is saved verbatim in `docs/CREATIVE_DIRECTIVE_35.md` and reconciled row by row in `docs/CREATIVE_VISION.md` section 9 (open: mihrab motif vs standing ban, five extra reference sites, Scroll Craft engine code unread). Browser access for SoundHound, Starburst and Elliptic is prepared in section 10, **not applied**. Higgsfield pilot conditions (max 4 credits, five checks) recorded; **nothing generated** (no generation tool in the session, cost unverifiable). `docs/FREE_AND_LOW_COST_ACCESS.md` compares free and low-cost access in three categories; vendor pages were blocked from the sandbox, so Vercel free-credit and Gemini terms are from docs snippets and flagged unverified.
+- **Design recovery (9 Dec 2026, implemented, locally browser-tested, production build passes, NOT merged or on production):** the preferred storefront at `/` is intact (baseline tag `baseline/preferred-original-9f2e214`; the only storefront change since is the slow hero pointer drift). Isolated noindex previews: `/preview/type` (Inter / Geist / Instrument Sans on real content), `/preview/hero` (three directions from real assets), `/preview/inter|geist|instrument` (original homepage with refined type scale, tighter copy and a material close-up transition after the hero). Recommendation: keep Inter with the refined scale; hero B (original footage with scroll camera) into the material close-up. Apple type observed and CUPRA structure observed in a real browser; CUPRA camera mechanism and mobile not observed. Source imagery is the limit (1206 px macros, posters with baked frames). Nothing generated or purchased. Not verified: real devices, keyboard pass, contrast, performance comparison, product pages, navigation redesign. See `docs/DESIGN_RECOVERY.md`.
+- **Design work cancelled (10 Dec 2026).** Founder prefers the original site exactly as at 9f2e214. `src/`, `public/` and `data/` were restored to be byte-identical to that commit (verified with git diff), the `/lab`, `/concept`, `/preview` and `/milestone` routes and the preview fonts were removed, and the hero pointer drift was taken out. The design documents are kept as records, marked cancelled. Focus moves to AI agents, business functionality and launch. Baseline tag `baseline/preferred-original-9f2e214` could not be pushed (GitHub proxy returns 403 on tag writes); 9f2e214 is in the pushed branch history and deployment yaqeen-collective-3y11iiw7f is permanent.
+- **Creative A prototype (9 Dec 2026, implemented, locally browser-tested, NOT deployed to production):** isolated noindex routes `/lab`, `/lab/a`, `/lab/b`, `/lab/c` with three distinct hero concepts, Concept A "Unfold" signature (pleated real fabric photo, scroll and pointer driven by CSS variables, zero new dependencies), hiding nav with mega panel, contextual cursor, own mobile composition and reduced-motion layout. Verified at desktop 1440 and mobile 390 plus reduced-motion emulation; issues found and fixed (mobile tag collision, reduced-motion panel clip, `linear` easing rule). Not yet done: keyboard-only pass, contrast measurement, real device, performance comparison, /lab/b and /lab/c state captures. No generation, purchase or storefront change. See `docs/CREATIVE_A_PROTOTYPE.md`.
+- Dedicated creative phase (immersive cinematic site) is reserved; do not start before production readiness (`DIRECTION.md`, `docs/claude/design-and-motion.md`).
+- Playwright deny rules and Supabase connector scope (project, read-only, feature groups): exact changes, consequences and approvals written in `docs/SECURITY_HARDENING_PROPOSAL.md`; **not applied, awaiting founder approval**.
+- `docs/INDEX.md` codebase map: built and committed 9 Dec (`npm run index`, `npm run index:check`).
 
-- Shopify token was `server-only`. Now replaced by Stripe/Supabase secret keys — same rule applies. No `NEXT_PUBLIC_` prefix on secrets.
-- `.env*` git-ignored except `.env.example`.
-- Preview deployments: `noindex` via `robots` metadata.
-- Review content: never hard-code. Only `site.json` aggregate stats (`average`, `count`). Actual review text via Judge.me API only.
+## Part 2A second pass (12 Dec 2026)
+Built and tested locally: calendar drafts from the Content Agent, regenerate one section, carousel studio, Social/Affiliate/Ramadan rules agents, Creator Discovery Agent, performance and profit panels, content rights (migration 023). **Live database:** 021 applied and verified; **022 apply was declined and is awaiting founder approval; 023 awaiting approval.** Browser check was local with a mocked API (46 checks). Nothing deployed from this pass, nothing live, no model call, £0 spent. Detail: `docs/ACQUISITION_ENGINE.md`, `docs/PART_2A_MIGRATIONS.md`, `docs/PART_2A_FOUNDER_CHECKLIST.md`.
+
+## Tests at last full run (12 Dec 2026)
+Unit: 642 passed, 174 skipped without a database (48 files). Real Postgres: 176 passed on a throwaway cluster (all migrations 001-023). Acquisition dashboard browser check: 46/46 (local, mocked API). Browser suites run against fixture builds; see `CLAUDE.md` for commands.
+
+- 12 Dec follow-up (commit after 1b475ad): stored collection descriptions that mentioned winter djellabas/Qurans no longer reach public pages while the launch switch is off (neutral wording from `src/lib/ranges.ts` is used; the `winter-collection` collection returns 404). DB rows untouched. Verification level: unit + typecheck; deployed preview re-check (commit 8392840, build READY, real Supabase data, Stripe test mode): `/collections/winter-collection` 404; `/collections/yaqeen-clothing` 200 with neutral wording, no djellaba/Coming soon/abaya/Quran text (only an internal route-prefix list contains `/winter`, not visible to visitors).
+
+## 13 Dec 2026: migrations 022/023 deferred, portable mats private, permanent roadmap saved
+- **Founder decision:** leave 022 and 023 unapplied until after launch (not cancelled; Phase 3 of `docs/MASTER_ROADMAP.md`, authorised route only; the environment's decline is not retried or bypassed).
+- **Safety proved (real local PostgreSQL, only migrations 001 to 021, `PG_MAX_MIGRATION=021`):** 121 of 121 commerce, webhook, security, VAT, AI-ops, queue and content-library tests pass; checkout and the Stripe webhook never touch 022/023 tables; acquisition admin reads soft-fail to "tables are not set up". `scripts/pg-test.sh` now accepts `PG_TEST_FILES`; `tests/pg/helpers.ts` accepts `PG_MAX_MIGRATION`. Unit suite 655 pass; typecheck clean.
+- **Portable prayer mats private:** `data/site.json launch.privateProducts`; filtered in the public data layer (`src/lib/commerce/index.ts`), so product page, shop, search, bag catalogue, sitemap, Google feed, collections and checkout all follow; admin can still count them; nothing deleted. Ranges left with nothing public (`prayer-essentials`, `yaqeen-essentials`) disappear from nav, footer, homepage tiles and the 404 page (About and the homepage statement link to the shop instead). Verified on a local production build only; deployed re-check follows the push.
+- **Roadmap:** `docs/MASTER_ROADMAP.md` created (6 phases, every requirement with status, verification level, migrations, founder actions, blockers, 15-agent table, resume protocol); `CLAUDE.md` index and guardrail updated. Latest verified checkpoint before this change: `403b4de`.
+- **Deployed re-check (commit `0bf1b8a`, preview READY, real Supabase data, Stripe test mode):** `/products/portable-pocket-prayer-mat` and `/collections/prayer-essentials` return 404; homepage and `/shop` contain no prayer-mat, prayer-essentials or yaqeen-essentials references. Not checked: real devices, the live domain.
+
+
+## 19 Dec 2026 (later): Production prepared, domain attached, DNS untouched
+
+**Verified through the Vercel API (not assumed):** team `yaqeen13`; latest deployments are Preview builds of `claude/youthful-edison-vkgmg0` (latest `d81e31d`, READY); there is no Production deployment yet (`main` is 68 commits behind the branch, 837 files). Pro itself could not be confirmed from the API (billing charges list is empty; no plan field is exposed): the founder's purchase is taken on trust until the first invoice or a Spend Management page is seen.
+**Done:** `yaqeencollective.com` and `www` (308 to apex) attached to the project, both verified; Production variables added (public Supabase URL and anon key, `NEXT_PUBLIC_SITE_URL=https://yaqeencollective.com`, `EMAIL_FROM`, `ADMIN_ALERT_EMAIL`, `COMMERCE_PROVIDER=supabase`). Resend domain is verified with sending enabled. Apex still resolves to Shopify (`23.227.38.32`); `www` has no record; nameservers are GoDaddy. Domain config reports misconfigured, as expected before cutover.
+**Tested (local, current HEAD):** `npm run typecheck` pass, unit 785 pass, `npm run build` pass.
+**Live database:** 14 live and 3 coming-soon products, 48 variants, all uncounted, so nothing is purchasable until the founder counts stock; zero orders.
+**Not done / blocked on the founder:** live Stripe activation (only the sandbox is visible, charges disabled), Production secrets (service-role key, Resend key, rate-limit salt, cron secret, Stripe keys), stock count, legal answers (`docs/FOUNDER_QUESTIONNAIRE.md`), Spend Management setting, DNS change, merge to `main`.
+**Docs:** `docs/DOMAIN_CUTOVER.md` has the exact GoDaddy records (A `@` to 76.76.21.21, CNAME `www` to cname.vercel-dns.com) and the list of email records never to touch; `docs/FOUNDER_QUESTIONNAIRE.md` consolidates every outstanding legal, policy and account question.
+**Honest level:** built and tested locally; Production variables and domains configured; nothing deployed to Production; not operational.
+
+
+## 19 Dec 2026 (night): Stripe check, Production secrets wired, launch-before-stock plan
+- **Stripe:** the connected account is still only the sandbox (`acct_1Uiai0HVbnK0DpH7`, test data, test bank). The live account the founder submitted is not visible through this connection, so live activation status and payment eligibility are NOT verified. The founder reads the status in the Stripe dashboard.
+- **Production variables (names only):** `SUPABASE_SERVICE_ROLE_KEY`, `RATE_LIMIT_SALT` and the TEST `STRIPE_SECRET_KEY` now also target Production (values never read); `CRON_SECRET` generated and set (Production, sensitive). Still missing for Production: `RESEND_API_KEY` (founder, new sending-only key), `STRIPE_WEBHOOK_SECRET` (created after the Production URL exists), live Stripe keys (after approval).
+- **Launch before stock count:** verified on the latest preview `/shop`: 52 "Currently unavailable" labels, no Add to bag, `/api/health` ok. Uncounted stock is not sellable (adapter rule). Counting later in `/admin/inventory` needs no redeploy.

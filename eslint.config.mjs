@@ -9,10 +9,17 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    ".next-*/**",
+    ".claude/**",
     "out/**",
     "build/**",
     "next-env.d.ts",
   ]),
+  // Browser regression suite: plain CommonJS Node scripts run by `npm run e2e`.
+  {
+    files: ["tests/e2e/**/*.cjs", "tests/fixtures/**/*.cjs"],
+    rules: { "@typescript-eslint/no-require-imports": "off" },
+  },
 ]);
 
 export default eslintConfig;

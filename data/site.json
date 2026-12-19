@@ -1,15 +1,26 @@
 {
+  "launch": {
+    "futureFeaturesPublic": false,
+    "mode": "store",
+    "privateProducts": ["portable-pocket-prayer-mat", "untitled-may21_11-49-46"],
+    "note": "false = the public site shows only live products. Winter, gifting, Ramadan and coming-soon product pages stay hidden until the founder approves a launch. privateProducts: handles that exist and keep their stock but are not sold publicly (portable prayer mats: held for TikTok Shop, complimentary gifts and private prospecting gifts); remove a handle to publish it."
+  },
+  "social": {
+    "instagram": "https://www.instagram.com/yaqeencollective",
+    "tiktok": "https://www.tiktok.com/@yaqeencollective",
+    "youtube": ""
+  },
   "brand": {
     "name": "Yaqeen Collective",
-    "tagline": "Worn With Yaqeen.",
-    "heroHeading": "Worn With Yaqeen",
+    "tagline": "Worn with Yaqeen.",
+    "heroHeading": "Worn with Yaqeen",
     "heroSub": "Designed with intention. Worn with purpose.",
     "about": [
       "Yaqeen Collective is a Deen-driven British Muslim lifestyle brand creating thoughtfully selected menswear and everyday Islamic essentials.",
       "From shemaghs and thobes to practical salah essentials, our pieces are chosen around quality, modesty and purpose."
     ],
-    "logo": "https://yaqeencollective.com/cdn/shop/files/DA3FFB38-FF6F-4418-A739-F9077A8AED60.png",
-    "heroVideo": "https://yaqeencollective.com/cdn/shop/videos/c/vp/1165ff3e7e734b29a2033b8bbd5f86be/1165ff3e7e734b29a2033b8bbd5f86be.HD-1080p-3.3Mbps-82723672.mp4",
+    "logo": "/brand/mark.svg",
+    "heroVideo": "/media/hero/hero-desktop.mp4",
     "supportEmail": "support@yaqeencollective.com",
     "supportHours": "Monday – Friday, 9am – 6pm (UK time). Weekends and Islamic holidays may take slightly longer.",
     "responseTime": "24–48 hours (Monday–Friday)"
@@ -25,16 +36,15 @@
     { "label": "About", "href": "/pages/about" }
   ],
   "shipping": {
-    "freeThresholdGBP": 40,
+    "freeThresholdGBP": 50,
+    "ukStandardPriceGBP": 3.95,
     "processing": "1–3 business days (excluding weekends and public holidays)",
-    "ukStandard": "2–5 business days",
-    "markets": ["United Kingdom (Standard, Express)", "European Union (Standard international)", "United States and Canada (Standard international)", "Australia (Standard international)"],
     "note": "Delivery may take longer during busy periods such as Ramadan and Eid."
   },
   "faq": [
     { "q": "When will my order be dispatched?", "a": "Orders are typically processed within 1–3 working days." },
-    { "q": "How long does delivery take?", "a": "UK Standard delivery takes 2–5 business days after dispatch. You'll receive tracking once your order has been dispatched." },
-    { "q": "Do you ship internationally?", "a": "Yes — we ship to the EU, the US and Canada, and Australia. Pricing and delivery time depend on your location and are shown at checkout." },
+    { "q": "How long does delivery take?", "a": "{{deliveryAnswer}}" },
+    { "q": "Do you ship internationally?", "a": "{{internationalAnswer}}" },
     { "q": "Can I return my order?", "a": "Yes, within 14 days of receiving it, provided the item is unused, unworn and in its original packaging. See our Returns policy for details." },
     { "q": "What if my item arrives damaged or incorrect?", "a": "Email support@yaqeencollective.com with your order number and clear photos, and we'll resolve it as quickly as possible." },
     { "q": "Are products restocked once sold out?", "a": "Some items are restocked depending on availability. Contact us to ask about restock timelines." }
@@ -52,8 +62,8 @@
       "title": "Shipping",
       "sections": [
         { "h": "Processing time", "p": ["Orders are processed within 1–3 business days (excluding weekends and public holidays)."] },
-        { "h": "Delivery times", "p": ["UK Standard: 2–5 business days.", "International delivery times and prices are shown at checkout.", "Delivery times are estimates and may vary during busy periods such as Ramadan and Eid."] },
-        { "h": "Costs", "p": ["Shipping costs are calculated at checkout.", "Free UK shipping on orders over £40."] },
+        { "h": "Delivery times", "p": ["{{ukDeliveryLine}}", "{{internationalLine}}", "{{busyNote}}"] },
+        { "h": "Costs", "p": ["Shipping costs are calculated at checkout.", "Free UK shipping on orders of {{freeThreshold}} or more. Below that, UK standard delivery is {{ukStandardPrice}}."] },
         { "h": "Delays", "p": ["Yaqeen Collective is not responsible for delays caused by courier services. If your order has not arrived within the estimated timeframe, contact support@yaqeencollective.com."] }
       ]
     }

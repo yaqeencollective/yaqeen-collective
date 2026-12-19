@@ -1,56 +1,100 @@
-import Image from "next/image";
+import { ViewTransition } from "react";
 import Link from "next/link";
-import { formatMoney, type Product } from "@/lib/commerce";
+import type { Product } from "@/lib/commerce/types";
+import { toCard, type CardProduct } from "@/lib/card";
+import { SmartImage } from "./ui/smart-image";
+import { QuickAdd } from "./quick-add";
+import { Rail } from "./rail";
+import { frameStyle } from "@/lib/media-roles";
+import { Nb } from "./ui/nb";
+import { Pan } from "./ui/pan";
 
-export function ProductCard({ product, priority = false }: { product: Product; priority?: boolean }) {
-  const image = product.images[0];
-  const { min, max } = product.priceRange;
-  const priceStr = min.amount === max.amount ? formatMoney(min) : `From ${formatMoney(min)}`;
+export { priceLabel, quickItem } from "@/lib/card";
 
+/** Photograph first, then name, price and only the choices a buyer needs. No card chrome. Works in server and client trees. */
+export function ProductCard({ card, priority = false, as: Heading = "h3", featured = false }: { card: CardProduct; priority?: boolean; as?: "h2" | "h3"; featured?: boolean }) {
+  const href = `/products/${card.handle}`;
+  const f = frameStyle(card.image);
+  const contain = f.fit === "contain";
   return (
-    <Link href={`/products/${product.handle}`} className="group block">
-      <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-zinc-100">
-        {image ? (
-          <Image
-            src={image.url}
-            alt={image.alt}
+    <article data-flip={card.handle} className={`group ${featured ? "md:grid md:grid-cols-2 md:items-end md:gap-5" : ""}`}>
+      {/* the photograph carries its identity into the product page (shared-element morph, Chromium 125+/Safari 18+; elsewhere a plain cut) */}
+      <ViewTransition name={`product-${card.handle}`} share="morph" default="none">
+      <Link href={href} className="relative block aspect-square overflow-hidden bg-obsidian" style={contain && f.ground ? { background: f.ground } : undefined}>
+        <Pan>
+        <SmartImage
+          src={card.image?.url}
+          alt={card.image?.alt ?? card.title}
+          fill
+          priority={priority}
+          quality={85}
+          sizes="(min-width:1280px) 25vw, (min-width:768px) 33vw, 50vw"
+          className={contain ? "object-contain p-[6%]" : "object-cover"}
+          style={{ objectPosition: f.objectPosition }}
+        />
+        {card.hoverImage && (
+          <SmartImage
+            src={card.hoverImage.url}
+            alt=""
             fill
-            priority={priority}
-            sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 45vw, 90vw"
-            className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+            quality={80}
+            sizes="(min-width:1280px) 25vw, (min-width:768px) 33vw, 50vw"
+            className="object-cover opacity-0 transition-opacity duration-[var(--dur-panel-sm)] ease-[var(--ease-standard)] [@media(hover:hover)]:group-hover:opacity-100"
+            style={{ objectPosition: frameStyle(card.hoverImage).objectPosition }}
           />
-        ) : (
-          <div className="absolute inset-0 flex items-end bg-gradient-to-br from-zinc-100 to-zinc-200 p-5">
-            <span className="text-xs text-zinc-400">{product.title}</span>
-          </div>
         )}
-        {!product.availableForSale && (
-          <span className="absolute left-3 top-3 rounded-full bg-black/70 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
-            Sold out
-          </span>
-        )}
+        </Pan>
+        {!card.available && <span className="absolute left-3 top-3 bg-black/70 px-2.5 py-1 text-fine font-medium text-white backdrop-blur-sm">{card.stateLabel}</span>}
+      </Link>
+      </ViewTransition>
+      <div className={`mt-3.5 flex items-start justify-between gap-3 ${featured ? "md:mt-0 md:pb-1" : ""}`}>
+        <div className="min-w-0">
+          <Heading className={`text-ui font-medium leading-snug tracking-[-0.011em] text-white [text-wrap:balance] md:text-[1rem] ${featured ? "md:font-medium md:!text-[1.5rem] md:!leading-tight lg:!text-[1.75rem]" : ""}`}>
+            <Link href={href}><Nb text={card.title} /></Link>
+          </Heading>
+          {card.subtitle && <p className={`mt-1 text-meta text-silver ${featured ? "md:mt-2" : "truncate"}`}>{card.subtitle}</p>}
+          {featured && card.summary && <p className="t-body mt-4 hidden max-w-sm md:block">{card.summary}</p>}
+          <p className="tabular mt-1.5 text-meta text-white">
+            <span className="font-medium">{card.priceLabel}</span>
+            {card.options && <span className="font-normal text-ash"> · {card.options}</span>}
+          </p>
+        </div>
+        <QuickAdd item={card.quick} href={href} soldOut={!card.available} label={card.title} />
       </div>
-      <div className="mt-4 px-1">
-        <h3 className="text-sm font-semibold leading-snug text-zinc-900 transition-colors group-hover:text-gold">
-          {product.title}
-        </h3>
-        {product.subtitle && (
-          <p className="mt-0.5 text-xs text-zinc-400 line-clamp-1">{product.subtitle}</p>
-        )}
-        <p className="mt-1.5 text-sm font-medium text-zinc-900">{priceStr}</p>
-      </div>
-    </Link>
+    </article>
+  );
+}
+
+/** `animate` staggers the cards in (used when a filter or sort changes what is shown, never on first load, so nothing waits on motion to be seen).
+ *  `featureFirst` lets the lead piece span two columns from 768px: photograph beside a larger title, price and its catalogue summary. */
+export function CardGrid({ cards, as = "h2", animate = false, featureFirst = false }: { cards: CardProduct[]; as?: "h2" | "h3"; animate?: boolean; featureFirst?: boolean }) {
+  const feature = featureFirst && cards.length >= 4;
+  return (
+    <ul className="grid grid-cols-2 gap-x-3 gap-y-10 md:grid-cols-3 md:gap-x-5 md:gap-y-14 xl:grid-cols-4">
+      {cards.map((c, i) => (
+        <li key={c.id} className={`${animate ? "animate-card" : ""} ${feature && i === 0 ? "md:col-span-2" : ""}`} style={animate ? ({ "--i": i } as React.CSSProperties) : undefined}>
+          <ProductCard card={c} priority={i < 4} as={as} featured={feature && i === 0} />
+        </li>
+      ))}
+    </ul>
   );
 }
 
 export function ProductGrid({ products }: { products: Product[] }) {
+  return <CardGrid cards={products.map(toCard)} />;
+}
+
+/** Horizontal rail with drag, momentum and prev/next controls (Embla). */
+export function ProductRail({ products, header }: { products: Product[]; header?: React.ReactNode }) {
+  const cards = products.map(toCard);
+  const fill = cards.length <= 3; // a short rail fills the desktop width instead of leaving a void
   return (
-    <ul className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-3 xl:grid-cols-4">
-      {products.map((p, i) => (
-        <li key={p.id}>
-          <ProductCard product={p} priority={i < 4} />
-        </li>
+    <Rail header={header} fill={fill}>
+      {cards.map((c) => (
+        <div key={c.id} className={`w-[64vw] max-w-[400px] shrink-0 pr-3 sm:w-[40vw] md:pr-5 ${fill ? "lg:w-auto lg:max-w-none lg:pr-0" : "lg:w-[27vw]"}`}>
+          <ProductCard card={c} />
+        </div>
       ))}
-    </ul>
+    </Rail>
   );
 }

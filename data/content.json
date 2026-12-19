@@ -1,0 +1,253 @@
+{
+  "_meta": {
+    "note": "Local defaults for everything editable on the storefront. When COMMERCE_PROVIDER=supabase these are overridden by rows in the site_content table: 'media.<slot>' (asset JSON) and 'config.<key>' (home.sections, announcement, nav). Slots with no asset render an understated dark placeholder. See src/lib/content/types.ts and docs/MEDIA.md.",
+    "mediaHost": "Hero video + posters ship in /public/media/hero. Product photographs are local files in /public/media/products (sha256-verified by data/media-manifest.json); the site no longer depends on the Shopify CDN."
+  },
+  "media": {
+    "home.hero": {
+      "kind": "video",
+      "url": "/media/hero/hero-desktop.mp4",
+      "mobileUrl": "/media/hero/hero-mobile.mp4",
+      "poster": "/media/hero/hero-poster.jpg",
+      "mobilePoster": "/media/hero/hero-poster-mobile.jpg",
+      "focal": {
+        "x": 50,
+        "y": 45
+      },
+      "mobileFocal": {
+        "x": 50,
+        "y": 40
+      },
+      "alt": "A man in a white thobe and shemagh walks through a walled garden",
+      "webmUrl": "/media/hero/hero-desktop.webm",
+      "mobileWebmUrl": "/media/hero/hero-mobile.webm"
+    }
+  },
+  "config": {
+    "announcement": {
+      "enabled": false,
+      "text": "Free UK delivery on orders of {{freeThreshold}} or more",
+      "href": "/pages/shipping"
+    },
+    "nav": {
+      "links": [
+        {
+          "label": "Shop",
+          "href": "/shop"
+        },
+        {
+          "label": "Shemaghs",
+          "href": "/collections/signature-shemaghs"
+        },
+        {
+          "label": "Thobes",
+          "href": "/collections/saudi-thobes"
+        },
+        {
+          "label": "Kufis",
+          "href": "/collections/kufis"
+        },
+        {
+          "label": "Prayer essentials",
+          "href": "/collections/prayer-essentials"
+        },
+        {
+          "label": "Gifts",
+          "href": "/gifts"
+        },
+        {
+          "label": "Our story",
+          "href": "/pages/about"
+        }
+      ]
+    },
+    "sections": [
+      {
+        "id": "hero",
+        "type": "hero",
+        "media": "home.hero",
+        "heading": "Worn with Yaqeen.",
+        "sub": "Designed with intention. Worn with purpose.",
+        "overlay": 18,
+        "align": "left",
+        "ctas": [
+          {
+            "label": "Shop the collection",
+            "href": "/shop",
+            "style": "primary"
+          }
+        ]
+      },
+      {
+        "id": "collections",
+        "type": "collections",
+        "layout": "tiles",
+        "heading": "Collections",
+        "sub": "Suitable for the masjid, Jumu'ah, Eid and everyday wear.",
+        "items": [
+          {
+            "handle": "signature-shemaghs",
+            "title": "Shemaghs",
+            "blurb": "Signature & lightweight",
+            "media": "home.collection.signature-shemaghs"
+          },
+          {
+            "handle": "saudi-thobes",
+            "title": "Thobes",
+            "blurb": "Classic Saudi fit",
+            "media": "home.collection.saudi-thobes"
+          },
+          {
+            "handle": "kufis",
+            "title": "Kufis",
+            "blurb": "Masri banded",
+            "media": "home.collection.kufis"
+          },
+          {
+            "handle": "prayer-essentials",
+            "title": "Prayer essentials",
+            "blurb": "Salah, wherever you are",
+            "media": "home.collection.prayer-essentials"
+          }
+        ]
+      },
+      {
+        "id": "bestsellers",
+        "type": "products",
+        "heading": "Bestsellers",
+        "collection": "bestsellers",
+        "limit": 8,
+        "cta": {
+          "label": "Shop all",
+          "href": "/shop"
+        }
+      },
+      {
+        "id": "story",
+        "type": "statement",
+        "text": "A Deen-driven British Muslim lifestyle brand creating thoughtfully selected menswear and everyday Islamic essentials.",
+        "links": [
+          {
+            "label": "Quality",
+            "href": "/collections/signature-shemaghs"
+          },
+          {
+            "label": "Modesty",
+            "href": "/collections/saudi-thobes"
+          },
+          {
+            "label": "Purpose",
+            "href": "/collections/prayer-essentials"
+          }
+        ],
+        "cta": {
+          "label": "Our story",
+          "href": "/pages/about"
+        }
+      },
+      {
+        "id": "thobe",
+        "type": "feature",
+        "layout": "split",
+        "media": "home.feature.thobe",
+        "product": "white-saudi-thobe-ad-daffa",
+        "eyebrow": "Thobes",
+        "heading": "The Saudi thobe.",
+        "cta": {
+          "label": "Choose your size",
+          "href": "/products/white-saudi-thobe-ad-daffa"
+        }
+      },
+      {
+        "id": "occasions",
+        "type": "occasions",
+        "heading": "Shop by occasion",
+        "sub": "Chosen for the moments that matter.",
+        "items": [
+          {
+            "handle": "jumuah-edit",
+            "title": "The Jumu'ah Edit",
+            "blurb": "For the masjid",
+            "media": "home.occasion.jumuah-edit"
+          },
+          {
+            "handle": "everyday-essentials",
+            "title": "Everyday Essentials",
+            "blurb": "Worn on repeat",
+            "media": "home.occasion.everyday-essentials"
+          },
+          {
+            "handle": "eid-collection",
+            "title": "Eid Collection",
+            "blurb": "Dress for the day",
+            "media": "home.occasion.eid-collection"
+          },
+          {
+            "handle": "ramadan",
+            "title": "Ramadan Nights",
+            "blurb": "Coming soon · register interest",
+            "soon": true,
+            "href": "/ramadan"
+          }
+        ],
+        "enabled": false
+      },
+      {
+        "id": "reviews",
+        "type": "reviews",
+        "heading": "Worn and trusted",
+        "limit": 6
+      },
+      {
+        "id": "trust",
+        "type": "trust",
+        "items": [
+          {
+            "title": "Free UK delivery",
+            "text": "On orders of {{freeThreshold}} or more.",
+            "href": "/pages/shipping"
+          },
+          {
+            "title": "14-day returns",
+            "text": "Unworn, in original packaging.",
+            "href": "/pages/returns"
+          },
+          {
+            "title": "Dispatch in 1–3 working days",
+            "text": "Orders are processed within 1–3 business days.",
+            "href": "/pages/shipping"
+          },
+          {
+            "title": "Secure checkout",
+            "text": "Card payments processed by Stripe.",
+            "needs": "checkout"
+          }
+        ]
+      },
+      {
+        "id": "community",
+        "type": "community"
+      }
+    ],
+    "newsletter": {
+      "enabled": true,
+      "headline": "Join the Yaqeen Community.",
+      "body": "New arrivals and restocks, sent sparingly.",
+      "incentive": {
+        "enabled": false,
+        "percent": 10,
+        "label": "10% off your first order",
+        "approved": false
+      },
+      "consentText": "I agree to receive marketing emails from Yaqeen Collective. I can unsubscribe at any time.",
+      "prompt": {
+        "enabled": true,
+        "delaySeconds": 45,
+        "scrollPercent": 55,
+        "cooldownDays": 30
+      },
+      "cta": "Unlock my 10% off",
+      "incentiveBody": "Enjoy 10% off your first order and member-only offers."
+    }
+  }
+}

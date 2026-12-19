@@ -2,6 +2,36 @@
 
 Read this file in full before writing any code. It captures every architectural decision, constraint and convention agreed in previous sessions.
 
+
+**This file is the concise rulebook (about 200 lines). Detail was moved verbatim into `docs/claude/*` and skills; read the matching reference file before touching that area.**
+
+## Index: read before you work on...
+
+| Area | Read | Verified state lives in |
+|---|---|---|
+| UI, type, motion, creative direction, steps 6-21 | `docs/claude/design-and-motion.md`, `DESIGN.md`, `DIRECTION.md`, `PRODUCT.md` | `PROGRESS.md` |
+| Creative phase (cinematic homepage), imagery exception | `docs/CREATIVE_VISION.md`, `docs/PHOTOGRAPHY_BRIEF.md` | `PROGRESS.md` |
+| Cart, Stripe, Supabase, orders, stock, VAT, shipping, reviews, admin, winter/gifting, Part 2-4D | `docs/claude/commerce-and-operations.md` | `PROGRESS.md`, `docs/FOUNDER_SETUP.md` |
+| AI agents, spend caps, approvals, cost principle, security review, knowledge base | `docs/claude/ai-operations-and-cost.md`, `docs/ROADMAP_24_33.md`, `docs/COST_PRINCIPLE.md` | `PROGRESS.md` |
+| Figma, Playwright, Taste/Impeccable toolkit, browser testing | `docs/claude/dev-tooling.md` | `docs/THIRD_PARTY_SKILLS.md` |
+| Third-party skills, plugins, MCP servers | skill `vet-third-party-skills` first, then `docs/KNOWLEDGE_BASE.md` | `docs/KNOWLEDGE_BASE.md` |
+| Content calendar, creators, affiliates, commission, gifting economics, carousel/video tools (Part 2A) | `docs/ACQUISITION_ENGINE.md`, `docs/SOCIAL_INTEGRATIONS.md`, `docs/CREATOR_RESEARCH.md`, `docs/PART_2A_MIGRATIONS.md`, `docs/PART_2A_FOUNDER_CHECKLIST.md`, `docs/VIDEO_WORKFLOW.md`, `docs/HIFDH_PARTNERSHIP.md`, `docs/REPO_PRIVATE.md` | `PROGRESS.md` |
+| Commercial launch, readiness gate, photography standard, contingency mode | `docs/FOUNDER_LAUNCH_CHECKLIST.md`, `docs/LAUNCH_AUDIT.md`, `docs/PRODUCT_READINESS.md`, `docs/PHOTO_AUDIT.md` | `PROGRESS.md` |
+| **Permanent post-launch order, every requirement's status (Steps 24-33, 15 agents, phases 1-6)** | `docs/MASTER_ROADMAP.md` (read before choosing what to build next; update statuses there) | `PROGRESS.md`, `docs/MASTER_ROADMAP.md` |
+| Finding code in this repo | `grep -n "<name>" docs/INDEX.md` (generated; `npm run index` after adding files; skill `codebase-map`), then read only the lines needed | `docs/INDEX.md` |
+
+## Standing guardrails (digest; the detail files are authoritative)
+- **Honesty:** state the verification level (unit, real local Postgres, local browser, test service, deployed preview, real device, live). Nothing has touched live Stripe, Resend or real customers; do not call checkout, email, agents or scheduling "working" beyond what was observed. Never declare success because code compiles; verify in a browser.
+- **Approval required, always:** merging to `main`, DNS, live payments, genuine orders, cancelling Shopify, switching purchasing on, the 10% incentive, emailing real customers, any purchase or plan upgrade (only the approved one-off $5 API credit), changing repository visibility, changing global Claude settings (e.g. Advisor stays off until the founder enables it), installing unvetted skills/plugins/MCP servers, external marketing communications, Google Reviews work (deferred).
+- **Money and law:** GBP only; not VAT-registered (no VAT wording); commercial numbers have one source (`site.json`/`config.shipping`, never literals in components or copy); no invented reviews, ratings, claims, handles, stats, delivery times; prices and availability never trusted from the browser.
+- **Security:** no secrets in git or `NEXT_PUBLIC_`; the GitHub repo is public until the founder changes it, so no credentials, backups or customer/employer data in it; service-role key server-only; every `/api/admin/*` route uses `withAdmin`; admin writes are audited; agents propose and humans approve (hash-bound), no agent sends, posts, pays or edits live data.
+- **Cost:** maximum value, minimum expenditure (`docs/COST_PRINCIPLE.md`); all model calls through `generate()`; Haiku 5.5 default; every agent paused until the founder activates; caps are maximums.
+- **Design:** premium black/white, gold only as a whisper, no cards except where functional, no decoration, Inter (Cormorant for hadith only), `.t-*` scale, tokens for motion, no em dashes in visible copy, original brand copy only, no stock imagery (generated conceptual environments, backgrounds and light are allowed only under the controlled exception in `docs/CREATIVE_VISION.md` section 3: real photography stays the source of truth for products, nothing generated is presented as the product).
+- **Project separation:** Yaqeen, Reachdesk (employer, separate, no employer material in this repo) and future businesses stay separate. Universal skills live in the private bundle, not here.
+- **Permanent execution order (founder, 13 Dec 2026):** Phase 1 commercial launch, then Phase 2 (Steps 24-25), 3 (26-27, incl. migrations 022/023 via an authorised route), 4 (28-29), 5 (30-31), 6 (32-33), as set out in `docs/MASTER_ROADMAP.md`. This is a change of order, not a cancellation: deferred work is never silently dropped; all 15 agents stay required and must have genuine workflows before being called operational; built is not operational and a mocked test is not an integration. After launch and the live checks, resume at the next milestone in that file without asking the founder to reconstruct requirements. Portable prayer mats are private (`launch.privateProducts`); future products stay private; no automatic gifting rules without approval. **Partnerships (founder, 18 Dec 2026):** no Hifdh Club partnership is assumed; the strategy covers event sponsorships, masjids, Qur'an academies, scholars and creators, conferences, nikah and wedding businesses, institutional gifting and wholesale; product-in-kind first, sustainable affiliate terms next, cash only after a measured return; every external message, commitment and spend needs founder approval; it does not delay launch (see MASTER_ROADMAP.md, Partnership section). **B2B (founder, 19 Dec 2026):** Yaqeen may become primarily B2B (clothing and premium Islamic gifting) while the retail storefront stays unchanged; it is Phase 1B in MASTER_ROADMAP.md, starts the moment the website is operational and never delays launch; no unvalidated product and no wholesale price is ever published (quotes are private and founder-approved). **Email, Sales and Procurement Agent (founder, 19 Dec 2026):** agent 16, Phase 1C in MASTER_ROADMAP.md, starts only after hosting and payment verification and the first successful model run, never delays launch; draft-only first; it never places an order, accepts terms, moves money, sends or commits spend without explicit founder approval; it uses only the Yaqeen mailbox and Yaqeen data (never Reachdesk material or the coding-tool Gmail connector); no new paid CRM or email platform.
+- **Types:** run `npm run typecheck` (it generates Next route types first; plain `tsc` fails on a clean clone with `LayoutProps`/`PageProps`). Phase 1C code lives in `src/lib/outreach/*` (gate, crm, gmail, propose); the Gmail module has no send function by design. Migrations 024 and 025 are applied live (19 Dec 2026); the founder screen is `/admin/outreach`; fixture e2e: `npm run e2e -- outreach` (see the header of `tests/e2e/outreach.cjs` for the build). Migration 026 (Gmail, landing links) is applied live; 027 (link engagement, duplicate-claim index) and the pilot data fix are applied live (19 Dec 2026). Weekly Insights is `active` (rules, £0, unscheduled). Gmail calls are allow-listed to read and draft only (`isAllowedGmailCall`). Activation steps: `docs/EMAIL_SETUP.md`. Approvals are shown readably (`src/lib/agents/proposal-view.ts`); approved concepts can be developed into production packs (`creative-brief.ts`, op `develop_brief`, about 1p, no media generated). Launch host: **Vercel Pro (founder approved 19 Dec 2026; Hobby is non-commercial, so never take real orders on it); Railway is a future cost option only, not a launch requirement.** Buy plain Pro (not the Holiday Bundle, not the trial); budget about £18 to £20 incl. VAT; Spend Management budget $30 with pause. The one ordered founder checklist is at the top of `docs/FOUNDER_LAUNCH_CHECKLIST.md`. Model replies: `generate()` requests structured output, checks `stop_reason` (a cut-off reply is a billed failure, never success), allows one bounded repair, and JSON workflows ask for effort `low`; never lower `maxOutputTokens` below what the schema needs. Data fixes must never contain DELETE (Supabase flags it and the founder declined one); use additive inserts and UPDATE with a WHERE. Landing check: `npm run e2e -- landing` (see `tests/e2e/landing.cjs` header; uses `tests/e2e/mock-supabase.cjs`). Phase 1D (creative production, paid generation off) is in MASTER_ROADMAP. Outreach agents use the registered `wholesale` and `supplier` keys. Needed from the founder before live use: `ANTHROPIC_API_KEY`, `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `GMAIL_TOKEN_KEY`.
+- **Workflow:** commit to `claude/youthful-edison-vkgmg0`, no PRs unless asked, keep PROGRESS.md current, one change at a time, verify before reporting.
+
 ---
 
 ## Stack
@@ -11,106 +41,14 @@ Read this file in full before writing any code. It captures every architectural 
 | Framework | Next.js 16.4.6 (App Router, Turbopack) |
 | Language | TypeScript 5, strict mode |
 | Styling | Tailwind CSS 4 (`@theme` block, CSS variable injection) |
-| Font | Inter (variable, `--font-inter`) primary · Cormorant Garamond (`--font-cormorant`) accent |
+| Font | **Inter** (the original Shopify/Horizon theme font) with optical-size axis (`--font-sans-face`) · Cormorant Garamond italic (`--font-cormorant`, hadith only) |
 | Commerce (current) | Local adapter — `data/catalogue.json` (`COMMERCE_PROVIDER=local`) |
-| Commerce (planned) | Supabase adapter (`COMMERCE_PROVIDER=supabase`) |
+| Commerce (ready, untested live) | Supabase adapter `adapters/supabase.ts` (`COMMERCE_PROVIDER=supabase`) + `scripts/seed-supabase.mjs` |
 | Auth / DB | Supabase (`@supabase/supabase-js ^2`) |
 | Payments | Stripe Checkout Sessions (`stripe ^17`, `@stripe/stripe-js ^4`) |
 | Hosting | Vercel (GitHub → auto-deploy) |
 | Repo | https://github.com/yaqeencollective/yaqeen-collective |
 | Branch | `main` |
-
----
-
-## Design system
-
-### Palette
-```
---color-background:       #fafafa   (page bg)
---color-surface:          #ffffff
---color-surface-secondary:#f5f5f7
---color-primary:          #1d1d1f   (near-black, Apple-style)
---color-secondary:        #6e6e73
---color-tertiary:         #aeaeb2
---color-border:           #e5e5ea
---color-gold:             #c9a84c   (champagne gold — CTA accent only)
---color-gold-dark:        #a88630
---color-gold-light:       #f5edd0
---color-emerald:          #1f4d3f   (not used yet)
-```
-
-Legacy aliases (`--color-ivory`, `--color-charcoal` etc.) are preserved for compatibility.
-
-### Typography rules
-- **Inter** for all headings, body, UI. Never `font-serif` for product names or prices.
-- **Cormorant Garamond** (italic) only for: hadith quotes, brand tagline ("Worn With Yaqeen."), brand story blockquote.
-- Heading hierarchy: `text-4xl font-bold tracking-tight` (h1 pages) · `text-3xl font-bold tracking-tight` (section headings) · `text-sm font-semibold` (product card names).
-
-### Component conventions
-- Rounded: `rounded-2xl` (cards/inputs) · `rounded-3xl` (large collection cards) · `rounded-full` (pills/badges/variant buttons).
-- Shadows: `shadow-sm` only. Never heavy shadows.
-- Transitions: `duration-300` default · `duration-500` for image scale hover.
-- Gold is an accent, not a primary colour. Prices are `text-zinc-900`, not gold.
-
----
-
-## Layout
-
-### Fixed nav
-- `fixed inset-x-0 top-0 z-40`
-- Transparent when at top + menu closed.
-- Frosted glass (`bg-white/92 backdrop-blur-md border-b border-zinc-200/60 shadow-sm`) when `scrollY > 10px`.
-- Body has `pt-16` to compensate.
-
-### Hero
-- `-mt-16 relative flex min-h-screen flex-col justify-end overflow-hidden bg-black`
-- Extends behind fixed nav via negative margin.
-
----
-
-## Cart architecture (no Shopify)
-
-Shopify cookies are **removed**. Cart lives in:
-
-1. **`src/context/bag-context.tsx`** — React Context + `useReducer`. Actions: `HYDRATE | ADD | REMOVE | UPDATE_QTY | CLEAR | OPEN | CLOSE | TOGGLE`.
-2. **localStorage** key `"yaqeen-bag-v2"` — hydrated on mount via `HYDRATE` action (never triggers `isOpen: true`).
-3. **`BagProvider`** wraps the entire app in `src/app/layout.tsx`.
-4. **`BagDrawer`** (`src/components/bag-drawer.tsx`) — slide-in panel, free-delivery progress bar (£40 threshold from `site.json`), +/- qty, Stripe checkout button.
-
-```ts
-export type BagItem = {
-  variantId: string; productHandle: string; productTitle: string;
-  variantTitle?: string; price: { amount: string; currencyCode: string };
-  image?: { url: string; alt: string }; quantity: number;
-};
-```
-
----
-
-## Stripe checkout
-
-- **API route**: `POST /api/checkout` (`src/app/api/checkout/route.ts`)
-- Accepts `{ items: BagItem[] }`, creates a Stripe Checkout Session server-side.
-- Returns `{ url: string }` → client does `window.location.href = url`.
-- Graceful fallback: returns HTTP 503 with friendly message if `STRIPE_SECRET_KEY` is missing or `stripe` package not installed.
-- Shipping: Free UK (£0) + Standard International (£6.95), 12 allowed countries.
-- Success: `/checkout/success?session_id={CHECKOUT_SESSION_ID}`
-
----
-
-## Supabase
-
-Schema: `supabase/migrations/001_initial_schema.sql`
-
-Tables: `products`, `product_variants`, `product_images`, `product_options`, `collections`, `collection_products`, `site_content`, `orders`, `size_guides`.
-
-RLS enabled on all. Public read policies. Authenticated write (service role bypasses RLS entirely).
-
-Clients:
-- `src/lib/supabase/client.ts` — browser singleton (anon key)
-- `src/lib/supabase/server.ts` — server client (service role key, no session persistence)
-
-**Not yet wired up** — `COMMERCE_PROVIDER=local` still uses `data/catalogue.json`. Switch to `supabase` once credentials are added.
 
 ---
 
@@ -133,48 +71,25 @@ NEXT_PUBLIC_SITE_URL=https://yaqeencollective.com
 - No Stripe/Supabase secret keys with `NEXT_PUBLIC_` prefix.
 - `.env*` files are git-ignored except `.env.example`.
 - Preview deployments are `noindex`.
-- Never hard-code review text — only aggregate stats from `site.json`. Actual reviews via Judge.me API only.
+- Never hard-code review text. **No rating is shown until genuine reviews are imported** (Step 10): the home reviews band and the PDP star line render only when `data/reviews.json` is non-empty; `site.json` aggregates are then the headline. Reviews come from Judge.me only.
 
 ---
 
 ## Key files
 
 ```
-src/
-  app/
-    globals.css              — Tailwind @theme, CSS variables
-    layout.tsx               — Inter/Cormorant fonts, BagProvider, BagDrawer, nav, footer
-    page.tsx                 — Homepage (hero, trust strip, bestsellers, collections, brand story)
-    shop/page.tsx            — All products
-    products/[handle]/       — Product detail page
-    collections/[handle]/    — Collection listing
-    cart/
-      page.tsx               — Server wrapper (exports metadata)
-      client-cart.tsx        — Client cart page (useBag)
-    api/checkout/route.ts    — Stripe Checkout Session POST
-    checkout/success/page.tsx
-  components/
-    nav.tsx                  — Fixed scroll-aware nav
-    bag-drawer.tsx           — Slide-in cart panel
-    product-card.tsx         — Apple-style card, 3/4 aspect ratio
-    add-to-cart.tsx          — Dispatches to BagContext (no server action)
-    section-heading.tsx      — Kicker + heading pattern
-  context/
-    bag-context.tsx          — Cart state (Context + useReducer + localStorage)
-  lib/
-    commerce/                — Commerce abstraction (local adapter active)
-    stripe.ts                — getStripeServer() async helper
-    supabase/
-      client.ts
-      server.ts
-data/
-  catalogue.json             — Local product/collection data (active)
-  site.json                  — Brand config, navigation, shipping thresholds, review stats
-supabase/
-  migrations/001_initial_schema.sql
+src/app/            layout (font, header, bag, footer) · page (home = config.sections) · shop · collections/[handle]
+                    products/[handle] · search · cart · checkout/success · pages/[slug] · api/checkout
+src/components/     nav · search-overlay · logo · bag-drawer · bag-line · bag-summary · product-card (Card/Grid/Rail)
+                    quick-add · purchase-panel (options + pinned buy bar) · product-gallery · accordion · category-tabs
+                    sections/index (homepage section renderer) · ui/{button,icons,reveal,placeholder,smart-image,media,hero-video}
+src/context/        bag-context (external store)
+src/lib/            commerce/{index,types,checkout,adapters/{local,supabase}} · content/{index,types,sections,slots}
+                    search · supabase/{client,server} · stripe · use-checkout · format
+data/               catalogue.json (products) · content.json (media, sections, announcement, nav) · site.json (brand, policies, shipping, review aggregates)
+docs/               SETUP.md · MEDIA.md      scripts/  seed-supabase.mjs · encode-hero.sh
+supabase/migrations 001, 002      tests/ (vitest: catalogue, checkout, supabase mapping + content merge, bag, search, sections)
 ```
-
----
 
 ## Next.js 16 patterns (critical — deviating causes build errors)
 
@@ -198,10 +113,17 @@ import type { BagItem } from "@/context/bag-context";
 
 ## What NOT to do
 
-- Do not add Shopify back. It is fully removed.
+- Do not add Shopify back. It is fully removed (adapter, cart actions, cart cookie deleted). Product photos/hero video still use Shopify-CDN URLs until re-uploaded to Supabase Storage.
+- Do not trust prices/availability from the client. Do not hydrate the bag in an effect (see Cart).
+- Do not put "upload here" text in public placeholders; they must read as quiet negative space.
+- Do not reintroduce cards, rounded photo tiles, glass panels, the mihrab/lattice/Arabic-glyph decorations, the floating dock, or gold fills/eyebrows. Gold is a whisper.
+- Do not hard-code homepage copy, imagery or ordering in components — put it in `content.json` sections/media (dashboard-compatible).
+- Do not serve a raw 4K file as the hero; encode renditions (`scripts/encode-hero.sh`).
+- Do not read `searchParams`/`cookies()` outside `<Suspense>` (Cache Components build error — see `checkout/success/page.tsx`).
 - Do not use `useActionState` for cart operations.
-- Do not add `font-serif` to product names, prices, or headings.
+- **The storefront design is frozen at commit 9f2e214 (founder decision, 10 Dec 2026).** Wording, typography (Inter), layout, navigation, animations and product pages stay exactly as they are. Do not propose, preview or apply creative or visual refinements unless the founder asks for them in their own words. The Creative A, design-recovery and milestone-review experiments were cancelled and their routes removed (history keeps them). Work now goes to business functionality, AI agents and launch.
+- Do not use serif (Cormorant) outside hadith/scripture, and do not set heading sizes by hand — use the `.t-*` scale.
 - Do not use `new Date()` in server components (causes prerender warning). Use static values or client components.
 - Do not commit `.env.local` or any file containing real keys.
-- Do not hard-code review content (ratings/text) — only `site.json` aggregate stats.
+- Do not hard-code review content (ratings/text); do not show the `site.json` aggregate while `data/reviews.json` is empty.
 - Do not declare success because code compiles — verify in the browser.

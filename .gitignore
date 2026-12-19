@@ -40,3 +40,21 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# dev toolkit: restored by scripts/restore-dev-toolkit.sh (not committed)
+.claude/skills/design-taste-frontend/
+.taste-skill/
+.playwright-mcp/
+.claude/.toolkit-status
+
+# isolated stress-test build
+/.next-*/
+
+# Shopify exports and other personal data. NEVER commit.
+/private-exports/
+*.customers.csv
+*.orders.csv
+
+# Encrypted database backups: never commit (see docs/BACKUP.md)
+*.sql.gz.enc
+/yaqeen-backups/

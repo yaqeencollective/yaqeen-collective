@@ -1,0 +1,12 @@
+{
+  "size": "instagram_portrait",
+  "showBrand": true,
+  "showCounter": true,
+  "slides": [
+    { "template": "cover", "kicker": "Product education", "headline": "What is in your shemagh?", "body": "A closer look at the Al-Mukallah Edition.", "image": "photo:al-mukallah-royal-black:1" },
+    { "template": "steps", "kicker": "Four things to check", "headline": "Read the details before you wear it", "items": ["Material: 80% cotton, 20% viscose", "Size: 58 x 58 inches", "Finish: red and cream embroidery on royal black", "Care: machine washable on a gentle cycle"] },
+    { "template": "statement", "kicker": "How it wears", "headline": "Soft, breathable and lightweight, with a structured drape.", "body": "Suitable for Jumu'ah, special occasions and everyday wear." },
+    { "template": "photo", "kicker": "Al-Mukallah Edition", "headline": "Royal black with red and cream embroidery", "image": "photo:al-mukallah-royal-black:1" },
+    { "template": "cta", "headline": "See the details for yourself", "body": "yaqeencollective.com", "cta": "Explore the Al-Mukallah Edition" }
+  ]
+}

@@ -1,7 +1,15 @@
 import type { NextConfig } from "next";
+import catalogue from "./data/catalogue.json";
+import redirectData from "./data/redirects.json";
+import { buildRedirects } from "./src/lib/redirects";
+import site from "./data/site.json";
 
 const nextConfig: NextConfig = {
+  // The stress-test build writes to its own folder so it never touches the normal build (see tests/fixtures/README).
+  ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}),
   cacheComponents: true,
+  // The carousel studio reads its Inter font files and our product photographs from disk at run time; make sure the deployed function includes them.
+  outputFileTracingIncludes: { "/api/admin/acquisition/carousel": ["./src/lib/carousel/fonts/**", "./public/media/products/**"] },
   partialPrefetching: true,
   turbopack: {
     rules: {
@@ -12,24 +20,40 @@ const nextConfig: NextConfig = {
     },
   },
   images: {
+    formats: ["image/avif", "image/webp"],
+    qualities: [75, 85, 90],
     remotePatterns: [
-      { protocol: "https", hostname: "cdn.shopify.com", pathname: "/s/files/**" },
-      { protocol: "https", hostname: "yaqeencollective.com", pathname: "/cdn/shop/**" },
+      // Supabase Storage — founder-uploaded photos (host comes from the project URL).
+      ...(process.env.NEXT_PUBLIC_SUPABASE_URL
+        ? [{ protocol: "https" as const, hostname: new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname, pathname: "/storage/v1/object/public/**" }]
+        : []),
+      // Judge.me review photos (imported verbatim from the owner's export — see scripts/import-judgeme.mjs).
+      { protocol: "https", hostname: "judgeme.imgix.net", pathname: "/**" },
+      { protocol: "https", hostname: "cdn.judge.me", pathname: "/**" },
     ],
   },
-  /** Keep every old Shopify URL working (SEO + existing links/ads). */
+  /** Keep every old Shopify URL working (SEO + existing links/ads). The map is generated from the catalogue; see src/lib/redirects.ts. */
   async redirects() {
+    const base = buildRedirects(catalogue, redirectData.redirects);
+    // Contingency (inactive unless data/site.json launch.mode is "enquiries"): every shopping page points at the plain enquiries page.
+    if ((site as { launch?: { mode?: string } }).launch?.mode !== "enquiries") return base;
+    const to = [{ source: "/", destination: "/enquiries", permanent: false }, ...["/shop", "/cart", "/checkout", "/search", "/gifts", "/winter"].map((s) => ({ source: s, destination: "/enquiries", permanent: false })), ...["/products/:handle", "/collections/:handle"].map((s) => ({ source: s, destination: "/enquiries", permanent: false }))];
+    return [...to, ...base.filter((r) => !to.some((t) => t.source === r.source))];
+  },
+  /** Previews and staging are never indexed (robots.txt also disallows everything there). */
+  async headers() {
+    // Baseline hardening on every host (Vercel, Railway or any Node server): no MIME sniffing, no framing, minimal referrer, no camera, microphone or location.
+    const security = [
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "X-Frame-Options", value: "SAMEORIGIN" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+    ];
     return [
-      { source: "/products/untitled-may21_11-49-46", destination: "/products/portable-pocket-prayer-mat", permanent: true },
-      { source: "/products/shemagh-ar-rawdah-pristine-white-with-red-cream-embroidery", destination: "/products/ar-rawdah", permanent: true },
-      { source: "/products/masri-banded-kufi", destination: "/products/masri-banded-kufi-white", permanent: true },
-      { source: "/collections/shemaghs-1", destination: "/collections/signature-shemaghs", permanent: true },
-      { source: "/collections/all-shemaghs", destination: "/collections/signature-shemaghs", permanent: true },
-      { source: "/collections/all", destination: "/shop", permanent: true },
-      { source: "/pages/abous-us", destination: "/pages/about", permanent: true },
-      { source: "/policies/refund-policy", destination: "/pages/returns", permanent: true },
-      { source: "/policies/shipping-policy", destination: "/pages/shipping", permanent: true },
-      { source: "/collections/:c/products/:p", destination: "/products/:p", permanent: true },
+      { source: "/:path*", headers: security },
+      ...(process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production"
+        ? [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }]
+        : []),
     ];
   },
 };

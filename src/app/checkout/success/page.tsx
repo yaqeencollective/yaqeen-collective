@@ -1,61 +1,39 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
+import { btn } from "@/components/ui/button";
+import { IconCheck } from "@/components/ui/icons";
+import { ClearBag } from "./clear-bag";
 
-export const metadata: Metadata = {
-  title: "Order confirmed",
-  robots: { index: false },
-};
+export const metadata: Metadata = { title: "Order confirmed", robots: { index: false } };
 
-export default async function CheckoutSuccess({
-  searchParams,
-}: {
-  searchParams: Promise<{ session_id?: string }>;
-}) {
+async function Reference({ searchParams }: { searchParams: Promise<{ session_id?: string }> }) {
   const { session_id } = await searchParams;
-
+  if (!session_id) return null;
   return (
-    <div className="mx-auto max-w-2xl px-6 py-28 text-center lg:px-10">
-      {/* Check icon */}
-      <div className="mx-auto mb-8 flex h-16 w-16 items-center justify-center rounded-full bg-zinc-100">
-        <svg
-          width="28"
-          height="28"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="text-zinc-700"
-        >
-          <polyline points="20 6 9 17 4 12" />
-        </svg>
-      </div>
+    <p className="mt-6 text-meta text-ash">
+      Reference <span className="font-mono text-silver">{session_id.slice(-10).toUpperCase()}</span>
+    </p>
+  );
+}
 
-      <h1 className="text-3xl font-bold tracking-tight">Order confirmed</h1>
-      <p className="mt-4 text-base font-light leading-relaxed text-zinc-500">
-        JazakAllah khair for your order. A confirmation email is on its way to you.
+export default function CheckoutSuccess({ searchParams }: { searchParams: Promise<{ session_id?: string }> }) {
+  return (
+    <div className="wrap top-pad pb-24 pt-16">
+      <ClearBag />
+      <span className="animate-pop flex h-12 w-12 items-center justify-center rounded-full border border-gold text-gold">
+        <IconCheck size={22} />
+      </span>
+      <h1 className="t-display mt-8">Order confirmed.</h1>
+      <p className="t-lead mt-6 max-w-md">
+        JazakAllah khair. A confirmation email is on its way, and we&apos;ll send tracking once your order has been dispatched.
       </p>
-
-      {session_id && (
-        <p className="mt-3 text-xs text-zinc-400">
-          Reference: <span className="font-mono">{session_id.slice(-12).toUpperCase()}</span>
-        </p>
-      )}
-
-      <div className="mt-12 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
-        <Link
-          href="/"
-          className="rounded-full bg-black px-8 py-3.5 text-sm font-semibold text-white transition-opacity hover:opacity-80"
-        >
-          Continue shopping
-        </Link>
-        <a
-          href="mailto:support@yaqeencollective.com"
-          className="text-sm text-zinc-500 transition-colors hover:text-gold"
-        >
-          Need help? Contact us
-        </a>
+      <Suspense>
+        <Reference searchParams={searchParams} />
+      </Suspense>
+      <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+        <Link href="/shop" className={btn("primary", "lg")}>Continue shopping</Link>
+        <a href="mailto:support@yaqeencollective.com" className={btn("outline", "lg")}>Contact support</a>
       </div>
     </div>
   );
