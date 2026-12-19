@@ -194,3 +194,9 @@ Unit: 642 passed, 174 skipped without a database (48 files). Real Postgres: 176 
 **Not done / blocked on the founder:** live Stripe activation (only the sandbox is visible, charges disabled), Production secrets (service-role key, Resend key, rate-limit salt, cron secret, Stripe keys), stock count, legal answers (`docs/FOUNDER_QUESTIONNAIRE.md`), Spend Management setting, DNS change, merge to `main`.
 **Docs:** `docs/DOMAIN_CUTOVER.md` has the exact GoDaddy records (A `@` to 76.76.21.21, CNAME `www` to cname.vercel-dns.com) and the list of email records never to touch; `docs/FOUNDER_QUESTIONNAIRE.md` consolidates every outstanding legal, policy and account question.
 **Honest level:** built and tested locally; Production variables and domains configured; nothing deployed to Production; not operational.
+
+
+## 19 Dec 2026 (night): Stripe check, Production secrets wired, launch-before-stock plan
+- **Stripe:** the connected account is still only the sandbox (`acct_1Uiai0HVbnK0DpH7`, test data, test bank). The live account the founder submitted is not visible through this connection, so live activation status and payment eligibility are NOT verified. The founder reads the status in the Stripe dashboard.
+- **Production variables (names only):** `SUPABASE_SERVICE_ROLE_KEY`, `RATE_LIMIT_SALT` and the TEST `STRIPE_SECRET_KEY` now also target Production (values never read); `CRON_SECRET` generated and set (Production, sensitive). Still missing for Production: `RESEND_API_KEY` (founder, new sending-only key), `STRIPE_WEBHOOK_SECRET` (created after the Production URL exists), live Stripe keys (after approval).
+- **Launch before stock count:** verified on the latest preview `/shop`: 52 "Currently unavailable" labels, no Add to bag, `/api/health` ok. Uncounted stock is not sellable (adapter rule). Counting later in `/admin/inventory` needs no redeploy.
