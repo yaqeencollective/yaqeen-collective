@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classifyInbound, compareQuotes, composeDraft, costPer, landedUnitPence, pipeline, qualify, recommendPurchase, type Evidence, type Quote } from "@/lib/outreach/crm";
+import { FRAMEWORKS, classifyInbound, compareQuotes, composeDraft, costPer, landedUnitPence, pipeline, qualify, recommendPurchase, type Evidence, type Quote } from "@/lib/outreach/crm";
 import { gate, type Ctx } from "@/lib/outreach/gate";
 
 const ev = (signal: Evidence["signal"], o: Partial<Evidence> = {}): Evidence => ({ fact: `fact ${signal}`, sourceUrl: "https://acme.org/p", inferred: false, signal, ...o });
@@ -25,6 +25,21 @@ describe("draft composition", () => {
     expect(r.blockers).toEqual([]);
   });
   it("supplier drafts ask for a sample first and carry no opt-out line", () => { const d = composeDraft({ ...base, framework: "supplier_enquiry", product: "Cotton shemagh", qty: 200, evidence: [] }); expect(d.body).toMatch(/sample/); expect(d.body).not.toMatch(/STOP/); });
+});
+describe("all nine framework families", () => {
+  const base = { contactName: "Aisha", orgName: "Acme", senderName: "Founder", ownDomain: "yaqeencollective.com", optOutLine: "Reply STOP.", ask: "Would a short call suit you?", evidence: [ev("audience", { fact: "your academy teaches 60 students" })], product: "Kufi", qty: 100, targetPriceNote: "USD 5 at 100 units", lastOrderNote: "order YQ-1001" };
+  it.each(FRAMEWORKS)("%s produces a clean, dash-free, banned-phrase-free draft", (f) => {
+    const d = composeDraft({ ...base, framework: f });
+    expect(d.error).toBeUndefined(); expect(d.body + d.subject).not.toMatch(/[\u2013\u2014]/);
+    expect(d.body.split(/\s+/).length).toBeLessThan(150);
+    if (!["supplier_enquiry", "sample_request", "supplier_negotiation"].includes(f)) expect(d.body).toContain("Reply STOP.");
+  });
+  it("refuses unsupported personalisation, empty negotiations and retention without an order", () => {
+    expect(composeDraft({ ...base, framework: "masjid_partnership", evidence: [] }).error).toBeTruthy();
+    expect(composeDraft({ ...base, framework: "supplier_negotiation", targetPriceNote: undefined }).error).toBeTruthy();
+    expect(composeDraft({ ...base, framework: "customer_retention", lastOrderNote: undefined }).error).toBeTruthy();
+  });
+  it("strips long dashes from supplied text", () => { expect(composeDraft({ ...base, framework: "prospecting", ask: "Free next week \u2014 or the week after?" }).body).not.toMatch(/\u2014/); });
 });
 describe("reply detection", () => {
   it.each([

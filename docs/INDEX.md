@@ -1,5 +1,5 @@
 # Codebase index (generated, do not edit)
-fingerprint: fe6201e977ebe986   files: 668   extraction: regex, not a parser
+fingerprint: 59868cfab15e0790   files: 672   extraction: regex, not a parser
 regenerate: npm run index    check: npm run index:check
 Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never load this file whole.
 
@@ -41,6 +41,7 @@ Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never lo
 /api/admin/launch                            route.ts   GET PUT  src/app/api/admin/launch/route.ts
 /api/admin/media                             route.ts   GET POST PATCH DELETE  src/app/api/admin/media/route.ts
 /api/admin/orders                            route.ts   GET PATCH  src/app/api/admin/orders/route.ts
+/api/admin/outreach                          route.ts   GET POST  src/app/api/admin/outreach/route.ts
 /api/admin/overview                          route.ts   GET  src/app/api/admin/overview/route.ts
 /api/admin/people                            route.ts   GET PATCH  src/app/api/admin/people/route.ts
 /api/admin/products                          route.ts   PATCH  src/app/api/admin/products/route.ts
@@ -179,8 +180,10 @@ src/lib/gifts/
   slim.ts                            slimProduct
   types.ts                           GiftBox, CategoryRule, BundleTier, PresetItem, GiftPreset, GiftConfig, SelectionItem, Selection
 src/lib/outreach/
-  crm.ts                             Segment, Evidence, qualify, Framework, DraftInput, composeDraft, Inbound, classifyInbound, Quote, landedUnitPence, compareQuotes, PurchaseCheck, recommendPurchase, STAGES, Opp, pipeline, costPer, laneOf
+  crm.ts                             Segment, Evidence, qualify, FRAMEWORKS, Framework, FRAMEWORK_LABEL, DraftInput, composeDraft, Inbound, classifyInbound, Quote, landedUnitPence, compareQuotes, PurchaseCheck, recommendPurchase, STAGES, Opp, pipeline, costPer, laneOf
   gate.ts                            AddressStatus, Lane, Draft, Ctx, MAX_WORDS, BANNED, Result, gate, Event, ThreadState, Thread, FOLLOWUP, applyEvent, daysBetween, nextFollowUp, shouldSuppress
+  gmail.ts                           MAILBOX, SCOPES, authUrl, seal, unseal, refreshAccessToken, GmailMessage, parseMessage, listRecent, createDraft
+  propose.ts                         bodyHash, submitDraft
 src/lib/supabase/
   client.ts                          createClient
   server.ts                          createServerClient
@@ -362,6 +365,7 @@ tests/migration-safety.test.ts               additive migrations
 tests/newsletter.test.ts                     parseSubscribe
 tests/outreach-crm.test.ts                   qualification
 tests/outreach-gate.test.ts                  pre-send gate
+tests/outreach-gmail.test.ts                 gmail module
 tests/pack-items.test.ts                     nextMonday
 tests/part2.test.ts                          Part 2 stress-test regressions (Step 16)
 tests/payment-methods.test.ts                payment methods: the founder

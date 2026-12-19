@@ -29,6 +29,15 @@ describe.skipIf(!hasPg)("sales and procurement CRM (migration 024, PostgreSQL)",
     const c = await db.pool.connect();
     try { await c.query("begin"); await c.query("set local role anon"); const e = await c.query("select count(*) from crm_organisations").then(() => "", (x: Error) => x.message); expect(e).toMatch(/permission denied/i); } finally { await c.query("rollback"); c.release(); }
   });
+  it("025 adds the evidence signal column, enforces its values, and rolls back cleanly", async () => {
+    const o = await db.one<{ id: string }>("select id from crm_organisations limit 1");
+    await db.q("insert into crm_evidence (organisation_id, fact, source_url, signal) values ($1,'has an events page','https://acme.org/e','gifting_occasion')", [o.id]);
+    await expect(db.q("insert into crm_evidence (organisation_id, fact, source_url, signal) values ($1,'x fact','https://acme.org/e','made_up')", [o.id])).rejects.toThrow();
+    await db.q(readFileSync("supabase/rollback/025_rollback.sql", "utf8"));
+    expect((await db.q("select 1 from information_schema.columns where table_name='crm_evidence' and column_name='signal'")).length).toBe(0);
+    await db.q(readFileSync("supabase/migrations/025_crm_evidence_signal.sql", "utf8"));
+    expect((await db.q("select 1 from information_schema.columns where table_name='crm_evidence' and column_name='signal'")).length).toBe(1);
+  });
   it("rollback drops only the 024 tables and re-applying works", async () => {
     await db.q(readFileSync("supabase/rollback/024_rollback.sql", "utf8"));
     expect((await db.q("select relname from pg_class where relname = any($1) and relkind='r'", [T])).length).toBe(0);

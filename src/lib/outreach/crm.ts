@@ -16,25 +16,39 @@ export function qualify(evidence: Evidence[]): { score: number; status: "disqual
 }
 
 // ── personalised drafts from evidence only (1C.4) ──
-export type Framework = "prospecting" | "follow_up" | "supplier_enquiry" | "sample_request" | "wholesale_enquiry";
-export type DraftInput = { framework: Framework; contactName: string | null; orgName: string; senderName: string; ownDomain: string; optOutLine: string; evidence: Evidence[]; ask: string; product?: string; qty?: number };
+export const FRAMEWORKS = ["prospecting", "wholesale_enquiry", "masjid_partnership", "corporate_gifting", "nikah_gifting", "supplier_enquiry", "sample_request", "supplier_negotiation", "creator_partnership", "event_sponsorship", "customer_retention", "follow_up"] as const;
+export type Framework = (typeof FRAMEWORKS)[number];
+export const FRAMEWORK_LABEL: Record<Framework, string> = { prospecting: "B2B prospecting", wholesale_enquiry: "Wholesale enquiry", masjid_partnership: "Masjid and institution partnership", corporate_gifting: "Corporate gifting", nikah_gifting: "Nikah and wedding gifting", supplier_enquiry: "Supplier sourcing", sample_request: "Sample request", supplier_negotiation: "Supplier price negotiation", creator_partnership: "Creator and affiliate partnership", event_sponsorship: "Event sponsorship", customer_retention: "Customer retention", follow_up: "Follow-up" };
+const SUPPLIER: Framework[] = ["supplier_enquiry", "sample_request", "supplier_negotiation"];
+const NEEDS_EVIDENCE: Framework[] = ["prospecting", "wholesale_enquiry", "masjid_partnership", "corporate_gifting", "nikah_gifting", "creator_partnership", "event_sponsorship"];
+export type DraftInput = { framework: Framework; contactName: string | null; orgName: string; senderName: string; ownDomain: string; optOutLine: string; evidence: Evidence[]; ask: string; product?: string; qty?: number; targetPriceNote?: string; lastOrderNote?: string };
+const STRIP = (t: string) => t.replace(/[\u2013\u2014]/g, ",").replace(/\s+,/g, ",");
 export function composeDraft(i: DraftInput): { subject: string; body: string; claims: Draft["claims"]; error?: string } {
   const sourced = i.evidence.filter((e) => !e.inferred && /^https?:\/\//.test(e.sourceUrl));
-  const needsEvidence = i.framework === "prospecting" || i.framework === "wholesale_enquiry";
-  if (needsEvidence && !sourced.length) return { subject: "", body: "", claims: [], error: "No sourced evidence: a personalised draft cannot be written." };
+  if (NEEDS_EVIDENCE.includes(i.framework) && !sourced.length) return { subject: "", body: "", claims: [], error: "No sourced evidence: a personalised draft cannot be written." };
+  if (i.framework === "customer_retention" && !i.lastOrderNote) return { subject: "", body: "", claims: [], error: "Retention emails need a real order on record." };
+  if (i.framework === "supplier_negotiation" && !i.targetPriceNote) return { subject: "", body: "", claims: [], error: "A negotiation draft needs a recorded quote to refer to." };
+  const supplier = SUPPLIER.includes(i.framework);
   const hello = i.contactName ? `Assalamu alaikum ${i.contactName},` : "Assalamu alaikum,";
   const hook = sourced[0] ? `I saw that ${sourced[0].fact.replace(/\.$/, "")}.` : "";
-  const sales = i.framework === "supplier_enquiry" || i.framework === "sample_request" ? false : true;
-  let core: string; let subject: string;
-  switch (i.framework) {
-    case "supplier_enquiry": subject = `Wholesale enquiry: ${i.product ?? "product"}`; core = `We are a UK brand, Yaqeen Collective, sourcing ${i.product ?? "a product"}. Could you share your catalogue, minimum order quantity, unit price at ${i.qty ?? "small"} units, lead time and payment terms? We would start with a sample.`; break;
-    case "sample_request": subject = `Sample request: ${i.product ?? "product"}`; core = `Could we order one sample of ${i.product ?? "the product"} before any larger order? Please confirm the sample price, delivery time and specification.`; break;
-    case "follow_up": subject = `Following up: ${i.orgName}`; core = `A short follow-up on my earlier note. ${i.ask}`; break;
-    case "wholesale_enquiry": subject = `Premium gifting for ${i.orgName}`; core = `We make premium Islamic gifts and clothing in the UK and can prepare a private quote for ${i.orgName}. ${i.ask}`; break;
-    default: subject = `Premium Islamic gifting for ${i.orgName}`; core = `Yaqeen Collective makes premium Islamic clothing and gifts. ${i.ask}`;
-  }
-  const body = [hello, "", [hook, core].filter(Boolean).join(" "), "", `Kind regards,\n${i.senderName}\nYaqeen Collective`, ...(sales ? ["", i.optOutLine] : [])].join("\n");
-  return { subject: subject.slice(0, 90), body, claims: sourced.slice(0, 1).map((e) => ({ text: e.fact, sourceUrl: e.sourceUrl })) };
+  const p = i.product ?? "the product";
+  const T: Record<Framework, [string, string]> = {
+    prospecting: [`Premium Islamic gifting for ${i.orgName}`, `Yaqeen Collective makes premium Islamic clothing and gifts in the UK. ${i.ask}`],
+    wholesale_enquiry: [`Wholesale for ${i.orgName}`, `We can prepare a private quote for ${i.orgName}, based on your quantity and date. ${i.ask}`],
+    masjid_partnership: [`Supporting ${i.orgName}`, `We would like to support your community, for example through product donated in kind for an event or fundraiser. ${i.ask}`],
+    corporate_gifting: [`Gifting for your team and clients`, `Our gift sets are built for Eid, Ramadan and corporate occasions, and can be prepared in quantity. ${i.ask}`],
+    nikah_gifting: [`Gifting for your nikah couples`, `Many couples want a meaningful gift for guests and family. We prepare premium sets in small and large quantities. ${i.ask}`],
+    supplier_enquiry: [`Wholesale enquiry: ${p}`, `We are a UK brand, Yaqeen Collective, looking at ${p}. Could you share your catalogue, minimum order quantity, price at ${i.qty ?? "a small number of"} units, lead time and payment terms? We would start with a sample.`],
+    sample_request: [`Sample request: ${p}`, `Could we order one sample of ${p} before any larger order? Please confirm the sample price, delivery time and specification.`],
+    supplier_negotiation: [`Your quote for ${p}`, `Thank you for your quote (${i.targetPriceNote}). To work with you, we would need a smaller trial quantity or a lower minimum, and a clearer price at the next quantity step. ${i.ask}`],
+    creator_partnership: [`A collaboration idea`, `We would like to send you a piece to try, with no obligation to post. ${i.ask}`],
+    event_sponsorship: [`Sponsoring ${i.orgName}`, `We are interested in supporting your event with product in kind first. ${i.ask}`],
+    customer_retention: [`Thank you from Yaqeen Collective`, `Thank you for your recent order (${i.lastOrderNote}). ${i.ask}`],
+    follow_up: [`Following up: ${i.orgName}`, `A short follow up on my earlier note. ${i.ask}`],
+  };
+  const [subject, core] = T[i.framework];
+  const body = STRIP([hello, "", [supplier || i.framework === "customer_retention" ? "" : hook, core].filter(Boolean).join(" "), "", `Kind regards,\n${i.senderName}\nYaqeen Collective`, ...(supplier ? [] : ["", i.optOutLine])].join("\n"));
+  return { subject: STRIP(subject).slice(0, 90), body, claims: supplier ? [] : sourced.slice(0, 1).map((e) => ({ text: e.fact, sourceUrl: e.sourceUrl })) };
 }
 
 // ── reply detection (1C.2/1C.6): deterministic on text and headers; ambiguous goes to the founder ──
