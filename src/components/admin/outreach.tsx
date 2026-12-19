@@ -97,7 +97,7 @@ function OrgDetail({ d, org, post }: { d: Data; org: R; post: Post }) {
   const ev = d.evidence.filter((e) => e.organisation_id === id); const cs = d.contacts.filter((c) => c.organisation_id === id);
   const [e, setE] = useState({ fact: "", sourceUrl: "", signal: "audience" });
   const [c, setC] = useState({ name: "", email: "", addressStatus: "guess", lawfulBasis: "" });
-  const [dr, setDr] = useState({ contactId: "", framework: "prospecting" as Framework, ask: "", product: "" });
+  const [dr, setDr] = useState({ contactId: "", framework: "prospecting" as Framework, ask: "", product: "", useModel: false });
   const [opp, setOpp] = useState({ title: "", value: "" });
   return (
     <div className="grid gap-8">
@@ -122,11 +122,12 @@ function OrgDetail({ d, org, post }: { d: Data; org: R; post: Post }) {
         </form>
       </section>
       <section><h3 className="t-label mb-3">Write a draft</h3>
-        <form className="grid gap-2" onSubmit={(ev2) => { ev2.preventDefault(); post({ op: "draft", organisationId: id, contactId: dr.contactId, framework: dr.framework, ask: dr.ask, product: dr.product || null }, "Draft created and sent to approvals."); }}>
+        <form className="grid gap-2" onSubmit={(ev2) => { ev2.preventDefault(); post({ op: "draft", organisationId: id, contactId: dr.contactId, framework: dr.framework, ask: dr.ask, product: dr.product || null, useModel: dr.useModel }, "Draft created and sent to approvals."); }}>
           <Field label="Contact"><select className={field} value={dr.contactId} onChange={(x) => setDr({ ...dr, contactId: x.target.value })} required><option value="">Choose</option>{cs.map((x) => <option key={s(x.id)} value={s(x.id)}>{s(x.name) || s(x.email)}</option>)}</select></Field>
           <Field label="Type of email"><select className={field} value={dr.framework} onChange={(x) => setDr({ ...dr, framework: x.target.value as Framework })}>{FRAMEWORKS.map((v) => <option key={v} value={v}>{FRAMEWORK_LABEL[v]}</option>)}</select></Field>
           <Field label="The one clear ask"><input className={field} value={dr.ask} onChange={(x) => setDr({ ...dr, ask: x.target.value })} required minLength={5} /></Field>
           <Field label="Product (supplier emails)"><input className={field} value={dr.product} onChange={(x) => setDr({ ...dr, product: x.target.value })} /></Field>
+          <label className="flex min-h-11 items-center gap-2 text-meta text-silver"><input type="checkbox" checked={dr.useModel} onChange={(x) => setDr({ ...dr, useModel: x.target.checked })} />Write with AI from the evidence (uses your spending cap; blocked until the provider is connected)</label>
           <button className={btn("primary", "sm")} type="submit">Create draft</button>
         </form>
       </section>

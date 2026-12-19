@@ -4,6 +4,8 @@ import { approve, reject } from "@/lib/agents/approvals";
 import { composeDraft, pipeline, qualify, type Evidence, type Opp } from "@/lib/outreach/crm";
 import { parseOp } from "@/lib/outreach/ops";
 import { submitDraft } from "@/lib/outreach/propose";
+import { runModelDraft } from "@/lib/outreach/ai-run";
+import { loadContentCatalogue } from "@/lib/agents/workflows";
 import type { Ctx } from "@/lib/outreach/gate";
 
 /**
@@ -28,7 +30,7 @@ export async function GET(req: Request) {
       soft<Record<string, unknown>>(db.from("supplier_quotes").select("*").limit(1000)),
       soft<Record<string, unknown>>(db.from("crm_suppressions").select("value,reason").limit(2000)),
       soft<Record<string, unknown>>(db.from("crm_communications").select("id,organisation_id,direction,kind,subject,occurred_at").order("occurred_at", { ascending: false }).limit(300)),
-      soft<Record<string, unknown>>(db.from("ai_approvals").select("id,status,action_hash,title,risk_level").eq("agent_key", "sales_procurement").eq("status", "proposed").limit(100)),
+      soft<Record<string, unknown>>(db.from("ai_approvals").select("id,status,action_hash,title,risk_level").in("agent_key", ["wholesale", "supplier"]).eq("status", "proposed").limit(100)),
     ]);
     const o: Opp[] = opps.rows.map((r) => ({ stage: r.stage as Opp["stage"], valuePence: (r.value_pence as number | null) ?? null, actualRevenuePence: (r.actual_revenue_pence as number | null) ?? null }));
     return NextResponse.json({ migration: orgs.ready ? "applied" : "not_applied", organisations: orgs.rows, contacts: contacts.rows, evidence: evidence.rows, opportunities: opps.rows, drafts: drafts.rows, suppliers: sup.rows, quotes: quotes.rows, suppressions: supp.rows, communications: comms.rows, approvals: approvals.rows, pipeline: pipeline(o), sends: "disabled", gmail: "not_connected" });
@@ -64,13 +66,24 @@ export async function POST(req: Request) {
         if (!org || !c || c.organisation_id !== org.id) return bad("Organisation and contact do not match.");
         if (!c.email) return bad("This contact has no email address.");
         const evidence: Evidence[] = (ev ?? []).map((e: Record<string, unknown>) => ({ fact: String(e.fact), sourceUrl: String(e.source_url), inferred: e.inferred === true, signal: (e.signal as Evidence["signal"]) ?? undefined }));
-        const d = composeDraft({ framework: op.framework, contactName: c.name, orgName: org.name, senderName: SENDER, ownDomain: OWN[0], optOutLine: OPT_OUT, evidence, ask: op.ask, product: op.product ?? undefined });
+        const supplierLane0 = ["supplier_enquiry", "sample_request", "supplier_negotiation"].includes(op.framework);
+        let aiCost = 0; let aiNote: string | null = null;
+        let d = composeDraft({ framework: op.framework, contactName: c.name, orgName: org.name, senderName: SENDER, ownDomain: OWN[0], optOutLine: OPT_OUT, evidence, ask: op.ask, product: op.product ?? undefined });
         if (d.error) return bad(d.error);
+        if (op.useModel) {
+          const [{ data: prev }, cat] = await Promise.all([db.from("crm_communications").select("direction,subject").eq("organisation_id", org.id).order("occurred_at", { ascending: false }).limit(5), loadContentCatalogue(db).catch(() => [])]);
+          const m = await runModelDraft(db, { organisation: { name: org.name, segment: org.segment, website: org.domain }, contact: { name: c.name, role: c.role ?? null },
+            evidence: evidence.map((e, i) => ({ ...e, id: `e${i + 1}` })), products: cat.filter((p) => p.status === "purchasable").slice(0, 12).map((p) => ({ handle: p.handle, title: p.title, note: "" })),
+            previous: (prev ?? []).map((x: { direction: string; subject: string | null }) => ({ direction: x.direction, summary: x.subject ?? "" })), upcoming: [], ask: op.ask, framework: op.framework }, supplierLane0 ? "supplier" : "sales");
+          if (!m.ok) return bad(`The AI draft was not created (${m.reason}): ${m.message} You can create the template draft instead.`, 409);
+          d = { subject: m.subject, body: [m.body, "", `Kind regards,\n${SENDER}`, ...(supplierLane0 ? [] : ["", OPT_OUT])].join("\n"), claims: m.claims }; aiCost = m.costPence; aiNote = m.why;
+        }
         const supplierLane = ["supplier_enquiry", "sample_request", "supplier_negotiation"].includes(op.framework);
         const ctx: Ctx = { ownDomains: OWN, suppressed: new Set((sup ?? []).map((s: { value: string }) => s.value)), liveThreads: (live ?? []).map((l: { to_address: string }) => ({ org: org.name, address: l.to_address })), sentToday: (sentToday ?? []).length, dailyLimit: 5, sentToRecipientRecently: 0, perRecipientLimit: 1, knownDomains: new Set((known ?? []).map((k: { email: string | null }) => (k.email ?? "").split("@")[1]).filter(Boolean)), killSwitch: false, unsubscribeLine: OPT_OUT };
         const r = await submitDraft(db, { lane: supplierLane ? "supplier" : "sales", to: c.email, subject: d.subject, body: d.body, recipientOrg: org.name, orgDomain: org.domain ?? (c.email.split("@")[1] ?? ""), addressStatus: c.address_status, claims: d.claims, recipientIsIndividual: c.is_individual, hasConsentOrB2BBasis: Boolean(c.lawful_basis) }, ctx, { framework: op.framework, organisationId: org.id, evidence });
-        await audit(db, userId, "crm.draft.create", r.draftId, { ok: r.ok });
-        return NextResponse.json(r.ok ? { ok: true, draftId: r.draftId, holds: r.holds } : { ok: false, draftId: r.draftId, blockers: r.blockers }, { status: 200 }); }
+        if (aiCost > 0) await db.from("crm_drafts").update({ model_cost_pence: aiCost }).eq("id", r.draftId);
+        await audit(db, userId, "crm.draft.create", r.draftId, { ok: r.ok, model: op.useModel, costPence: aiCost });
+        return NextResponse.json(r.ok ? { ok: true, draftId: r.draftId, holds: r.holds, why: aiNote, costPence: aiCost } : { ok: false, draftId: r.draftId, blockers: r.blockers }, { status: 200 }); }
     }
   });
 }

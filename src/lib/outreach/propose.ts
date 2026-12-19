@@ -11,7 +11,7 @@ export async function submitDraft(db: AdminDb, d: Draft, ctx: Ctx, meta: { frame
   const row = { lane: d.lane, organisation_id: meta.organisationId, to_address: d.to.toLowerCase(), subject: d.subject, body: d.body, framework: meta.framework, claims: d.claims, gate_blockers: g.blockers, gate_holds: g.holds, body_hash: hash, status: g.ok ? "pending" : "rejected" };
   const { data, error } = await db.from("crm_drafts").insert(row).select("id").single(); if (error) throw new Error(error.message);
   if (!g.ok) return { ok: false as const, draftId: data.id as string, blockers: g.blockers };
-  const p: Proposal = { agentKey: "sales_procurement", kind: d.lane === "sales" ? "wholesale_outreach" : "email_draft", title: `${d.lane === "sales" ? "Outreach" : "Supplier enquiry"}: ${d.recipientOrg}`.slice(0, 160),
+  const p: Proposal = { agentKey: d.lane === "sales" ? "wholesale" : "supplier", kind: d.lane === "sales" ? "wholesale_outreach" : "email_draft", title: `${d.lane === "sales" ? "Outreach" : "Supplier enquiry"}: ${d.recipientOrg}`.slice(0, 160),
     actionType: "gmail_draft", action: { draftId: data.id, to: d.to, subject: d.subject, body: d.body, bodyHash: hash }, reason: `Framework ${meta.framework}`, evidence: { claims: d.claims, holds: g.holds, source: meta.evidence }, riskLevel: g.holds.length ? "high" : "normal" };
   const a = await propose(db, p); await db.from("crm_drafts").update({ approval_id: a.id }).eq("id", data.id);
   return { ok: true as const, draftId: data.id as string, approvalId: a.id, holds: g.holds };
