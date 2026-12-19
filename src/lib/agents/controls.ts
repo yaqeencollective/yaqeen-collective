@@ -18,7 +18,8 @@ export type AgentOp =
   | { op: "edit"; id: string; action: Record<string, unknown> }
   | { op: "batch"; items: { id: string; hash: string }[] }
   | { op: "executed"; id: string }
-  | { op: "run_now"; key: string; workflow?: string };
+  | { op: "run_now"; key: string; workflow?: string }
+  | { op: "connection_test"; key: string };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const HASH = /^[0-9a-f]{64}$/;
@@ -83,6 +84,10 @@ export function parseAgentOp(raw: unknown): R {
       if (!known()) return no("Unknown agent.");
       if (b.workflow !== undefined && (typeof b.workflow !== "string" || !agentDef(key)!.workflows.includes(b.workflow))) return no("Unknown workflow.");
       return { ok: true, value: { op: "run_now", key, ...(b.workflow !== undefined && { workflow: b.workflow as string }) } };
+    }
+    case "connection_test": {
+      if (!known()) return no("Unknown agent.");
+      return { ok: true, value: { op: "connection_test", key } };
     }
     default: return no("Unknown action.");
   }

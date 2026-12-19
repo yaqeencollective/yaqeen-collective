@@ -57,6 +57,7 @@ export const AGENTS: AgentDef[] = [
 ];
 
 export const AGENT_KEYS = AGENTS.map((a) => a.key);
+for (const a of AGENTS) if (a.engine === "model" && !a.workflows.includes("connection_test")) a.workflows.push("connection_test");
 export const agentDef = (key: string): AgentDef | undefined => AGENTS.find((a) => a.key === key);
 
 /** Replaces the hand-kept map that lived in runner.ts: derived, so a new agent cannot be forgotten. */
@@ -90,7 +91,9 @@ export type SystemFacts = {
   have: Partial<Record<Need, boolean>>;
 };
 
-export type Readiness = { state: AgentState; label: string; blockers: string[] };
+export type Readiness = { state: AgentState; label: string; blockers: string[]; /** Things worth knowing that do NOT stop a run (no orders yet, key added but not yet proven). */ notes: string[] };
+/** Data an agent reads, as opposed to a connection or limit it needs in order to run at all. */
+const DATA_NEEDS = new Set<Need>(["orders", "costs", "email_list", "supplier_data"]);
 
 const LABELS: Record<AgentState, string> = {
   not_configured: "Not configured", needs_connection: "Needs connection", ready_for_testing: "Ready for testing", paused: "Paused",
@@ -102,11 +105,14 @@ const LABELS: Record<AgentState, string> = {
  * "Operational" requires a genuine successful run, an enabled schedule and nothing missing. A record alone never earns it.
  */
 export function deriveState(d: AgentDef, a: AgentFacts, s: SystemFacts): Readiness {
-  const blockers: string[] = [];
+  const blockers: string[] = []; const notes: string[] = [];
   if (s.emergencyPause) blockers.push("The global emergency pause is on");
   if (a.emergencyStopped) blockers.push("This agent is emergency-stopped");
   if (d.engine === "model") {
-    if (d.needs.includes("provider") && !s.providerConnected) blockers.push(s.providerKeyPresent ? "AI provider key added but no successful request yet" : "No AI provider connected");
+    if (d.needs.includes("provider")) {
+      if (!s.providerKeyPresent) blockers.push("No AI provider connected");
+      else if (!s.providerConnected) notes.push("AI provider key is added but not yet proven by a real request. Use Test connection (costs about 1p).");
+    }
     if (d.needs.includes("budget")) {
       if (s.overallCapPence <= 0) blockers.push("Overall monthly AI limit is £0");
       if (s.overallDailyCapPence <= 0) blockers.push("Overall daily AI limit is £0");
@@ -115,12 +121,15 @@ export function deriveState(d: AgentDef, a: AgentFacts, s: SystemFacts): Readine
       if (a.allowedModels.length === 0) blockers.push("No model allowed for this agent");
     }
   }
-  for (const n of d.needs) if (n !== "provider" && n !== "budget" && s.have[n] === false) blockers.push(NEED_LABEL[n]);
+  for (const n of d.needs) {
+    if (n === "provider" || n === "budget") continue;
+    if (s.have[n] === false) (DATA_NEEDS.has(n) ? notes : blockers).push(NEED_LABEL[n]);
+  }
 
   const pausedOrStopped = a.status !== "active" || a.emergencyStopped || s.emergencyPause;
   const connectionBlockers = blockers.filter((b) => !/emergency|limit is £0|No model allowed/i.test(b));
   const configBlockers = blockers.filter((b) => /limit is £0|No model allowed/i.test(b));
-  const mk = (state: AgentState): Readiness => ({ state, label: LABELS[state], blockers });
+  const mk = (state: AgentState): Readiness => ({ state, label: LABELS[state], blockers, notes });
 
   if (a.lastRun?.status === "running") return mk("running");
   if (a.lastRun?.status === "failed" && !pausedOrStopped) return mk("failed");

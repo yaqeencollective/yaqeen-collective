@@ -60,7 +60,7 @@ const FINANCE = {
 };
 const EXPENSES = { expenses: [{ id: ID, name: "Test hosting", category: "hosting", amountPence: 1600, currency: "GBP", frequency: "monthly", paidOn: "2026-11-20", nextRenewal: null, merchant: "Test Host", notes: null, receiptUrl: null, status: "active", cancelledOn: null }] };
 const H64 = "a".repeat(64);
-const mkAgent = (key, name, engine, readiness, extra = {}) => ({ key, name, objective: `${name} objective.`, dataSources: ["catalogue"], tools: ["draft content for approval"], prohibited: ["Spend money or commit the business financially", "Send anything to a customer, creator, supplier or the public"], engine, tier: engine === "rules" ? "rules" : "fast", maxAutonomy: 1, approvalFor: ["every public post"], workflows: ["w"], part: 2, autonomy: 0, status: "paused", emergencyStopped: false, caps: { monthlyPence: 0, dailyPence: 0, perRunPence: null, maxRequests: 5 }, allowedModels: [], spend: { monthPence: 0, todayPence: 0, calls: 0 }, schedule: null, lastRun: null, readiness, ...extra });
+const mkAgent = (key, name, engine, readiness, extra = {}) => ({ key, name, objective: `${name} objective.`, dataSources: ["catalogue"], tools: ["draft content for approval"], prohibited: ["Spend money or commit the business financially", "Send anything to a customer, creator, supplier or the public"], engine, tier: engine === "rules" ? "rules" : "fast", maxAutonomy: 1, approvalFor: ["every public post"], workflows: ["w"], part: 2, autonomy: 0, status: "paused", emergencyStopped: false, caps: { monthlyPence: 0, dailyPence: 0, perRunPence: null, maxRequests: 5 }, allowedModels: [], spend: { monthPence: 0, todayPence: 0, calls: 0 }, schedule: null, lastRun: null, readiness: { notes: [], ...readiness }, runnable: engine === "rules" || key === "content", draftsIn: key === "wholesale" || key === "supplier" ? "/admin/outreach" : null, ...extra });
 const AGENTS = {
   value: { agents: [], services: [], floorNow: { usd: 0, gbpPence: 0 }, floorLaunch: { usd: 0, gbpPence: 0 }, notMeasured: ["No model run has happened yet"], readOn: "Measured facts only.", note: "Nothing estimated." },
   global: { monthlyCapPence: 0, dailyCapPence: 0, emergencyPause: false, providerCaps: {}, spentMonthPence: 0, spentTodayPence: 0, provider: { name: "Anthropic", keyPresent: false, connected: false, lastSuccess: null }, cron: { secretSet: false, emailConfigured: true }, preview: true, fxUsdToGbp: 0.85, prices: [{ model: "claude-haiku-5-5", inUsd: 0.1, outUsd: 0.5, tier: "fast", readOn: "2026-12-08" }, { model: "claude-sonnet-5-5", inUsd: 2, outUsd: 10, tier: "standard", readOn: "2026-12-08" }] },
@@ -275,6 +275,7 @@ module.exports = async function admin(browser) {
     await page.goto(ADMIN + "/admin/agents", { waitUntil: "load" }); await page.waitForTimeout(900);
     t = await page.locator("main").innerText();
     check("admin flows", "Agents shows honest status: provider not connected, nothing spendable, approvals waiting, no em dashes", /Not connected/.test(t) && /nothing can be spent/.test(t) && /Waiting for you/.test(t) && /Instagram MON: white-thobe/.test(t) && /A quiet white thobe/.test(t) && !/\u2014/.test(t));
+    check("admin flows", "Agents list shows the provider line, state counts, legend, and Run now beside a ready agent without opening it", /AI provider:/.test(t) && /Agents by state|Ready for testing: 1/.test(t) && /What the states mean/.test(t) && (await page.getByRole("button", { name: "Run now" }).count()) >= 1 && (await page.getByRole("button", { name: "Test connection" }).count()) >= 1);
     await page.getByRole("button", { name: /Content drafts/ }).click(); await page.waitForTimeout(300);
     await page.getByText("What it may never do").click(); await page.waitForTimeout(200);
     t = await page.locator("main").innerText();
@@ -282,7 +283,7 @@ module.exports = async function admin(browser) {
     await page.getByRole("button", { name: "Approve this exact action" }).click(); await page.waitForTimeout(400);
     const aa = calls.filter((c) => c.method === "POST" && c.path === "/api/admin/agents").pop();
     check("admin flows", "approving sends the id AND the hash of the exact action that was on screen", aa && /"op":"approve"/.test(aa.body) && new RegExp('"hash":"' + H64 + '"').test(aa.body), aa && aa.body);
-    await page.getByRole("button", { name: "Run now" }).first().click(); await page.waitForTimeout(300);
+    await page.locator("li").filter({ hasText: "Content drafts" }).getByRole("button", { name: "Run now" }).first().click(); await page.waitForTimeout(300);
     const rn2 = calls.filter((c) => c.method === "POST" && c.path === "/api/admin/agents").pop();
     check("admin flows", "Run now names only the agent", rn2 && /"op":"run_now"/.test(rn2.body) && /"key":"content"/.test(rn2.body) && !/Pence/.test(rn2.body), rn2 && rn2.body);
     await page.getByLabel("Overall monthly limit (£)").fill("8"); await page.getByLabel("Overall daily limit (£)").fill("1"); await page.getByRole("button", { name: "Save limits" }).last().click(); await page.waitForTimeout(500);

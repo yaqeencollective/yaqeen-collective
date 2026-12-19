@@ -247,7 +247,11 @@ describe("agent registry and readiness", () => {
   it("is never operational because a record exists", () => {
     const d = agentDef("content")!;
     expect(deriveState(d, ag(), sys()).state).toBe("needs_connection");
-    expect(deriveState(d, ag(), sys({ providerKeyPresent: true })).blockers.join()).toMatch(/no successful request yet/);
+    // A key in the environment is not a missing connection: it is "added, not yet proven", a note, and it never blocks a run or a connection test.
+    const keyOnly = deriveState(d, ag(), sys({ providerKeyPresent: true }));
+    expect(keyOnly.blockers.join()).not.toMatch(/No AI provider/); expect(keyOnly.notes.join()).toMatch(/not yet proven by a real request/);
+    const armed = deriveState(d, ag({ status: "active", monthlyCapPence: 300, dailyCapPence: 50, allowedModels: ["claude-haiku-5-5"] }), sys({ providerKeyPresent: true, overallCapPence: 800, overallDailyCapPence: 100 }));
+    expect(armed.state).toBe("ready_for_testing"); expect(armed.notes.join()).toMatch(/Test connection/);
     const withProvider = sys({ providerConnected: true, providerKeyPresent: true });
     expect(deriveState(d, ag(), withProvider).state).toBe("not_configured");
     const configured = ag({ monthlyCapPence: 300, dailyCapPence: 50, allowedModels: ["claude-haiku-5-5"] });
@@ -257,6 +261,20 @@ describe("agent registry and readiness", () => {
     expect(deriveState(d, { ...configured, status: "active", scheduleEnabled: true }, budget).state).toBe("scheduled");
     expect(deriveState(d, { ...configured, status: "active", scheduleEnabled: true, successfulRuns30: 1 }, budget).state).toBe("operational");
     expect(deriveState(d, { ...configured, status: "active", successfulRuns30: 1 }, budget).state).toBe("completed");
+  });
+  it("a rules agent is never held back by missing data: no orders yet is a note, not a missing connection", () => {
+    const d = agentDef("insights")!;
+    const r = deriveState(d, ag({ status: "active" }), sys({ have: { orders: false } }));
+    expect(r.state).toBe("ready_for_testing"); expect(r.blockers).toEqual([]); expect(r.notes.join()).toMatch(/No genuine orders yet/);
+    expect(deriveState(d, ag(), sys({ have: { orders: false } })).state).toBe("paused");
+  });
+  it("real connection blockers still block: a missing provider, a missing platform connection", () => {
+    expect(deriveState(agentDef("content")!, ag({ status: "active", monthlyCapPence: 300, dailyCapPence: 50, allowedModels: ["claude-haiku-5-5"] }), sys({ overallCapPence: 800, overallDailyCapPence: 100 })).state).toBe("needs_connection");
+    expect(deriveState(agentDef("seo")!, ag({ status: "active", monthlyCapPence: 300, dailyCapPence: 50, allowedModels: ["claude-haiku-5-5"] }), sys({ providerKeyPresent: true, overallCapPence: 800, overallDailyCapPence: 100, have: { search_console: false } })).state).toBe("needs_connection");
+  });
+  it("every AI agent can run a connection test, and rules agents cannot", () => {
+    for (const a of AGENTS) expect(a.workflows.includes("connection_test")).toBe(a.engine === "model");
+    expect(agentDef("content")!.workflows[0]).toBe("weekly_content_plan");
   });
   it("shows failures, running jobs and pending approvals, and the emergency stop beats everything", () => {
     const d = agentDef("content")!;

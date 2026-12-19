@@ -6,7 +6,7 @@ import { parseAgentOp } from "@/lib/agents/controls";
 import { approve, approveBatch, edit, reject, requestRevision } from "@/lib/agents/approvals";
 import { enqueue, missedRuns, processQueue } from "@/lib/agents/queue";
 import { buildHandlers } from "@/lib/agents/workflows";
-import { providerStatus } from "@/lib/ai/generate";
+import { generate, providerStatus } from "@/lib/ai/generate";
 import { PRICES, USD_TO_GBP } from "@/lib/ai/pricing";
 import { agentValues, serviceFloor, NOT_MEASURED, type ServiceCost } from "@/lib/ai/value";
 import servicesData from "../../../../../data/services.json";
@@ -23,7 +23,7 @@ export async function GET(req: Request) {
   return withAdmin(req, async ({ db }: { db: AdminDb }) => {
     const now = new Date();
     const since30 = new Date(now.getTime() - 30 * 86_400_000).toISOString();
-    const [agents, budgetRows, usage, approvals, decided, schedules, runs, jobs, prov, costs, orders, subs, apprAll] = await Promise.all([
+    const [agents, budgetRows, usage, approvals, decided, schedules, runs, jobs, prov, costs, orders, subs, quotesCount, apprAll] = await Promise.all([
       soft(db.from("ai_agents").select("*").order("key")),
       soft(db.from("ai_budget").select("*").limit(1)),
       soft(db.from("ai_usage").select("agent_key,provider,cost_pence,occurred_at,kind").gte("occurred_at", monthStartIso(now)).limit(5000)),
@@ -36,16 +36,18 @@ export async function GET(req: Request) {
       soft(db.from("product_costs").select("id").limit(1)),
       db.from("orders").select("id", { count: "exact", head: true }).eq("payment_status", "paid"),
       db.from("subscribers").select("id", { count: "exact", head: true }).eq("status", "subscribed"),
+      db.from("supplier_quotes").select("id", { count: "exact", head: true }),
       soft(db.from("ai_approvals").select("agent_key,status").gte("created_at", since30).limit(3000)),
     ]);
     const budget = (budgetRows[0] ?? {}) as { monthly_cap_pence?: number; daily_cap_pence?: number; emergency_pause?: boolean; provider_caps?: Record<string, number> };
     const sys: SystemFacts = {
       providerConnected: prov.connected, providerKeyPresent: prov.keyPresent,
       overallCapPence: budget.monthly_cap_pence ?? 0, overallDailyCapPence: budget.daily_cap_pence ?? 0, emergencyPause: Boolean(budget.emergency_pause),
-      have: { costs: costs.length > 0, orders: (orders.count ?? 0) > 0, email_list: (subs.count ?? 0) > 0, instagram: false, tiktok: false, search_console: false, supplier_data: false },
+      have: { costs: costs.length > 0, orders: (orders.count ?? 0) > 0, email_list: (subs.count ?? 0) > 0, instagram: false, tiktok: false, search_console: false, supplier_data: (quotesCount.count ?? 0) > 0 },
     };
     const todayIso = dayStartIso(now);
     const sum = (rows: Row[]) => rows.reduce((a, r) => a + Number(r.cost_pence ?? 0), 0);
+    const runnableKeys = new Set(Object.keys(buildHandlers(db, { ownerEmail: "" })));
     const list = AGENTS.map((d) => {
       const row = (agents.find((a) => a.key === d.key) ?? {}) as Row;
       const sch = schedules.find((s) => s.agent_key === d.key) as { cron: string; enabled: boolean } | undefined;
@@ -68,6 +70,8 @@ export async function GET(req: Request) {
         schedule: sch ? { when: sch.cron, enabled: sch.enabled } : null,
         lastRun: last ? { at: last.started_at, status: last.status, trigger: last.trigger, summary: last.summary, error: last.error, workflow: last.workflow } : null,
         readiness: deriveState(d, facts, sys),
+        runnable: Boolean(runnableKeys.has(`${d.key}:${d.workflows[0]}`)),
+        draftsIn: d.key === "wholesale" || d.key === "supplier" ? "/admin/outreach" : null,
       };
     });
     const sched = schedules as { agent_key: string; cron: string; enabled: boolean }[];
@@ -170,6 +174,14 @@ export async function POST(req: Request) {
         const r = await approveBatch(db, o.items, userId);
         for (const id of r.approved) await audit(db, userId, "ai.approval.approve", id, { batch: true });
         return NextResponse.json({ ok: true, ...r });
+      }
+      case "connection_test": {
+        const def = AGENTS.find((a) => a.key === o.key);
+        if (!def || def.engine !== "model") return bad("Only AI agents have a connection to test.", 400);
+        const r = await generate(db, { agentKey: o.key, workflow: "connection_test", system: "You are a connection test. Reply with the JSON object {\"ok\": true} and nothing else.", user: "Connection test.", schema: { type: "object", required: ["ok"], properties: { ok: { type: "boolean" } } }, maxOutputTokens: 20 });
+        await audit(db, userId, "ai.connection_test", o.key, r.ok ? { ok: true, tokens: r.usage.inputTokens + r.usage.outputTokens, costPence: r.usage.costPence } : { ok: false, reason: r.reason });
+        if (!r.ok) return NextResponse.json({ ok: false, reason: r.reason, message: r.message }, { status: r.reason === "provider_error" || r.reason === "timeout" ? 502 : 409 });
+        return NextResponse.json({ ok: true, model: r.usage.model, inputTokens: r.usage.inputTokens, outputTokens: r.usage.outputTokens, costPence: r.usage.costPence, message: "The AI provider answered. This agent is connected." });
       }
       case "run_now": {
         const def = AGENTS.find((a) => a.key === o.key)!;

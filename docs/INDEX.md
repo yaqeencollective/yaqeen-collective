@@ -1,5 +1,5 @@
 # Codebase index (generated, do not edit)
-fingerprint: a99158f9fea6239b   files: 700   extraction: regex, not a parser
+fingerprint: 0044d106d8fad5d6   files: 700   extraction: regex, not a parser
 regenerate: npm run index    check: npm run index:check
 Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never load this file whole.
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { createContext, useContext, useState } from "react";
 import { btn } from "../ui/button";
 import { AdminScreen, Async, Empty, dateTime, useAdminGet } from "./admin-frame";
 import { adminFetch } from "./api";
@@ -8,7 +8,7 @@ import { Value, type ValueData } from "./agents-value";
 import { Field, Stat, Table, Td, field, money, pounds, toPence } from "./ui";
 import { AUTONOMY_LABELS } from "@/lib/agents/registry";
 
-type Readiness = { state: string; label: string; blockers: string[] };
+type Readiness = { state: string; label: string; blockers: string[]; notes: string[] };
 type Agent = {
   key: string; name: string; objective: string; dataSources: string[]; tools: string[]; prohibited: string[]; engine: "rules" | "model"; tier: string; maxAutonomy: number; approvalFor: string[]; workflows: string[]; part: number;
   autonomy: number; status: "active" | "paused"; emergencyStopped: boolean;
@@ -17,6 +17,7 @@ type Agent = {
   schedule: { when: string; enabled: boolean } | null;
   lastRun: { at: string; status: string; trigger: string; summary: string | null; error: string | null; workflow: string | null } | null;
   readiness: Readiness;
+  runnable: boolean; draftsIn: string | null;
 };
 type Approval = { id: string; agent_key: string; kind: string; title: string; created_at: string; action: Record<string, unknown> | null; payload: Record<string, unknown>; action_hash: string | null; action_type: string | null; reason: string | null; evidence: Record<string, unknown> | null; expected_benefit: string | null; estimated_cost_pence: number | null; inventory_impact: string | null; risks: string | null; deadline: string | null; risk_level: "low" | "normal" | "high" };
 type Job = { id: string; agent_key: string; workflow: string; kind: string; status: string; attempts: number; max_attempts: number; run_after: string; last_error: string | null; created_at: string };
@@ -29,12 +30,15 @@ type Data = {
 };
 
 const nameOf = (d: Data, key: string) => d.agents.find((a) => a.key === key)?.name ?? key;
-const TONE: Record<string, string> = { operational: "text-white", awaiting_approval: "text-gold", failed: "text-gold", needs_connection: "text-ash", not_configured: "text-ash", paused: "text-ash" };
+const TONE: Record<string, string> = { operational: "text-white", ready_for_testing: "text-white", scheduled: "text-white", completed: "text-white", running: "text-gold", awaiting_approval: "text-gold", failed: "text-gold", needs_connection: "text-ash", not_configured: "text-ash", paused: "text-ash" };
+const STATE_HELP: [string, string][] = [["Ready for testing", "Switched on, limits set, nothing blocking. You can run it now."], ["Paused", "Switched off. Nothing runs until you switch it on."], ["Running", "A run is in progress."], ["Awaiting approval", "It has proposals waiting for you. Nothing is sent or changed without your approval."], ["Failed", "The last run failed. Open it to see why."], ["Needs connection", "A connection is missing, for example no AI key. It says which."], ["Not configured", "A spending limit or allowed model is still £0 or empty."]];
 
 export function AgentsApp({ configured }: { configured: boolean }) {
   return <AdminScreen configured={configured}>{(token) => <Screen token={token} />}</AdminScreen>;
 }
 
+const TokenCtx = createContext("");
+const useToken = () => useContext(TokenCtx);
 function Screen({ token }: { token: string }) {
   const { data, loading, error, reload } = useAdminGet<Data>(token, "/api/admin/agents");
   const [msg, setMsg] = useState("");
@@ -48,15 +52,15 @@ function Screen({ token }: { token: string }) {
   return (
     <Async loading={loading} error={error} retry={reload}>
       {data && (
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-14">
+        <TokenCtx.Provider value={token}><div className="grid grid-cols-[minmax(0,1fr)] gap-14">
           <p role="status" aria-live="polite" className="min-h-5 text-meta text-silver">{msg}</p>
           <Status d={data} act={act} />
           <Approvals d={data} act={act} />
-          <AgentList d={data} act={act} />
+          <AgentList d={data} act={act} reload={reload} />
           <Spending d={data} act={act} />
           <Queue d={data} />
           <Value v={data.value} />
-        </div>
+        </div></TokenCtx.Provider>
       )}
     </Async>
   );
@@ -167,22 +171,50 @@ function ApprovalCard({ a, d, act, checked, onCheck }: { a: Approval; d: Data; a
 }
 const Row = ({ k, v }: { k: string; v?: string | null }) => <div><dt className="text-fine text-ash">{k}</dt><dd className="mt-0.5 text-silver">{v || "None stated"}</dd></div>;
 
-function AgentList({ d, act }: { d: Data; act: Act }) {
+function AgentList({ d, act, reload }: { d: Data; act: Act; reload: () => void }) {
   const [open, setOpen] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [detail, setDetail] = useState<Record<string, string>>({});
+  const token = useToken();
+  const counts = d.agents.reduce<Record<string, number>>((m, a) => ({ ...m, [a.readiness.label]: (m[a.readiness.label] ?? 0) + 1 }), {});
+  const p = d.global.provider;
+  const providerLine = p.connected ? `Connected: a real request succeeded${p.lastSuccess ? ` on ${dateTime(p.lastSuccess)}` : ""}.` : p.keyPresent ? "Key added to the server, but no real request has succeeded yet. Press Test connection on an AI agent (costs about 1p)." : "No key is visible to this deployment.";
+  async function test(key: string) {
+    setBusy(key); const r = await adminFetch<{ message?: string; inputTokens?: number; outputTokens?: number; costPence?: number; model?: string }>(token, "/api/admin/agents", { method: "POST", body: { op: "connection_test", key } });
+    setDetail((x) => ({ ...x, [key]: r.ok ? `Connected. ${r.data.model}: ${r.data.inputTokens} tokens in, ${r.data.outputTokens} out, recorded cost ${r.data.costPence}p.` : (r.data.message ?? r.data.error ?? "The test failed.") })); setBusy(null); reload();
+  }
+  async function run(key: string) {
+    setBusy(key); const r = await act({ op: "run_now", key }, "Run requested."); setBusy(null);
+    setDetail((x) => ({ ...x, [key]: r.ok ? "Run finished. See Approvals, the queue and spending below." : "Blocked. Open the agent to see why." }));
+  }
   return (
     <section aria-labelledby="ag-list">
       <h2 id="ag-list" className="t-sub">The agents</h2>
-      <p className="mt-2 max-w-2xl text-meta text-silver">An agent is only &quot;Operational&quot; after a real run has succeeded on a schedule with nothing missing. Having a record is not enough, and every agent starts paused with a £0 limit.</p>
+      <p className="mt-2 max-w-2xl text-meta text-silver">An agent is only &quot;Operational&quot; after a real run has succeeded on a schedule with nothing missing. Nothing sends, posts or pays without your approval.</p>
+      <p className="mt-4 text-meta text-silver"><span className="text-white">AI provider:</span> {providerLine}</p>
+      <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-fine text-ash" aria-label="Agents by state">{Object.entries(counts).map(([k, n]) => <li key={k}>{k}: <span className="tabular text-white">{n}</span></li>)}</ul>
+      <details className="mt-3"><summary className="cursor-pointer text-fine text-ash">What the states mean</summary><dl className="mt-2 grid gap-1 text-fine text-silver sm:grid-cols-2">{STATE_HELP.map(([k, v]) => <div key={k}><dt className="text-white">{k}</dt><dd>{v}</dd></div>)}</dl></details>
       <ul className="mt-6 divide-y divide-line border-y border-line">
-        {d.agents.map((a) => (
-          <li key={a.key}>
-            <button type="button" aria-expanded={open === a.key} onClick={() => setOpen(open === a.key ? null : a.key)} className="flex min-h-14 w-full flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3 text-left">
-              <span className="min-w-0"><span className="block text-row font-medium text-white">{a.name}</span><span className="block text-fine text-ash">{a.engine === "rules" ? "Rules, no AI cost" : "Needs an AI model"} · level {a.autonomy} · {money(a.spend.monthPence)} this month</span></span>
-              <span className={`text-meta ${TONE[a.readiness.state] ?? "text-silver"}`}>{a.readiness.label}</span>
-            </button>
-            {open === a.key && <AgentPanel a={a} d={d} act={act} />}
-          </li>
-        ))}
+        {d.agents.map((a) => {
+          const st = a.readiness.state; const canTest = a.engine === "model" && a.status === "active" && !a.emergencyStopped && st !== "not_configured" && !(a.readiness.blockers.length && st === "needs_connection");
+          return (
+            <li key={a.key}>
+              <button type="button" aria-expanded={open === a.key} onClick={() => setOpen(open === a.key ? null : a.key)} className="flex min-h-14 w-full flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3 text-left">
+                <span className="min-w-0"><span className="block text-row font-medium text-white">{a.name}</span><span className="block text-fine text-ash">{a.engine === "rules" ? "Rules, no AI cost" : "Uses an AI model"} · {a.status === "active" ? "switched on" : "switched off"} · {money(a.spend.monthPence)} this month</span></span>
+                <span className={`text-meta ${TONE[st] ?? "text-silver"}`}>{a.readiness.label}</span>
+              </button>
+              {(a.readiness.blockers.length > 0 || a.readiness.notes.length > 0) && <p className="pb-2 text-fine text-ash">{[...a.readiness.blockers, ...a.readiness.notes][0]}{a.readiness.blockers.length + a.readiness.notes.length > 1 ? ` (+${a.readiness.blockers.length + a.readiness.notes.length - 1} more)` : ""}</p>}
+              <div className="flex flex-wrap items-center gap-2 pb-3">
+                {a.status === "paused" && <button type="button" className={btn("outline", "sm")} onClick={() => act({ op: "agent_controls", key: a.key, status: "active" }, "Switched on.")}>Switch on</button>}
+                {a.runnable && a.status === "active" && <button type="button" disabled={busy === a.key} className={btn("primary", "sm")} onClick={() => run(a.key)}>{busy === a.key ? "Running…" : "Run now"}</button>}
+                {a.engine === "model" && <button type="button" disabled={busy === a.key || !canTest} className={btn("outline", "sm")} onClick={() => test(a.key)}>Test connection</button>}
+                {a.draftsIn && <a href={a.draftsIn} className={btn("primary", "sm")}>Open drafting</a>}
+                {detail[a.key] && <span role="status" className="text-fine text-silver">{detail[a.key]}</span>}
+              </div>
+              {open === a.key && <AgentPanel a={a} d={d} act={act} />}
+            </li>
+          );
+        })}
       </ul>
     </section>
   );
