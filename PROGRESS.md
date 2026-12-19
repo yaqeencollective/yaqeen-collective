@@ -12,6 +12,7 @@ Verification levels used everywhere: **unit** (vitest) · **pg** (real local Pos
 - B2B-primary strategy recorded as Phase 1B in `docs/MASTER_ROADMAP.md` and `CLAUDE.md`: starts when the website is operational, retail unchanged, no unvalidated products or wholesale prices published.
 
 ## Railway deployment: blocked on the API token (19 Dec 2026)
+- Update (19 Dec 2026, later session): the credential card reported the Railway network secret saved (environment lists it: host backboard.railway.com, header Authorization). Over about 6 minutes of retries, `apiToken`, `me` and `projects` all returned "Not Authorized" with a dummy bearer, so either the proxy is not injecting it yet (can take up to an hour) or the token is invalid or the wrong type. Nothing created on Railway; no further retries made. Next session: re-test with `{ apiToken { workspaces { id name } } }`; if still refused, regenerate the workspace token and re-save it with value `Bearer <token>`.
 - Railway API host allowed and reachable; no token saved (credential card refused twice: session too long). Added `railway.json` (config as code, health check `/api/health`). Resume steps are in `docs/RAILWAY_TRIAL.md`. Nothing deployed; no Railway verification of any kind has happened.
 
 ## Email, Sales and Procurement Agent recorded (19 Dec 2026)
