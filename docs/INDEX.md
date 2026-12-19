@@ -1,5 +1,5 @@
 # Codebase index (generated, do not edit)
-fingerprint: 59868cfab15e0790   files: 672   extraction: regex, not a parser
+fingerprint: b06bb01377c78aba   files: 691   extraction: regex, not a parser
 regenerate: npm run index    check: npm run index:check
 Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never load this file whole.
 
@@ -18,6 +18,7 @@ Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never lo
 /admin/launch                                page.tsx     src/app/admin/launch/page.tsx
 /admin/media                                 page.tsx     src/app/admin/media/page.tsx
 /admin/orders                                page.tsx     src/app/admin/orders/page.tsx
+/admin/outreach                              page.tsx     src/app/admin/outreach/page.tsx
 /admin/people                                page.tsx     src/app/admin/people/page.tsx
 /admin/products                              page.tsx     src/app/admin/products/page.tsx
 /admin/readiness                             page.tsx     src/app/admin/readiness/page.tsx
@@ -42,6 +43,7 @@ Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never lo
 /api/admin/media                             route.ts   GET POST PATCH DELETE  src/app/api/admin/media/route.ts
 /api/admin/orders                            route.ts   GET PATCH  src/app/api/admin/orders/route.ts
 /api/admin/outreach                          route.ts   GET POST  src/app/api/admin/outreach/route.ts
+/api/admin/outreach/gmail                    route.ts   GET POST  src/app/api/admin/outreach/gmail/route.ts
 /api/admin/overview                          route.ts   GET  src/app/api/admin/overview/route.ts
 /api/admin/people                            route.ts   GET PATCH  src/app/api/admin/people/route.ts
 /api/admin/products                          route.ts   PATCH  src/app/api/admin/products/route.ts
@@ -57,6 +59,8 @@ Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never lo
 /api/gift/claim                              route.ts   POST  src/app/api/gift/claim/route.ts
 /api/health                                  route.ts     src/app/api/health/route.ts
 /api/interest                                route.ts   POST  src/app/api/interest/route.ts
+/api/outreach/gmail/callback                 route.ts   GET  src/app/api/outreach/gmail/callback/route.ts
+/api/outreach/lead                           route.ts   POST  src/app/api/outreach/lead/route.ts
 /api/stripe/webhook                          route.ts   POST  src/app/api/stripe/webhook/route.ts
 /api/subscribe                               route.ts   POST  src/app/api/subscribe/route.ts
 /api/waitlist                                route.ts   POST  src/app/api/waitlist/route.ts
@@ -70,6 +74,7 @@ Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never lo
 /gifts                                       page.tsx     src/app/gifts/page.tsx
 /gifts/build                                 page.tsx     src/app/gifts/build/page.tsx
 /newsletter                                  page.tsx     src/app/newsletter/page.tsx
+/o/[token]                                   page.tsx     src/app/o/[token]/page.tsx
 /pages/[slug]                                page.tsx     src/app/pages/[slug]/page.tsx
 /partnerships                                page.tsx     src/app/partnerships/page.tsx
 /products/[handle]                           page.tsx     src/app/products/[handle]/page.tsx
@@ -180,10 +185,15 @@ src/lib/gifts/
   slim.ts                            slimProduct
   types.ts                           GiftBox, CategoryRule, BundleTier, PresetItem, GiftPreset, GiftConfig, SelectionItem, Selection
 src/lib/outreach/
+  ai-draft.ts                        DossierEvidence, Dossier, DRAFT_SCHEMA, DRAFT_SYSTEM, buildPrompt, Checked, checkModelDraft
+  ai-run.ts                          ModelDraft, runModelDraft
   crm.ts                             Segment, Evidence, qualify, FRAMEWORKS, Framework, FRAMEWORK_LABEL, DraftInput, composeDraft, Inbound, classifyInbound, Quote, landedUnitPence, compareQuotes, PurchaseCheck, recommendPurchase, STAGES, Opp, pipeline, costPer, laneOf
   gate.ts                            AddressStatus, Lane, Draft, Ctx, MAX_WORDS, BANNED, Result, gate, Event, ThreadState, Thread, FOLLOWUP, applyEvent, daysBetween, nextFollowUp, shouldSuppress
-  gmail.ts                           MAILBOX, SCOPES, authUrl, seal, unseal, refreshAccessToken, GmailMessage, parseMessage, listRecent, createDraft
+  gmail.ts                           MAILBOX, SCOPES, authUrl, seal, unseal, refreshAccessToken, GmailMessage, parseMessage, listRecent, createDraft, exchangeCode, profileEmail
+  landing.ts                         KINDS, LinkKind, KIND_LABEL, Link, linkState, Address, LeadInput, parseLead, parseLinkCreate
+  ops.ts                             Op, parseOp
   propose.ts                         bodyHash, submitDraft
+  sync.ts                            KnownContact, Planned, planSync, effectOf
 src/lib/supabase/
   client.ts                          createClient
   server.ts                          createServerClient
@@ -210,6 +220,7 @@ src/components/
   newsletter-form.tsx                NewsletterForm
   newsletter-prompt.tsx              NewsletterPrompt
   optional-photo.tsx                 OptionalPhoto, HeroGround
+  outreach-lead-form.tsx             OutreachLeadForm
   product-card.tsx                   ProductCard, CardGrid, ProductGrid, ProductRail, priceLabel, quickItem
   product-gallery.tsx                ProductGallery
   purchase-panel.tsx                 Colour, PurchasePanel
@@ -245,6 +256,7 @@ src/components/admin/
   launch-purchasing.tsx              Purchasing
   media.tsx                          MediaScreen, MediaApp
   orders.tsx                         OrdersScreen, OrdersApp
+  outreach.tsx                       OutreachScreen, OutreachApp
   overview.tsx                       OverviewScreen, OverviewApp
   people.tsx                         PeopleScreen, PeopleApp
   products.tsx                       ProductsScreen, ProductsApp
@@ -315,6 +327,8 @@ data/site.json                     launch, social, brand, navigation, shipping, 
 022_acquisition_engine.sql                       022: customer acquisition engine (roadmap Steps 26-27, Part 2A). NOT APPLIED to the live project: needs the fo
 023_content_rights.sql                           023: usage permissions on the content library (Part 2A). ADDITIVE ONLY: seven nullable columns on content_asse
 024_sales_procurement_crm.sql                    024: Email, Sales and Procurement CRM (roadmap 1C.1). NOT APPLIED to any live project: needs the founder's app
+025_crm_evidence_signal.sql                      025: record which buying signal each piece of evidence supports (roadmap 1C.3). Additive: one nullable column 
+026_gmail_and_landing_links.sql                  026: Gmail connection (sealed tokens), OAuth state, personalised landing links and captured leads (roadmap 1C.
 
 ## Tests
 tests/acquisition-agents.test.ts             performance intelligence
@@ -343,6 +357,7 @@ tests/e2e/journey.cjs
 tests/e2e/layout.cjs
 tests/e2e/lib.cjs
 tests/e2e/motion.cjs
+tests/e2e/outreach.cjs
 tests/e2e/record.cjs
 tests/e2e/record17.cjs
 tests/e2e/record19.cjs
@@ -363,9 +378,11 @@ tests/launch.test.ts                         launch maths
 tests/legal.test.ts                          legal pages: draft until approved
 tests/migration-safety.test.ts               additive migrations
 tests/newsletter.test.ts                     parseSubscribe
+tests/outreach-ai.test.ts                    model draft checks
 tests/outreach-crm.test.ts                   qualification
 tests/outreach-gate.test.ts                  pre-send gate
 tests/outreach-gmail.test.ts                 gmail module
+tests/outreach-landing-sync.test.ts          landing links
 tests/pack-items.test.ts                     nextMonday
 tests/part2.test.ts                          Part 2 stress-test regressions (Step 16)
 tests/payment-methods.test.ts                payment methods: the founder
