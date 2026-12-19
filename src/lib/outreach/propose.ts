@@ -5,10 +5,10 @@ import type { AdminDb } from "../admin-route";
 import { gate, type Ctx, type Draft } from "./gate";
 
 export const bodyHash = (subject: string, body: string) => createHash("sha256").update(`${subject}\n${body}`).digest("hex");
-export async function submitDraft(db: AdminDb, d: Draft, ctx: Ctx, meta: { framework: string; organisationId: string; evidence: unknown; campaign?: string }) {
+export async function submitDraft(db: AdminDb, d: Draft, ctx: Ctx, meta: { framework: string; organisationId: string | null; evidence: unknown; campaign?: string; supplierId?: string }) {
   const g = gate(d, ctx);
   const hash = bodyHash(d.subject, d.body);
-  const row = { lane: d.lane, organisation_id: meta.organisationId, to_address: d.to.toLowerCase(), subject: d.subject, body: d.body, framework: meta.framework, claims: d.claims, gate_blockers: g.blockers, gate_holds: g.holds, body_hash: hash, status: g.ok ? "pending" : "rejected" };
+  const row = { lane: d.lane, organisation_id: meta.organisationId ?? null, supplier_id: meta.supplierId ?? null, to_address: d.to.toLowerCase(), subject: d.subject, body: d.body, framework: meta.framework, claims: d.claims, gate_blockers: g.blockers, gate_holds: g.holds, body_hash: hash, status: g.ok ? "pending" : "rejected" };
   const { data, error } = await db.from("crm_drafts").insert(row).select("id").single(); if (error) throw new Error(error.message);
   if (!g.ok) return { ok: false as const, draftId: data.id as string, blockers: g.blockers };
   const p: Proposal = { agentKey: d.lane === "sales" ? "wholesale" : "supplier", kind: d.lane === "sales" ? "wholesale_outreach" : "email_draft", title: `${d.lane === "sales" ? "Outreach" : "Supplier enquiry"}: ${d.recipientOrg}`.slice(0, 160),

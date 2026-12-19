@@ -38,3 +38,15 @@ describe("runModelDraft", () => {
   it("rejects a model draft that invents a figure", async () => { const r = await runModelDraft({}, D, "sales", ok({ ...good, body: good.body.replace("60", "6000") })); expect(r).toMatchObject({ ok: false, reason: "failed_checks" }); });
   it("uses the supplier agent for the procurement lane", async () => { let k = ""; await runModelDraft({}, D, "supplier", async (_d, req) => { k = `${req.agentKey}:${req.workflow}`; return ok(good)(); }); expect(k).toBe("supplier:supplier_draft"); });
 });
+
+import { DRAFT_SYSTEM_SUPPLIER } from "@/lib/outreach/ai-draft";
+describe("supplier lane", () => {
+  const SD: Dossier = { organisation: { name: "Womanscarf", segment: "supplier", website: null }, contact: { name: null, role: null }, evidence: [{ id: "e1", fact: "Red and White Shemagh, MOQ 10, 5 to 7 day sample", sourceUrl: "https://womanscarf.com/p", inferred: false }], products: [{ handle: "cotton-shemagh", title: "Cotton shemagh", note: "" }], previous: [], upcoming: [], ask: "Could you send one sample and your price and minimum order for 50 pieces?", framework: "supplier_enquiry", lane: "supplier" };
+  const ok = { subject: "Sample and pricing: cotton shemagh", body: "Hello,\n\nWe are Yaqeen Collective, a UK brand, and are looking at a cotton shemagh. Your listing mentions a minimum order of 10. Could you send one sample first, and tell us your price per unit for 50 pieces, the minimum order, lead time, UK shipping and payment terms?", why_relevant: "Sample first then pricing.", claims: [{ text: "MOQ 10", evidence_id: "e1" }], product_handles: ["cotton-shemagh"] };
+  it("uses its own rules and a plain greeting", () => { expect(DRAFT_SYSTEM_SUPPLIER).toMatch(/Sample first, never a bulk first order/); const c = checkModelDraft(ok, SD); expect(c.ok ? "ok" : c.errors.join(" | ")).toBe("ok"); });
+  it("rejects the sales greeting rule being missed and invented commitments", () => {
+    expect(checkModelDraft({ ...ok, body: ok.body.replace("Hello,", "Yo,") }, SD).ok).toBe(false);
+    expect(checkModelDraft({ ...ok, body: ok.body + " We will order 500." }, SD).ok).toBe(false);
+    expect(checkModelDraft({ ...ok, body: ok.body + " We can pay £5 each." }, SD).ok).toBe(false);
+  });
+});

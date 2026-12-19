@@ -201,6 +201,7 @@ function Pipeline({ d, post }: { d: Data; post: Post }) {
 function Suppliers({ d, post }: { d: Data; post: Post }) {
   const [sup, setSup] = useState({ name: "", country: "", productFit: "", evidenceUrl: "" });
   const [q, setQ] = useState({ supplierId: "", productHandle: "", currency: "USD", unit: "", moq: "", shipping: "", dutyPct: "", fx: "", lead: "", terms: "", sample: "none", source: "" });
+  const [sd, setSd] = useState({ supplierId: "", toEmail: "", contactName: "", framework: "supplier_enquiry", product: "", qty: "", ask: "Could you send one sample and your price and minimum order for this quantity?", note: "", useModel: false, checked: false });
   const [cmp, setCmp] = useState({ product: "", qty: "100", sell: "", wholesale: "", floor: "50", fee: "150" });
   const quotes: (Quote & { product: string })[] = d.quotes.map((r) => ({ supplier: s(d.suppliers.find((x) => x.id === r.supplier_id)?.name), currency: s(r.currency), unitMinor: Number(r.unit_price_minor), moq: Number(r.moq), shippingMinor: Number(r.shipping_minor), dutyBps: Number(r.duty_bps), otherMinor: Number(r.other_minor), fxToGbp: Number(r.fx_to_gbp), leadDays: r.lead_time_days == null ? null : Number(r.lead_time_days), sampleApproved: r.sample_status === "approved", source: s(r.quote_source), product: s(r.product_handle) }));
   const products = useMemo(() => [...new Set(quotes.map((x) => x.product).filter(Boolean))], [quotes]);
@@ -237,6 +238,20 @@ function Suppliers({ d, post }: { d: Data; post: Post }) {
             <button className={btn("primary", "sm")} type="submit">Add supplier</button>
           </form>
           {d.suppliers.length === 0 ? <div className="mt-6"><Empty>No suppliers yet.</Empty></div> : <ul className="mt-6 divide-y divide-line border-t border-line">{d.suppliers.map((x) => <li key={s(x.id)} className="py-2 text-meta text-silver"><span className="text-white">{s(x.name)}</span> · {s(x.country)} · {s(x.status)}</li>)}</ul>}
+        </section>
+        <section className="lg:col-span-2"><h2 className="t-label mb-3">Draft an email to a supplier</h2>
+          <form className="grid max-w-xl gap-2" onSubmit={(e) => { e.preventDefault(); post({ op: "supplier_draft", supplierId: sd.supplierId, toEmail: sd.toEmail, contactName: sd.contactName || undefined, framework: sd.framework, product: sd.product, qty: sd.qty ? Number(sd.qty) : undefined, ask: sd.ask, negotiationNote: sd.note || undefined, useModel: sd.useModel, addressChecked: sd.checked }, "Supplier draft created and sent to approvals."); }}>
+            <Field label="Supplier"><select className={field} value={sd.supplierId} onChange={(e) => setSd({ ...sd, supplierId: e.target.value })} required><option value="">Choose</option>{d.suppliers.map((x) => <option key={s(x.id)} value={s(x.id)}>{s(x.name)}</option>)}</select></Field>
+            <Field label="Their email address" hint="Use the address published by the supplier."><input className={field} type="email" value={sd.toEmail} onChange={(e) => setSd({ ...sd, toEmail: e.target.value })} required /></Field>
+            <Field label="Contact first name (optional)"><input className={field} value={sd.contactName} onChange={(e) => setSd({ ...sd, contactName: e.target.value })} /></Field>
+            <Field label="Type"><select className={field} value={sd.framework} onChange={(e) => setSd({ ...sd, framework: e.target.value })}><option value="supplier_enquiry">Enquiry (catalogue, minimum order, price)</option><option value="sample_request">Sample request</option><option value="supplier_negotiation">Negotiation (needs their quotation)</option></select></Field>
+            <div className="grid grid-cols-2 gap-2"><Field label="Product"><input className={field} value={sd.product} onChange={(e) => setSd({ ...sd, product: e.target.value })} required placeholder="Cotton shemagh" /></Field><Field label="Quantity of interest"><input className={field} inputMode="numeric" value={sd.qty} onChange={(e) => setSd({ ...sd, qty: e.target.value })} /></Field></div>
+            {sd.framework === "supplier_negotiation" && <Field label="The quotation you are replying to" hint="Required. Quote it exactly."><input className={field} value={sd.note} onChange={(e) => setSd({ ...sd, note: e.target.value })} /></Field>}
+            <Field label="The one clear ask"><input className={field} value={sd.ask} onChange={(e) => setSd({ ...sd, ask: e.target.value })} required minLength={5} /></Field>
+            <label className="flex min-h-11 items-center gap-2 text-meta text-silver"><input type="checkbox" checked={sd.checked} onChange={(e) => setSd({ ...sd, checked: e.target.checked })} />I have checked this address is the supplier's own</label>
+            <label className="flex min-h-11 items-center gap-2 text-meta text-silver"><input type="checkbox" checked={sd.useModel} onChange={(e) => setSd({ ...sd, useModel: e.target.checked })} />Write with AI from the evidence (uses your spending cap)</label>
+            <button className={btn("primary", "sm")} type="submit">Create supplier draft</button>
+          </form>
         </section>
         <section><h2 className="t-label mb-3">Record a quotation you received</h2>
           <form className="grid gap-2" onSubmit={(e) => { e.preventDefault(); post({ op: "add_quote", supplierId: q.supplierId, productHandle: q.productHandle || null, currency: q.currency, unitMinor: Math.round(Number(q.unit) * 100), moq: Number(q.moq), shippingMinor: Math.round(Number(q.shipping || 0) * 100), dutyBps: Math.round(Number(q.dutyPct || 0) * 100), otherMinor: 0, fxToGbp: Number(q.fx), leadTimeDays: q.lead ? Number(q.lead) : null, paymentTerms: q.terms || null, sampleStatus: q.sample, quoteSource: q.source }); }}>

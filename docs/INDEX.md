@@ -1,5 +1,5 @@
 # Codebase index (generated, do not edit)
-fingerprint: 352a364a9008f94a   files: 700   extraction: regex, not a parser
+fingerprint: a99158f9fea6239b   files: 700   extraction: regex, not a parser
 regenerate: npm run index    check: npm run index:check
 Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never load this file whole.
 
@@ -186,7 +186,7 @@ src/lib/gifts/
   slim.ts                            slimProduct
   types.ts                           GiftBox, CategoryRule, BundleTier, PresetItem, GiftPreset, GiftConfig, SelectionItem, Selection
 src/lib/outreach/
-  ai-draft.ts                        DossierEvidence, Dossier, DRAFT_SCHEMA, DRAFT_SYSTEM, buildPrompt, Checked, checkModelDraft
+  ai-draft.ts                        DossierEvidence, Dossier, DRAFT_SCHEMA, DRAFT_SYSTEM, DRAFT_SYSTEM_SUPPLIER, buildPrompt, Checked, checkModelDraft
   ai-run.ts                          ModelDraft, runModelDraft
   crm.ts                             Segment, Evidence, qualify, FRAMEWORKS, Framework, FRAMEWORK_LABEL, DraftInput, composeDraft, Inbound, classifyInbound, Quote, landedUnitPence, compareQuotes, PurchaseCheck, recommendPurchase, STAGES, Opp, pipeline, costPer, laneOf
   gate.ts                            AddressStatus, Lane, Draft, Ctx, MAX_WORDS, BANNED, Result, gate, Event, ThreadState, Thread, FOLLOWUP, applyEvent, daysBetween, nextFollowUp, shouldSuppress

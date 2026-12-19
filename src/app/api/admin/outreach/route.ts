@@ -64,6 +64,25 @@ export async function POST(req: Request) {
         const token = newToken(); const { data, error } = await db.from("crm_landing_links").insert({ token_hash: await hashToken(token), organisation_id: op.organisationId, contact_id: op.contactId, kind: op.kind, headline: op.headline, intro: op.intro, featured_handles: op.featuredHandles, gift_handle: op.giftHandle, gift_max_qty: op.giftMaxQty, qty_options: op.qtyOptions, expires_at: new Date(Date.now() + op.days * 86_400_000).toISOString() }).select("id").single();
         if (error) return dbErr(error.message); await audit(db, userId, "crm.link.create", data.id, { kind: op.kind, gift: Boolean(op.giftHandle) });
         const site = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, ""); return NextResponse.json({ ok: true, id: data.id, url: `${site}/o/${token}`, note: "Copy this link now. For safety it is shown only once." }); }
+      case "supplier_draft": {
+        const [{ data: sup }, { data: blocked }, { data: live }] = await Promise.all([db.from("suppliers").select("id,name,product_fit,evidence_url,website").eq("id", op.supplierId).maybeSingle(), db.from("crm_suppressions").select("value"), db.from("crm_drafts").select("to_address,status").eq("supplier_id", op.supplierId).in("status", ["pending", "approved"])]);
+        if (!sup) return bad("Supplier not found.", 404);
+        const dom = op.toEmail.split("@")[1]; const url = sup.evidence_url && /^https?:\/\//.test(sup.evidence_url) ? sup.evidence_url : null;
+        const evidence: Evidence[] = url && sup.product_fit ? [{ fact: String(sup.product_fit).slice(0, 380), sourceUrl: url, inferred: /UNVERIFIED/i.test(sup.product_fit), signal: undefined }] : [];
+        let d = composeDraft({ framework: op.framework, contactName: op.contactName, orgName: sup.name, senderName: SENDER, ownDomain: OWN[0], optOutLine: OPT_OUT, evidence, ask: op.ask, product: op.product, qty: op.qty ?? undefined, targetPriceNote: op.negotiationNote ?? undefined });
+        if (d.error) return bad(d.error);
+        let aiCost = 0; let aiNote: string | null = null;
+        if (op.useModel) {
+          const m = await runModelDraft(db, { organisation: { name: sup.name, segment: "supplier", website: sup.website ?? null }, contact: { name: op.contactName, role: null }, evidence: evidence.filter((e) => !e.inferred).map((e, i) => ({ ...e, id: `e${i + 1}` })),
+            products: [{ handle: op.product.toLowerCase().replace(/[^a-z0-9]+/g, "-"), title: op.product, note: "" }], previous: [], upcoming: [], ask: `${op.ask}${op.qty ? ` Quantity of interest: ${op.qty}.` : ""}${op.negotiationNote ? ` Their quotation: ${op.negotiationNote}.` : ""}`, framework: op.framework, lane: "supplier" }, "supplier");
+          if (!m.ok) return bad(`The AI draft was not created (${m.reason}): ${m.message} You can create the template draft instead.`, 409);
+          d = { subject: m.subject, body: [m.body, "", `Kind regards,\n${SENDER}`].join("\n"), claims: m.claims }; aiCost = m.costPence; aiNote = m.why;
+        }
+        const ctx: Ctx = { ownDomains: OWN, suppressed: new Set((blocked ?? []).map((x: { value: string }) => x.value)), liveThreads: (live ?? []).map((l: { to_address: string }) => ({ org: sup.name, address: l.to_address })), sentToday: 0, dailyLimit: 5, sentToRecipientRecently: 0, perRecipientLimit: 1, knownDomains: new Set([dom]), killSwitch: false, unsubscribeLine: OPT_OUT };
+        const r = await submitDraft(db, { lane: "supplier", to: op.toEmail, subject: d.subject, body: d.body, recipientOrg: sup.name, orgDomain: dom, addressStatus: op.addressChecked ? "verified" : "risky", claims: d.claims }, ctx, { framework: op.framework, organisationId: null as unknown as string, evidence, supplierId: op.supplierId });
+        if (aiCost > 0) await db.from("crm_drafts").update({ model_cost_pence: aiCost }).eq("id", r.draftId);
+        await audit(db, userId, "crm.supplier_draft.create", r.draftId, { ok: r.ok, model: op.useModel, costPence: aiCost });
+        return NextResponse.json(r.ok ? { ok: true, draftId: r.draftId, holds: r.holds, why: aiNote, costPence: aiCost } : { ok: false, draftId: r.draftId, blockers: r.blockers }); }
       case "lead_status": { const { error } = await db.from("crm_leads").update({ status: op.status }).eq("id", op.leadId); if (error) return dbErr(error.message); await audit(db, userId, "crm.lead.status", op.leadId, { status: op.status }); return NextResponse.json({ ok: true }); }
       case "revoke_link": { const { error } = await db.from("crm_landing_links").update({ status: "revoked" }).eq("id", op.linkId); if (error) return dbErr(error.message); await audit(db, userId, "crm.link.revoke", op.linkId); return NextResponse.json({ ok: true }); }
       case "suppress": { const { error } = await db.from("crm_suppressions").upsert({ value: op.value, reason: op.reason }); if (error) return dbErr(error.message); await db.from("crm_organisations").update({ status: "suppressed" }).eq("domain", op.value); await audit(db, userId, "crm.suppress", op.value, { reason: op.reason }); return NextResponse.json({ ok: true }); }
