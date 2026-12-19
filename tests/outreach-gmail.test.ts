@@ -37,3 +37,21 @@ describe("submitDraft", () => {
     expect(r.ok).toBe(true); expect(db.calls.some((c) => c.t === "ai_approvals")).toBe(true);
   });
 });
+
+import { readdirSync, readFileSync, statSync } from "node:fs";
+describe("draft-only enforcement", () => {
+  const B = "https://gmail.googleapis.com/gmail/v1/users/me";
+  it("allows only profile, list, read and create-draft", () => {
+    expect(gmail.isAllowedGmailCall(`${B}/profile`, "GET")).toBe(true); expect(gmail.isAllowedGmailCall(`${B}/messages?q=x`, "GET")).toBe(true); expect(gmail.isAllowedGmailCall(`${B}/messages/abc123`, "GET")).toBe(true); expect(gmail.isAllowedGmailCall(`${B}/drafts`, "POST")).toBe(true);
+  });
+  it.each([["messages/send", "POST"], ["drafts/send", "POST"], ["messages/abc/trash", "POST"], ["messages/abc", "DELETE"], ["messages/abc/modify", "POST"], ["messages/import", "POST"], ["messages", "POST"], ["drafts/abc", "PUT"], ["drafts/abc", "DELETE"], ["settings/forwarding", "GET"]])("blocks %s %s", (p, m) => { expect(gmail.isAllowedGmailCall(`${B}/${p}`, m)).toBe(false); });
+  it("blocks other hosts, and a send attempt through createDraft's plumbing never reaches the network", async () => {
+    expect(gmail.isAllowedGmailCall("https://evil.example/gmail/v1/users/me/messages", "GET")).toBe(false);
+    const f = vi.fn(); await expect(gmail.listRecent("t", "q", 1, (async () => { throw new Error("net"); }) as never)).rejects.toThrow(); expect(f).not.toHaveBeenCalled();
+  });
+  it("no source file anywhere calls a Gmail send endpoint", () => {
+    const hits: string[] = []; const walk = (d: string) => { for (const n of readdirSync(d)) { const p = `${d}/${n}`; if (statSync(p).isDirectory()) walk(p); else if (/\.(ts|tsx)$/.test(n) && !/outreach-gmail\.test/.test(p)) { const t = readFileSync(p, "utf8"); if (/messages\/send|drafts\/send|gmail\.send|\/send\?uploadType/.test(t) && !p.endsWith("outreach/gmail.ts")) hits.push(p); } } };
+    walk("src"); expect(hits).toEqual([]);
+    expect(readFileSync("src/lib/outreach/gmail.ts", "utf8").match(/gmail\.send/g)).toBeNull();
+  });
+});

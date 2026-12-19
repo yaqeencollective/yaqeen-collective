@@ -1,5 +1,5 @@
 # Codebase index (generated, do not edit)
-fingerprint: 862607248476ede4   files: 694   extraction: regex, not a parser
+fingerprint: 352a364a9008f94a   files: 700   extraction: regex, not a parser
 regenerate: npm run index    check: npm run index:check
 Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never load this file whole.
 
@@ -59,6 +59,7 @@ Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never lo
 /api/gift/claim                              route.ts   POST  src/app/api/gift/claim/route.ts
 /api/health                                  route.ts     src/app/api/health/route.ts
 /api/interest                                route.ts   POST  src/app/api/interest/route.ts
+/api/outreach/engage                         route.ts   POST  src/app/api/outreach/engage/route.ts
 /api/outreach/gmail/callback                 route.ts   GET  src/app/api/outreach/gmail/callback/route.ts
 /api/outreach/lead                           route.ts   POST  src/app/api/outreach/lead/route.ts
 /api/stripe/webhook                          route.ts   POST  src/app/api/stripe/webhook/route.ts
@@ -189,7 +190,8 @@ src/lib/outreach/
   ai-run.ts                          ModelDraft, runModelDraft
   crm.ts                             Segment, Evidence, qualify, FRAMEWORKS, Framework, FRAMEWORK_LABEL, DraftInput, composeDraft, Inbound, classifyInbound, Quote, landedUnitPence, compareQuotes, PurchaseCheck, recommendPurchase, STAGES, Opp, pipeline, costPer, laneOf
   gate.ts                            AddressStatus, Lane, Draft, Ctx, MAX_WORDS, BANNED, Result, gate, Event, ThreadState, Thread, FOLLOWUP, applyEvent, daysBetween, nextFollowUp, shouldSuppress
-  gmail.ts                           MAILBOX, SCOPES, authUrl, seal, unseal, refreshAccessToken, GmailMessage, parseMessage, listRecent, createDraft, exchangeCode, profileEmail
+  gmail.ts                           MAILBOX, SCOPES, isAllowedGmailCall, authUrl, seal, unseal, refreshAccessToken, GmailMessage, parseMessage, listRecent, createDraft, exchangeCode, profileEmail
+  landing-copy.ts                    LandingCopy, LANDING_COPY
   landing.ts                         KINDS, LinkKind, KIND_LABEL, Link, linkState, Address, LeadInput, parseLead, parseLinkCreate
   ops.ts                             Op, parseOp
   propose.ts                         bodyHash, submitDraft
@@ -329,6 +331,7 @@ data/site.json                     launch, social, brand, navigation, shipping, 
 024_sales_procurement_crm.sql                    024: Email, Sales and Procurement CRM (roadmap 1C.1). NOT APPLIED to any live project: needs the founder's app
 025_crm_evidence_signal.sql                      025: record which buying signal each piece of evidence supports (roadmap 1C.3). Additive: one nullable column 
 026_gmail_and_landing_links.sql                  026: Gmail connection (sealed tokens), OAuth state, personalised landing links and captured leads (roadmap 1C.
+027_link_engagement.sql                          027: engagement events for personalised links, and database-level duplicate gift protection (roadmap 1B.2, 1B.
 
 ## Tests
 tests/acquisition-agents.test.ts             performance intelligence
@@ -354,8 +357,10 @@ tests/e2e/admin.cjs
 tests/e2e/gesture.cjs
 tests/e2e/hero.cjs
 tests/e2e/journey.cjs
+tests/e2e/landing.cjs
 tests/e2e/layout.cjs
 tests/e2e/lib.cjs
+tests/e2e/mock-supabase.cjs
 tests/e2e/motion.cjs
 tests/e2e/outreach.cjs
 tests/e2e/record.cjs

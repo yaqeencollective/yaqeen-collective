@@ -9,6 +9,23 @@ const GOOGLE_AUTH = "https://accounts.google.com/o/oauth2/v2/auth";
 const GOOGLE_TOKEN = "https://oauth2.googleapis.com/token";
 const GMAIL = "https://gmail.googleapis.com/gmail/v1/users/me";
 
+/**
+ * Draft-only enforcement. The `gmail.compose` scope also allows sending, so the restriction lives HERE: every call to Gmail goes through
+ * `gmailFetch`, which refuses anything except reading the profile, listing and reading messages, and creating a draft. Send, drafts.send,
+ * delete, trash, modify, import and insert are all unreachable from this code.
+ */
+export function isAllowedGmailCall(url: string, method: string): boolean {
+  const u = new URL(url); if (u.origin + u.pathname.replace(/\/users\/me.*/, "/users/me") !== GMAIL) return false;
+  const path = u.pathname.replace(/^\/gmail\/v1\/users\/me/, ""); const m = method.toUpperCase();
+  if (m === "GET") return path === "/profile" || path === "/messages" || /^\/messages\/[A-Za-z0-9_-]+$/.test(path);
+  if (m === "POST") return path === "/drafts";
+  return false;
+}
+async function gmailFetch(f: typeof fetch, url: string, init: RequestInit = {}): Promise<Response> {
+  if (!isAllowedGmailCall(url, init.method ?? "GET")) throw new Error("Blocked: this application is draft-only and cannot make that Gmail call.");
+  return f(url, init);
+}
+
 export function authUrl(o: { clientId: string; redirectUri: string; state: string }): string {
   const u = new URL(GOOGLE_AUTH);
   u.search = new URLSearchParams({ client_id: o.clientId, redirect_uri: o.redirectUri, response_type: "code", scope: SCOPES.join(" "), access_type: "offline", prompt: "consent", login_hint: MAILBOX, state: o.state }).toString();
@@ -40,16 +57,16 @@ export function parseMessage(m: { id: string; threadId: string; payload?: { head
 }
 export async function listRecent(token: string, q: string, max = 25, f: typeof fetch = fetch): Promise<GmailMessage[]> {
   const auth = { authorization: `Bearer ${token}` };
-  const l = await f(`${GMAIL}/messages?${new URLSearchParams({ q, maxResults: String(Math.min(max, 50)) })}`, { headers: auth }); if (!l.ok) throw new Error(`Gmail list failed (${l.status})`);
+  const l = await gmailFetch(f, `${GMAIL}/messages?${new URLSearchParams({ q, maxResults: String(Math.min(max, 50)) })}`, { headers: auth }); if (!l.ok) throw new Error(`Gmail list failed (${l.status})`);
   const ids = ((await l.json()) as { messages?: { id: string }[] }).messages ?? []; const out: GmailMessage[] = [];
-  for (const { id } of ids) { const r = await f(`${GMAIL}/messages/${id}?format=full`, { headers: auth }); if (r.ok) out.push(parseMessage(await r.json())); }
+  for (const { id } of ids) { const r = await gmailFetch(f, `${GMAIL}/messages/${id}?format=full`, { headers: auth }); if (r.ok) out.push(parseMessage(await r.json())); }
   return out;
 }
 /** Creates a Gmail DRAFT in the Yaqeen mailbox. Never sends. Only called for a draft whose approval hash matched. */
 export async function createDraft(token: string, d: { to: string; subject: string; body: string; threadId?: string }, f: typeof fetch = fetch): Promise<string> {
   if (/[\r\n]/.test(d.to + d.subject)) throw new Error("Header injection blocked");
   const raw = Buffer.from([`To: ${d.to}`, `From: ${MAILBOX}`, `Subject: ${d.subject}`, "Content-Type: text/plain; charset=UTF-8", "", d.body].join("\r\n")).toString("base64url");
-  const r = await f(`${GMAIL}/drafts`, { method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, body: JSON.stringify({ message: { raw, threadId: d.threadId } }) });
+  const r = await gmailFetch(f, `${GMAIL}/drafts`, { method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, body: JSON.stringify({ message: { raw, threadId: d.threadId } }) });
   if (!r.ok) throw new Error(`Gmail draft failed (${r.status})`); return ((await r.json()) as { id: string }).id;
 }
 
@@ -62,6 +79,6 @@ export async function exchangeCode(o: { clientId: string; clientSecret: string; 
   return { refreshToken: j.refresh_token, accessToken: j.access_token, scopes: (j.scope ?? "").split(" ").filter(Boolean) };
 }
 export async function profileEmail(token: string, f: typeof fetch = fetch): Promise<string> {
-  const r = await f(`${GMAIL}/profile`, { headers: { authorization: `Bearer ${token}` } }); if (!r.ok) throw new Error(`Gmail profile failed (${r.status})`);
+  const r = await gmailFetch(f, `${GMAIL}/profile`, { headers: { authorization: `Bearer ${token}` } }); if (!r.ok) throw new Error(`Gmail profile failed (${r.status})`);
   return ((await r.json()) as { emailAddress: string }).emailAddress.toLowerCase();
 }

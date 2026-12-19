@@ -47,3 +47,32 @@ Supabase's built-in mailer only sends to project team members and is rate-limite
 
 ## 5. What the app does when email fails
 Every email is first written to `email_outbox` (`queued`), then sent; the result is stored as `sent`, `failed` (with the provider's message, truncated) or `skipped` (no provider configured). A failed email never fails a sign-up, order or enquiry. The admin dashboard's outbox and `npm run health` surface failed or stale queued emails. Order confirmations carry a dedupe key, so a Stripe retry cannot send two.
+
+## Activation guide: Anthropic and Gmail (19 Dec 2026)
+Nothing here is sent, bought or switched on by itself. Values go into Vercel (Settings, Environment Variables), never into chat or GitHub. Mark each **Sensitive**; target **Preview**, branch `claude/youthful-edison-vkgmg0` (use Production only at cutover). Vercel page: https://vercel.com/yaqeen13/yaqeen-collective/settings/environment-variables
+
+### A. Anthropic (first model call)
+1. Sign in at https://console.anthropic.com with support@yaqeencollective.com (separate from claude.ai).
+2. Billing: https://console.anthropic.com/settings/billing . Buy the approved one-off **$5** credit. Leave **auto-reload OFF**.
+3. Limits: https://console.anthropic.com/settings/limits . Set a monthly spend limit of **$5** (second fence behind our own caps).
+4. Key: https://console.anthropic.com/settings/keys , button **Create Key**, name `yaqeen-preview`. Copy it once.
+5. Vercel variable name: **`ANTHROPIC_API_KEY`**. Redeploy the branch.
+6. Then tell me "key added". I run, in order, through `generate()` on Haiku 5.5 (`claude-haiku-5-5`, verified against the provider's models page): one Content test, one B2B draft (Apex Forum), one supplier enquiry (Womanscarf), recording tokens and pence from `ai_usage`, and judging quality honestly. Our caps stay: £8 a month, £1 a day, £0.10 a run unless you change them in `/admin/agents`.
+
+### B. Weekly Insights (no Anthropic needed)
+Already switched on in the database (rules only, £0). It runs from the daily cron at `/api/cron/agents` once a deployment has **`CRON_SECRET`**. Generate one locally with `openssl rand -base64 32` and add it as `CRON_SECRET`. Until then it is on but not scheduled.
+
+### C. Gmail for support@yaqeencollective.com (read and drafts only)
+1. **Is it Google Workspace?** Open https://admin.google.com while signed in as support@. If it opens, it is Workspace. If it says you do not have access or asks you to sign up, the address is a normal Google account (or an alias on someone else's account). Tell me which.
+2. Create the project: https://console.cloud.google.com/projectcreate . Name `yaqeen-gmail`. **Organisation:** pick your Workspace organisation if offered (needed for Internal).
+3. Enable the API (only this one): https://console.cloud.google.com/apis/library/gmail.googleapis.com , button **Enable**.
+4. Consent screen (Google Auth platform): https://console.cloud.google.com/auth/overview , **Get started**. App name `Yaqeen outreach`, user support email support@yaqeencollective.com, developer contact the same. **Audience:** **Internal** if step 1 showed Workspace and the project is under that organisation; otherwise **External**.
+5. Data access (scopes): https://console.cloud.google.com/auth/scopes , **Add or remove scopes**, add exactly: `https://www.googleapis.com/auth/gmail.readonly` and `https://www.googleapis.com/auth/gmail.compose`. Nothing else. (`gmail.compose` technically also allows sending; the application blocks every send call in code, with tests.)
+6. Client: https://console.cloud.google.com/auth/clients/create , type **Web application**, name `yaqeen-web`. **Authorised redirect URIs** (add all you will use):
+   - `https://yaqeen-collective-git-claude-youthful-edison-vkgmg0-yaqeen13.vercel.app/api/outreach/gmail/callback`
+   - `https://yaqeencollective.com/api/outreach/gmail/callback` (at cutover)
+   - the Railway address plus `/api/outreach/gmail/callback` if you deploy there
+   Copy the client ID and secret once.
+7. Vercel variables: **`GOOGLE_OAUTH_CLIENT_ID`**, **`GOOGLE_OAUTH_CLIENT_SECRET`**, **`GMAIL_TOKEN_KEY`** (generate with `openssl rand -base64 32`; it encrypts the refresh token at rest), and `NEXT_PUBLIC_SITE_URL` must equal the address you use. Redeploy.
+8. Audience notes (Google's rules as I understand them, please confirm in the console): **Internal** needs no verification and tokens do not expire after 7 days. **External** in **Testing** expires refresh tokens after 7 days, so publish to **In production**; an unverified app with restricted Gmail scopes shows a warning screen and is capped at 100 users, which is fine for one person (click Advanced, then continue). Public use would need Google's verification and a paid security assessment: not needed, not planned. Cost: £0.
+9. Connect: sign in at `/admin/outreach`, Today tab, **Connect Gmail**, choose support@yaqeencollective.com and accept. The callback refuses any other account. Then **Sync replies now**.

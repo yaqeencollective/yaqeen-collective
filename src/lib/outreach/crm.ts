@@ -47,7 +47,7 @@ export function composeDraft(i: DraftInput): { subject: string; body: string; cl
     follow_up: [`Following up: ${i.orgName}`, `A short follow up on my earlier note. ${i.ask}`],
   };
   const [subject, core] = T[i.framework];
-  const body = STRIP([hello, "", [supplier || i.framework === "customer_retention" ? "" : hook, core].filter(Boolean).join(" "), "", `Kind regards,\n${i.senderName}\nYaqeen Collective`, ...(supplier ? [] : ["", i.optOutLine])].join("\n"));
+  const body = STRIP([hello, "", [supplier || i.framework === "customer_retention" ? "" : hook, core].filter(Boolean).join(" "), "", `Kind regards,\n${i.senderName}${/yaqeen collective/i.test(i.senderName) ? "" : "\nYaqeen Collective"}`, ...(supplier ? [] : ["", i.optOutLine])].join("\n"));
   return { subject: STRIP(subject).slice(0, 90), body, claims: supplier ? [] : sourced.slice(0, 1).map((e) => ({ text: e.fact, sourceUrl: e.sourceUrl })) };
 }
 
