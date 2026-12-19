@@ -79,7 +79,11 @@ export async function runContentPlan(db: AdminDb, job: Pick<Job, "id"> & Partial
     throw new Error("The pack broke the content rules and was discarded.");
   }
   // The calendar is where the founder edits and approves. If it is not there (database update 022 not applied), fall back to approval proposals.
+  const { data: exB } = await db.from("ai_approvals").select("title").eq("action_type", "b2b_campaign_concept").in("status", ["proposed", "approved"]).limit(500);
+  const seenB = new Set(((exB ?? []) as { title: string }[]).map((x) => x.title));
   for (const it of pack.b2b ?? []) {
+    const bTitle = `B2B concept: ${String(it.segment).replace("_", " ")}: ${it.product_handle}`.slice(0, 160);
+    if (seenB.has(bTitle)) continue; seenB.add(bTitle);
     await propose(db, { agentKey: "content", runId: run.id, kind: "other", title: `B2B concept: ${String(it.segment).replace("_", " ")}: ${it.product_handle}`.slice(0, 160), actionType: "b2b_campaign_concept", action: it, reason: `Marketing idea for ${String(it.segment).replace("_", " ")} organisations`, evidence: { source: "catalogue", handle: it.product_handle, status: catalogue.find((c) => c.handle === it.product_handle)?.status ?? "unknown" }, estimatedCostPence: 0, riskLevel: "normal", risks: "An idea only. Nothing is sent to any organisation; real outreach is drafted separately with sourced evidence." });
   }
   const now = deps.now ?? new Date();
@@ -94,19 +98,28 @@ export async function runContentPlan(db: AdminDb, job: Pick<Job, "id"> & Partial
     return { runId: run.id, proposals: 0, drafts: fresh.length, costPence: r.usage.costPence };
   }
   const base = { agentKey: "content" as const, runId: run.id, kind: "social_post" as const, estimatedCostPence: 0, riskLevel: "normal" as const, risks: "Nothing is posted until you approve and publish it yourself." };
+  // A second run in the same week must not create the same proposals again: skip any title already waiting or already approved.
+  const { data: existingP } = await db.from("ai_approvals").select("action_type,title").in("status", ["proposed", "approved"]).in("action_type", ["social_post", "social_video_concept", "social_carousel_concept", "b2b_campaign_concept"]).limit(1000);
+  const seen = new Set(((existingP ?? []) as { action_type: string; title: string }[]).map((x) => `${x.action_type}|${x.title}`));
+  const isNew = (type: string, title: string) => { const k = `${type}|${title}`; if (seen.has(k)) return false; seen.add(k); return true; };
+  let skippedDup = 0;
   const evidence = (handle: string) => ({ source: "catalogue", handle, status: catalogue.find((c) => c.handle === handle)?.status ?? "unknown" });
   const why = (e: Record<string, unknown>) => `${String(e.objective).replace("_", " ")} for ${String(e.audience)}`.slice(0, 240);
   for (const it of pack.days) {
-    await propose(db, { ...base, title: `${it.channel === "tiktok" ? "TikTok" : "Instagram"} ${String(it.day).toUpperCase()}: ${it.product_handle}`.slice(0, 160), actionType: "social_post", action: it, reason: why(it), evidence: evidence(String(it.product_handle)), expectedBenefit: "Keeps a regular, on-brand posting rhythm." });
+    const dayTitle = `${it.channel === "tiktok" ? "TikTok" : "Instagram"} ${String(it.day).toUpperCase()}: ${it.product_handle}`.slice(0, 160);
+    if (!isNew("social_post", dayTitle)) { skippedDup++; continue; }
+    await propose(db, { ...base, title: dayTitle, actionType: "social_post", action: it, reason: why(it), evidence: evidence(String(it.product_handle)), expectedBenefit: "Keeps a regular, on-brand posting rhythm." });
   }
   for (const it of pack.videos) {
+    if (!isNew("social_video_concept", `Video concept: ${it.title}`.slice(0, 160))) { skippedDup++; continue; }
     await propose(db, { ...base, title: `Video concept: ${it.title}`.slice(0, 160), actionType: "social_video_concept", action: it, reason: why(it), evidence: evidence(String(it.product_handle)), expectedBenefit: "A short-form video made from genuine Yaqeen footage and photographs." });
   }
   for (const it of pack.carousels) {
+    if (!isNew("social_carousel_concept", `Carousel concept: ${it.title}`.slice(0, 160))) { skippedDup++; continue; }
     await propose(db, { ...base, title: `Carousel concept: ${it.title}`.slice(0, 160), actionType: "social_carousel_concept", action: it, reason: why(it), evidence: evidence(String(it.product_handle)), expectedBenefit: "A carousel rendered from our own templates and product photographs." });
   }
   const total = pack.days.length + pack.videos.length + pack.carousels.length;
-  await finish({ status: "succeeded", summary: `${pack.days.length} day plan, ${pack.videos.length} video and ${pack.carousels.length} carousel concepts for approval`.slice(0, 300), est_cost_pence: r.usage.costPence,
+  await finish({ status: "succeeded", summary: `${pack.days.length} day plan, ${pack.videos.length} video and ${pack.carousels.length} carousel concepts for approval${skippedDup ? ` (${skippedDup} already waiting or approved, not repeated)` : ""}`.slice(0, 300), est_cost_pence: r.usage.costPence,
     output: { ...meter, library: libraryCoverage(library), counts: { days: pack.days.length, videos: pack.videos.length, carousels: pack.carousels.length, education: pack.education.length }, education: pack.education, dropped, quality: { checks: "deterministic content rules", accepted: total, dropped: dropped.length } } });
   return { runId: run.id, proposals: total, costPence: r.usage.costPence };
 }

@@ -1,5 +1,5 @@
 # Codebase index (generated, do not edit)
-fingerprint: 94b4fba63cac1c5b   files: 700   extraction: regex, not a parser
+fingerprint: dfc9a31cbfe95923   files: 700   extraction: regex, not a parser
 regenerate: npm run index    check: npm run index:check
 Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never load this file whole.
 
@@ -479,7 +479,7 @@ docs/DESIGN_RECOVERY.md                  Design recovery (9 Dec 2026)
 docs/DEVICE_CHECKLIST.md                 Real-device verification checklist
 docs/DOMAIN_CUTOVER.md                   Domain migration readiness
 docs/EMAIL_SETUP.md                      Email setup: Resend sending domain, Supabase sign-in mail, Google Workspace kept intact (6 Dec 2026)
-docs/FOUNDER_LAUNCH_CHECKLIST.md         Founder launch checklist, in the order to do it (updated 13 Dec 2026)
+docs/FOUNDER_LAUNCH_CHECKLIST.md         Founder launch checklist, in the order to do it (rewritten 19 Dec 2026)
 docs/FOUNDER_SETUP.md                    Founder setup checklist (one list, in order)
 docs/FREE_AND_LOW_COST_ACCESS.md         Free and low-cost model access: comparison and recommendation
 docs/GROWTH_PLAYBOOK.md                  Growth playbook: Ramadan 2027, creators and affiliates

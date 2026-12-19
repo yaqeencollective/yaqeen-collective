@@ -1,4 +1,35 @@
-# Founder launch checklist, in the order to do it (updated 13 Dec 2026)
+# Founder launch checklist, in the order to do it (rewritten 19 Dec 2026)
+
+## THE FASTEST SAFE ROUTE TO REAL ORDERS (read this first)
+**Recommendation: stay on Vercel and upgrade to Pro. Skip Railway for launch.** Reasons, with evidence: Vercel's Terms of Service, section 4, say Hobby may be used "only ... for your personal or non-commercial use" (read on vercel.com/legal/terms, 19 Dec 2026), so taking real orders on Hobby breaches them; Pro is **$20 a month** on Vercel's pricing page and already runs this exact site, so there is no migration risk. Railway would save about £8 a month but its commercial-use answer is still unconfirmed, it needs a manual GitHub install and a second deployment to verify, and it delays revenue. Railway stays available as a later option (`docs/RAILWAY_TRIAL.md`).
+**Monthly cost on this route:** Vercel Pro about £16, plus Anthropic usage capped at £8 (real usage so far: about 1p), Supabase Free £0, Resend Free £0, Stripe about 1.5% + 20p per UK card sale. **About £16 to £24 a month, inside your £25 to £30.** Supabase Pro ($25) is optional and would break that budget: weekly backups plus the daily cron keeping the database active cover the main free-tier risks.
+
+| # | What you do | Link | Time | Required? | Cost |
+|---|---|---|---|---|---|
+| 1 | **Count your stock** on your phone (a size only sells once it has a count above 0) | https://yaqeen-collective-git-claude-youthful-edison-vkgmg0-yaqeen13.vercel.app/admin/inventory | 30 to 60 min | **Mandatory** | £0 |
+| 2 | **Send me the legal details** in one message (section L: trading name and structure, contact address, ICO fee status, returns choices) | chat | 15 min | **Mandatory** (the policy pages cannot be published without them) | £0 |
+| 3 | **Approve or correct the policy text**, especially the three returns lines that conflict with UK consumer law | `docs/POLICIES_FOR_APPROVAL.md` | 20 min | **Mandatory** | £0 |
+| 4 | **Confirm prices and shipping** (shemaghs £20.99 to £24.99, thobes £29.99, kufis £14.99; £3.95 standard, free from £50) and press Approve | `/admin/settings` on the preview | 10 min | **Mandatory** | £0 |
+| 5 | **Activate your Stripe account** (business details, bank account, identity). Today the Stripe account I can see is a sandbox with charges disabled; I cannot see a live account | https://dashboard.stripe.com/account/onboarding | 20 min, then Stripe's checks take 1 to 3 working days | **Mandatory** (start now: it is the slowest step) | £0 |
+| 6 | In Stripe turn **off** Klarna, Amazon Pay, Bacs and SEPA; keep cards, Apple Pay, Google Pay, Link; leave Stripe Tax **off** | https://dashboard.stripe.com/settings/payment_methods | 5 min | **Mandatory** | £0 |
+| 7 | **Approve Vercel Pro** and upgrade the Yaqeen team (Vercel dashboard, team Yaqeen, Settings, Billing) | https://vercel.com/pricing | 5 min | **Mandatory** | about £16 a month |
+| 8 | **Take one backup and one restore test** (give me the pooled database URL through the secure card, never chat) | `docs/BACKUP.md` | 15 min | **Mandatory before real money** | £0 |
+| 9 | **Test the whole journey on your phone** on the preview in test mode: card 4242 4242 4242 4242, check the order, stock drop, both emails | the preview URL above | 20 min | **Mandatory** | £0 |
+| 10 | **Approve go-live** (each separately): merge to `main`, add the domain in Vercel, change only the two GoDaddy records, switch Stripe to live keys and the live webhook, place one real order and refund it | section H and I below | 45 min | **Mandatory, my steps wait for your yes** | £0 |
+| 11 | Replace product photographs as you get them (does not block launch) | `/admin/media` on the preview | 5 min per product | Optional | £0 |
+| 12 | Set Anthropic monthly limit to $5 at https://console.anthropic.com/settings/limits (second fence behind our caps) | link | 2 min | Recommended | £0 |
+| 13 | Google OAuth for support@ (draft-only Gmail) | `docs/EMAIL_SETUP.md`, Activation guide C | 30 min | Optional for launch | £0 |
+| 14 | Send the Railway support email only if you still want Railway later | `docs/RAILWAY_TRIAL.md` | 5 min | Optional | £0 |
+| 15 | Repository private (your decision) | `docs/REPO_PRIVATE.md` | 10 min | Optional | £0 |
+
+**What I do without you (all authorised, none touches live money or DNS):** write and publish the policy pages once you send step 2 and approve step 3; add the Production environment variables I can (public Supabase values, site URL, rate-limit salt) once step 7 is done, leaving the secret keys for you to paste into Vercel; run `scripts/check-deployment.mjs` against the Production URL; run the Playwright mobile and desktop checks; verify the Stripe webhook events arrive; set `launch.mode` to enquiries if Shopify expires first; keep the Content, B2B and supplier agents drafting for approval.
+**Fastest realistic timeline:** steps 1 to 6 today; Stripe's verification is the long pole (1 to 3 working days); then 7 to 10 in one sitting the day Stripe says charges are enabled.
+**Known cleanup:** the test-mode Stripe webhook URL contains a Vercel protection-bypass token. It is test mode and preview only, but delete that endpoint in Stripe when you move to live and use a clean URL.
+**Domain mail:** your DNS notes mention Google SPF and DKIM records, which suggests support@ is on Google Workspace (so Internal OAuth for Gmail would be possible); please confirm at https://admin.google.com.
+
+---
+(The detailed sections below are unchanged and still apply.)
+
 
 Nothing below has been done for you unless it says so. **Do not paste any key or password into chat.** Keys go only into Vercel (Project, Settings, Environment Variables) or the provider's own page. Items marked **APPROVAL** are ones I will not do without your explicit yes.
 

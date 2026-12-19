@@ -19,7 +19,8 @@ export type AgentOp =
   | { op: "batch"; items: { id: string; hash: string }[] }
   | { op: "executed"; id: string }
   | { op: "run_now"; key: string; workflow?: string }
-  | { op: "connection_test"; key: string };
+  | { op: "connection_test"; key: string }
+  | { op: "develop_brief"; id: string };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const HASH = /^[0-9a-f]{64}$/;
@@ -88,6 +89,10 @@ export function parseAgentOp(raw: unknown): R {
     case "connection_test": {
       if (!known()) return no("Unknown agent.");
       return { ok: true, value: { op: "connection_test", key } };
+    }
+    case "develop_brief": {
+      if (typeof b.id !== "string" || !UUID.test(b.id)) return no("Missing the concept to develop.");
+      return { ok: true, value: { op: "develop_brief", id: b.id } };
     }
     default: return no("Unknown action.");
   }

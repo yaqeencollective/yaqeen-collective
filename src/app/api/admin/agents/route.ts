@@ -7,6 +7,9 @@ import { approve, approveBatch, edit, reject, requestRevision } from "@/lib/agen
 import { enqueue, missedRuns, processQueue } from "@/lib/agents/queue";
 import { buildHandlers } from "@/lib/agents/workflows";
 import { generate, providerStatus } from "@/lib/ai/generate";
+import { BRIEF_SCHEMA, BRIEF_SCHEMA_CHECK, BRIEF_SYSTEM, briefPrompt, checkBrief } from "@/lib/agents/creative-brief";
+import { CONCEPT_TYPES } from "@/lib/agents/proposal-view";
+import { loadContentCatalogue } from "@/lib/agents/workflows";
 import { PRICES, USD_TO_GBP } from "@/lib/ai/pricing";
 import { agentValues, serviceFloor, NOT_MEASURED, type ServiceCost } from "@/lib/ai/value";
 import servicesData from "../../../../../data/services.json";
@@ -74,6 +77,10 @@ export async function GET(req: Request) {
         draftsIn: d.key === "wholesale" || d.key === "supplier" ? "/admin/outreach" : null,
       };
     });
+    const { data: cr } = await db.from("ai_approvals").select("id,title,agent_key,action_type,action,decided_at").eq("status", "approved").in("action_type", [...CONCEPT_TYPES]).order("decided_at", { ascending: false }).limit(80);
+    const conceptsRows = cr ?? [];
+    const { data: br } = await db.from("ai_runs").select("id,output,est_cost_pence,started_at").eq("agent_key", "content").eq("workflow", "creative_brief").eq("status", "succeeded").limit(200);
+    const briefRows = (br ?? []).map((x: { output: { approval_id?: string; brief?: unknown; input_tokens?: number; output_tokens?: number; cost_pence?: number } }) => ({ approvalId: x.output?.approval_id, brief: x.output?.brief, inputTokens: x.output?.input_tokens, outputTokens: x.output?.output_tokens, costPence: x.output?.cost_pence }));
     const sched = schedules as { agent_key: string; cron: string; enabled: boolean }[];
     const lastSched: Record<string, string | null> = {};
     for (const r of runs as { agent_key: string; trigger: string; started_at: string }[]) if (r.trigger === "schedule" && !(r.agent_key in lastSched)) lastSched[r.agent_key] = r.started_at;
@@ -94,6 +101,8 @@ export async function GET(req: Request) {
       },
       approvals,
       decided,
+      concepts: conceptsRows,
+      briefs: briefRows,
       jobs: { recent: jobs, counts: { queued: jobs.filter((j) => j.status === "queued").length, running: jobs.filter((j) => j.status === "running").length, dead: jobs.filter((j) => j.status === "dead").length, cancelled: jobs.filter((j) => j.status === "cancelled").length }, missed: missedRuns(sched, lastSched, now) },
       activity: runs.slice(0, 40),
     });
@@ -182,6 +191,25 @@ export async function POST(req: Request) {
         await audit(db, userId, "ai.connection_test", o.key, r.ok ? { ok: true, tokens: r.usage.inputTokens + r.usage.outputTokens, costPence: r.usage.costPence } : { ok: false, reason: r.reason });
         if (!r.ok) return NextResponse.json({ ok: false, reason: r.reason, message: r.message }, { status: r.reason === "provider_error" || r.reason === "timeout" ? 502 : 409 });
         return NextResponse.json({ ok: true, model: r.usage.model, inputTokens: r.usage.inputTokens, outputTokens: r.usage.outputTokens, costPence: r.usage.costPence, message: "The AI provider answered. This agent is connected." });
+      }
+      case "develop_brief": {
+        const { data: ap } = await db.from("ai_approvals").select("id,title,status,action_type,action").eq("id", o.id).maybeSingle();
+        if (!ap || ap.status !== "approved" || !(CONCEPT_TYPES as readonly string[]).includes(ap.action_type)) return bad("Only an approved concept can be developed into a production pack.", 409);
+        const { data: have } = await db.from("ai_runs").select("id,output").eq("agent_key", "content").eq("workflow", "creative_brief").eq("status", "succeeded").filter("output->>approval_id", "eq", ap.id).limit(1);
+        if (have?.length) return NextResponse.json({ ok: true, existing: true, message: "This pack already exists. Nothing was spent." });
+        const catalogue = await loadContentCatalogue(db);
+        const act = (ap.action ?? {}) as Record<string, unknown>; const product = catalogue.find((c) => c.handle === act.product_handle) ?? null;
+        const concept = { type: ap.action_type as string, title: ap.title as string, action: act, product };
+        const { data: run } = await db.from("ai_runs").insert({ agent_key: "content", trigger: "manual", workflow: "creative_brief", data_sources: ["approved concept", "catalogue"] }).select("id").single();
+        const p = briefPrompt(concept);
+        const r = await generate(db, { agentKey: "content", runId: run?.id, workflow: "creative_brief", system: BRIEF_SYSTEM, user: p.user, untrusted: p.untrusted, schema: BRIEF_SCHEMA_CHECK, promptSchema: BRIEF_SCHEMA, apiSchema: BRIEF_SCHEMA_CHECK, maxOutputTokens: 8000, effort: "medium" });
+        const fail = async (msg: string, cost = 0, status = 409) => { await db.from("ai_runs").update({ status: "failed", error: msg.slice(0, 400), est_cost_pence: cost, finished_at: new Date().toISOString() }).eq("id", run?.id); return NextResponse.json({ ok: false, message: msg }, { status }); };
+        if (!r.ok) return fail(r.message, r.usage?.costPence ?? 0);
+        const problems = checkBrief(r.data as Record<string, unknown>, concept, catalogue);
+        if (problems.length) return fail(`The pack broke the content rules and was discarded (${problems.slice(0, 3).join("; ")}). It was billed ${r.usage.costPence}p. Nothing was saved.`, r.usage.costPence);
+        await db.from("ai_runs").update({ status: "succeeded", summary: `Production pack for: ${ap.title}`.slice(0, 300), est_cost_pence: r.usage.costPence, finished_at: new Date().toISOString(), output: { approval_id: ap.id, brief: r.data, model: r.usage.model, input_tokens: r.usage.inputTokens, output_tokens: r.usage.outputTokens, cost_pence: r.usage.costPence } }).eq("id", run?.id);
+        await audit(db, userId, "ai.develop_brief", ap.id, { tokens: r.usage.inputTokens + r.usage.outputTokens, costPence: r.usage.costPence });
+        return NextResponse.json({ ok: true, inputTokens: r.usage.inputTokens, outputTokens: r.usage.outputTokens, costPence: r.usage.costPence });
       }
       case "run_now": {
         const def = AGENTS.find((a) => a.key === o.key)!;

@@ -7,6 +7,7 @@ import { adminFetch } from "./api";
 import { Value, type ValueData } from "./agents-value";
 import { Field, Stat, Table, Td, field, money, pounds, toPence } from "./ui";
 import { AUTONOMY_LABELS } from "@/lib/agents/registry";
+import { briefText, describeProposal, packText } from "@/lib/agents/proposal-view";
 
 type Readiness = { state: string; label: string; blockers: string[]; notes: string[] };
 type Agent = {
@@ -21,7 +22,10 @@ type Agent = {
 };
 type Approval = { id: string; agent_key: string; kind: string; title: string; created_at: string; action: Record<string, unknown> | null; payload: Record<string, unknown>; action_hash: string | null; action_type: string | null; reason: string | null; evidence: Record<string, unknown> | null; expected_benefit: string | null; estimated_cost_pence: number | null; inventory_impact: string | null; risks: string | null; deadline: string | null; risk_level: "low" | "normal" | "high" };
 type Job = { id: string; agent_key: string; workflow: string; kind: string; status: string; attempts: number; max_attempts: number; run_after: string; last_error: string | null; created_at: string };
+type Concept = { id: string; title: string; agent_key: string; action_type: string; action: Record<string, unknown>; decided_at: string | null };
+type Brief = { approvalId?: string; brief?: Record<string, unknown>; inputTokens?: number; outputTokens?: number; costPence?: number };
 type Data = {
+  concepts: Concept[]; briefs: Brief[];
   value: ValueData;
   global: { monthlyCapPence: number; dailyCapPence: number; emergencyPause: boolean; providerCaps: Record<string, number>; spentMonthPence: number; spentTodayPence: number; provider: { name: string; keyPresent: boolean; connected: boolean; lastSuccess: string | null }; cron: { secretSet: boolean; emailConfigured: boolean }; preview: boolean; fxUsdToGbp: number; prices: { model: string; inUsd: number; outUsd: number; tier: string; readOn: string }[] };
   agents: Agent[]; approvals: Approval[]; decided: { id: string; agent_key: string; title: string; status: string; decided_at: string | null; revision_note: string | null }[];
@@ -56,6 +60,7 @@ function Screen({ token }: { token: string }) {
           <p role="status" aria-live="polite" className="min-h-5 text-meta text-silver">{msg}</p>
           <Status d={data} act={act} />
           <Approvals d={data} act={act} />
+          <ApprovedConcepts d={data} act={act} token={token} reload={reload} />
           <AgentList d={data} act={act} reload={reload} />
           <Spending d={data} act={act} />
           <Queue d={data} />
@@ -116,6 +121,59 @@ function Approvals({ d, act }: { d: Data; act: Act }) {
   );
 }
 
+function Preview({ type, action }: { type: string | null | undefined; action: Record<string, unknown> }) {
+  const v = describeProposal(type, action);
+  return (
+    <div className="grid gap-4">
+      <p className="text-fine text-ash">{v.kind}{v.productHandle ? ` · ${v.productHandle}` : ""}</p>
+      <dl className="grid gap-3 text-meta sm:grid-cols-2">{v.fields.map((f) => <div key={f.label} className={f.label === "Caption" || f.label === "The idea" ? "sm:col-span-2" : ""}><dt className="text-fine text-ash">{f.label}</dt><dd className="mt-0.5 text-white">{f.value}</dd></div>)}</dl>
+      {v.lists.map((l) => <div key={l.label}><p className="text-fine text-ash">{l.label}</p><ol className="mt-1 grid gap-1 text-meta text-silver">{l.items.map((i, n) => <li key={n}>{l.label === "Slides" ? i : `${n + 1}. ${i}`}</li>)}</ol></div>)}
+      <dl className="grid gap-3 text-meta sm:grid-cols-3"><div><dt className="text-fine text-ash">Call to action</dt><dd className="mt-0.5 text-white">{v.cta ?? "None"}</dd></div><div><dt className="text-fine text-ash">Estimated cost</dt><dd className="mt-0.5 text-silver">{v.production.cost}</dd></div><div><dt className="text-fine text-ash">Estimated time</dt><dd className="mt-0.5 text-silver">{v.production.time}</dd></div></dl>
+      {v.assets.length > 0 && <p className="text-fine text-ash">Assets: {v.assets.join(", ")}</p>}
+    </div>
+  );
+}
+
+function download(name: string, text: string) {
+  const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" })); const a = document.createElement("a");
+  a.href = url; a.download = `${name.replace(/[^a-z0-9]+/gi, "-").toLowerCase().slice(0, 60)}.txt`; a.click(); URL.revokeObjectURL(url);
+}
+
+function BriefView({ b }: { b: Record<string, unknown> }) {
+  return <pre className="mt-3 max-h-96 overflow-auto whitespace-pre-wrap break-words bg-obsidian p-3 text-meta text-white">{briefText(b)}</pre>;
+}
+
+function ApprovedConcepts({ d, act, token, reload }: { d: Data; act: Act; token: string; reload: () => void }) {
+  const [open, setOpen] = useState<string | null>(null); const [busy, setBusy] = useState<string | null>(null); const [info, setInfo] = useState<Record<string, string>>({});
+  if (!d.concepts?.length) return null;
+  const briefOf = (id: string) => d.briefs.find((b) => b.approvalId === id);
+  async function develop(id: string) {
+    setBusy(id); const r = await adminFetch<{ message?: string; costPence?: number; inputTokens?: number; outputTokens?: number; existing?: boolean }>(token, "/api/admin/agents", { method: "POST", body: { op: "develop_brief", id } });
+    setInfo((x) => ({ ...x, [id]: r.ok ? (r.data.existing ? "Already developed. Nothing was spent." : `Pack ready. ${r.data.inputTokens} tokens in, ${r.data.outputTokens} out, recorded cost ${r.data.costPence}p.`) : (r.data.message ?? r.data.error ?? "It did not work.") })); setBusy(null); reload();
+  }
+  const all = d.concepts.map((c) => packText(c.title, c.action_type, c.action, briefOf(c.id)?.brief ?? null)).join("\n\n----------------------------------------\n\n");
+  return (
+    <section aria-labelledby="ag-concepts">
+      <div className="flex flex-wrap items-end justify-between gap-3"><h2 id="ag-concepts" className="t-sub">Approved concepts ({d.concepts.length})</h2><button type="button" className={btn("outline", "sm")} onClick={() => download("yaqeen-approved-concepts", all)}>Download all</button></div>
+      <p className="mt-2 max-w-2xl text-meta text-silver">These are approved ideas. Press Develop to turn one into a production pack: script, storyboard, shot list, voiceover, typography, prompts, camera and editing notes and captions. A pack costs about 1p. Nothing is generated, posted or sent.</p>
+      <ul className="mt-6 divide-y divide-line border-y border-line">
+        {d.concepts.map((c) => { const b = briefOf(c.id); const v = describeProposal(c.action_type, c.action); return (
+          <li key={c.id} className="py-4">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <button type="button" aria-expanded={open === c.id} onClick={() => setOpen(open === c.id ? null : c.id)} className="min-w-0 text-left"><span className="block text-fine text-ash">{v.kind}{b ? " · pack ready" : ""}</span><span className="block text-row font-medium text-white">{c.title}</span><span className="block text-meta text-silver">{v.fields.find((f) => f.label === "Hook")?.value ?? v.fields.find((f) => f.label === "The idea")?.value}</span></button>
+              <div className="flex flex-wrap gap-2">
+                {!b && <button type="button" disabled={busy === c.id} className={btn("primary", "sm")} onClick={() => develop(c.id)}>{busy === c.id ? "Developing…" : "Develop production pack"}</button>}
+                <button type="button" className={btn("outline", "sm")} onClick={() => download(c.title, packText(c.title, c.action_type, c.action, b?.brief ?? null))}>Download</button>
+              </div>
+            </div>
+            {info[c.id] && <p role="status" className="mt-2 text-fine text-silver">{info[c.id]}</p>}
+            {open === c.id && <div className="mt-4 grid gap-4"><Preview type={c.action_type} action={c.action} />{b?.brief && <div><p className="text-fine text-ash">Production pack</p><BriefView b={b.brief} /></div>}</div>}
+          </li>); })}
+      </ul>
+    </section>
+  );
+}
+
 function ApprovalCard({ a, d, act, checked, onCheck }: { a: Approval; d: Data; act: Act; checked: boolean; onCheck: (v: boolean) => void }) {
   const [editing, setEditing] = useState(false);
   const [revise, setRevise] = useState(false);
@@ -138,9 +196,10 @@ function ApprovalCard({ a, d, act, checked, onCheck }: { a: Approval; d: Data; a
         <Row k="Risks" v={a.risks} /><Row k="Deadline" v={a.deadline} />
       </dl>
       <div className="mt-4">
-        <p className="text-fine text-ash">The exact action</p>
+        {!editing && <Preview type={a.action_type} action={action} />}
+        <p className="mt-4 text-fine text-ash">{editing ? "Edit the exact action (advanced, JSON)" : "Advanced: the exact action, word for word"}</p>
         {editing ? <textarea aria-label="Edit the action (JSON)" value={draft} onChange={(e) => setDraft(e.target.value)} rows={8} className={`${field} mt-1 h-auto py-2 font-mono text-fine`} /> : (
-          <pre className="mt-1 max-h-64 overflow-auto whitespace-pre-wrap break-words bg-obsidian p-3 text-meta text-white">{Object.entries(action).map(([k, v]) => `${k}: ${typeof v === "string" ? v : JSON.stringify(v)}`).join("\n")}</pre>
+          <details className="mt-1"><summary className="cursor-pointer text-fine text-silver">Show the raw action</summary><pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-words bg-obsidian p-3 text-meta text-white">{Object.entries(action).map(([k, v]) => `${k}: ${typeof v === "string" ? v : JSON.stringify(v)}`).join("\n")}</pre></details>
         )}
       </div>
       {a.evidence && <details className="mt-3"><summary className="cursor-pointer text-fine text-silver">Evidence</summary><pre className="mt-2 overflow-auto whitespace-pre-wrap text-fine text-ash">{JSON.stringify(a.evidence, null, 2)}</pre></details>}
