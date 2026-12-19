@@ -54,3 +54,12 @@ describe("reply sync", () => {
     expect(effectOf("reply").orgStatus).toBe("replied"); expect(effectOf(null)).toEqual({ suppress: null, orgStatus: null });
   });
 });
+
+import { LANDING_COPY } from "@/lib/outreach/landing-copy";
+import { KINDS } from "@/lib/outreach/landing";
+describe("landing copy", () => {
+  it.each(KINDS)("%s has complete, claim-free copy: no prices, numbers, stock, delivery, long dashes or exclamation marks", (k) => {
+    const c = LANDING_COPY[k]; const all = [c.lead, c.cta, c.note, ...c.steps.flat()].join(" ");
+    expect(c.steps).toHaveLength(3); expect(all).not.toMatch(/[£$€]|\d|\bfree\b|\bdiscount|\bdeliver|\bstock\b|[\u2013\u2014!]/i);
+  });
+});

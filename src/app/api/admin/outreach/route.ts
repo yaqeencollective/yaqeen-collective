@@ -21,7 +21,7 @@ async function soft<T>(q: PromiseLike<{ data: T[] | null; error: unknown }>) { c
 
 export async function GET(req: Request) {
   return withAdmin(req, async ({ db }: { db: AdminDb }) => {
-    const [orgs, contacts, evidence, opps, drafts, sup, quotes, supp, comms, approvals, links, leads] = await Promise.all([
+    const [orgs, contacts, evidence, opps, drafts, sup, quotes, supp, comms, approvals, links, leads, events] = await Promise.all([
       soft<Record<string, unknown>>(db.from("crm_organisations").select("id,name,segment,domain,status,qualification_score,next_action,next_action_on,updated_at").order("updated_at", { ascending: false }).limit(500)),
       soft<Record<string, unknown>>(db.from("crm_contacts").select("id,organisation_id,name,role,email,address_status,is_individual").limit(1000)),
       soft<Record<string, unknown>>(db.from("crm_evidence").select("id,organisation_id,fact,source_url,inferred,signal,retrieved_on").limit(2000)),
@@ -34,9 +34,12 @@ export async function GET(req: Request) {
       soft<Record<string, unknown>>(db.from("ai_approvals").select("id,status,action_hash,title,risk_level").in("agent_key", ["wholesale", "supplier"]).eq("status", "proposed").limit(100)),
       soft<Record<string, unknown>>(db.from("crm_landing_links").select("id,organisation_id,kind,headline,status,expires_at,views,gift_handle,gift_max_qty,created_at").order("created_at", { ascending: false }).limit(200)),
       soft<Record<string, unknown>>(db.from("crm_leads").select("id,link_id,organisation_id,kind,quantity,needed_by,message,contact_name,contact_email,status,created_at").order("created_at", { ascending: false }).limit(200)),
+      soft<Record<string, unknown>>(db.from("crm_link_events").select("link_id,event").limit(5000)),
     ]);
+    const eng: Record<string, { view: number; cta_open: number; form_start: number }> = {};
+    for (const e of events.rows) { const id = String(e.link_id); (eng[id] ??= { view: 0, cta_open: 0, form_start: 0 })[e.event as "view"]++; }
     const o: Opp[] = opps.rows.map((r) => ({ stage: r.stage as Opp["stage"], valuePence: (r.value_pence as number | null) ?? null, actualRevenuePence: (r.actual_revenue_pence as number | null) ?? null }));
-    return NextResponse.json({ migration: orgs.ready ? "applied" : "not_applied", organisations: orgs.rows, contacts: contacts.rows, evidence: evidence.rows, opportunities: opps.rows, drafts: drafts.rows, suppliers: sup.rows, quotes: quotes.rows, suppressions: supp.rows, communications: comms.rows, approvals: approvals.rows, links: links.rows, leads: leads.rows, pipeline: pipeline(o), sends: "disabled", gmail: "not_connected" });
+    return NextResponse.json({ migration: orgs.ready ? "applied" : "not_applied", organisations: orgs.rows, contacts: contacts.rows, evidence: evidence.rows, opportunities: opps.rows, drafts: drafts.rows, suppliers: sup.rows, quotes: quotes.rows, suppressions: supp.rows, communications: comms.rows, approvals: approvals.rows, links: links.rows.map((l) => ({ ...l, engagement: eng[String(l.id)] ?? { view: 0, cta_open: 0, form_start: 0 } })), leads: leads.rows, pipeline: pipeline(o), sends: "disabled", gmail: "not_connected" });
   });
 }
 

@@ -19,7 +19,7 @@ export async function POST(req: Request) {
     const v = p.value;
     if (v.kind === "gift_claim") { const { count } = await db.from("crm_leads").select("id", { count: "exact", head: true }).eq("link_id", link.id).eq("kind", "gift_claim"); if ((count ?? 0) >= 1) return NextResponse.json({ error: "A gift has already been requested on this link." }, { status: 409 }); }
     const { error } = await db.from("crm_leads").insert({ link_id: link.id, organisation_id: link.organisation_id, kind: v.kind, quantity: v.quantity, needed_by: v.neededBy, message: v.message || null, contact_name: v.name, contact_email: v.email, claim_address: v.address });
-    if (error) throw error;
+    if (error) { if ((error as { code?: string }).code === "23505") return NextResponse.json({ error: "A gift has already been requested on this link." }, { status: 409 }); throw error; }
     await db.from("crm_organisations").update({ status: "replied", updated_at: new Date().toISOString() }).eq("id", link.organisation_id).in("status", ["identified", "researched", "qualified", "contacted"]);
     await db.from("customer_events").insert({ type: "outreach_lead", payload: { linkId: link.id, kind: v.kind } });
     return NextResponse.json({ ok: true });

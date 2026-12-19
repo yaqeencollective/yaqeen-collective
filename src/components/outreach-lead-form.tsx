@@ -1,10 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { btn } from "@/components/ui/button";
 
 type Props = { token: string; kinds: { value: "interest" | "quote_request" | "gift_claim" | "callback"; label: string }[]; qtyOptions: number[]; giftTitle: string | null; giftMax: number };
 const field = "h-12 w-full min-w-0 rounded border border-line-strong bg-transparent px-3 text-[16px] text-white focus:border-white";
+function ping(token: string, event: "view" | "cta_open" | "form_start") {
+  try { const k = `yq-ev-${event}-${token.slice(0, 8)}`; if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1"); } catch { /* private mode: send anyway */ }
+  fetch("/api/outreach/engage", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, event }), keepalive: true }).catch(() => {});
+}
+/** Runs only in a real browser after load, so scanners and previews never count. */
+export function LinkBeacon({ token }: { token: string }) {
+  useEffect(() => { const t = window.setTimeout(() => ping(token, "view"), 1200); return () => window.clearTimeout(t); }, [token]);
+  return null;
+}
 export function OutreachLeadForm({ token, kinds, qtyOptions, giftTitle, giftMax }: Props) {
   const [kind, setKind] = useState(kinds[0].value);
   const [busy, setBusy] = useState(false); const [msg, setMsg] = useState(""); const [done, setDone] = useState(false);
@@ -19,7 +28,7 @@ export function OutreachLeadForm({ token, kinds, qtyOptions, giftTitle, giftMax 
   }
   if (done) return <div role="status" className="max-w-xl"><h2 className="t-title">Thank you.</h2><p className="t-lead mt-3">We have your details and will reply by email. Nothing has been ordered or charged.</p></div>;
   return (
-    <form onSubmit={submit} className="grid max-w-xl gap-5">
+    <form id="respond" onSubmit={submit} onFocus={() => ping(token, "form_start")} className="grid max-w-xl gap-5 scroll-mt-24">
       {kinds.length > 1 && <fieldset><legend className="t-label mb-3">What would you like to do?</legend><div className="grid gap-2">{kinds.map((k) => <label key={k.value} className="flex min-h-12 items-center gap-3 text-meta text-silver"><input type="radio" name="kind" checked={kind === k.value} onChange={() => setKind(k.value)} />{k.label}</label>)}</div></fieldset>}
       <label className="grid gap-1.5 text-meta text-silver">Your name<input name="name" required minLength={2} autoComplete="name" className={field} /></label>
       <label className="grid gap-1.5 text-meta text-silver">Email<input name="email" type="email" required autoComplete="email" className={field} /></label>

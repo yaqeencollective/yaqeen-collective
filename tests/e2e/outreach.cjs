@@ -22,7 +22,7 @@ const DATA = () => ({
     { supplier_id: U(8), product_handle: "shemagh", currency: "USD", unit_price_minor: 400, moq: 500, shipping_minor: 20000, duty_bps: 800, other_minor: 0, fx_to_gbp: 0.8, lead_time_days: 45, sample_status: "none", quote_source: "SYNTHETIC email 3 Jan" }],
   suppressions: [{ value: "blocked.invalid", reason: "opt_out" }], communications: [],
   approvals: [{ id: U(6), status: "proposed", action_hash: H, title: "Outreach: SYNTHETIC Acme Masjid", risk_level: "high" }],
-  links: [{ id: U(9), organisation_id: U(1), kind: "wholesale", headline: "SYNTHETIC private quote", status: "active", expires_at: "2099-01-01T00:00:00Z", views: 3, gift_handle: null, gift_max_qty: 0 }],
+  links: [{ id: U(9), organisation_id: U(1), kind: "wholesale", headline: "SYNTHETIC private quote", status: "active", expires_at: "2099-01-01T00:00:00Z", views: 3, gift_handle: null, gift_max_qty: 0, engagement: { view: 3, cta_open: 0, form_start: 1 } }],
   leads: [{ id: "423e4567-e89b-42d3-a456-426614174010", link_id: U(9), organisation_id: U(1), kind: "quote_request", quantity: 200, contact_name: "Aisha", contact_email: "aisha@acme.invalid", message: "For Eid", status: "new" }],
   pipeline: { by: { prospect: { count: 0, valuePence: 0 }, contacted: { count: 0, valuePence: 0 }, replied: { count: 0, valuePence: 0 }, meeting: { count: 0, valuePence: 0 }, quoted: { count: 1, valuePence: 250000 }, won: { count: 0, valuePence: 0 }, lost: { count: 0, valuePence: 0 } }, replyRatePct: null, meetingRatePct: null, winRatePct: null, wonRevenuePence: 0 },
 });
@@ -99,7 +99,7 @@ module.exports = async function outreach(browser) {
     await page.getByRole("button", { name: "Mark handled" }).click(); await page.waitForTimeout(200);
     check(W, "marking an enquiry handled posts lead_status", posts.some((p) => p.op === "lead_status" && p.status === "handled"));
     await page.getByRole("button", { name: "Prospects" }).click(); await page.getByRole("button", { name: /SYNTHETIC Acme Masjid/ }).first().click();
-    const lt = await page.locator("main").innerText(); check(W, "organisation shows its personalised link with views and a revoke action", /SYNTHETIC private quote/.test(lt) && /3 views/.test(lt) && /Revoke/.test(lt));
+    const lt = await page.locator("main").innerText(); check(W, "organisation shows its personalised link with views and a revoke action", /SYNTHETIC private quote/.test(lt) && /3 visits, 1 started the form/.test(lt) && /Revoke/.test(lt));
     await page.getByLabel("Headline").fill("A private quote for Acme"); await page.getByLabel("Approved gift (product handle)").fill("al-sitr"); await page.getByLabel("Gift quantity (max 20)").fill("1"); await page.getByRole("button", { name: "Create link" }).click(); await page.waitForTimeout(250);
     const cl = posts.find((p) => p.op === "create_link"); check(W, "create link sends only founder-approved fields (no token, no price)", !!cl && cl.giftHandle === "al-sitr" && cl.giftMaxQty === 1 && !("token" in cl) && !("price" in cl));
     const ax = await axe(page); check(W, "accessibility (axe) no violations", ax.violations.length === 0, ax.violations.map((v) => `${v.id}(${v.nodes.length}): ${v.nodes[0].target.join(" ").slice(0, 60)}`).join(" | "));

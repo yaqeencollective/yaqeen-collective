@@ -12,6 +12,7 @@ const SUITES = {
   step17: (b) => require("./step17.cjs")(b),
   winter: (b) => require("./winter.cjs")(b),
   admin: (b) => require("./admin.cjs")(b),
+  landing: (b) => require("./landing.cjs")(b),
   outreach: (b) => require("./outreach.cjs")(b),
   seo: () => require("./seo.cjs")(),
   hero: (b) => require("./hero.cjs")(b),

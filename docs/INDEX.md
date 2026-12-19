@@ -1,5 +1,5 @@
 # Codebase index (generated, do not edit)
-fingerprint: b06bb01377c78aba   files: 691   extraction: regex, not a parser
+fingerprint: 862607248476ede4   files: 694   extraction: regex, not a parser
 regenerate: npm run index    check: npm run index:check
 Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never load this file whole.
 
@@ -220,7 +220,7 @@ src/components/
   newsletter-form.tsx                NewsletterForm
   newsletter-prompt.tsx              NewsletterPrompt
   optional-photo.tsx                 OptionalPhoto, HeroGround
-  outreach-lead-form.tsx             OutreachLeadForm
+  outreach-lead-form.tsx             LinkBeacon, OutreachLeadForm
   product-card.tsx                   ProductCard, CardGrid, ProductGrid, ProductRail, priceLabel, quickItem
   product-gallery.tsx                ProductGallery
   purchase-panel.tsx                 Colour, PurchasePanel
@@ -397,6 +397,7 @@ tests/pg/content-library.test.ts
 tests/pg/content-rights.test.ts
 tests/pg/creator-discovery.test.ts
 tests/pg/gift-creator-link.test.ts
+tests/pg/pilot-fix.test.ts
 tests/pg/sales-crm.test.ts
 tests/pg/security.test.ts
 tests/pg/vat.test.ts

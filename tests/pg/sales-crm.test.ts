@@ -58,6 +58,23 @@ describe.skipIf(!hasPg)("sales and procurement CRM (migration 024, PostgreSQL)",
     expect((await db.q("select relname from pg_class where relname='crm_organisations' and relkind='r'")).length).toBe(1);
     await db.q(readFileSync("supabase/migrations/026_gmail_and_landing_links.sql", "utf8"));
   });
+  it("027: engagement events are admin-only, bounded, and a second gift claim on one link is refused by the database", async () => {
+    await db.q(readFileSync("supabase/migrations/027_link_engagement.sql", "utf8"));
+    const o = await db.one<{ id: string }>("select id from crm_organisations limit 1");
+    const l = await db.one<{ id: string }>("insert into crm_landing_links (token_hash, organisation_id, kind, headline, expires_at, gift_handle, gift_max_qty) values (repeat('d', 64), $1, 'creator_gift', 'A piece to try', now() + interval '7 days', 'al-sitr', 1) returning id", [o.id]);
+    await db.q("insert into crm_link_events (link_id, event) values ($1,'view')", [l.id]);
+    await expect(db.q("insert into crm_link_events (link_id, event) values ($1,'made_up')", [l.id])).rejects.toThrow();
+    await db.q("insert into crm_leads (link_id, organisation_id, kind, contact_email) values ($1,$2,'gift_claim','a@b.org')", [l.id, o.id]);
+    await expect(db.q("insert into crm_leads (link_id, organisation_id, kind, contact_email) values ($1,$2,'gift_claim','c@d.org')", [l.id, o.id])).rejects.toThrow(); // duplicate claim
+    await db.q("insert into crm_leads (link_id, organisation_id, kind, contact_email) values ($1,$2,'interest','c@d.org')", [l.id, o.id]); // other enquiry kinds are unaffected
+    const c = await db.pool.connect();
+    try { await c.query("begin"); await c.query("set local role anon"); const e = await c.query("select count(*) from crm_link_events").then(() => "", (x: Error) => x.message); expect(e).toMatch(/permission denied/i); } finally { await c.query("rollback"); c.release(); }
+    expect(readFileSync("supabase/migrations/027_link_engagement.sql", "utf8").split("\n").filter((x) => !x.trim().startsWith("--")).join("\n")).not.toMatch(/\bdelete\s+from\b|\btruncate\b|drop\s+(table|column)/i);
+    await db.q(readFileSync("supabase/rollback/027_rollback.sql", "utf8"));
+    expect((await db.q("select 1 from pg_class where relname='crm_link_events'")).length).toBe(0);
+    await db.q("delete from crm_leads where link_id = $1", [l.id]); // test data only; the rollback itself keeps every lead
+    await db.q(readFileSync("supabase/migrations/027_link_engagement.sql", "utf8"));
+  });
   it("rollback drops only the 024 tables and re-applying works", async () => {
     await db.q(readFileSync("supabase/rollback/024_rollback.sql", "utf8"));
     expect((await db.q("select relname from pg_class where relname = any($1) and relkind='r'", [T])).length).toBe(0);
