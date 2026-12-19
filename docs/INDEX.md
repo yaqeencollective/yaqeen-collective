@@ -1,5 +1,5 @@
 # Codebase index (generated, do not edit)
-fingerprint: dfc9a31cbfe95923   files: 700   extraction: regex, not a parser
+fingerprint: ca0de58161d82eca   files: 703   extraction: regex, not a parser
 regenerate: npm run index    check: npm run index:check
 Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never load this file whole.
 
@@ -138,9 +138,11 @@ src/lib/agents/
   approvals.ts                       canonical, hashAction, Proposal, propose, Decision, approve, reject, requestRevision, edit, approveBatch
   content-pack.ts                    ContentStatus, CatalogueItem, SITE_ASSETS, contentStatusOf, CONTENT_PACK_SCHEMA, relaxed, CONTENT_PACK_SCHEMA_CHECK, CONTENT_PACK_SCHEMA_API, CONTENT_SYSTEM, catalogueLine, contentPackPrompt, Pack, checkEntry, Sanitised, MIN_ACCEPTED, sanitisePack
   controls.ts                        MAX_MONTHLY_PENCE, MAX_DAILY_PENCE, MAX_RUN_PENCE, AgentOp, parseAgentOp
+  creative-brief.ts                  BRIEF_SCHEMA, BRIEF_SCHEMA_CHECK, BRIEF_SYSTEM, ConceptInput, briefPrompt, checkBrief
   creator-discovery.ts               runCreatorDiscovery
   data.ts                            gatherDigestInput
   digest.ts                          DigestInput, Digest, buildDigest
+  proposal-view.ts                   View, CONCEPT_TYPES, productionEstimate, describeProposal, packText, briefText
   queue.ts                           Job, EnqueueInput, LEASE_MS, BACKOFF_BASE_MS, BACKOFF_MAX_MS, backoffMs, sanitizeError, enqueue, claimNext, complete, fail, recoverStale, BlockedError, Handler, ProcessResult, processQueue, ScheduleRow, slotKey, enqueueDue, missedRuns
   regenerate.ts                      SECTIONS, Section, RegenResult, regenerateSection
   registry.ts                        AgentTier, Need, AgentDef, AGENTS, AGENT_KEYS, agentDef, ENGINES, AUTONOMY_LABELS, AgentState, AgentFacts, SystemFacts, Readiness, deriveState
@@ -347,6 +349,7 @@ tests/collections-launch.test.ts             range wording while future features
 tests/commerce-checkout.test.ts              checkout re-pricing (the browser never supplies prices)
 tests/content-library.test.ts                file checks
 tests/content-pack.test.ts                   content status
+tests/creative-brief.test.ts                 creative briefs
 tests/cron-route.test.ts                     scheduler endpoint security (unit, no database)
 tests/db/stock.test.ts                       migrations
 tests/discovery.test.ts                      reading public pages
@@ -479,7 +482,7 @@ docs/DESIGN_RECOVERY.md                  Design recovery (9 Dec 2026)
 docs/DEVICE_CHECKLIST.md                 Real-device verification checklist
 docs/DOMAIN_CUTOVER.md                   Domain migration readiness
 docs/EMAIL_SETUP.md                      Email setup: Resend sending domain, Supabase sign-in mail, Google Workspace kept intact (6 Dec 2026)
-docs/FOUNDER_LAUNCH_CHECKLIST.md         Founder launch checklist, in the order to do it (rewritten 19 Dec 2026)
+docs/FOUNDER_LAUNCH_CHECKLIST.md         Founder launch checklist, in the order to do it (rewritten 19 Dec 2026, second pass)
 docs/FOUNDER_SETUP.md                    Founder setup checklist (one list, in order)
 docs/FREE_AND_LOW_COST_ACCESS.md         Free and low-cost model access: comparison and recommendation
 docs/GROWTH_PLAYBOOK.md                  Growth playbook: Ramadan 2027, creators and affiliates
