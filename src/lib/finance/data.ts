@@ -7,6 +7,7 @@ import { costFromRow, type CostRow } from "./costs";
 import { fromRow as expenseFromRow, type Expense } from "./expenses";
 import type { CatalogueVariant, FinOrder, Line } from "./profit";
 import { normalisePlan, type PlanConfig } from "./planning";
+import { LIVE_ORDERS_FILTER } from "@/lib/orders-filter";
 
 const PAGE = 1000;
 async function fetchAll<T>(page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>): Promise<T[]> {
@@ -54,7 +55,7 @@ export type FinanceData = {
 export async function loadFinance(db: AdminDb, since: string): Promise<FinanceData> {
   const missingTables: string[] = [];
   const [orders, items, variants, products, launch, settingsRow, expenses, costs, creators, touches, planRow, vatRow] = await Promise.all([
-    fetchAll<Row>((f, t) => db.from("orders").select("id,order_number,stripe_session_id,source,payment_status,total_pence,shipping_pence,discount_pence,refunded_pence,paid_at,created_at,creator_ref").gte("created_at", since).order("created_at").range(f, t)),
+    fetchAll<Row>((f, t) => db.from("orders").select("id,order_number,stripe_session_id,source,payment_status,total_pence,shipping_pence,discount_pence,refunded_pence,paid_at,created_at,creator_ref").or(LIVE_ORDERS_FILTER).gte("created_at", since).order("created_at").range(f, t)),
     fetchAll<Row>((f, t) => db.from("order_items").select("order_id,variant_id,sku,title,quantity,unit_pence").gte("created_at", since).order("created_at").range(f, t)),
     fetchAll<Row>((f, t) => db.from("product_variants").select("id,product_id,sku,price_amount,inventory_quantity").range(f, t)),
     fetchAll<Row>((f, t) => db.from("products").select("id,handle,title").range(f, t)),

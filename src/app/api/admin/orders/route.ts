@@ -4,7 +4,7 @@ import { parseOrderAction, UUID } from "@/lib/admin-commerce";
 import { makeMailer } from "@/lib/mailer";
 import { sendOrderEmail } from "@/lib/order-mail";
 
-const LIST = "id,order_number,created_at,customer_name,email,total_pence,refunded_pence,payment_status,fulfilment_status,needs_review,review_reason,shipping_country";
+const LIST = "id,order_number,created_at,customer_name,email,total_pence,refunded_pence,payment_status,fulfilment_status,needs_review,review_reason,shipping_country,stripe_session_id";
 const PAY = ["pending", "paid", "failed", "partially_refunded", "refunded"];
 const FUL = ["unfulfilled", "packed", "shipped", "delivered", "cancelled"];
 

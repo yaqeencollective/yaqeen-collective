@@ -1,4 +1,5 @@
 import { commissionOf, eligibility, goodsPence, reconcile, type EntryState, type OrderFacts, type Terms } from "./affiliate";
+import { LIVE_ORDERS_FILTER } from "@/lib/orders-filter";
 
 /**
  * Commission ledger sync. `planSync` is pure: it takes what the database holds and returns the rows to insert and the rows to adjust.
@@ -60,7 +61,7 @@ export async function runSync(db: Db): Promise<{ ok: boolean; inserted: number; 
   const [creators, terms, orders] = await Promise.all([
     db.from("creators").select("id,code,name,business_contact,contact_channel").limit(2000),
     db.from("affiliate_terms").select("id,creator_id,commission_bps,window_days,discount_code,status").limit(2000),
-    orderIds.length ? db.from("orders").select("id,email,customer_name,total_pence,shipping_pence,discount_pence,refunded_pence,payment_status,fulfilment_status,paid_at").in("id", orderIds) : Promise.resolve({ data: [], error: null }),
+    orderIds.length ? db.from("orders").select("id,email,customer_name,total_pence,shipping_pence,discount_pence,refunded_pence,payment_status,fulfilment_status,paid_at").or(LIVE_ORDERS_FILTER).in("id", orderIds) : Promise.resolve({ data: [], error: null }),
   ]);
   if (creators.error || terms.error || orders.error) return { ok: false, inserted: 0, adjusted: 0, skipped: [], owedBackPence: 0, note: "Could not read the orders." };
   const plan = planSync({ touches: touchRows, creators: creators.data ?? [], terms: terms.data ?? [], orders: orders.data ?? [], entries: entriesQ.data ?? [] });

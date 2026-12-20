@@ -13,6 +13,7 @@ import { loadContentCatalogue } from "@/lib/agents/workflows";
 import { PRICES, USD_TO_GBP } from "@/lib/ai/pricing";
 import { agentValues, serviceFloor, NOT_MEASURED, type ServiceCost } from "@/lib/ai/value";
 import servicesData from "../../../../../data/services.json";
+import { LIVE_ORDERS_FILTER } from "@/lib/orders-filter";
 
 export const maxDuration = 60;
 
@@ -37,7 +38,7 @@ export async function GET(req: Request) {
       soft(db.from("ai_jobs").select("id,agent_key,workflow,kind,status,attempts,max_attempts,run_after,last_error,created_at,finished_at").order("created_at", { ascending: false }).limit(40)),
       providerStatus(db),
       soft(db.from("product_costs").select("id").limit(1)),
-      db.from("orders").select("id", { count: "exact", head: true }).eq("payment_status", "paid"),
+      db.from("orders").select("id", { count: "exact", head: true }).or(LIVE_ORDERS_FILTER).eq("payment_status", "paid"),
       db.from("subscribers").select("id", { count: "exact", head: true }).eq("status", "subscribed"),
       db.from("supplier_quotes").select("id", { count: "exact", head: true }),
       soft(db.from("ai_approvals").select("agent_key,status").gte("created_at", since30).limit(3000)),
