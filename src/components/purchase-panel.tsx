@@ -12,7 +12,7 @@ import { track } from "./analytics";
 import { SizeGuide } from "./size-guide";
 import { useSlider } from "./ui/slider";
 import { useSiteFlags } from "@/context/site-flags";
-import { ORDERING_PAUSED_NOTICE } from "@/lib/launch-flags";
+import { ORDER_NOT_OPEN_NOTE } from "@/lib/launch-flags";
 
 const isDefault = (t: string) => t === "Default" || t === "Default Title";
 
@@ -136,14 +136,14 @@ export function PurchasePanel({ product, colours = [], sizeGuide, facts = [] }: 
       {low && <p className="mt-6 text-meta text-white" role="status">Low stock in this size</p>}
 
       {/* CTA */}
-      {catalogueOnly ? <p className="mt-8 text-meta leading-relaxed text-silver" role="status">{ORDERING_PAUSED_NOTICE}</p> : <button ref={cta} type="button" onClick={add} disabled={!canBuy} className={btn("primary", "lg", "mt-8 w-full")}>
+      {catalogueOnly ? <p className="mt-8 text-meta leading-relaxed text-silver" role="status">{ORDER_NOT_OPEN_NOTE}</p> : <button ref={cta} type="button" onClick={add} disabled={!canBuy} className={btn("primary", "lg", "mt-8 w-full")}>
         <span key={label} className="animate-swap inline-flex items-center gap-2">
           {added && <IconCheck size={18} className="text-black" />}
           {label}
         </span>
       </button>}
 
-      {facts.length > 0 && (
+      {facts.length > 0 && !catalogueOnly && (
         <ul className="mt-3 text-meta text-silver">
           {facts.map((f) => (
             <li key={f.text}><Link href={f.href} className="inline-block py-1.5 transition-colors hover:text-white">{f.text}</Link></li>

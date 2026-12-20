@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { catalogueOnly, checkoutIsLive, ORDERING_PAUSED_NOTICE } from "@/lib/launch-flags";
+import { catalogueOnly, checkoutIsLive, ORDER_NOT_OPEN_NOTE } from "@/lib/launch-flags";
 import { toCard } from "@/lib/card";
 import type { Product } from "@/lib/commerce/types";
 
@@ -29,7 +29,10 @@ describe("catalogue-only mode", () => {
     const c = toCard(product);
     expect(c.catalogue).toBeUndefined(); expect(c.options).toBeUndefined();
   });
-  it("the notice promises nothing about stock or dates", () => {
-    expect(ORDERING_PAUSED_NOTICE).toMatch(/temporarily paused/); expect(ORDERING_PAUSED_NOTICE).not.toMatch(/in stock|soon|back on|\d{4}/i);
+  it("the product-page line promises nothing about stock, dates or delivery and there is no site-wide banner", async () => {
+    expect(ORDER_NOT_OPEN_NOTE).toMatch(/not open yet/); expect(ORDER_NOT_OPEN_NOTE).not.toMatch(/in stock|soon|back on|\d{4}|paused|maintenance|temporar/i);
+    const { readFileSync } = await import("node:fs"); const layout = readFileSync("src/app/layout.tsx", "utf8");
+    expect(layout).not.toMatch(/ORDERING_PAUSED|ORDER_NOT_OPEN|temporarily paused/); expect(layout).toContain("announcement={config.announcement}");
   });
+
 });

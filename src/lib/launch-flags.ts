@@ -50,4 +50,5 @@ export const DATA_CLOSED_MESSAGE = `We are not taking messages, sign-ups or orde
 export const catalogueOnly = (): boolean => !collectingCustomerData();
 /** Checkout is only genuinely live when a Stripe key exists AND the founder has opened ordering. A test key in Production must never make the site claim payments work. */
 export const checkoutIsLive = (): boolean => Boolean(process.env.STRIPE_SECRET_KEY) && collectingCustomerData();
-export const ORDERING_PAUSED_NOTICE = `Online ordering is temporarily paused. Browse the collection here, or email ${(site as { brand?: { supportEmail?: string } }).brand?.supportEmail ?? "support@yaqeencollective.com"} with any questions.`;
+/** The one line shown beside the (absent) buy button while ordering is closed. Product pages only: there is no site-wide banner. No stock, date or delivery promise. */
+export const ORDER_NOT_OPEN_NOTE = `Online ordering is not open yet. For wholesale, gifting and trade enquiries, email ${(site as { brand?: { supportEmail?: string } }).brand?.supportEmail ?? "support@yaqeencollective.com"}.`;
