@@ -27,7 +27,12 @@ export const enquiriesOnly = (): boolean => (site as { launch?: { mode?: string 
  * Admin (stock counting, orders) reads the database directly and is unaffected. Nothing is deleted. No gifting rule is created.
  */
 export const privateProductHandles = (): string[] => (site as { launch?: Launch }).launch?.privateProducts ?? [];
-export const isPrivateProduct = (handle: string): boolean => privateProductHandles().includes(handle);
+/** Private either by the code-level list above, or by the dashboard: a product tagged "private" (no redeploy needed to change it). */
+export const isPrivateProduct = (p: string | { handle: string; tags?: readonly string[] | null }): boolean => {
+  const handle = typeof p === "string" ? p : p.handle;
+  const tags = typeof p === "string" ? [] : p.tags ?? [];
+  return privateProductHandles().includes(handle) || tags.includes("private");
+};
 
 /**
  * Customer data collection switch. OFF unless the environment variable COLLECT_CUSTOMER_DATA is exactly "on".

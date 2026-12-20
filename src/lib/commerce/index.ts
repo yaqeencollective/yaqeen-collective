@@ -36,7 +36,7 @@ export async function getProducts() {
   "use cache";
   cacheLife("hours");
   cacheTag("products");
-  return (await (await provider()).getProducts()).filter((p) => !isPrivateProduct(p.handle));
+  return (await (await provider()).getProducts()).filter((p) => !isPrivateProduct(p));
 }
 
 export async function getProduct(handle: string) {
@@ -44,7 +44,8 @@ export async function getProduct(handle: string) {
   cacheLife("hours");
   cacheTag("products", `product:${handle}`);
   if (isPrivateProduct(handle)) return null;
-  return (await provider()).getProduct(handle);
+  const found = await (await provider()).getProduct(handle);
+  return found && isPrivateProduct(found) ? null : found;
 }
 
 export async function getCollections() {
@@ -54,7 +55,7 @@ export async function getCollections() {
   const [collections, products] = await Promise.all([(await provider()).getCollections(), (await provider()).getProducts()]);
   const open = futureFeaturesPublic();
   // Private products (launch.privateProducts) are never listed. Products that have not launched are also hidden while the launch switch is off.
-  const hidden = new Set(products.filter((p) => isPrivateProduct(p.handle) || (!open && isUpcomingProduct(p))).map((p) => p.handle));
+  const hidden = new Set(products.filter((p) => isPrivateProduct(p) || (!open && isUpcomingProduct(p))).map((p) => p.handle));
   return collections
     .filter((c) => open || !FUTURE_COLLECTIONS.has(c.handle))
     .map((c) => (open ? c : neutral(c)))
@@ -77,7 +78,7 @@ export async function getCollection(handle: string) {
   if (!found) return found;
   const open = futureFeaturesPublic();
   if (!open && FUTURE_COLLECTIONS.has(handle)) return null;
-  const hide = (p: { handle: string; lifecycle?: string; purchasable?: boolean }) => isPrivateProduct(p.handle) || (!open && isUpcomingProduct(p as Parameters<typeof isUpcomingProduct>[0]));
+  const hide = (p: { handle: string; tags?: string[]; lifecycle?: string; purchasable?: boolean }) => isPrivateProduct(p) || (!open && isUpcomingProduct(p as Parameters<typeof isUpcomingProduct>[0]));
   const gone = new Set(found.products.filter(hide).map((p) => p.handle));
   if (gone.size > 0 && found.products.every((p) => gone.has(p.handle))) return null;
   return { ...found, products: found.products.filter((p) => !gone.has(p.handle)), collection: { ...(open ? found.collection : neutral(found.collection)), productHandles: found.collection.productHandles.filter((h) => !gone.has(h) && !isPrivateProduct(h)) } };
