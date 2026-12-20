@@ -4,7 +4,9 @@ import { getProducts } from "@/lib/commerce";
 import { enquiriesOnly } from "@/lib/launch-flags";
 import { buildCheckoutLines } from "@/lib/commerce/checkout";
 import { getStripeServer } from "@/lib/stripe";
-import { loadShippingConfigFresh } from "@/lib/shipping-settings";
+import { loadShippingConfigFresh, loadIntlConfigFresh, loadWeightsByHandle } from "@/lib/shipping-settings";
+import { bagWeightG, quoteForBag } from "@/lib/intl-quote";
+import { SERVICES, type Service } from "@/lib/intl-shipping";
 import { stripeShipping } from "@/lib/shipping-config";
 import { loadGiftConfig } from "@/lib/gifts/load";
 import { dbReady } from "@/lib/db-ready";
@@ -30,10 +32,11 @@ export async function POST(req: NextRequest) {
   if (!(await allowRequest(req, "checkout", 30, 600))) return NextResponse.json({ error: "Too many attempts. Please wait a few minutes and try again." }, { status: 429 });
   const text = await req.text();
   if (text.length > MAX_BODY) return NextResponse.json({ error: "Invalid request." }, { status: 413 });
-  let body: { items?: unknown; bundles?: unknown; ref?: unknown; attribution?: unknown } | null = null;
+  let body: { items?: unknown; bundles?: unknown; ref?: unknown; attribution?: unknown; destination?: unknown } | null = null;
   try { body = JSON.parse(text); } catch { /* handled below */ }
   // Validate and re-price first: a malformed or tampered request is a 4xx whether or not payments are connected.
-  const result = buildCheckoutLines(body?.items, await getProducts(), { bundles: body?.bundles, gifts: await loadGiftConfig() });
+  const products = await getProducts();
+  const result = buildCheckoutLines(body?.items, products, { bundles: body?.bundles, gifts: await loadGiftConfig() });
   if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.status ?? 400 });
   if (result.lines.some((l) => l.currency !== "gbp")) return NextResponse.json({ error: "This item cannot be bought in your currency." }, { status: 400 });
 
@@ -45,7 +48,27 @@ export async function POST(req: NextRequest) {
 
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://yaqeencollective.com").replace(/\/$/, "");
   const subtotal = result.lines.reduce((s, l) => s + l.unitAmountPence * l.quantity, 0);
-  const ship = stripeShipping(await loadShippingConfigFresh(), subtotal);
+  // The old flat "international" option is retired: abroad is priced per destination, weight and service below. UK checkout is UK only.
+  let ship = stripeShipping({ ...(await loadShippingConfigFresh()), countries: ["GB"], internationalPriceGBP: null }, subtotal);
+  // Outside the UK the customer picked a destination and a service in the bag; the price is recomputed here from weight and the founder's rate tables.
+  const dest = body?.destination as { country?: unknown; service?: unknown } | undefined;
+  const destCountry = typeof dest?.country === "string" ? dest.country.toUpperCase() : "GB";
+  let intlNote: Record<string, string> = {};
+  if (destCountry !== "GB") {
+    const service = SERVICES.find((s) => s === dest?.service) as Service | undefined;
+    if (!service) return NextResponse.json({ error: "Choose a delivery service." }, { status: 400 });
+    const icfg = await loadIntlConfigFresh();
+    const w = bagWeightG(icfg, products, result.demand, result.bundles.length > 0, await loadWeightsByHandle());
+    const q = quoteForBag(icfg, destCountry, service, w);
+    if (!q.ok) return NextResponse.json({ error: q.message }, { status: 409 });
+    const uk = ship.expected;
+    ship = {
+      allowedCountries: [destCountry],
+      options: [{ shipping_rate_data: { type: "fixed_amount" as const, fixed_amount: { amount: q.amountPence, currency: "gbp" }, display_name: `${q.label} to ${icfg.countries[destCountry].name}` } }],
+      expected: { ...uk, internationalPence: q.amountPence, allowedCountries: [destCountry], intl: { service, zone: q.zone, weightG: q.weightG, bandMaxG: q.bandMaxG, postagePence: q.postagePence } },
+    } as typeof ship;
+    intlNote = { ship_service: service, ship_zone: q.zone, ship_weight_g: String(q.weightG), ship_postage_pence: String(q.postagePence) };
+  }
 
   // Stock is held (all-or-nothing, shared across single items and gift boxes) before the customer pays.
   const held = await holdStock(result, subtotal, ship.expected);
@@ -81,7 +104,7 @@ export async function POST(req: NextRequest) {
       payment_intent_data: { metadata: { hold_ref: held.ref, source: "yaqeen-web" } },
       success_url: `${siteUrl}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${siteUrl}/cart`,
-      metadata: { source: "yaqeen-web", hold_ref: held.ref, ...(creatorCode && { creator_code: creatorCode }), ...attributionMetadata(body?.attribution) },   // only a credit: the webhook checks it names an agreed creator
+      metadata: { source: "yaqeen-web", hold_ref: held.ref, ...intlNote, ...(creatorCode && { creator_code: creatorCode }), ...attributionMetadata(body?.attribution) },   // only a credit: the webhook checks it names an agreed creator
     }, { idempotencyKey: `checkout-${held.ref}` });   // a retried request can never create a second session for the same hold
     // Defence in depth: if Stripe returned any method we did not ask for, do not let the customer pay with it. Fail closed and free the stock.
     const stray = unexpectedMethods(session.payment_method_types);

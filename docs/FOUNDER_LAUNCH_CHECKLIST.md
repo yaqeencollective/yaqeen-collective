@@ -113,3 +113,6 @@ A temporary **order by enquiry** mode is built and **off**. When you approve it 
 
 ## Deferred, kept intact
 Acquisition migrations 022 and 023 (left unapplied by your decision on 13 Dec; the environment had also declined 022; storefront has no dependency; they are resolved in Phase 3 of `docs/MASTER_ROADMAP.md` by an authorised route), AI agents (paused, £0 spent), Part 2B/3A/3B, personalised gifting pages, social automation, Higgsfield, Google Reviews.
+
+## International delivery (added 20 Dec 2026; not needed for the UK launch)
+See `docs/INTERNATIONAL_SHIPPING.md`, section Founder steps: weigh packaging and each product; paste Royal Mail online rates and zones; choose and check destinations (EU needs your decision on customers paying import VAT at the door; the US is unverified); approve the wording; then switch it on.

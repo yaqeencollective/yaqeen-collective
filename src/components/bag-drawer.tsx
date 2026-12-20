@@ -33,7 +33,7 @@ const EMPTY_LINKS = [
  *  - Phone: drag the handle (pointer capture, rubber-banded, velocity-aware); Esc and the close button are the non-gesture routes.
  *  - Radix Dialog supplies the focus trap, scroll lock and aria; focus returns to whatever opened it.
  */
-export function BagDrawer({ catalog = [], bestsellers = [], freeThreshold }: { catalog?: CardProduct[]; bestsellers?: string[]; freeThreshold?: number }) {
+export function BagDrawer({ catalog = [], bestsellers = [], freeThreshold, international = false }: { catalog?: CardProduct[]; bestsellers?: string[]; freeThreshold?: number; international?: boolean }) {
   const { state, dispatch } = useBag();
   const rf = useReturnFocus();
   const { checkoutLive } = useSiteFlags();
@@ -190,7 +190,7 @@ export function BagDrawer({ catalog = [], bestsellers = [], freeThreshold }: { c
                     <Tick n={subtotal}>{formatMoney({ amount: subtotal.toFixed(2), currencyCode: currency })}</Tick>
                   </span>
                 </div>
-                <p className="mt-1 text-meta text-ash">Delivery is calculated at checkout.</p>
+                <p className="mt-1 text-meta text-ash">Delivery is calculated at checkout.{international && <> <Link href="/cart" onClick={close} className="underline underline-offset-2">Delivering outside the UK?</Link></>}</p>
                 <CheckoutAction live={checkoutLive} items={state.items} checkout={checkout} busy={busy} error={error} className="mt-4" />
                 <div className="mt-4 flex items-center justify-between text-meta text-ash">
                   <span>{checkoutLive ? "Secure payment via Stripe" : "14-day returns on unworn items"}</span>

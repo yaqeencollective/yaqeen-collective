@@ -13,6 +13,7 @@ const SUITES = {
   winter: (b) => require("./winter.cjs")(b),
   admin: (b) => require("./admin.cjs")(b),
   landing: (b) => require("./landing.cjs")(b),
+  intl: (b) => require("./intl.cjs")(b),
   outreach: (b) => require("./outreach.cjs")(b),
   seo: () => require("./seo.cjs")(),
   hero: (b) => require("./hero.cjs")(b),

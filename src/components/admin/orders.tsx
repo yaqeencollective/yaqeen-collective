@@ -8,7 +8,7 @@ import { adminFetch } from "./api";
 import { Field, Table, Td, field, money } from "./ui";
 
 type Row = { id: string; order_number: number; created_at: string; customer_name: string | null; email: string | null; total_pence: number; refunded_pence: number; payment_status: string; fulfilment_status: string; needs_review: boolean; stripe_session_id?: string | null; review_reason: string | null; shipping_country: string | null };
-type Detail = { order: Row & { phone: string | null; shipping_address: Record<string, string> | null; shipping_pence: number; discount_pence: number; tracking_carrier: string | null; tracking_number: string | null; tracking_url: string | null; internal_notes: string | null }; items: { title: string; variant_title: string | null; sku: string | null; quantity: number; unit_pence: number | null; bundle_id: string | null }[]; bundles: { id: string; box_id: string; copies: number; message: string | null; components: { title: string; variantTitle?: string; quantity: number }[] }[] };
+type Detail = { order: Row & { phone: string | null; shipping_address: Record<string, string> | null; shipping_pence: number; discount_pence: number; tracking_carrier: string | null; tracking_number: string | null; tracking_url: string | null; internal_notes: string | null; shipping_country: string | null; shipping_cost_actual_pence: number | null; shipping_cost_note: string | null; items: { intl?: { service: string; zone: string; weightG: number; postagePence: number } } | null }; items: { title: string; variant_title: string | null; sku: string | null; quantity: number; unit_pence: number | null; bundle_id: string | null }[]; bundles: { id: string; box_id: string; copies: number; message: string | null; components: { title: string; variantTitle?: string; quantity: number }[] }[] };
 const ROW = "grid grid-cols-2 items-center gap-x-4 gap-y-1 text-meta md:grid md:grid-cols-[6.5rem_9rem_minmax(0,1fr)_7rem_8rem_8rem_4rem] md:[&]:grid";
 const NEXT: Record<string, string[]> = { unfulfilled: ["packed", "shipped", "cancelled"], packed: ["unfulfilled", "shipped", "cancelled"], shipped: ["delivered"], delivered: [], cancelled: [] };
 
@@ -57,6 +57,7 @@ function OrderPanel({ token, id, onChanged }: { token: string; id: string; onCha
   const [msg, setMsg] = useState("");
   const [f, setF] = useState({ status: "", carrier: "", trackingNumber: "", trackingUrl: "", notify: true });
   const [note, setNote] = useState<string | null>(null);
+  const [cost, setCost] = useState<string | null>(null);
   async function act(body: Record<string, unknown>, ok: string) {
     setMsg("Saving…");
     const r = await adminFetch<{ emailed?: boolean; sent?: boolean }>(token, "/api/admin/orders", { method: "PATCH", body: { id, ...body } });
@@ -98,6 +99,13 @@ function OrderPanel({ token, id, onChanged }: { token: string; id: string; onCha
                     <div><button type="submit" className={btn("primary", "sm")}>Save status</button></div>
                   </form>
                 ) : <p className="text-meta text-ash">This order is {o.fulfilment_status}; no further fulfilment steps.</p>}
+                {o.items?.intl && (
+                  <div className="grid gap-2 border border-line p-4 text-meta">
+                    <p className="font-medium text-white">Shipping cost (international, {o.shipping_country})</p>
+                    <p className="text-silver">{o.items.intl.service} · zone {o.items.intl.zone} · packed {o.items.intl.weightG}g · customer paid £{(o.shipping_pence / 100).toFixed(2)} · estimated postage £{(o.items.intl.postagePence / 100).toFixed(2)}{o.shipping_cost_actual_pence !== null ? ` · actual £${(o.shipping_cost_actual_pence / 100).toFixed(2)} (${o.shipping_cost_actual_pence - o.items.intl.postagePence >= 0 ? "+" : "-"}£${(Math.abs(o.shipping_cost_actual_pence - o.items.intl.postagePence) / 100).toFixed(2)} against estimate)` : " · actual not entered yet"}</p>
+                    <div className="flex flex-wrap items-end gap-3"><Field label="Postage you actually paid (£)"><input inputMode="decimal" value={cost ?? (o.shipping_cost_actual_pence !== null ? (o.shipping_cost_actual_pence / 100).toFixed(2) : "")} onChange={(e) => setCost(e.target.value)} className={field} /></Field><button type="button" className={btn("outline", "sm")} onClick={() => act({ action: "shipping_cost", actualPounds: cost ?? (o.shipping_cost_actual_pence !== null ? (o.shipping_cost_actual_pence / 100).toFixed(2) : "") }, "Postage cost saved.")}>Save</button></div>
+                  </div>
+                )}
                 {o.tracking_number && <p className="text-meta text-silver">Tracking: {o.tracking_carrier} {o.tracking_number}</p>}
                 <div className="grid gap-3"><Field label="Internal note (never shown to the customer)"><textarea rows={3} value={note ?? o.internal_notes ?? ""} onChange={(e) => setNote(e.target.value)} className={`${field} h-auto py-2`} maxLength={2000} /></Field><div><button type="button" onClick={() => act({ action: "note", note: note ?? o.internal_notes ?? "" }, "Note saved.")} className={btn("outline", "sm")}>Save note</button></div></div>
                 <div><button type="button" onClick={() => act({ action: "resend_confirmation" }, "Confirmation email queued.")} className={btn("outline", "sm")}>Resend confirmation email</button></div>

@@ -23,7 +23,7 @@ export function ReadinessScreen({ token }: { token: string }) {
   const [open, setOpen] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [kind, setKind] = useState("");
-  const [draft, setDraft] = useState<Record<string, { supplier?: string; supplierNote?: string; wholesale?: string; landed?: string }>>({});
+  const [draft, setDraft] = useState<Record<string, { supplier?: string; supplierNote?: string; wholesale?: string; landed?: string; weight?: string }>>({});
 
   async function save(handle: string, change: Record<string, unknown>) {
     const r = await adminFetch(token, "/api/admin/readiness", { method: "PUT", body: { handle, ...change } });
@@ -93,7 +93,8 @@ export function ReadinessScreen({ token }: { token: string }) {
                           <label className="text-meta text-silver">Landed cost per unit, £ (from real quotes)<input inputMode="decimal" className={`${field} mt-1`} defaultValue={pounds(p.commercial.landedPence)} onChange={(e) => setDraft((s) => ({ ...s, [p.handle]: { ...d, landed: e.target.value } }))} /></label>
                         </div>
                         <p className="text-meta text-silver">Retail price {p.retailPence === null ? "not set (edit it under Products)" : `£${pounds(p.retailPence)}`} · retail margin {pct(p.margins.retail)} · wholesale margin {pct(p.margins.wholesale)}</p>
-                        <button type="button" className={btn("outline", "sm")} onClick={() => save(p.handle, { commercial: { supplier: d.supplier, supplierNote: d.supplierNote, wholesalePounds: d.wholesale, landedPounds: d.landed } })}>Save supplier and costs</button>
+                        <label className="text-meta text-silver">Packed weight per unit, grams (from a real scale; needed for international delivery)<input inputMode="numeric" className={`${field} mt-1`} defaultValue={p.commercial.weightG ?? ""} onChange={(e) => setDraft((s) => ({ ...s, [p.handle]: { ...d, weight: e.target.value.replace(/\D/g, "") } }))} /></label>
+                        <button type="button" className={btn("outline", "sm")} onClick={() => save(p.handle, { commercial: { supplier: d.supplier, supplierNote: d.supplierNote, wholesalePounds: d.wholesale, landedPounds: d.landed, ...(d.weight !== undefined && { weightG: d.weight }) } })}>Save supplier and costs</button>
                         <fieldset>
                           <legend className="sr-only">Readiness checks for {p.title}</legend>
                           <ul className="grid gap-1 sm:grid-cols-2">

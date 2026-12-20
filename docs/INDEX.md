@@ -1,5 +1,5 @@
 # Codebase index (generated, do not edit)
-fingerprint: 3e8868da2a24bab9   files: 703   extraction: regex, not a parser
+fingerprint: 8e78a70493aa93a8   files: 717   extraction: regex, not a parser
 regenerate: npm run index    check: npm run index:check
 Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never load this file whole.
 
@@ -47,7 +47,7 @@ Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never lo
 /api/admin/overview                          route.ts   GET  src/app/api/admin/overview/route.ts
 /api/admin/people                            route.ts   GET PATCH  src/app/api/admin/people/route.ts
 /api/admin/products                          route.ts   PATCH  src/app/api/admin/products/route.ts
-/api/admin/readiness                         route.ts   GET PUT  src/app/api/admin/readiness/route.ts
+/api/admin/readiness                         route.ts   GET POST PUT  src/app/api/admin/readiness/route.ts
 /api/admin/settings                          route.ts   GET PUT  src/app/api/admin/settings/route.ts
 /api/admin/vat                               route.ts   GET PUT POST DELETE  src/app/api/admin/vat/route.ts
 /api/admin/waitlist                          route.ts   GET PATCH  src/app/api/admin/waitlist/route.ts
@@ -89,6 +89,7 @@ Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never lo
 src/lib/
   admin-auth.ts                      AdminResult, requireAdmin
   admin-commerce.ts                  UUID, parseOrderAction, ADJUST_REASONS, parseInventoryOp, parseProductEdit, IMAGE_ROLES, parseMediaPatch, UPLOAD_TYPES, UPLOAD_MAX_BYTES, DIRECT_UPLOAD_MAX_BYTES, parseMediaSign, parseMediaFinalize, sniffImage, parseSettings, parseStatusPatch
+  admin-redirect.ts                  ADMIN_HOME, magicLinkTarget, forwardToAdmin
   admin-route.ts                     AdminDb, withAdmin, audit, bad
   admin-validate.ts                  Parsed, parseLaunchItem, parseLaunchSettings, parseProductPatch, parseGiftBox, parseGiftSettings, parseGiftPreset
   analytics.ts                       EVENT_NAMES, EventName, Attribution, AnalyticsEvent, TAG, cleanTag, attributionFrom, cleanAttribution, consentGranted, parseEvent, funnel
@@ -110,14 +111,11 @@ src/lib/
   incentive.ts                       IncentiveInput, IncentiveCheck, checkIncentive, IncentiveConfig, incentiveActive, makeCode
   insights.ts                        MonthRow, ChannelRow, Summary, lastMonths, summarise, CostRow, marginReadiness, UsageRow, monthStartUtc, aiSpend, InsightOp, parseInsightOp
   interest.ts                        RAMADAN_INTERESTS
-  launch-flags.ts                    futureFeaturesPublic, enquiriesOnly, privateProductHandles, isPrivateProduct
+  launch-flags.ts                    futureFeaturesPublic, enquiriesOnly, privateProductHandles, isPrivateProduct, collectingCustomerData, DATA_CLOSED_MESSAGE, catalogueOnly, checkoutIsLive, ORDER_NOT_OPEN_NOTE
   launch.ts                          LaunchStage, LaunchItem, LaunchSettings, DEFAULT_SETTINGS, COMMITTED, PLANNED, irrecoverableVatPence, landedCostPence, Margin, marginOf, Budget, budgetOf, planWarnings, WaitEntry, ProductDemand, demandByProduct, popularGiftCombos, giftPieceDemand, csvCell, waitlistCsv
   legal.ts                           LegalSlug, LegalSection, LegalPage, REQUIRED_ENTITY, NEW_PAGES, fillEntity, unresolvedPlaceholders, missingEntity, legalPage, legalApproved, legalDraft
   log.ts                             logEvent
-  look.ts                            COMPLEMENTS, colourOf, completeTheLook, suggestForBag
-  mailer.ts                          makeMailer
-  order-mail.ts                      sendOrderEmail
-  ... 35 more file(s) not listed (budget)
+  ... 39 more file(s) not listed (budget)
 src/lib/acquisition/
   affiliate.ts                       Terms, CreatorFacts, OrderFacts, canonicalEmail, goodsPence, commissionOf, Eligibility, eligibility, EntryState, reconcile, summarise, Fee, EconomicsInput, Economics, contribution, Verdict, projectAgreement, validDiscountCode, referralLink
   content.ts                         STAGES, Stage, STAGE_LABEL, PILLARS, Pillar, PILLAR_LABEL, DEFAULT_WEIGHTS, PublishState, Item, normaliseWeights, allocatePillars, Verdict, approvalBlockers, canMove, batchEligible, claimFlags, EDITABLE, ContentOp, cleanFields, parseContentOp, PLATFORM_LIMITS, PlatformVersion, platformVersions, exportManifest, eligibleForExport
@@ -190,20 +188,22 @@ src/lib/gifts/
 src/lib/outreach/
   ai-draft.ts                        DossierEvidence, Dossier, DRAFT_SCHEMA, DRAFT_SYSTEM, DRAFT_SYSTEM_SUPPLIER, buildPrompt, Checked, checkModelDraft
   ai-run.ts                          ModelDraft, runModelDraft
-  crm.ts                             Segment, Evidence, qualify, FRAMEWORKS, Framework, FRAMEWORK_LABEL, DraftInput, composeDraft, Inbound, classifyInbound, Quote, landedUnitPence, compareQuotes, PurchaseCheck, recommendPurchase, STAGES, Opp, pipeline, costPer, laneOf
+  crm.ts                             isTestOrg, Segment, Evidence, qualify, FRAMEWORKS, Framework, FRAMEWORK_LABEL, DraftInput, composeDraft, Inbound, classifyInbound, Quote, landedUnitPence, compareQuotes, PurchaseCheck, recommendPurchase, STAGES, Opp, pipeline, costPer, laneOf
+  draft-release.ts                   ReleaseDraft, ReleaseApproval, Release, checkGmailDraftRelease
   gate.ts                            AddressStatus, Lane, Draft, Ctx, MAX_WORDS, BANNED, Result, gate, Event, ThreadState, Thread, FOLLOWUP, applyEvent, daysBetween, nextFollowUp, shouldSuppress
-  gmail.ts                           MAILBOX, SCOPES, isAllowedGmailCall, authUrl, seal, unseal, refreshAccessToken, GmailMessage, parseMessage, listRecent, createDraft, exchangeCode, profileEmail
+  gmail.ts                           MAILBOX, SCOPES, isAllowedGmailCall, authUrl, seal, unseal, refreshAccessToken, GmailMessage, parseMessage, googleFailure, listRecent, createDraft, exchangeCode, profileEmail
   landing-copy.ts                    LandingCopy, LANDING_COPY
   landing.ts                         KINDS, LinkKind, KIND_LABEL, Link, linkState, Address, LeadInput, parseLead, parseLinkCreate
   ops.ts                             Op, parseOp
   propose.ts                         bodyHash, submitDraft
-  sync.ts                            KnownContact, Planned, planSync, effectOf
+  sync.ts                            KnownContact, Planned, planSync, effectOf, contactQueries
 src/lib/supabase/
   client.ts                          createClient
   server.ts                          createServerClient
 src/components/
   accordion.tsx                      Accordion
   analytics.tsx                      consentedAttribution, track, Analytics
+  auth-forward.tsx                   AuthForward
   bag-drawer.tsx                     BagDrawer
   bag-line.tsx                       BagLine
   bag-summary.tsx                    DeliveryProgress
@@ -339,11 +339,13 @@ data/site.json                     launch, social, brand, navigation, shipping, 
 tests/acquisition-agents.test.ts             performance intelligence
 tests/acquisition.test.ts                    pillar balance
 tests/admin-commerce.test.ts                 every admin API route is behind withAdmin
+tests/admin-redirect.test.ts                 founder sign-in redirect
 tests/agents.test.ts                         schedules
 tests/ai.test.ts                             pricing
 tests/bag.test.ts                            bag reducer
 tests/card.test.ts                           sortCards
 tests/carousel.test.ts                       carousel specification
+tests/catalogue-mode.test.ts                 catalogue-only mode
 tests/catalogue.test.ts                      catalogue matches Shopify source
 tests/collections-launch.test.ts             range wording while future features are closed
 tests/commerce-checkout.test.ts              checkout re-pricing (the browser never supplies prices)
@@ -351,6 +353,7 @@ tests/content-library.test.ts                file checks
 tests/content-pack.test.ts                   content status
 tests/creative-brief.test.ts                 creative briefs
 tests/cron-route.test.ts                     scheduler endpoint security (unit, no database)
+tests/data-collection-switch.test.ts         customer data collection switch
 tests/db/stock.test.ts                       migrations
 tests/discovery.test.ts                      reading public pages
 tests/e2e-fixtures.test.ts
@@ -378,6 +381,7 @@ tests/e2e/winter.cjs
 tests/env-check.test.ts                      environment audit
 tests/finance.test.ts                        expense ledger
 tests/gift-checkout.test.ts                  gift boxes at checkout (server authority)
+tests/gmail-sync-resilience.test.ts          Google
 tests/growth-admin.test.ts                   parseGrowthOp
 tests/growth.test.ts                         incentive gate
 tests/health.test.ts                         liveness probe
@@ -386,11 +390,14 @@ tests/launch.test.ts                         launch maths
 tests/legal.test.ts                          legal pages: draft until approved
 tests/migration-safety.test.ts               additive migrations
 tests/newsletter.test.ts                     parseSubscribe
+tests/orders-filter.test.ts                  test orders are excluded from commercial reporting
 tests/outreach-ai.test.ts                    model draft checks
 tests/outreach-crm.test.ts                   qualification
+tests/outreach-draft-release.test.ts         Gmail draft release gate
 tests/outreach-gate.test.ts                  pre-send gate
 tests/outreach-gmail.test.ts                 gmail module
 tests/outreach-landing-sync.test.ts          landing links
+tests/outreach-test-fixtures.test.ts         TEST fixtures never count
 tests/pack-items.test.ts                     nextMonday
 tests/part2.test.ts                          Part 2 stress-test regressions (Step 16)
 tests/payment-methods.test.ts                payment methods: the founder
@@ -411,6 +418,7 @@ tests/pg/security.test.ts
 tests/pg/vat.test.ts
 tests/pg/webhook.test.ts                     marketing attribution (one record per order, consent-gated, authoritative orders)
 tests/private-products.test.ts               private products (launch.privateProducts)
+tests/product-pipeline.test.ts               founder statuses
 tests/public-stock.test.ts                   exact stock is private
 tests/readiness.test.ts                      readiness stages and gate
 tests/referral-webhook.test.ts               creator credit in the payment webhook
@@ -483,6 +491,7 @@ docs/DEVICE_CHECKLIST.md                 Real-device verification checklist
 docs/DOMAIN_CUTOVER.md                   Domain migration readiness
 docs/EMAIL_SETUP.md                      Email setup: Resend sending domain, Supabase sign-in mail, Google Workspace kept intact (6 Dec 2026)
 docs/FOUNDER_LAUNCH_CHECKLIST.md         Founder launch checklist, in the order to do it (rewritten 19 Dec 2026, second pass)
+docs/FOUNDER_QUESTIONNAIRE.md            Founder questionnaire: everything I need from you to open the shop
 docs/FOUNDER_SETUP.md                    Founder setup checklist (one list, in order)
 docs/FREE_AND_LOW_COST_ACCESS.md         Free and low-cost model access: comparison and recommendation
 docs/GROWTH_PLAYBOOK.md                  Growth playbook: Ramadan 2027, creators and affiliates
@@ -514,6 +523,7 @@ docs/POLICIES_FOR_APPROVAL.md            Legal policies for your approval (draft
 docs/POLICY_AUDIT.md                     Policy and legal-copy audit
 docs/PRODUCTION_ENV_PLAN.md              Production environment plan and read-only verification (16 Dec 2026)
 docs/PRODUCT_READINESS.md                Product readiness and purchasing safeguards
+docs/PRODUCT_REGISTER.md                 Product register: every product discussed, where it lives, and what is missing
 docs/RAILWAY_TRIAL.md                    Railway compatibility trial (isolated, no spend, no migration)
 docs/RECOVERY.md                         Recovery, monitoring and spending limits (18 Dec 2026)
 docs/REPO_PRIVATE.md                     Making the repository private: assessment and exact steps (12 Dec 2026)

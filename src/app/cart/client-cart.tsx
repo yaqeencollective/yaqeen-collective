@@ -4,16 +4,19 @@ import Link from "next/link";
 import { useBag } from "@/context/bag-context";
 import { useSiteFlags } from "@/context/site-flags";
 import { CheckoutAction } from "@/components/checkout-action";
+import { useState } from "react";
+import { DestinationPicker, type PickedDelivery } from "@/components/destination-picker";
 import { useCheckout } from "@/lib/use-checkout";
 import { formatMoney } from "@/lib/format";
 import { BagLine } from "@/components/bag-line";
 import { DeliveryProgress } from "@/components/bag-summary";
 import { btn } from "@/components/ui/button";
 
-export function ClientCart({ freeThreshold }: { freeThreshold?: number }) {
+export function ClientCart({ freeThreshold, countries = [] }: { freeThreshold?: number; countries?: { code: string; name: string }[] }) {
   const { state, dispatch } = useBag();
   const { checkoutLive } = useSiteFlags();
-  const { checkout, busy, error } = useCheckout(state.items);
+  const [picked, setPicked] = useState<PickedDelivery>(null);
+  const { checkout, busy, error } = useCheckout(state.items, picked?.destination ?? null);
   const subtotal = state.items.reduce((s, i) => s + Number(i.price.amount) * i.quantity, 0);
   const currency = state.items[0]?.price.currencyCode ?? "GBP";
 
@@ -37,15 +40,16 @@ export function ClientCart({ freeThreshold }: { freeThreshold?: number }) {
       <aside className="mt-10 lg:sticky lg:top-[calc(var(--bar-h)+2rem)] lg:mt-0">
         <h2 className="t-sub">Summary</h2>
         <div className="mt-6">
-          <DeliveryProgress subtotal={subtotal} threshold={freeThreshold} />
+          {picked ? <p className="text-meta text-silver">Free delivery applies to UK orders. Your delivery price abroad is shown below.</p> : <DeliveryProgress subtotal={subtotal} threshold={freeThreshold} />}
         </div>
+        <DestinationPicker items={state.items} countries={countries} onChange={setPicked} />
         <dl className="mt-8 space-y-3 text-ui">
           <div className="flex justify-between"><dt className="text-silver">Subtotal</dt><dd className="tabular text-white">{formatMoney({ amount: subtotal.toFixed(2), currencyCode: currency })}</dd></div>
-          <div className="flex justify-between"><dt className="text-silver">Delivery</dt><dd className="text-white">Calculated at checkout</dd></div>
+          <div className="flex justify-between"><dt className="text-silver">Delivery</dt><dd className="tabular text-white">{picked ? formatMoney({ amount: (picked.amountPence / 100).toFixed(2), currencyCode: "GBP" }) : "Calculated at checkout"}</dd></div>
         </dl>
         <div className="mt-6 flex items-baseline justify-between border-t border-line pt-6">
           <span className="text-ui text-silver">Total</span>
-          <span className="tabular text-[1.75rem] font-medium tracking-[-0.03em]">{formatMoney({ amount: subtotal.toFixed(2), currencyCode: currency })}</span>
+          <span className="tabular text-[1.75rem] font-medium tracking-[-0.03em]">{formatMoney({ amount: (subtotal + (picked ? picked.amountPence / 100 : 0)).toFixed(2), currencyCode: currency })}</span>
         </div>
         <CheckoutAction live={checkoutLive} items={state.items} checkout={checkout} busy={busy} error={error} className="mt-6" />
         <p className="mt-4 text-center text-meta text-ash">{checkoutLive ? "Secure payment via Stripe · " : ""}14-day returns</p>
