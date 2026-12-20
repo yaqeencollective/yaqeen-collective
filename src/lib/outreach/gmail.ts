@@ -55,11 +55,37 @@ export function parseMessage(m: { id: string; threadId: string; payload?: { head
   };
   return { id: m.id, threadId: m.threadId, from: hdr(h, "from"), to: hdr(h, "to"), subject: hdr(h, "subject"), date: hdr(h, "date"), body: findText(m.payload as never).slice(0, 20_000), headers: Object.fromEntries(h.map((x) => [x.name, x.value])) };
 }
-export async function listRecent(token: string, q: string, max = 25, f: typeof fetch = fetch): Promise<GmailMessage[]> {
-  const auth = { authorization: `Bearer ${token}` };
-  const l = await gmailFetch(f, `${GMAIL}/messages?${new URLSearchParams({ q, maxResults: String(Math.min(max, 50)) })}`, { headers: auth }); if (!l.ok) throw new Error(`Gmail list failed (${l.status})`);
+/** Google's own reason for a failed call (for example `rateLimitExceeded`, `insufficientPermissions`), with a short message. Never contains a token. */
+export async function googleFailure(r: Response, what: string): Promise<Error> {
+  let reason = "", message = "";
+  try { const j = (await r.clone().json()) as { error?: { message?: string; status?: string; errors?: { reason?: string }[] } }; reason = j.error?.errors?.[0]?.reason ?? j.error?.status ?? ""; message = String(j.error?.message ?? "").replace(/\s+/g, " ").slice(0, 140); } catch { /* not JSON */ }
+  return new Error(`${what} failed (${r.status}${reason ? `, ${reason}` : ""})${message ? `: ${message}` : ""}`);
+}
+const RETRYABLE = /rateLimitExceeded|userRateLimitExceeded|backendError|internalError/i;
+const wait = (ms: number) => new Promise<void>((res) => setTimeout(res, ms));
+/** One Gmail GET with up to two polite retries (1 s, then 2 s) when Google answers 429, 5xx, or 403 for a rate limit. Other 403s (permissions) are never retried. */
+async function getWithRetry(f: typeof fetch, url: string, auth: Record<string, string>, sleep: (ms: number) => Promise<void>): Promise<Response> {
+  let r = await gmailFetch(f, url, { headers: auth });
+  for (let i = 0; i < 2 && !r.ok; i++) {
+    const retry = r.status === 429 || r.status >= 500 || (r.status === 403 && RETRYABLE.test(await r.clone().text().catch(() => "")));
+    if (!retry) break;
+    await sleep(1000 * (i + 1)); r = await gmailFetch(f, url, { headers: auth });
+  }
+  return r;
+}
+/**
+ * Lists recent messages matching `q` and reads the ones not in `opts.skip` (already recorded). A message that cannot be read is counted in
+ * `opts.stats.failed` instead of vanishing silently. Read-only.
+ */
+export async function listRecent(token: string, q: string, max = 25, f: typeof fetch = fetch, opts: { skip?: ReadonlySet<string>; stats?: { failed: number }; sleep?: (ms: number) => Promise<void> } = {}): Promise<GmailMessage[]> {
+  const auth = { authorization: `Bearer ${token}` }; const sleep = opts.sleep ?? wait;
+  const l = await getWithRetry(f, `${GMAIL}/messages?${new URLSearchParams({ q, maxResults: String(Math.min(max, 50)) })}`, auth, sleep); if (!l.ok) throw await googleFailure(l, "Gmail list");
   const ids = ((await l.json()) as { messages?: { id: string }[] }).messages ?? []; const out: GmailMessage[] = [];
-  for (const { id } of ids) { const r = await gmailFetch(f, `${GMAIL}/messages/${id}?format=full`, { headers: auth }); if (r.ok) out.push(parseMessage(await r.json())); }
+  for (const { id } of ids) {
+    if (opts.skip?.has(id)) continue;
+    const r = await getWithRetry(f, `${GMAIL}/messages/${id}?format=full`, auth, sleep);
+    if (r.ok) out.push(parseMessage(await r.json())); else if (opts.stats) opts.stats.failed++;
+  }
   return out;
 }
 /** Creates a Gmail DRAFT in the Yaqeen mailbox. Never sends. Only called for a draft whose approval hash matched. */
@@ -67,7 +93,7 @@ export async function createDraft(token: string, d: { to: string; subject: strin
   if (/[\r\n]/.test(d.to + d.subject)) throw new Error("Header injection blocked");
   const raw = Buffer.from([`To: ${d.to}`, `From: ${MAILBOX}`, `Subject: ${d.subject}`, "Content-Type: text/plain; charset=UTF-8", "", d.body].join("\r\n")).toString("base64url");
   const r = await gmailFetch(f, `${GMAIL}/drafts`, { method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, body: JSON.stringify({ message: { raw, threadId: d.threadId } }) });
-  if (!r.ok) throw new Error(`Gmail draft failed (${r.status})`); return ((await r.json()) as { id: string }).id;
+  if (!r.ok) throw await googleFailure(r, "Gmail draft"); return ((await r.json()) as { id: string }).id;
 }
 
 /** Exchanges the one-time code from Google for a refresh token. The caller seals it immediately; it is never returned to the browser. */

@@ -31,3 +31,14 @@ export function effectOf(e: Planned["event"]): { suppress: "opt_out" | "bounce" 
   switch (e) { case "opt_out": return { suppress: "opt_out", orgStatus: "suppressed" }; case "bounce": return { suppress: "bounce", orgStatus: null }; case "complaint": return { suppress: "complaint", orgStatus: "suppressed" };
     case "decline": return { suppress: null, orgStatus: "lost" }; case "meeting_booked": return { suppress: null, orgStatus: "meeting" }; case "reply": return { suppress: null, orgStatus: "replied" }; default: return { suppress: null, orgStatus: null }; }
 }
+
+/**
+ * Gmail search queries that find ONLY mail to or from people already in the CRM (in chunks, so a long list never exceeds Gmail's query limit).
+ * This replaces "read the last 50 messages in the mailbox": far fewer calls, and nothing unrelated is even fetched.
+ */
+export function contactQueries(emails: readonly string[], days = 14, chunk = 12): string[] {
+  const clean = [...new Set(emails.map((e) => e.trim().toLowerCase()).filter((e) => /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(e)))];
+  const out: string[] = [];
+  for (let i = 0; i < clean.length; i += chunk) out.push(`newer_than:${days}d -in:spam -in:trash (${clean.slice(i, i + chunk).flatMap((e) => [`from:${e}`, `to:${e}`]).join(" OR ")})`);
+  return out;
+}

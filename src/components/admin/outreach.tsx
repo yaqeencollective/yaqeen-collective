@@ -47,7 +47,9 @@ type GmailState = { connected: boolean; connection: { account_email: string; las
 function GmailPanel({ token }: { token: string }) {
   const { data, loading, reload } = useAdminGet<GmailState>(token, "/api/admin/outreach/gmail");
   const [note, setNote] = useState("");
-  async function act(action: string) { const r = await adminFetch<{ url?: string; recorded?: number; ignored?: number; needsReview?: number }>(token, "/api/admin/outreach/gmail", { method: "POST", body: { action } }); if (!r.ok) { setNote(r.data.error ?? "Could not do that."); return; } if (r.data.url) { window.location.href = r.data.url; return; } setNote(action === "sync" ? `Synced: ${r.data.recorded} recorded, ${r.data.ignored} ignored, ${r.data.needsReview} need a look.` : "Done."); await reload(); }
+  const [busy, setBusy] = useState(false);
+  async function act(action: string) { if (busy) return; setBusy(true); try { await act2(action); } finally { setBusy(false); } }
+  async function act2(action: string) { const r = await adminFetch<{ url?: string; recorded?: number; ignored?: number; needsReview?: number; unreadable?: number }>(token, "/api/admin/outreach/gmail", { method: "POST", body: { action } }); if (!r.ok) { setNote(r.data.error ?? "Could not do that."); return; } if (r.data.url) { window.location.href = r.data.url; return; } setNote(action === "sync" ? `Synced: ${r.data.recorded} recorded, ${r.data.ignored} ignored, ${r.data.needsReview} need a look.${r.data.unreadable ? ` ${r.data.unreadable} message(s) could not be read; press Sync again in a minute.` : ""}` : "Done."); await reload(); }
   if (loading || !data) return null;
   return (
     <section aria-labelledby="gm-h"><h2 id="gm-h" className="t-label mb-3">Gmail ({data.mailbox})</h2>
@@ -56,7 +58,7 @@ function GmailPanel({ token }: { token: string }) {
         : <p className="text-meta text-silver">Not connected yet.</p>}
       <div className="mt-3 flex flex-wrap gap-3">
         {!data.connected && data.missingSettings.length === 0 && <button type="button" className={btn("primary", "sm")} onClick={() => act("start")}>Connect Gmail</button>}
-        {data.connected && <><button type="button" className={btn("outline", "sm")} onClick={() => act("sync")}>Sync replies now</button><button type="button" className={btn("outline", "sm")} onClick={() => act("disconnect")}>Disconnect</button></>}
+        {data.connected && <><button type="button" className={btn("outline", "sm")} disabled={busy} onClick={() => act("sync")}>{busy ? "Syncing…" : "Sync replies now"}</button><button type="button" className={btn("outline", "sm")} onClick={() => act("disconnect")}>Disconnect</button></>}
       </div>
       <p role="status" className="mt-2 text-meta text-silver">{note}</p>
     </section>
