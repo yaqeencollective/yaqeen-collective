@@ -6,7 +6,7 @@ import { splitBag } from "@/lib/gifts/bag";
 import { formatMoney } from "@/lib/format";
 import type { Destination } from "@/lib/use-checkout";
 
-type Option = { service: string; label: string; amountPence: number; dutiesNote: string };
+type Option = { service: string; label: string; note?: string; amountPence: number; dutiesNote: string; recommended?: boolean };
 export type PickedDelivery = { destination: Destination; amountPence: number; label: string } | null;
 
 /**
@@ -60,7 +60,7 @@ export function DestinationPicker({ items, countries, onChange }: { items: BagIt
           <legend className="sr-only">Delivery service</legend>
           {options.map((o) => (
             <label key={o.service} className="flex cursor-pointer items-baseline justify-between gap-4 border border-line px-3 py-3 text-ui has-[:checked]:border-white">
-              <span className="flex items-baseline gap-3"><input type="radio" name="svc" value={o.service} checked={service === o.service} onChange={() => setService(o.service)} /><span>{o.label}</span></span>
+              <span className="flex items-baseline gap-3"><input type="radio" name="svc" value={o.service} checked={service === o.service} onChange={() => setService(o.service)} /><span>{o.label}{o.recommended && <span className="ml-2 text-meta text-silver">Recommended</span>}</span></span>
               <span className="tabular text-white">{formatMoney({ amount: (o.amountPence / 100).toFixed(2), currencyCode: "GBP" })}</span>
             </label>
           ))}

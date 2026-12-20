@@ -1,6 +1,6 @@
 # International shipping (founder request, 20 Dec 2026)
 
-**Status:** built and tested locally; **OFF** until the founder enters verified rates and enables destinations. No live purchase is possible anyway (checkout stays closed until stock, live Stripe and the launch steps are done).
+**Status:** built, loaded with the founder-supplied Royal Mail rates and zone mappings, and tested locally; **OFF** until the founder approves the configuration. No live purchase is possible anyway (checkout stays closed until stock, live Stripe and the launch steps are done).
 
 ## What the customer sees
 UK: unchanged (free over the threshold in `site.json`, otherwise the UK standard price; the old flat "international" option is retired and UK checkout is UK only).
@@ -9,27 +9,27 @@ Abroad: in the bag (`/cart`) a "Deliver to" list appears only when at least one 
 ## The price rule
 `customer price = ceil( Royal Mail online postage for the zone and weight band + packaging and handling allowance (default £1.50) )` to the next whole pound. Interpretation recorded: the allowance is added first and the **sum** is rounded up (postage £8.20 + £1.50 = £9.70 gives £10.00). Both the allowance and the rounding are dashboard settings. Bands are up to 2000g. Over 2kg is never priced online (customer is told to email for a quotation). Weight is the sum of recorded unit weights times quantity plus the weighed outer packaging.
 
-## Nothing is invented
-- **Rates:** none are built in. The founder pastes them in `/admin/settings` (one band per line: zone, up to grams, price), from the ONLINE column of the Royal Mail page.
-- **Zones:** each destination's zone is typed from Royal Mail's country guide. Every destination starts `unverified` (off); Russia, Belarus, Iran, North Korea, Syria and Cuba are seeded `blocked`.
-- **Weights:** per product, in `/admin/readiness` ("Packed weight per unit, grams"), from a real scale. **No weight, no international price** for that bag. Gift boxes are never priced abroad until box weights exist. The outer packaging (mailer or box) must also be weighed and entered, or the master switch cannot be turned on.
-- **Enabling a destination** needs: zone, rates for that zone on a service offered there, the date its customs and restriction rules were checked, and the duties note customers will read. The save is refused otherwise.
+## Rates and mappings (loaded 20 Dec 2026)
+The founder supplied the Royal Mail online small-parcel tables (International Standard by zone, International Tracked by country or small group, bands to 2000g) and the Standard zone mapping, reviewed 20 December 2026. They are the shipped defaults in `src/lib/intl-seed.ts` (no manual entry); the dashboard stores an override. **The review date is when the figures were checked, not the tariff effective date** (`priceListDate` is left empty until known). The prices exclude customs, duties and processing charges. 63 countries are mapped (every named country in the supplied zone lists that Stripe can ship to; territories such as islands are not mapped and need individual checks; "other destinations" in World Zone 1 that were not named are not mapped either).
 
-## Sources and review dates (record on each review, in the dashboard)
-| Source | URL | Used for |
-|---|---|---|
-| Royal Mail International Standard | https://www.royalmail.com/sending/international/international-standard | online postage by zone and band to 2kg |
-| Royal Mail International Tracked | https://www.royalmail.com/sending/international/international-tracked | tracked postage; countries covered |
-| Royal Mail country guides | https://www.royalmail.com/sending/international/country-guides | zone per country, restrictions, customs forms |
-Royal Mail publishes new prices each April (and may update mid-year, an October 2026 list exists). Review before every price change and at least quarterly.
+- Standard is priced per zone (Europe Zone 1 to 3, World Zone 1 to 3). Tracked is priced per country or small group (for example Ireland, France, "Denmark / Rest of Europe Zone 1", "Pakistan / Rest of World Zone 1"). Each destination therefore has a Standard zone and a Tracked group. Where the supplied Tracked table gives a "Rest of ..." group, each country in that tariff zone that has no row of its own was assigned to it. That assignment is an inference from the table labels and should be confirmed against the Tracked page when a country is approved.
+- Tracked is **recommended** (shown first and preselected) when its customer price is the same as or lower than Standard; otherwise Standard is first. Standard is labelled "Not tracked".
+- The packaging allowance (GBP 1.50) is added and the sum is rounded up to the next pound, per the earlier instruction.
 
-**Verification limit (honest):** royalmail.com refuses automated requests from this build environment (HTTP 403, Akamai), so I could NOT read the live pages and entered no prices. Search snippets of third-party sites disagreed with each other, so none were used. The founder (or I, from a pasted table or screenshot) enters the figures.
+## Nothing is invented, and nothing is on by default
+- **Status per destination:** `blocked` (Russia, Belarus, Iran, North Korea, Syria, Cuba; Russia and Belarus appear in the Europe Zone 3 tariff list but are never offered), `unverified` (rules not checked; includes the US and every non-EU country), `ready` (mapped, customer note drafted, **waiting for your approval**; currently the 27 EU member states) and `enabled`. Only `enabled` destinations are offered, and only while the master switch is on.
+- **Approval:** `/admin/settings` has "Approve all Ready destinations": one click sets them Enabled with today's date, then Save. The master switch also needs the outer packaging weight (see below).
+- **Weights:** per product in `/admin/readiness`: the item with its own retail packaging, WITHOUT the outer postage mailer or box. The outer mailer or box is weighed once and entered as the packaging weight, and counted once per parcel (no double counting). No weight, no international price for that bag. Gift boxes are not priced abroad until box weights exist.
+- **Enabling** is refused unless the destination has a zone, rates on at least one offered service, a rules-checked date and a customer-facing duties note.
 
-## Customs, duties and taxes: what is known and what is not
-- **EU:** import VAT rules for goods entering the EU are unchanged; from **1 July 2026** low-value consignments (under EUR 150) pay a fixed EUR 3 customs duty per tariff line instead of being duty-free, a temporary measure to 1 July 2028 (European Commission and Council of the EU announcements; a further handling fee is reported but unconfirmed). Yaqeen is not VAT-registered and has no IOSS registration, so the recipient may pay import VAT, duty and carrier handling fees on delivery. The shipping page says this plainly; the per-country note repeats it. **Founder decision needed** before enabling EU countries: accept that customers may face charges at the door, or restrict the EU.
-- **United States:** NOT verified. Do not enable until the current rules for postal parcels from the UK (duty on low-value gifts and any "prepaid duties" requirement of the carrier) are confirmed from an official source (Royal Mail US page, US CBP) and written into the note.
-- **Everything else (UAE, Saudi Arabia, Malaysia, Canada, Australia and the rest):** unverified; each needs its own country guide check.
-- Restricted goods: textiles are generally unrestricted, but attar and fragrance, books and some items need checking per country before they are ever offered abroad.
+## Customs, duties and taxes
+- **EU (Ready, not enabled):** import VAT rules are unchanged; from **1 July 2026** low-value consignments (under EUR 150) pay a fixed EUR 3 customs duty per tariff category (temporary to 1 July 2028; European Commission and Council of the EU announcements). The founder's brief also mentions an additional EUR 2 handling fee under November 2026 arrangements: public sources I found report a handling fee but disagree on timing and amount, so it is **unconfirmed**, and Royal Mail's `europeantradeinsights` page could not be read from this environment. The customer note therefore says duty "and carrier handling fees may be charged on delivery" without stating a handling amount. Yaqeen is not VAT-registered and has no IOSS registration, so the recipient may pay import VAT, duty and fees at the door. Confirm against the Royal Mail page before pressing approve.
+- **United States (disabled):** duties and prepaid customs charges must be checked against `royalmail.com/usapersonalupdates` (not readable from this environment). Stays `unverified`.
+- **Everything else:** `unverified`, with a generic note (duties, taxes and handling fees set by the destination may be charged on delivery; not included in our price). Each needs its country guide checked before approval.
+- Restricted goods: textiles are generally unrestricted; fragrance and attar, books and some other items need per-country checks before they are ever offered abroad.
+
+## Not verified (open, do not assume)
+Parcel size limits and **compensation limits** per service, per-country service availability (whether Tracked is accepted for a given country), delivery times (none are promised), and the customs items above. The supplied material did not include them; nothing in the code enforces dimensions. Check the service pages before approving a destination and record the date.
 
 ## Money tracking
 `orders.items.intl` stores service, zone, packed grams and the postage estimate at the time of purchase (Stripe session metadata carries the same). The order detail screen shows customer paid, estimated postage and lets the founder enter the postage actually paid (`orders.shipping_cost_actual_pence`, migration 028, applied additively) and shows the difference.
@@ -38,8 +38,7 @@ Royal Mail publishes new prices each April (and may update mid-year, an October 
 `tests/intl-shipping.test.ts` (engine, validation, float-safe pence, policy copy), `tests/checkout-international.test.ts` (the route: exact amount, browser-supplied amounts ignored, unverified, blocked, missing weight, overweight and unknown service all refused before Stripe), `tests/e2e/intl.cjs` (22 browser checks, 390 and 1440 px, TEST rates). A test fixture (`INTL_SHIPPING_FIXTURE`) is never honoured on Production.
 
 ## Founder steps (in order)
-1. Weigh one packed order's outer packaging; weigh each product as packed (a few grams of accuracy is fine) and enter the weights.
-2. Open the Royal Mail Standard and Tracked pages in your own browser; paste the ONLINE bands per zone (to 2000g) into `/admin/settings`, with the price list date.
-3. For each destination you want: enter the zone from the country guide, check customs rules, write the note, set the date, switch it to Enabled. Start with a short list (I suggest Ireland, EU countries you want, then the Gulf).
-4. Approve the delivery and returns wording (`intlPolicySections` in `src/lib/intl-shipping.ts`).
-5. Switch international delivery on. Nothing is purchasable abroad until checkout itself is live.
+1. Weigh the outer packaging (mailer or box) once, and each product as packed WITHOUT the mailer; enter them (packaging in `/admin/settings`, products in `/admin/readiness`).
+2. Final approval of the configuration: review the Ready (EU) destinations and press "Approve all Ready destinations" and Save, then switch international delivery on. Unverified countries (including the US) remain off until their customs rules are checked.
+3. Approve the delivery and returns wording (`intlPolicySections` in `src/lib/intl-shipping.ts`).
+Nothing is purchasable abroad until checkout itself is live.

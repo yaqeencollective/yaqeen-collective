@@ -1,5 +1,5 @@
 # Codebase index (generated, do not edit)
-fingerprint: 8e78a70493aa93a8   files: 717   extraction: regex, not a parser
+fingerprint: 7369d4d950ff68a6   files: 728   extraction: regex, not a parser
 regenerate: npm run index    check: npm run index:check
 Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never load this file whole.
 
@@ -62,6 +62,7 @@ Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never lo
 /api/outreach/engage                         route.ts   POST  src/app/api/outreach/engage/route.ts
 /api/outreach/gmail/callback                 route.ts   GET  src/app/api/outreach/gmail/callback/route.ts
 /api/outreach/lead                           route.ts   POST  src/app/api/outreach/lead/route.ts
+/api/shipping/quote                          route.ts   POST  src/app/api/shipping/quote/route.ts
 /api/stripe/webhook                          route.ts   POST  src/app/api/stripe/webhook/route.ts
 /api/subscribe                               route.ts   POST  src/app/api/subscribe/route.ts
 /api/waitlist                                route.ts   POST  src/app/api/waitlist/route.ts
@@ -111,11 +112,12 @@ src/lib/
   incentive.ts                       IncentiveInput, IncentiveCheck, checkIncentive, IncentiveConfig, incentiveActive, makeCode
   insights.ts                        MonthRow, ChannelRow, Summary, lastMonths, summarise, CostRow, marginReadiness, UsageRow, monthStartUtc, aiSpend, InsightOp, parseInsightOp
   interest.ts                        RAMADAN_INTERESTS
+  intl-quote.ts                      bagWeightG, quotesForBag, quoteForBag
+  intl-shipping.ts                   SERVICES, Service, SERVICE_LABEL, MAX_PARCEL_G, Band, RateTable, CountryStatus, CountryRule, RateSource, IntlConfig, defaultIntlConfig, zoneFor, parseIntlConfig, mergeIntl, offeredCountries, customerPence, QuoteError, Quote, packedWeightG, quoteInternational, quoteAll, ratesToText, textToRates, intlPolicySections, recommendedService, SERVICE_NOTE
   launch-flags.ts                    futureFeaturesPublic, enquiriesOnly, privateProductHandles, isPrivateProduct, collectingCustomerData, DATA_CLOSED_MESSAGE, catalogueOnly, checkoutIsLive, ORDER_NOT_OPEN_NOTE
-  launch.ts                          LaunchStage, LaunchItem, LaunchSettings, DEFAULT_SETTINGS, COMMITTED, PLANNED, irrecoverableVatPence, landedCostPence, Margin, marginOf, Budget, budgetOf, planWarnings, WaitEntry, ProductDemand, demandByProduct, popularGiftCombos, giftPieceDemand, csvCell, waitlistCsv
-  legal.ts                           LegalSlug, LegalSection, LegalPage, REQUIRED_ENTITY, NEW_PAGES, fillEntity, unresolvedPlaceholders, missingEntity, legalPage, legalApproved, legalDraft
   log.ts                             logEvent
-  ... 39 more file(s) not listed (budget)
+  mailer.ts                          makeMailer
+  ... 40 more file(s) not listed (budget)
 src/lib/acquisition/
   affiliate.ts                       Terms, CreatorFacts, OrderFacts, canonicalEmail, goodsPence, commissionOf, Eligibility, eligibility, EntryState, reconcile, summarise, Fee, EconomicsInput, Economics, contribution, Verdict, projectAgreement, validDiscountCode, referralLink
   content.ts                         STAGES, Stage, STAGE_LABEL, PILLARS, Pillar, PILLAR_LABEL, DEFAULT_WEIGHTS, PublishState, Item, normaliseWeights, allocatePillars, Verdict, approvalBlockers, canMove, batchEligible, claimFlags, EDITABLE, ContentOp, cleanFields, parseContentOp, PLATFORM_LIMITS, PlatformVersion, platformVersions, exportManifest, eligibleForExport
@@ -212,6 +214,7 @@ src/components/
   collection-view.tsx                CollectionView
   community-block.tsx                CommunityBlock
   contact-form.tsx                   ContactForm
+  destination-picker.tsx             PickedDelivery, DestinationPicker
   enquiry-form.tsx                   EnquiryForm
   gift-builder.tsx                   BuilderPreset, BuilderInitial, GiftBuilder
   gift-claim-form.tsx                GiftChoice, GiftClaimForm
@@ -253,6 +256,7 @@ src/components/admin/
   finance.tsx                        FinanceScreen, FinanceApp
   growth.tsx                         GrowthApp
   insights.tsx                       InsightsApp
+  intl-shipping.tsx                  IntlShippingForm
   inventory.tsx                      InventoryScreen, InventoryApp
   launch-app.tsx                     LaunchApp
   launch-availability.tsx            Availability
@@ -334,6 +338,7 @@ data/site.json                     launch, social, brand, navigation, shipping, 
 025_crm_evidence_signal.sql                      025: record which buying signal each piece of evidence supports (roadmap 1C.3). Additive: one nullable column 
 026_gmail_and_landing_links.sql                  026: Gmail connection (sealed tokens), OAuth state, personalised landing links and captured leads (roadmap 1C.
 027_link_engagement.sql                          027: engagement events for personalised links, and database-level duplicate gift protection (roadmap 1B.2, 1B.
+028_shipping_cost_tracking.sql                   028: actual postage cost per order, to compare with the estimate recorded at checkout (orders.items->'intl'->>
 
 ## Tests
 tests/acquisition-agents.test.ts             performance intelligence
@@ -347,6 +352,7 @@ tests/card.test.ts                           sortCards
 tests/carousel.test.ts                       carousel specification
 tests/catalogue-mode.test.ts                 catalogue-only mode
 tests/catalogue.test.ts                      catalogue matches Shopify source
+tests/checkout-international.test.ts         checkout abroad is priced on the server
 tests/collections-launch.test.ts             range wording while future features are closed
 tests/commerce-checkout.test.ts              checkout re-pricing (the browser never supplies prices)
 tests/content-library.test.ts                file checks
@@ -362,6 +368,7 @@ tests/e2e/acquisition.cjs
 tests/e2e/admin.cjs
 tests/e2e/gesture.cjs
 tests/e2e/hero.cjs
+tests/e2e/intl.cjs
 tests/e2e/journey.cjs
 tests/e2e/landing.cjs
 tests/e2e/layout.cjs
@@ -386,6 +393,7 @@ tests/growth-admin.test.ts                   parseGrowthOp
 tests/growth.test.ts                         incentive gate
 tests/health.test.ts                         liveness probe
 tests/insights.test.ts                       summarise
+tests/intl-shipping.test.ts                  international shipping engine
 tests/launch.test.ts                         launch maths
 tests/legal.test.ts                          legal pages: draft until approved
 tests/migration-safety.test.ts               additive migrations
@@ -502,6 +510,7 @@ docs/INDEX.md                            Codebase index (generated, do not edit)
 docs/INFRA_COSTS.md                      Infrastructure cost assessment (8 Dec 2026)
 docs/INTEGRATIONS.md                     Integration architecture
 docs/INTEGRATION_STATUS.md               Integration status and activation path (Part 4B, 6 Dec 2026)
+docs/INTERNATIONAL_SHIPPING.md           International shipping (founder request, 20 Dec 2026)
 docs/KNOWLEDGE_BASE.md                   Knowledge base: sources the founder shared (read 9 Dec 2026)
 docs/LAUNCH.md                           Commerce launch readiness (input for Part 4)
 docs/LAUNCH_AUDIT.md                     Commercial launch audit: mandatory versus optional (12 Dec 2026)

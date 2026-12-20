@@ -6,7 +6,7 @@ function cfg(over: Partial<IntlConfig> = {}): IntlConfig {
   const d = defaultIntlConfig();
   d.rates.standard = { "Zone A": [{ maxG: 100, priceGBP: 3 }, { maxG: 500, priceGBP: 5.5 }, { maxG: 2000, priceGBP: 12.2 }] };
   d.rates.tracked = { "Zone A": [{ maxG: 2000, priceGBP: 15 }] };
-  d.countries.FR = { ...d.countries.FR, zone: "Zone A", status: "enabled", dutiesNote: "Import VAT may be charged on delivery.", verifiedOn: "2026-12-20", restriction: "" };
+  d.countries.FR = { ...d.countries.FR, zone: "Zone A", trackedZone: null, status: "enabled", dutiesNote: "Import VAT may be charged on delivery.", verifiedOn: "2026-12-20", restriction: "" };
   return { ...d, enabled: true, packagingWeightG: 50, ...over };
 }
 
@@ -91,5 +91,67 @@ describe("pence validation is float-safe", () => {
   it("accepts prices like 8.20, 4.35 and 0.07 and rejects half-pennies", () => {
     for (const p of [8.2, 4.35, 0.07, 14.1, 3.45]) expect(textToRates(`Z, 100, ${p}`).ok, String(p)).toBe(true);
     expect(textToRates("Z, 100, 3.456").ok).toBe(false);
+  });
+});
+
+import { recommendedService, quoteAll, zoneFor } from "../src/lib/intl-shipping";
+import { SEED_COUNTRIES, EU_MEMBERS } from "../src/lib/intl-seed";
+
+describe("Royal Mail tables as supplied (review date 20 Dec 2026)", () => {
+  const d = () => { const c = defaultIntlConfig(); c.enabled = true; c.packagingWeightG = 50; return c; };
+  const on = (c: IntlConfig, code: string) => { c.countries[code] = { ...c.countries[code], status: "enabled", verifiedOn: "2026-12-20" }; return c; };
+  it("ships OFF: nothing is offered by default, even with the master switch on and packaging weighed", () => {
+    expect(defaultIntlConfig().enabled).toBe(false);
+    expect(offeredCountries(d())).toEqual([]);
+    for (const [, r] of Object.entries(d().countries)) expect(r.status).not.toBe("enabled");
+  });
+  it("every mapped country points at a real Standard zone and (where listed) a real Tracked group", () => {
+    const c = defaultIntlConfig();
+    for (const [code, , z, t] of SEED_COUNTRIES) {
+      expect(c.rates.standard[z], code).toBeDefined();
+      if (t) expect(c.rates.tracked[t], code).toBeDefined();
+    }
+    expect(SEED_COUNTRIES.length).toBeGreaterThan(60);
+  });
+  it("Standard prices match the supplied table (customer price = ceil(postage + 1.50))", () => {
+    const c = on(d(), "FR");                      // Europe Zone 1
+    expect(quoteInternational(c, "FR", "standard", 1000)).toMatchObject({ ok: true, postagePence: 1095, amountPence: 1300, bandMaxG: 1000, zone: "Europe Zone 1" });
+    expect(quoteInternational(c, "FR", "standard", 100)).toMatchObject({ postagePence: 660, amountPence: 900 });
+    expect(quoteInternational(c, "FR", "standard", 101)).toMatchObject({ postagePence: 660, bandMaxG: 250 });
+    expect(quoteInternational(c, "FR", "standard", 2000)).toMatchObject({ postagePence: 1200, amountPence: 1400 });
+    expect(quoteInternational(on(d(), "US"), "US", "standard", 500)).toMatchObject({ postagePence: 1940, amountPence: 2100, zone: "World Zone 3" });
+    expect(quoteInternational(on(d(), "AU"), "AU", "standard", 1500)).toMatchObject({ postagePence: 3425, amountPence: 3600, zone: "World Zone 2" });
+  });
+  it("Tracked is priced per country or group, with its own bands (starting at 250g)", () => {
+    const c = on(on(on(d(), "IE"), "DE"), "US");
+    expect(quoteInternational(c, "IE", "tracked", 1250)).toMatchObject({ postagePence: 1030, amountPence: 1200, zone: "Ireland" });
+    expect(quoteInternational(c, "DE", "tracked", 250)).toMatchObject({ postagePence: 815, amountPence: 1000 });
+    expect(quoteInternational(c, "US", "tracked", 1500)).toMatchObject({ postagePence: 2020, zone: "USA / World Zone 3" });
+    expect(zoneFor(c.countries.IE, "standard")).toBe("Europe Zone 1");
+  });
+  it("recommends Tracked when it costs the customer the same or less, otherwise Standard", () => {
+    const c = on(on(d(), "IE"), "FR");
+    // Ireland 500g: standard 8.80 -> 11.00, tracked 8.80 -> 11.00 (equal) => tracked
+    expect(recommendedService(quoteAll(c, "IE", 500))).toBe("tracked");
+    // France 100g: standard 6.60 -> 9.00, tracked 9.90 (250g band) -> 12.00 => standard
+    expect(recommendedService(quoteAll(c, "FR", 100))).toBe("standard");
+    expect(recommendedService([])).toBeNull();
+  });
+  it("EU members are Ready (awaiting approval, not offered); the US, Russia and Belarus are never ready", () => {
+    const c = defaultIntlConfig();
+    for (const code of EU_MEMBERS) expect(c.countries[code].status, code).toBe("ready");
+    expect(c.countries.US.status).toBe("unverified");
+    expect(c.countries.RU.status).toBe("blocked"); expect(c.countries.BY.status).toBe("blocked");
+    expect(c.countries.FR.dutiesNote).toMatch(/EUR 3/);
+    expect(quoteInternational(d(), "FR", "standard", 500)).toMatchObject({ ok: false, error: "country_unavailable" });
+  });
+  it("an enabled country with no Tracked group simply offers Standard only", () => {
+    const c = on(d(), "SG");
+    c.countries.SG = { ...c.countries.SG, trackedZone: "No such group" };
+    expect(offeredCountries(c).find((x) => x.code === "SG")?.services).toEqual(["standard"]);
+  });
+  it("the default configuration passes its own validation", () => {
+    const c = defaultIntlConfig(); c.enabled = true; c.packagingWeightG = 50;
+    expect(parseIntlConfig(JSON.parse(JSON.stringify(c))).ok).toBe(true);
   });
 });

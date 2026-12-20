@@ -30,7 +30,7 @@ function enabledFrance() {
   c.enabled = true; c.packagingWeightG = 60;
   c.rates.tracked = { "Zone A": [{ maxG: 2000, priceGBP: 15 }] };
   c.rates.standard = { "Zone A": [{ maxG: 500, priceGBP: 5.5 }, { maxG: 2000, priceGBP: 11 }] };
-  c.countries.FR = { ...c.countries.FR, status: "enabled", zone: "Zone A", verifiedOn: "2026-12-20", dutiesNote: "Import VAT may be due on delivery.", restriction: "" };
+  c.countries.FR = { ...c.countries.FR, status: "enabled", zone: "Zone A", trackedZone: null, verifiedOn: "2026-12-20", dutiesNote: "Import VAT may be due on delivery.", restriction: "" };
   return c;
 }
 
