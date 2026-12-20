@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { btn } from "../ui/button";
 import { field } from "./ui";
+import { magicLinkTarget } from "@/lib/admin-redirect";
 
 type Session = { access_token: string; user: { email?: string } };
 
@@ -38,7 +39,7 @@ export function AdminGate({ configured, children }: { configured: boolean; child
       <form className="grid max-w-sm gap-4" onSubmit={async (e) => {
         e.preventDefault(); setErr("");
         const { createClient } = await import("@/lib/supabase/client");
-        const { error } = await createClient().auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: `${location.origin}${location.pathname.startsWith("/admin") ? location.pathname : "/admin"}` } });
+        const { error } = await createClient().auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: magicLinkTarget(location.origin) } });
         if (error) setErr("Could not send the link. Check the address and try again."); else setSent(true);
       }}>
         <h2 className="t-sub">Sign in</h2>

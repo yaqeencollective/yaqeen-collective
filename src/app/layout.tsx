@@ -14,6 +14,7 @@ import { Analytics } from "@/components/analytics";
 import { ReferralCapture } from "@/components/referral-capture";
 import { HideOn } from "@/components/hide-on";
 import { SiteFlagsProvider } from "@/context/site-flags";
+import { AuthForward } from "@/components/auth-forward";
 import { catalogueOnly, checkoutIsLive, ORDERING_PAUSED_NOTICE } from "@/lib/launch-flags";
 import { resolveSignup } from "@/lib/signup";
 import { issuanceReady } from "@/lib/welcome-code";
@@ -228,6 +229,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to content
         </a>
+        <AuthForward />
         <SiteFlagsProvider value={{ checkoutLive: checkoutIsLive(), catalogueOnly: catalogueOnly() }}>
         <BagProvider>
           <Suspense>
