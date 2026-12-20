@@ -26,6 +26,7 @@ import { statsOf } from "@/lib/review-stats";
 import { Stars } from "@/components/reviews/stars";
 import site from "../../../../data/site.json";
 import { futureFeaturesPublic } from "@/lib/launch-flags";
+import { checkoutIsLive } from "@/lib/launch-flags";
 
 export async function generateStaticParams() {
   return (await getProducts()).map((p) => ({ handle: p.handle }));
@@ -90,7 +91,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
   ].slice(0, 6);
 
   const structured = [
-    productJsonLd(product, { checkoutLive: Boolean(process.env.STRIPE_SECRET_KEY), reviews: forProduct(allReviews, product.handle) }),
+    productJsonLd(product, { checkoutLive: checkoutIsLive(), reviews: forProduct(allReviews, product.handle) }),
     breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Shop", path: "/shop" }, { name: productTitle(product), path: `/products/${product.handle}` }]),
   ];
 

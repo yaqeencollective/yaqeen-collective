@@ -14,6 +14,7 @@ import { Analytics } from "@/components/analytics";
 import { ReferralCapture } from "@/components/referral-capture";
 import { HideOn } from "@/components/hide-on";
 import { SiteFlagsProvider } from "@/context/site-flags";
+import { catalogueOnly, checkoutIsLive, ORDERING_PAUSED_NOTICE } from "@/lib/launch-flags";
 import { resolveSignup } from "@/lib/signup";
 import { issuanceReady } from "@/lib/welcome-code";
 import { BagDrawer } from "@/components/bag-drawer";
@@ -148,6 +149,9 @@ async function FooterRanges() {
   return <FooterCol title="Ranges" links={[...RANGES.filter((r) => futureFeaturesPublic() || r.href !== "/gifts").map((r) => ({ label: r.title, href: r.href })).filter(hasPublic(open)), ...(futureFeaturesPublic() ? [{ label: "Winter Collection", href: "/winter" }] : [])]} />;
 }
 
+/** In catalogue-only mode a quiet notice uses the announcement slot, unless the founder already runs their own announcement. */
+const notice = (a: { enabled: boolean; text: string; href?: string }) => (catalogueOnly() && !(a.enabled && a.text.trim()) ? { enabled: true, text: ORDERING_PAUSED_NOTICE, href: "/pages/contact" } : a);
+
 /** Reads the (cached) content config + catalogue once, so the header can render announcement, nav and search. */
 async function Chrome() {
   const [config, products] = await Promise.all([getConfig(), getProducts()]);
@@ -162,10 +166,10 @@ async function Chrome() {
     summary: p.summary,
     image: p.images[0]?.url,
     price: priceLabel(p),
-    available: productAvailability(p).canPurchase,
-    label: productAvailability(p).canPurchase ? undefined : productAvailability(p).label,
+    available: catalogueOnly() || productAvailability(p).canPurchase,
+    label: catalogueOnly() || productAvailability(p).canPurchase ? undefined : productAvailability(p).label,
   }));
-  return <Nav links={config.nav.links.filter((l) => open || !/^\/(gifts|winter|ramadan)/.test(l.href)).filter(hasPublic(publicCollections))} announcement={config.announcement} entries={entries} />;
+  return <Nav links={config.nav.links.filter((l) => open || !/^\/(gifts|winter|ramadan)/.test(l.href)).filter(hasPublic(publicCollections))} announcement={notice(config.announcement)} entries={entries} />;
 }
 
 /** Footer sign-up + the quiet prompt both read the editable newsletter config. */
@@ -224,7 +228,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to content
         </a>
-        <SiteFlagsProvider value={{ checkoutLive: Boolean(process.env.STRIPE_SECRET_KEY) }}>
+        <SiteFlagsProvider value={{ checkoutLive: checkoutIsLive(), catalogueOnly: catalogueOnly() }}>
         <BagProvider>
           <Suspense>
             <AnnouncementSpacer />

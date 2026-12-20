@@ -40,3 +40,9 @@ export const isPrivateProduct = (handle: string): boolean => privateProductHandl
 export const collectingCustomerData = (): boolean => process.env.COLLECT_CUSTOMER_DATA === "on";
 
 export const DATA_CLOSED_MESSAGE = `We are not taking messages, sign-ups or orders through the website just yet. Please email ${(site as { brand?: { supportEmail?: string } }).brand?.supportEmail ?? "support@yaqeencollective.com"} and we will reply.`;
+
+/** Catalogue-only mode: the whole site is browsable but nothing can be ordered. It is simply "customer data collection is closed". */
+export const catalogueOnly = (): boolean => !collectingCustomerData();
+/** Checkout is only genuinely live when a Stripe key exists AND the founder has opened ordering. A test key in Production must never make the site claim payments work. */
+export const checkoutIsLive = (): boolean => Boolean(process.env.STRIPE_SECRET_KEY) && collectingCustomerData();
+export const ORDERING_PAUSED_NOTICE = `Online ordering is temporarily paused. Browse the collection here, or email ${(site as { brand?: { supportEmail?: string } }).brand?.supportEmail ?? "support@yaqeencollective.com"} with any questions.`;
