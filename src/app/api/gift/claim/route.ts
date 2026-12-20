@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { collectingCustomerData, DATA_CLOSED_MESSAGE } from "@/lib/launch-flags";
 import { hashToken, inviteState, parseClaim } from "@/lib/gift";
 import { dbReady } from "@/lib/db-ready";
 import { getProduct } from "@/lib/commerce";
@@ -9,6 +10,7 @@ import { allowRequest } from "@/lib/rate-limit";
  * matches zero rows). The recipient chooses only from the products allowed on their invite, within the value cap.
  */
 export async function POST(req: NextRequest) {
+  if (!collectingCustomerData()) return NextResponse.json({ error: DATA_CLOSED_MESSAGE }, { status: 503 });
   const parsed = parseClaim(await req.json().catch(() => null));
   if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
   if (!dbReady()) return NextResponse.json({ error: "This invitation can't be claimed right now." }, { status: 503 });
