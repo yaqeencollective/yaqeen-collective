@@ -2,6 +2,9 @@
 // Every number comes from a recorded quote or evidence row; anything missing is reported as missing, never guessed.
 import type { Draft, Event, Lane } from "./gate";
 
+/** The founder's own test fixtures are named "TEST: ...". They never count in pipeline figures, reply rates, due lists or any follow-up or campaign. */
+export const isTestOrg = (name: unknown): boolean => typeof name === "string" && /^\s*test\s*:/i.test(name);
+
 // ── evidence-based qualification (1C.3) ──
 export type Segment = "masjid" | "academy" | "event" | "nikah_wedding" | "retailer" | "corporate_gifting" | "creator" | "other";
 export type Evidence = { fact: string; sourceUrl: string; inferred: boolean; signal?: "audience" | "gifting_occasion" | "buys_apparel" | "uk_based" | "contact_published" | "recent_activity" };
@@ -38,7 +41,7 @@ export function composeDraft(i: DraftInput): { subject: string; body: string; cl
     masjid_partnership: [`Supporting ${i.orgName}`, `We would like to support your community, for example through product donated in kind for an event or fundraiser. ${i.ask}`],
     corporate_gifting: [`Gifting for your team and clients`, `Our gift sets are built for Eid, Ramadan and corporate occasions, and can be prepared in quantity. ${i.ask}`],
     nikah_gifting: [`Gifting for your nikah couples`, `Many couples want a meaningful gift for guests and family. We prepare premium sets in small and large quantities. ${i.ask}`],
-    supplier_enquiry: [`Wholesale enquiry: ${p}`, `We are a UK brand, Yaqeen Collective, looking at ${p}. Could you share your catalogue, minimum order quantity, price at ${i.qty ?? "a small number of"} units, lead time and payment terms? We would start with a sample.`],
+    supplier_enquiry: [`Wholesale enquiry: ${p}`, `We are a UK brand, Yaqeen Collective, looking at ${p}. Could you share your trade catalogue and price list, minimum order quantities, price at ${i.qty ?? "a small number of"} units, sample availability and price, delivery costs to the UK, lead time and payment terms? We would start with a sample and nothing will be ordered before we have agreed terms in writing.`],
     sample_request: [`Sample request: ${p}`, `Could we order one sample of ${p} before any larger order? Please confirm the sample price, delivery time and specification.`],
     supplier_negotiation: [`Your quote for ${p}`, `Thank you for your quote (${i.targetPriceNote}). To work with you, we would need a smaller trial quantity or a lower minimum, and a clearer price at the next quantity step. ${i.ask}`],
     creator_partnership: [`A collaboration idea`, `We would like to send you a piece to try, with no obligation to post. ${i.ask}`],

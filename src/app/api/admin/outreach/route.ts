@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { audit, bad, withAdmin, type AdminDb } from "@/lib/admin-route";
 import { approve, reject } from "@/lib/agents/approvals";
-import { composeDraft, pipeline, qualify, type Evidence, type Opp } from "@/lib/outreach/crm";
+import { composeDraft, isTestOrg, pipeline, qualify, type Evidence, type Opp } from "@/lib/outreach/crm";
 import { parseOp } from "@/lib/outreach/ops";
 import { submitDraft } from "@/lib/outreach/propose";
 import { runModelDraft } from "@/lib/outreach/ai-run";
@@ -38,8 +38,10 @@ export async function GET(req: Request) {
     ]);
     const eng: Record<string, { view: number; cta_open: number; form_start: number }> = {};
     for (const e of events.rows) { const id = String(e.link_id); (eng[id] ??= { view: 0, cta_open: 0, form_start: 0 })[e.event as "view"]++; }
-    const o: Opp[] = opps.rows.map((r) => ({ stage: r.stage as Opp["stage"], valuePence: (r.value_pence as number | null) ?? null, actualRevenuePence: (r.actual_revenue_pence as number | null) ?? null }));
-    return NextResponse.json({ migration: orgs.ready ? "applied" : "not_applied", organisations: orgs.rows, contacts: contacts.rows, evidence: evidence.rows, opportunities: opps.rows, drafts: drafts.rows, suppliers: sup.rows, quotes: quotes.rows, suppressions: supp.rows, communications: comms.rows, approvals: approvals.rows, links: links.rows.map((l) => ({ ...l, engagement: eng[String(l.id)] ?? { view: 0, cta_open: 0, form_start: 0 } })), leads: leads.rows, pipeline: pipeline(o), sends: "disabled", gmail: "not_connected" });
+    const testIds = new Set(orgs.rows.filter((r) => isTestOrg(r.name)).map((r) => String(r.id)));
+    const realOpps = opps.rows.filter((r) => !testIds.has(String(r.organisation_id)));
+    const o: Opp[] = realOpps.map((r) => ({ stage: r.stage as Opp["stage"], valuePence: (r.value_pence as number | null) ?? null, actualRevenuePence: (r.actual_revenue_pence as number | null) ?? null }));
+    return NextResponse.json({ migration: orgs.ready ? "applied" : "not_applied", organisations: orgs.rows, contacts: contacts.rows, evidence: evidence.rows, opportunities: realOpps, testOrganisationIds: [...testIds], drafts: drafts.rows, suppliers: sup.rows, quotes: quotes.rows, suppressions: supp.rows, communications: comms.rows, approvals: approvals.rows, links: links.rows.map((l) => ({ ...l, engagement: eng[String(l.id)] ?? { view: 0, cta_open: 0, form_start: 0 } })), leads: leads.rows, pipeline: pipeline(o), sends: "disabled", gmail: "not_connected" });
   });
 }
 
