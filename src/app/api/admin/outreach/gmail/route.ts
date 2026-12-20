@@ -3,6 +3,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { audit, bad, withAdmin, type AdminDb } from "@/lib/admin-route";
 import * as gmail from "@/lib/outreach/gmail";
 import { effectOf, planSync } from "@/lib/outreach/sync";
+import { checkGmailDraftRelease } from "@/lib/outreach/draft-release";
 
 /**
  * Gmail connection for support@yaqeencollective.com ONLY. Read-only sync and drafts: this route cannot send mail (gmail.ts has no send function).
@@ -22,7 +23,7 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   return withAdmin(req, async ({ db, userId }: { db: AdminDb; userId: string }) => {
-    const body = (await req.json().catch(() => ({}))) as { action?: string }; const e = env();
+    const body = (await req.json().catch(() => ({}))) as { action?: string; draftId?: string }; const e = env();
     if (body.action === "start") {
       const m = missing(); if (m.length) return bad(`Not set up yet: ${m.join(", ")} must be added to the server settings first.`, 409);
       const state = randomBytes(24).toString("base64url");
@@ -53,6 +54,31 @@ export async function POST(req: Request) {
         const msg = err instanceof Error ? err.message.slice(0, 200) : "Sync failed";
         await db.from("integration_connections").update({ last_error: msg, ...(/refresh failed \(40[01]\)/.test(msg) ? { status: "needs_reauth" } : {}) }).eq("provider", "gmail");
         return bad(`Sync failed: ${msg}`, 502);
+      }
+    }
+    if (body.action === "create_draft") {
+      // Puts ONE approved, unchanged draft into the Gmail Drafts folder. It is not sent; the founder reviews and sends it from Gmail themselves.
+      const m = missing(); if (m.length) return bad("Gmail is not set up yet.", 409);
+      if (typeof body.draftId !== "string" || !/^[0-9a-f-]{36}$/.test(body.draftId)) return bad("Choose a draft.");
+      const [{ data: conn }, { data: d }] = await Promise.all([db.from("integration_connections").select("sealed_refresh_token,status").eq("provider", "gmail").maybeSingle(), db.from("crm_drafts").select("id,status,to_address,subject,body,approval_id,organisation_id").eq("id", body.draftId).maybeSingle()]);
+      if (!conn || conn.status !== "connected") return bad("Gmail is not connected.", 409);
+      if (!d) return bad("Draft not found.", 404);
+      const [{ data: a }, { data: sup }, { data: made }] = await Promise.all([
+        d.approval_id ? db.from("ai_approvals").select("status,action,action_hash,approved_hash").eq("id", d.approval_id).maybeSingle() : Promise.resolve({ data: null }),
+        db.from("crm_suppressions").select("value"),
+        db.from("crm_communications").select("id").eq("approval_id", d.approval_id ?? "00000000-0000-0000-0000-000000000000").eq("direction", "note").like("subject", "Gmail draft created%").limit(1)]);
+      const ok = checkGmailDraftRelease(d, a, (sup ?? []).map((x: { value: string }) => x.value), (made ?? []).length > 0);
+      if (!ok.ok) return bad(ok.reason, 409);
+      try {
+        const token = await gmail.refreshAccessToken({ clientId: e.clientId, clientSecret: e.clientSecret, refreshToken: gmail.unseal(conn.sealed_refresh_token, e.key) });
+        const gid = await gmail.createDraft(token, { to: d.to_address, subject: d.subject, body: d.body });
+        await db.from("crm_communications").insert({ organisation_id: d.organisation_id ?? null, contact_email: d.to_address, direction: "note", kind: "message", subject: `Gmail draft created: ${d.subject}`.slice(0, 200), body: `Placed in the Gmail Drafts folder (draft id ${gid}). Not sent.`, approval_id: d.approval_id, occurred_at: new Date().toISOString() });
+        await audit(db, userId, "gmail.draft.created", body.draftId, { to: d.to_address });
+        return NextResponse.json({ ok: true, sent: false, note: "Created in your Gmail Drafts folder. Review it there; nothing was sent." });
+      } catch (err) {
+        const msg = err instanceof Error ? err.message.slice(0, 200) : "Draft failed";
+        await db.from("integration_connections").update({ last_error: msg, ...(/refresh failed \(40[01]\)/.test(msg) ? { status: "needs_reauth" } : {}) }).eq("provider", "gmail");
+        return bad(`Could not create the Gmail draft: ${msg}`, 502);
       }
     }
     return bad("Unknown action.");
