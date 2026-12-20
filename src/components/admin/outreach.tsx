@@ -19,6 +19,7 @@ export function OutreachScreen({ token }: { token: string }) {
   const [tab, setTab] = useState<(typeof TABS)[number][0]>("today");
   const [msg, setMsg] = useState("");
   async function post(body: Record<string, unknown>, ok = "Saved.") { const r = await adminFetch<{ blockers?: string[]; note?: string }>(token, "/api/admin/outreach", { method: "POST", body }); setMsg(r.ok ? (r.data.blockers?.length ? `Blocked by the safety checks: ${r.data.blockers.join(" ")}` : r.data.note ?? ok) : r.data.error ?? "Could not save."); if (r.ok) await reload(); return r; }
+  async function postGmail(body: Record<string, unknown>) { const r = await adminFetch<{ note?: string }>(token, "/api/admin/outreach/gmail", { method: "POST", body }); setMsg(r.ok ? r.data.note ?? "Done." : r.data.error ?? "Could not do that."); if (r.ok) await reload(); return r; }
   return (
     <Async loading={loading} error={error} retry={reload}>
       {data && (
@@ -32,7 +33,7 @@ export function OutreachScreen({ token }: { token: string }) {
             {tab === "prospects" && <Prospects d={data} post={post} />}
             {tab === "pipeline" && <Pipeline d={data} post={post} />}
             {tab === "suppliers" && <Suppliers d={data} post={post} />}
-            {tab === "drafts" && <Drafts d={data} post={post} />}
+            {tab === "drafts" && <Drafts d={data} post={post} postGmail={postGmail} />}
           </div>
         </div>
       )}
@@ -271,7 +272,7 @@ function Suppliers({ d, post }: { d: Data; post: Post }) {
   );
 }
 
-function Drafts({ d, post }: { d: Data; post: Post }) {
+function Drafts({ d, post, postGmail }: { d: Data; post: Post; postGmail: (b: Record<string, unknown>) => Promise<unknown> }) {
   const hashOf = (id: unknown) => s(d.approvals.find((a) => a.id === id)?.action_hash);
   return (
     <div className="grid gap-6">
@@ -285,6 +286,7 @@ function Drafts({ d, post }: { d: Data; post: Post }) {
             {((x.claims as { text: string; sourceUrl: string }[]) ?? []).map((c) => <p key={c.sourceUrl} className="mt-2 text-fine text-ash">Evidence: {c.text} (<a className="underline underline-offset-4" href={c.sourceUrl} target="_blank" rel="noreferrer">source</a>)</p>)}
             {blockers.length > 0 && <p className="mt-2 text-fine text-gold">Blocked: {blockers.join(" ")}</p>}
             {holds.length > 0 && <p className="mt-2 text-fine text-gold">Check before approving: {holds.join(" ")}</p>}
+            {s(x.status) === "approved" && <div className="mt-4"><button type="button" className={btn("outline", "sm")} onClick={() => postGmail({ action: "create_draft", draftId: s(x.id) })}>Create Gmail draft (not sent)</button></div>}
             {pending && <div className="mt-4 flex gap-3"><button type="button" className={btn("primary", "sm")} onClick={() => post({ op: "decide", approvalId: x.approval_id, hash: hashOf(x.approval_id), decision: "approve" })}>Approve</button><button type="button" className={btn("outline", "sm")} onClick={() => post({ op: "decide", approvalId: x.approval_id, hash: hashOf(x.approval_id), decision: "reject" })}>Reject</button></div>}
           </article>);
       })}
