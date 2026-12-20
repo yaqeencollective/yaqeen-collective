@@ -28,3 +28,15 @@ export const enquiriesOnly = (): boolean => (site as { launch?: { mode?: string 
  */
 export const privateProductHandles = (): string[] => (site as { launch?: Launch }).launch?.privateProducts ?? [];
 export const isPrivateProduct = (handle: string): boolean => privateProductHandles().includes(handle);
+
+/**
+ * Customer data collection switch. OFF unless the environment variable COLLECT_CUSTOMER_DATA is exactly "on".
+ * While it is off, every public route that stores personal data (contact, wholesale enquiry, newsletter, waiting list, interest,
+ * gift claim) and checkout answer 503 with a message that points to the support email, so nothing is collected before the privacy
+ * page and the ICO position are settled. Admin, agents and the founder's own tools are unaffected. It is an environment variable on
+ * purpose: it can be switched in Vercel (then redeployed) without a code change, and Preview can have it on for testing while
+ * Production stays off.
+ */
+export const collectingCustomerData = (): boolean => process.env.COLLECT_CUSTOMER_DATA === "on";
+
+export const DATA_CLOSED_MESSAGE = `We are not taking messages, sign-ups or orders through the website just yet. Please email ${(site as { brand?: { supportEmail?: string } }).brand?.supportEmail ?? "support@yaqeencollective.com"} and we will reply.`;

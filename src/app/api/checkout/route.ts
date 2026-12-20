@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { collectingCustomerData, DATA_CLOSED_MESSAGE } from "@/lib/launch-flags";
 import { getProducts } from "@/lib/commerce";
 import { enquiriesOnly } from "@/lib/launch-flags";
 import { buildCheckoutLines } from "@/lib/commerce/checkout";
@@ -23,6 +24,7 @@ const MAX_BODY = 40_000;
  * or quantity cannot change what is charged. Never takes payment unless the order can also be recorded (database) and stock held.
  */
 export async function POST(req: NextRequest) {
+  if (!collectingCustomerData()) return NextResponse.json({ error: DATA_CLOSED_MESSAGE }, { status: 503 });
   // Contingency mode: no payment is taken through the site at all.
   if (enquiriesOnly()) return NextResponse.json({ error: "Online ordering is paused. Please email support@yaqeencollective.com and we will help you." }, { status: 503 });
   if (!(await allowRequest(req, "checkout", 30, 600))) return NextResponse.json({ error: "Too many attempts. Please wait a few minutes and try again." }, { status: 429 });

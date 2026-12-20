@@ -35,7 +35,8 @@ r = await get("/api/admin/orders"); ok("admin API refuses without sign-in", [401
 r = await get("/api/cron/agents"); ok("scheduled-job route refuses without the secret", [401, 503].includes(r.r.status), `status ${r.r.status}`);
 r = await get("/admin"); ok("admin page loads (sign-in screen)", r.r.status === 200);
 r = await get("/api/checkout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ items: [{ variantId: "nope", quantity: 1 }] }) });
-ok("checkout refuses an unknown item", r.r.status >= 400 && r.r.status < 500, `status ${r.r.status}`);
+ok("checkout refuses an unknown item (400, or 503 while customer data collection is closed)", (r.r.status >= 400 && r.r.status < 500) || r.r.status === 503, `status ${r.r.status}`);
+const closed = r.r.status === 503; console.log(closed ? "INFO  customer data collection is CLOSED on this host (COLLECT_CUSTOMER_DATA is not on); checkout and forms answer 503 by design" : "INFO  customer data collection is OPEN on this host");
 const h = (await get("/")).r.headers;
 ok("security header x-content-type-options", (h.get("x-content-type-options") ?? "").toLowerCase() === "nosniff", h.get("x-content-type-options") ?? "missing");
 const failed = results.filter((x) => !x.pass);

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { collectingCustomerData, DATA_CLOSED_MESSAGE } from "@/lib/launch-flags";
 import { parseSubscribe } from "@/lib/newsletter";
 import { getConfig } from "@/lib/content";
 import { incentiveActive } from "@/lib/incentive";
@@ -11,6 +12,7 @@ import { allowRequest } from "@/lib/rate-limit";
  * Without Supabase credentials this answers 503 honestly rather than pretending to save.
  */
 export async function POST(req: NextRequest) {
+  if (!collectingCustomerData()) return NextResponse.json({ error: DATA_CLOSED_MESSAGE }, { status: 503 });
   const parsed = parseSubscribe(await req.json().catch(() => null));
   if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
 

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { collectingCustomerData, DATA_CLOSED_MESSAGE } from "@/lib/launch-flags";
 import { dbReady } from "@/lib/db-ready";
 import { parseContact } from "@/lib/contact";
 import { allowRequest } from "@/lib/rate-limit";
@@ -11,6 +12,7 @@ const MAX_BODY = 8_000;
 
 /** Contact form → `contact_messages`, an acknowledgement to the sender and an alert to the owner. 503 without a database; never claims an email was sent. */
 export async function POST(req: NextRequest) {
+  if (!collectingCustomerData()) return NextResponse.json({ error: DATA_CLOSED_MESSAGE }, { status: 503 });
   const raw = await req.text();
   if (raw.length > MAX_BODY) return NextResponse.json({ error: "Invalid request." }, { status: 413 });
   let body: unknown = null;
