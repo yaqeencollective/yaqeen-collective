@@ -2,12 +2,12 @@
   "_note": "DRAFT FOR OWNER APPROVAL. Nothing here is public until approved is true. Placeholders in [[double brackets]] come from entity; approval requires every required one to be filled. Not legal advice: have it checked by a qualified person.",
   "approved": false,
   "entity": {
-    "legalName": "",
+    "legalName": "Valerio Morucci, trading as Yaqeen Collective",
     "address": "",
     "dataContact": "support@yaqeencollective.com",
-    "orderRetention": "",
-    "messageRetention": "",
-    "lastUpdated": ""
+    "orderRetention": "6 years",
+    "messageRetention": "12 months after we last reply",
+    "lastUpdated": "20 December 2026"
   },
   "pages": {
     "privacy": {
