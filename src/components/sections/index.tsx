@@ -36,6 +36,7 @@ import { issuanceReady } from "@/lib/welcome-code";
 import { summarise } from "@/lib/reviews";
 import { loadReviews } from "@/lib/reviews-source";
 import site from "../../../data/site.json";
+import { checkoutIsLive } from "@/lib/launch-flags";
 
 function CtaButton({ cta, size = "lg", onMedia = false }: { cta: Cta; size?: "md" | "lg"; onMedia?: boolean }) {
   void onMedia;
@@ -350,7 +351,7 @@ async function Reviews({ s }: { s: ReviewsSection }) {
 
 /** Compact, factual reassurance. Items tagged `needs: checkout` appear only when payments are genuinely live. */
 function Trust({ s }: { s: TrustSection }) {
-  const checkoutLive = Boolean(process.env.STRIPE_SECRET_KEY);
+  const checkoutLive = checkoutIsLive();
   const items = s.items.filter((i) => i.needs !== "checkout" || checkoutLive);
   return (
     <section className="wrap section-y">

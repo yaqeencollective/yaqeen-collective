@@ -11,6 +11,8 @@ import { IconCheck } from "./ui/icons";
 import { track } from "./analytics";
 import { SizeGuide } from "./size-guide";
 import { useSlider } from "./ui/slider";
+import { useSiteFlags } from "@/context/site-flags";
+import { ORDERING_PAUSED_NOTICE } from "@/lib/launch-flags";
 
 const isDefault = (t: string) => t === "Default" || t === "Default Title";
 
@@ -18,6 +20,7 @@ export type Colour = { handle: string; label: string; hex: string; active?: bool
 
 export function PurchasePanel({ product, colours = [], sizeGuide, facts = [] }: { product: Product; colours?: Colour[]; sizeGuide?: { height: string; size: string }[] | null; facts?: { text: string; href: string }[] }) {
   const { dispatch } = useBag();
+  const { catalogueOnly } = useSiteFlags();
   const first = product.variants.find((v) => v.availableForSale) ?? product.variants[0];
   const [selected, setSelected] = useState<Record<string, string>>(first.selectedOptions);
   const [added, setAdded] = useState(false);
@@ -122,7 +125,7 @@ export function PurchasePanel({ product, colours = [], sizeGuide, facts = [] }: 
             values={option.values.map((value) => {
               const wanted = { ...selected, [option.name]: value };
               const match = product.variants.find((v) => Object.entries(wanted).every(([k, val]) => v.selectedOptions[k] === val));
-              return { value, soldOut: !match || !match.availableForSale };
+              return { value, soldOut: !match || (!catalogueOnly && !match.availableForSale) };
             })}
             active={selected[option.name]}
             onPick={(value) => setSelected((s) => ({ ...s, [option.name]: value }))}
@@ -133,12 +136,12 @@ export function PurchasePanel({ product, colours = [], sizeGuide, facts = [] }: 
       {low && <p className="mt-6 text-meta text-white" role="status">Low stock in this size</p>}
 
       {/* CTA */}
-      <button ref={cta} type="button" onClick={add} disabled={!canBuy} className={btn("primary", "lg", "mt-8 w-full")}>
+      {catalogueOnly ? <p className="mt-8 text-meta leading-relaxed text-silver" role="status">{ORDERING_PAUSED_NOTICE}</p> : <button ref={cta} type="button" onClick={add} disabled={!canBuy} className={btn("primary", "lg", "mt-8 w-full")}>
         <span key={label} className="animate-swap inline-flex items-center gap-2">
           {added && <IconCheck size={18} className="text-black" />}
           {label}
         </span>
-      </button>
+      </button>}
 
       {facts.length > 0 && (
         <ul className="mt-3 text-meta text-silver">
@@ -150,7 +153,8 @@ export function PurchasePanel({ product, colours = [], sizeGuide, facts = [] }: 
 
       {/* Phone: pinned buy bar once the main button has scrolled away */}
       <div
-        aria-hidden={!barVisible}
+        aria-hidden={!barVisible || catalogueOnly}
+        hidden={catalogueOnly}
         className={`fixed inset-x-0 bottom-0 z-30 border-t border-line bg-black/90 backdrop-blur-xl md:hidden transition-transform duration-[var(--dur-panel)] ease-[var(--ease-out)] ${
           barVisible ? "translate-y-0" : "pointer-events-none translate-y-full"
         }`}

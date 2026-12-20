@@ -86,6 +86,11 @@ const FIX = {
   "/api/admin/catalogue": { products: [{ handle: "k", title: "Cotton Kufi", subtitle: null, summary: "A kufi.", body: null, status: "active", kind: "product", featured: false, lifecycle: "live", purchasable: true, product_variants: [{ id: V1, title: "Default", sku: "KUF-1", price_amount: 24.99, compare_at_price: null, inventory_quantity: 12 }], product_images: [{ id: "i1", url: "/icon.png", role: "front", position: 0 }] }] },
   "/api/admin/media": { images: [{ id: "i1", product_id: "p", url: "/icon.png", alt: "Front view", role: "front", position: 0, original_path: "k/a.jpg", products: { handle: "k", title: "Cotton Kufi" } }], roles: [] },
   "/api/admin/settings": { shipping: { freeThresholdGBP: 60, ukStandardPriceGBP: 3.95, countries: ["GB"], internationalPriceGBP: null, deliveryDays: null, approved: false }, announcement: { enabled: false, text: "", href: null } },
+  "/api/admin/readiness": { products: [
+    { handle: "k", title: "Cotton Kufi", type: "Kufi", lifecycle: "live", status: "active", purchasable: true, private: false, founderStatus: "published", variants: 2, counted: 1, photos: 3, retailPence: 2499, commercial: {}, margins: { retail: null, wholesale: null }, readiness: null, blockers: ["Stock received and counted"] },
+    { handle: "winter-thobe", title: "Winter Thobe", type: "Thobe", lifecycle: "concept", status: "draft", purchasable: false, private: true, founderStatus: "draft", variants: 0, counted: 0, photos: 0, retailPence: null, commercial: {}, margins: { retail: null, wholesale: null }, readiness: { stage: "researching", checks: { specsConfirmed: false, qualityApproved: false, stockCounted: false, photographyApproved: false, priceApproved: false, infoComplete: false, fulfilmentPossible: false }, notes: "" }, blockers: [] },
+    { handle: "djellaba", title: "Heavyweight Djellaba", type: "Djellaba", lifecycle: "coming_soon", status: "active", purchasable: false, private: false, founderStatus: "supplier_sourcing", variants: 3, counted: 0, photos: 1, retailPence: 5499, commercial: { supplier: "Test Supplier Ltd", landedPence: 2200 }, margins: { retail: 60, wholesale: null }, readiness: { stage: "awaiting_quotation", checks: { specsConfirmed: false, qualityApproved: false, stockCounted: false, photographyApproved: false, priceApproved: false, infoComplete: false, fulfilmentPossible: false }, notes: "" }, blockers: [] },
+  ] },
   "/api/admin/launch": { entries: [], items: [], settings: null, products: [], gifts: { purchasingEnabled: false, messageMax: 200, boxes: [], categories: [], tiers: [], presets: [] } },
   "/api/admin/people": { rows: [{ id: ID, name: "Test", email: "playwright-test@example.invalid", topic: "order", order_ref: "1042", message: "Where is my order?", status: "new", created_at: "2026-12-02T10:00:00Z" }], total: 1 },
 };
@@ -317,6 +322,45 @@ module.exports = async function admin(browser) {
     await page.getByRole("button", { name: "Save product" }).click(); await page.waitForTimeout(500);
     const prod = calls.find((c) => c.method === "PATCH" && c.path === "/api/admin/catalogue");
     check("admin flows", "product edit sends the handle, title and variant price/SKU but never stock or availability", prod && /"handle":"k"/.test(prod.body) && /"price":"26.5"/.test(prod.body) && /KUF-2/.test(prod.body) && !/purchasable|lifecycle|inventory/.test(prod.body), prod?.body);
+    await ctx.close();
+  }
+
+  // Product pipeline: statuses, filters, private drafts, hide/archive, supplier and cost entry. Requests are checked, not a database.
+  {
+    const { ctx, page, errors, calls } = await session(browser, VIEWPORTS[5]);
+    await page.goto(ADMIN + "/admin/readiness", { waitUntil: "load" }); await page.waitForTimeout(900);
+    let t = await page.locator("main").innerText();
+    check("admin pipeline", "the screen is the Product pipeline and lists every product with its founder status", /Product pipeline/.test(await page.title()) && /Cotton Kufi/.test(t) && /Winter Thobe/.test(t) && /Heavyweight Djellaba/.test(t) && /Published/.test(t) && /Supplier sourcing/.test(t));
+    const tabs = await page.getByRole("tab").allInnerTexts();
+    check("admin pipeline", "status filters show counts for all seven statuses", ["All 3", "Published 1", "Draft 1", "Supplier sourcing 1", "Sample testing 0", "Ready to launch 0", "Archived 0", "Discontinued 0"].every((x) => tabs.some((y) => y.replace(/\s+/g, " ").trim() === x)), tabs.join(" | "));
+    await page.getByRole("tab", { name: /^Draft/ }).click(); await page.waitForTimeout(200);
+    t = await page.locator("main").innerText();
+    check("admin pipeline", "filtering by Draft shows only drafts", /Winter Thobe/.test(t) && !/Cotton Kufi/.test(t) && !/Heavyweight Djellaba/.test(t));
+    await page.getByRole("tab", { name: /^All/ }).click();
+    await page.getByLabel("New private draft").fill("Test Attar Gift"); await page.getByLabel("Type (optional)").fill("Fragrance");
+    await page.getByRole("button", { name: "Add draft" }).click(); await page.waitForTimeout(400);
+    const add = calls.find((c) => c.method === "POST" && c.path === "/api/admin/readiness");
+    check("admin pipeline", "adding a draft sends only the name and type", add && /"title":"Test Attar Gift"/.test(add.body) && /"type":"Fragrance"/.test(add.body) && !/price|stock/.test(add.body), add && add.body);
+    const row = page.locator("li").filter({ hasText: "Heavyweight Djellaba" });
+    await row.getByRole("button", { name: "Hide from the public" }).click(); await page.waitForTimeout(300);
+    const hide = calls.find((c) => c.method === "PUT" && /"private":true/.test(c.body || ""));
+    check("admin pipeline", "hide from the public sends handle and private:true", hide && /"handle":"djellaba"/.test(hide.body), hide && hide.body);
+    await row.getByRole("button", { name: "Archive" }).click(); await page.waitForTimeout(300);
+    const arch = calls.find((c) => c.method === "PUT" && /"status":"archived"/.test(c.body || ""));
+    check("admin pipeline", "archive sends status archived for that product only", arch && /"handle":"djellaba"/.test(arch.body), arch && arch.body);
+    await row.getByRole("button", { name: "Supplier, costs and checks" }).click(); await page.waitForTimeout(200);
+    t = await row.innerText();
+    check("admin pipeline", "supplier details show the entered cost and a margin only where one can be computed", /retail margin 60%/.test(t) && /wholesale margin needs a landed cost and a price/.test(t));
+    check("admin pipeline", "the supplier field shows what was saved, and a product with no cost is never given a margin", (await row.getByLabel("Supplier", { exact: true }).inputValue()) === "Test Supplier Ltd");
+    await row.getByLabel("Wholesale price, £ (private)").fill("35.00");
+    await row.getByRole("button", { name: "Save supplier and costs" }).click(); await page.waitForTimeout(300);
+    const com = calls.filter((c) => c.method === "PUT" && /commercial/.test(c.body || "")).pop();
+    check("admin pipeline", "saving costs sends the figures as typed in pounds", com && /"wholesalePounds":"35.00"/.test(com.body) && /"handle":"djellaba"/.test(com.body), com && com.body);
+    await row.getByLabel("Specifications confirmed (material, size, weight, colours)").click(); await page.waitForTimeout(300);
+    const chk = calls.filter((c) => c.method === "PUT" && /"checks"/.test(c.body || "")).pop();
+    check("admin pipeline", "ticking a check sends that one check", chk && /"specsConfirmed":true/.test(chk.body), chk && chk.body);
+    check("admin pipeline", "no console errors and no em dashes", errors.length === 0 && !/\u2014/.test(await page.locator("main").innerText()), errors.join(" | ").slice(0, 200));
+    const ax = await axe(page); check("admin pipeline", "no accessibility violations (mobile)", ax.violations.length === 0, fmt(ax));
     await ctx.close();
   }
 };

@@ -3,6 +3,7 @@ import type { Product, ProductImage } from "./commerce/types";
 import { cardImage, hoverImage } from "./media-roles";
 import type { BagItem } from "@/context/bag-context";
 import { productAvailability, type AvailabilityState } from "./availability";
+import { catalogueOnly } from "./launch-flags";
 
 /** Slim, serialisable product summary used by every grid / rail / search surface (safe for client components). */
 export type CardProduct = {
@@ -28,6 +29,8 @@ export type CardProduct = {
   /** Price is provisional (product not yet sourced). */
   provisional?: boolean;
   quick: Omit<BagItem, "quantity"> | null;
+  /** Catalogue-only mode: show no availability badge and no add button, never claim stock. */
+  catalogue?: boolean;
 };
 
 export function priceLabel(p: Pick<Product, "priceRange" | "provisionalPrice">) {
@@ -56,11 +59,11 @@ export function quickItem(p: Product): CardProduct["quick"] {
 }
 
 /** "3 colours", "Sizes 54 to 62": only what the catalogue really offers, and only when it is more than one choice. */
-export function optionSummary(p: Pick<Product, "options" | "variants">): string | undefined {
+export function optionSummary(p: Pick<Product, "options" | "variants">, allVariants = false): string | undefined {
   const parts: string[] = [];
   for (const o of p.options) {
     const n = o.name.toLowerCase();
-    const live = o.values.filter((v) => p.variants.some((x) => x.availableForSale && x.selectedOptions[o.name] === v));
+    const live = o.values.filter((v) => p.variants.some((x) => (allVariants || x.availableForSale) && x.selectedOptions[o.name] === v));
     if (live.length < 2) continue;
     if (n === "colour" || n === "color") parts.push(`${live.length} colours`);
     else if (n === "size") {
@@ -82,7 +85,7 @@ export function toCard(p: Product): CardProduct {
     type: p.type,
     image: lead,
     hoverImage: hoverImage(p.images, lead),
-    options: optionSummary(p),
+    options: optionSummary(p, catalogueOnly()),
     price: Number(p.priceRange.min.amount),
     priceLabel: priceLabel(p),
     summary: p.summary ? (p.summary.length > 150 ? p.summary.slice(0, 150).replace(/\s+\S*$/, "") + "…" : p.summary) : undefined,
@@ -91,6 +94,7 @@ export function toCard(p: Product): CardProduct {
     stateLabel: a.label,
     provisional: p.provisionalPrice ? true : undefined,
     quick: quickItem(p),
+    catalogue: catalogueOnly() || undefined,
   };
 }
 

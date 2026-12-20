@@ -93,3 +93,75 @@ export function publicationBlockers(r: Readiness | null, countedVariants: number
   if (r.stage === "retired") out.push("Retired products cannot be put on sale");
   return out;
 }
+
+/* ---------- Founder statuses, commercial figures, privacy ---------- */
+
+/** The seven words the founder uses. Derived from the product record and the readiness stage; never stored twice. */
+export const FOUNDER_STATUSES = [
+  ["published", "Published"],
+  ["ready_to_launch", "Ready to launch"],
+  ["sample_testing", "Sample testing"],
+  ["supplier_sourcing", "Supplier sourcing"],
+  ["draft", "Draft"],
+  ["archived", "Archived"],
+  ["discontinued", "Discontinued"],
+] as const;
+export type FounderStatus = (typeof FOUNDER_STATUSES)[number][0];
+export const founderStatusLabel = (s: FounderStatus) => FOUNDER_STATUSES.find(([id]) => id === s)?.[1] ?? s;
+
+export const isPrivateTag = (tags: readonly string[] | null | undefined) => (tags ?? []).includes("private");
+
+export function founderStatus(p: { status?: string | null; lifecycle?: string | null; tags?: readonly string[] | null }, r: Readiness | null): FounderStatus {
+  if (p.status === "archived") return "archived";
+  if (r?.stage === "retired") return "discontinued";
+  if (p.lifecycle === "live" && p.status === "active" && !isPrivateTag(p.tags)) return "published";
+  switch (r?.stage) {
+    case "supplier_identified": case "awaiting_quotation": return "supplier_sourcing";
+    case "sample_requested": case "sample_received": case "quality_assessment": case "commercial_assessment": return "sample_testing";
+    case "approved_for_purchase": case "stock_ordered": case "stock_received": case "photography_required": case "ready_for_publication": case "published": return "ready_to_launch";
+    default: return "draft";
+  }
+}
+
+/** Supplier and cost figures the founder types in from real quotes. Nothing is ever estimated or defaulted here. Stored at `products.metadata.commercial`. */
+export type Commercial = { supplier?: string; supplierNote?: string; wholesalePence?: number; landedPence?: number };
+
+export function readCommercial(metadata: unknown): Commercial {
+  const c = (metadata as { commercial?: unknown } | null | undefined)?.commercial;
+  if (!c || typeof c !== "object") return {};
+  const o = c as Record<string, unknown>;
+  const out: Commercial = {};
+  if (typeof o.supplier === "string" && o.supplier) out.supplier = o.supplier.slice(0, 120);
+  if (typeof o.supplierNote === "string" && o.supplierNote) out.supplierNote = o.supplierNote.slice(0, 500);
+  for (const k of ["wholesalePence", "landedPence"] as const) if (typeof o[k] === "number" && Number.isInteger(o[k]) && (o[k] as number) >= 0) out[k] = o[k] as number;
+  return out;
+}
+
+type CParsed = { ok: true; value: Commercial } | { ok: false; error: string };
+/** Money arrives as pounds text ("12.50") or null/"" to clear; it is stored as whole pence. */
+export function parseCommercialPatch(b: unknown, current: Commercial = {}): CParsed {
+  if (!b || typeof b !== "object") return { ok: false, error: "Invalid supplier details." };
+  const o = b as Record<string, unknown>;
+  const next: Commercial = { ...current };
+  const text = (k: "supplier" | "supplierNote", max: number): string | null => {
+    if (o[k] === undefined) return null;
+    if (o[k] === null || o[k] === "") { delete next[k]; return null; }
+    if (typeof o[k] !== "string" || (o[k] as string).length > max) return `${k === "supplier" ? "Supplier" : "Supplier note"} must be text of ${max} characters or fewer.`;
+    next[k] = (o[k] as string).trim(); return null;
+  };
+  const money = (k: "wholesalePounds" | "landedPounds", to: "wholesalePence" | "landedPence"): string | null => {
+    if (o[k] === undefined) return null;
+    if (o[k] === null || o[k] === "") { delete next[to]; return null; }
+    const n = typeof o[k] === "number" ? (o[k] as number) : Number(String(o[k]).replace(/[£,\s]/g, ""));
+    if (!Number.isFinite(n) || n < 0 || n > 100000) return "Prices must be a number of pounds, for example 12.50.";
+    next[to] = Math.round(n * 100); return null;
+  };
+  const err = text("supplier", 120) ?? text("supplierNote", 500) ?? money("wholesalePounds", "wholesalePence") ?? money("landedPounds", "landedPence");
+  return err ? { ok: false, error: err } : { ok: true, value: next };
+}
+
+/** Margin on what the founder entered, as a percentage of the selling price. Null when a figure is missing (never guessed). */
+export function margins(retailPence: number | null, c: Commercial): { retail: number | null; wholesale: number | null } {
+  const pct = (sell: number | null | undefined, cost: number | undefined) => (sell && sell > 0 && cost !== undefined ? Math.round(((sell - cost) / sell) * 1000) / 10 : null);
+  return { retail: pct(retailPence, c.landedPence), wholesale: pct(c.wholesalePence, c.landedPence) };
+}
