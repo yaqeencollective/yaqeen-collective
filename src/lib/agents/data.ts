@@ -4,6 +4,7 @@ import { summarise } from "../insights";
 import { loadSalesForMonitor, loadVatConfig } from "../vat-data";
 import { assess, addDays } from "../vat-monitor";
 import type { DigestInput } from "./digest";
+import { LIVE_ORDERS_FILTER } from "@/lib/orders-filter";
 
 const count = async (q: PromiseLike<{ count: number | null; error: unknown }>) => { const r = await q; return r.error ? 0 : r.count ?? 0; };
 
@@ -21,8 +22,8 @@ export async function gatherDigestInput(db: AdminDb, now: Date, env: Record<stri
   try { if (monitor && vatCfg) { const a = assess(sales, vatCfg, asOf); vat = { percent: a.percentOfThreshold, state: a.state, registered: vatCfg.registered }; } } catch { vat = null; }
 
   const [needReview, toFulfil, held, msgs, trade, uncounted, plan, creators, subs, waitlist, usage, cap, mailFailed, hooksFailed] = await Promise.all([
-    count(db.from("orders").select("id", { count: "exact", head: true }).eq("needs_review", true)),
-    count(db.from("orders").select("id", { count: "exact", head: true }).in("payment_status", ["paid", "partially_refunded"]).in("fulfilment_status", ["unfulfilled", "packed"])),
+    count(db.from("orders").select("id", { count: "exact", head: true }).or(LIVE_ORDERS_FILTER).eq("needs_review", true)),
+    count(db.from("orders").select("id", { count: "exact", head: true }).or(LIVE_ORDERS_FILTER).in("payment_status", ["paid", "partially_refunded"]).in("fulfilment_status", ["unfulfilled", "packed"])),
     count(db.from("reviews").select("id", { count: "exact", head: true }).eq("status", "pending")),
     count(db.from("contact_messages").select("id", { count: "exact", head: true }).eq("status", "new")),
     count(db.from("wholesale_enquiries").select("id", { count: "exact", head: true }).eq("status", "new")),

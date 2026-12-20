@@ -4,6 +4,7 @@ import { attributionReport, type EventRow, type OrderRow, type TouchRow } from "
 import { addMonthsClamped, occurrences } from "@/lib/finance/expenses";
 import { fromRow as expenseFromRow } from "@/lib/finance/expenses";
 import { creatorPerformance, creditable } from "@/lib/referral";
+import { LIVE_ORDERS_FILTER } from "@/lib/orders-filter";
 
 const today = () => new Date().toISOString().slice(0, 10);
 const day = (n: number) => new Date(Date.parse(`${today()}T00:00:00Z`) - (n - 1) * 86_400_000).toISOString().slice(0, 10);
@@ -21,7 +22,7 @@ export async function GET(req: Request) {
     const to = today();
     const [ev, ord, tch, exp, creators] = await Promise.all([
       db.from("analytics_events").select("session_id,name,utm_source,utm_medium,utm_campaign,utm_content,creator_ref,referrer,occurred_at").gte("occurred_at", `${from}T00:00:00Z`).limit(50_000),
-      db.from("orders").select("id,total_pence,refunded_pence,payment_status,stripe_session_id,source,paid_at,created_at,creator_ref").gte("created_at", `${from}T00:00:00Z`).limit(20_000),
+      db.from("orders").select("id,total_pence,refunded_pence,payment_status,stripe_session_id,source,paid_at,created_at,creator_ref").or(LIVE_ORDERS_FILTER).gte("created_at", `${from}T00:00:00Z`).limit(20_000),
       db.from("attribution_touches").select("order_id,source,medium,campaign,utm_content,utm_term,creator_code").not("order_id", "is", null).limit(50_000),
       db.from("expenses").select("*").limit(5000),
       db.from("creators").select("code,commission_bps,status"),

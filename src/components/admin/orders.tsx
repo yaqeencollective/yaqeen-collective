@@ -7,7 +7,7 @@ import { AdminScreen, Async, Empty, dateTime, useAdminGet } from "./admin-frame"
 import { adminFetch } from "./api";
 import { Field, Table, Td, field, money } from "./ui";
 
-type Row = { id: string; order_number: number; created_at: string; customer_name: string | null; email: string | null; total_pence: number; refunded_pence: number; payment_status: string; fulfilment_status: string; needs_review: boolean; review_reason: string | null; shipping_country: string | null };
+type Row = { id: string; order_number: number; created_at: string; customer_name: string | null; email: string | null; total_pence: number; refunded_pence: number; payment_status: string; fulfilment_status: string; needs_review: boolean; stripe_session_id?: string | null; review_reason: string | null; shipping_country: string | null };
 type Detail = { order: Row & { phone: string | null; shipping_address: Record<string, string> | null; shipping_pence: number; discount_pence: number; tracking_carrier: string | null; tracking_number: string | null; tracking_url: string | null; internal_notes: string | null }; items: { title: string; variant_title: string | null; sku: string | null; quantity: number; unit_pence: number | null; bundle_id: string | null }[]; bundles: { id: string; box_id: string; copies: number; message: string | null; components: { title: string; variantTitle?: string; quantity: number }[] }[] };
 const ROW = "grid grid-cols-2 items-center gap-x-4 gap-y-1 text-meta md:grid md:grid-cols-[6.5rem_9rem_minmax(0,1fr)_7rem_8rem_8rem_4rem] md:[&]:grid";
 const NEXT: Record<string, string[]> = { unfulfilled: ["packed", "shipped", "cancelled"], packed: ["unfulfilled", "shipped", "cancelled"], shipped: ["delivered"], delivered: [], cancelled: [] };
@@ -34,7 +34,7 @@ export function OrdersScreen({ token }: { token: string }) {
               <li aria-hidden="true" className={`max-md:hidden border-t border-line py-2.5 text-fine text-ash ${ROW}`}><span>Order</span><span>Placed</span><span>Customer</span><span>Total</span><span>Payment</span><span>Fulfilment</span><span /></li>
               {data.orders.map((o) => (
                 <li key={o.id} className={`border-t border-line py-4 ${ROW}`}>
-                  <span className="font-medium text-white">#{o.order_number}{o.needs_review && <span className="ml-2 text-gold">Review</span>}</span>
+                  <span className="font-medium text-white">#{o.order_number}{o.stripe_session_id?.startsWith("cs_test_") && <span className="ml-2 text-silver">Test order, not counted in reports</span>}{o.needs_review && <span className="ml-2 text-gold">Review</span>}</span>
                   <span className="text-silver">{dateTime(o.created_at)}</span>
                   <span className="min-w-0 break-words text-silver">{o.customer_name ?? o.email ?? "–"}</span>
                   <span className="tabular text-white">{money(o.total_pence)}{o.refunded_pence > 0 && <span className="block text-fine text-ash">Refunded {money(o.refunded_pence)}</span>}</span>

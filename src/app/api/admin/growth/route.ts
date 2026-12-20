@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { audit, bad, withAdmin, type AdminDb } from "@/lib/admin-route";
 import { parseGrowthOp } from "@/lib/growth";
 import { creatorPerformance, type RefOrder } from "@/lib/referral";
+import { LIVE_ORDERS_FILTER } from "@/lib/orders-filter";
 
 async function soft<T>(q: PromiseLike<{ data: T[] | null; error: unknown }>): Promise<{ rows: T[]; ready: boolean }> {
   const r = await q;
@@ -18,7 +19,7 @@ export async function GET(req: Request) {
     // Revenue credited to each creator: touches written by the payment webhook, joined to the paid orders they point at.
     const touches = await soft<{ creator_code: string; order_id: string }>(db.from("attribution_touches").select("creator_code,order_id").not("creator_code", "is", null).not("order_id", "is", null).limit(5000));
     const ids = touches.rows.map((t) => t.order_id);
-    const orders = ids.length ? await soft<{ id: string; total_pence: number; refunded_pence: number }>(db.from("orders").select("id,total_pence,refunded_pence").in("id", ids.slice(0, 1000))) : { rows: [] as { id: string; total_pence: number; refunded_pence: number }[] };
+    const orders = ids.length ? await soft<{ id: string; total_pence: number; refunded_pence: number }>(db.from("orders").select("id,total_pence,refunded_pence").or(LIVE_ORDERS_FILTER).in("id", ids.slice(0, 1000))) : { rows: [] as { id: string; total_pence: number; refunded_pence: number }[] };
     const byId = new Map(orders.rows.map((o) => [o.id, o]));
     const credited: RefOrder[] = touches.rows.flatMap((t) => { const o = byId.get(t.order_id); return o ? [{ creator_code: t.creator_code, total_pence: o.total_pence, refunded_pence: o.refunded_pence }] : []; });
     const performance = creatorPerformance(creators.rows.map((c) => ({ code: c.code, commission_bps: c.commission_bps, status: c.status })), credited);

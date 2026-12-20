@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { withAdmin } from "@/lib/admin-route";
 import { loadSalesForMonitor, loadVatConfig } from "@/lib/vat-data";
 import { assess } from "@/lib/vat-monitor";
+import { LIVE_ORDERS_FILTER } from "@/lib/orders-filter";
 
 const DAY = 86_400_000;
 
@@ -13,9 +14,9 @@ export async function GET(req: Request) {
   return withAdmin(req, async ({ db }) => {
     const since30 = new Date(Date.now() - 30 * DAY).toISOString();
     const [orders, review, unfulfilled, variants, incoming, waitlist, subs, msgs, whole, integrity, products, mailFailed, mailQueued, hooksFailed] = await Promise.all([
-      db.from("orders").select("total_pence,refunded_pence,payment_status,created_at,order_number").in("payment_status", ["paid", "partially_refunded", "refunded"]).gte("created_at", since30).limit(5000),
-      db.from("orders").select("order_number,review_reason", { count: "exact" }).eq("needs_review", true).limit(20),
-      db.from("orders").select("order_number,created_at,customer_name", { count: "exact" }).in("payment_status", ["paid", "partially_refunded"]).in("fulfilment_status", ["unfulfilled", "packed"]).order("created_at").limit(20),
+      db.from("orders").select("total_pence,refunded_pence,payment_status,created_at,order_number").or(LIVE_ORDERS_FILTER).in("payment_status", ["paid", "partially_refunded", "refunded"]).gte("created_at", since30).limit(5000),
+      db.from("orders").select("order_number,review_reason", { count: "exact" }).or(LIVE_ORDERS_FILTER).eq("needs_review", true).limit(20),
+      db.from("orders").select("order_number,created_at,customer_name", { count: "exact" }).or(LIVE_ORDERS_FILTER).in("payment_status", ["paid", "partially_refunded"]).in("fulfilment_status", ["unfulfilled", "packed"]).order("created_at").limit(20),
       db.from("product_variants").select("id,title,sku,inventory_quantity,product_id,products(handle,title,low_stock_threshold,lifecycle,purchasable,status)").not("inventory_quantity", "is", null).limit(2000),
       db.from("incoming_stock").select("quantity,eta,status").eq("status", "expected").limit(500),
       db.from("waitlist_entries").select("id", { count: "exact", head: true }).eq("status", "active"),
