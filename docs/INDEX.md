@@ -1,5 +1,5 @@
 # Codebase index (generated, do not edit)
-fingerprint: 7369d4d950ff68a6   files: 728   extraction: regex, not a parser
+fingerprint: a724e898f54857a8   files: 729   extraction: regex, not a parser
 regenerate: npm run index    check: npm run index:check
 Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never load this file whole.
 
@@ -113,11 +113,10 @@ src/lib/
   insights.ts                        MonthRow, ChannelRow, Summary, lastMonths, summarise, CostRow, marginReadiness, UsageRow, monthStartUtc, aiSpend, InsightOp, parseInsightOp
   interest.ts                        RAMADAN_INTERESTS
   intl-quote.ts                      bagWeightG, quotesForBag, quoteForBag
+  intl-seed.ts                       REVIEWED_ON, SEED_RATES, SeedCountry, SEED_COUNTRIES, SEED_BLOCKED, EU_MEMBERS
   intl-shipping.ts                   SERVICES, Service, SERVICE_LABEL, MAX_PARCEL_G, Band, RateTable, CountryStatus, CountryRule, RateSource, IntlConfig, defaultIntlConfig, zoneFor, parseIntlConfig, mergeIntl, offeredCountries, customerPence, QuoteError, Quote, packedWeightG, quoteInternational, quoteAll, ratesToText, textToRates, intlPolicySections, recommendedService, SERVICE_NOTE
-  launch-flags.ts                    futureFeaturesPublic, enquiriesOnly, privateProductHandles, isPrivateProduct, collectingCustomerData, DATA_CLOSED_MESSAGE, catalogueOnly, checkoutIsLive, ORDER_NOT_OPEN_NOTE
-  log.ts                             logEvent
-  mailer.ts                          makeMailer
-  ... 40 more file(s) not listed (budget)
+  legal.ts                           LegalSlug, LegalSection, LegalPage, REQUIRED_ENTITY, NEW_PAGES, fillEntity, unresolvedPlaceholders, missingEntity, legalPage, legalApproved, legalDraft
+  ... 42 more file(s) not listed (budget)
 src/lib/acquisition/
   affiliate.ts                       Terms, CreatorFacts, OrderFacts, canonicalEmail, goodsPence, commissionOf, Eligibility, eligibility, EntryState, reconcile, summarise, Fee, EconomicsInput, Economics, contribution, Verdict, projectAgreement, validDiscountCode, referralLink
   content.ts                         STAGES, Stage, STAGE_LABEL, PILLARS, Pillar, PILLAR_LABEL, DEFAULT_WEIGHTS, PublishState, Item, normaliseWeights, allocatePillars, Verdict, approvalBlockers, canMove, batchEligible, claimFlags, EDITABLE, ContentOp, cleanFields, parseContentOp, PLATFORM_LIMITS, PlatformVersion, platformVersions, exportManifest, eligibleForExport

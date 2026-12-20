@@ -116,3 +116,6 @@ Acquisition migrations 022 and 023 (left unapplied by your decision on 13 Dec; t
 
 ## International delivery (added 20 Dec 2026; not needed for the UK launch)
 Rates and zones are already loaded (see `docs/INTERNATIONAL_SHIPPING.md`). Your part: weigh the outer packaging and each product, then give the final approval in `/admin/settings` (Approve all Ready destinations, switch on, Save). The US and non-EU countries stay off until their customs rules are checked.
+
+## Update 20 Dec 2026
+The single, current founder list is `docs/FOUNDER_TODO.md`. Live Stripe: account accessed by the founder; live keys, live webhook secret and one real verified order remain outstanding. Stock counts and product weights are postponed until the physical products are available.
