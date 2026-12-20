@@ -63,7 +63,7 @@ export function gate(d: Draft, c: Ctx): Result {
 // ── follow-up state machine (1C.6) ──
 export type Event = "sent" | "reply" | "decline" | "opt_out" | "bounce" | "complaint" | "meeting_booked";
 export type ThreadState = "none" | "awaiting" | "replied" | "closed_declined" | "suppressed" | "meeting";
-export type Thread = { state: ThreadState; touches: number; lastSentOn: string | null };
+export type Thread = { state: ThreadState; touches: number; lastSentOn: string | null; /** A TEST fixture: never due for a follow-up. */ test?: boolean };
 export const FOLLOWUP = { maxTouches: 3, minGapDays: 5 } as const;
 export function applyEvent(t: Thread, e: Event, on: string): Thread {
   if (t.state === "suppressed") return t; // terminal
@@ -77,6 +77,7 @@ export function applyEvent(t: Thread, e: Event, on: string): Thread {
 }
 export function daysBetween(a: string, b: string): number { return Math.floor((Date.parse(b) - Date.parse(a)) / 86_400_000); }
 export function nextFollowUp(t: Thread, today: string, limits = FOLLOWUP): { due: boolean; reason: string } {
+  if (t.test) return { due: false, reason: "Test contact: never followed up." };
   if (t.state !== "awaiting") return { due: false, reason: `Thread is ${t.state}: no follow-up.` };
   if (t.touches >= limits.maxTouches) return { due: false, reason: "Maximum touches reached." };
   if (!t.lastSentOn) return { due: false, reason: "No send recorded." };

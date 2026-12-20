@@ -8,7 +8,7 @@ import { btn } from "@/components/ui/button";
 import { FRAMEWORKS, FRAMEWORK_LABEL, compareQuotes, recommendPurchase, type Framework, type Quote } from "@/lib/outreach/crm";
 
 type R = Record<string, unknown>;
-type Data = { migration: "applied" | "not_applied"; organisations: R[]; contacts: R[]; evidence: R[]; opportunities: R[]; drafts: R[]; suppliers: R[]; quotes: R[]; suppressions: R[]; communications: R[]; approvals: R[]; links: R[]; leads: R[]; pipeline: { by: Record<string, { count: number; valuePence: number }>; replyRatePct: number | null; meetingRatePct: number | null; winRatePct: number | null; wonRevenuePence: number }; gmail: string; sends: string };
+type Data = { testOrganisationIds?: string[]; migration: "applied" | "not_applied"; organisations: R[]; contacts: R[]; evidence: R[]; opportunities: R[]; drafts: R[]; suppliers: R[]; quotes: R[]; suppressions: R[]; communications: R[]; approvals: R[]; links: R[]; leads: R[]; pipeline: { by: Record<string, { count: number; valuePence: number }>; replyRatePct: number | null; meetingRatePct: number | null; winRatePct: number | null; wonRevenuePence: number }; gmail: string; sends: string };
 const SEGMENTS: [string, string][] = [["masjid", "Masjid or institution"], ["academy", "Qur'an academy"], ["event", "Event organiser"], ["nikah_wedding", "Nikah and wedding"], ["retailer", "Clothing retailer"], ["corporate_gifting", "Corporate gifting"], ["creator", "Creator or affiliate"], ["other", "Other"]];
 const SIGNALS: [string, string][] = [["audience", "Has an audience for our products"], ["gifting_occasion", "Gifting occasion"], ["buys_apparel", "Buys apparel or gifts"], ["uk_based", "UK based"], ["contact_published", "Contact is published"], ["recent_activity", "Recent activity"]];
 const TABS = [["today", "Today"], ["prospects", "Prospects"], ["pipeline", "Pipeline"], ["suppliers", "Suppliers"], ["drafts", "Drafts"]] as const;
@@ -47,7 +47,9 @@ type GmailState = { connected: boolean; connection: { account_email: string; las
 function GmailPanel({ token }: { token: string }) {
   const { data, loading, reload } = useAdminGet<GmailState>(token, "/api/admin/outreach/gmail");
   const [note, setNote] = useState("");
-  async function act(action: string) { const r = await adminFetch<{ url?: string; recorded?: number; ignored?: number; needsReview?: number }>(token, "/api/admin/outreach/gmail", { method: "POST", body: { action } }); if (!r.ok) { setNote(r.data.error ?? "Could not do that."); return; } if (r.data.url) { window.location.href = r.data.url; return; } setNote(action === "sync" ? `Synced: ${r.data.recorded} recorded, ${r.data.ignored} ignored, ${r.data.needsReview} need a look.` : "Done."); await reload(); }
+  const [busy, setBusy] = useState(false);
+  async function act(action: string) { if (busy) return; setBusy(true); try { await act2(action); } finally { setBusy(false); } }
+  async function act2(action: string) { const r = await adminFetch<{ url?: string; recorded?: number; ignored?: number; needsReview?: number; unreadable?: number }>(token, "/api/admin/outreach/gmail", { method: "POST", body: { action } }); if (!r.ok) { setNote(r.data.error ?? "Could not do that."); return; } if (r.data.url) { window.location.href = r.data.url; return; } setNote(action === "sync" ? `Synced: ${r.data.recorded} recorded, ${r.data.ignored} ignored, ${r.data.needsReview} need a look.${r.data.unreadable ? ` ${r.data.unreadable} message(s) could not be read; press Sync again in a minute.` : ""}` : "Done."); await reload(); }
   if (loading || !data) return null;
   return (
     <section aria-labelledby="gm-h"><h2 id="gm-h" className="t-label mb-3">Gmail ({data.mailbox})</h2>
@@ -56,7 +58,7 @@ function GmailPanel({ token }: { token: string }) {
         : <p className="text-meta text-silver">Not connected yet.</p>}
       <div className="mt-3 flex flex-wrap gap-3">
         {!data.connected && data.missingSettings.length === 0 && <button type="button" className={btn("primary", "sm")} onClick={() => act("start")}>Connect Gmail</button>}
-        {data.connected && <><button type="button" className={btn("outline", "sm")} onClick={() => act("sync")}>Sync replies now</button><button type="button" className={btn("outline", "sm")} onClick={() => act("disconnect")}>Disconnect</button></>}
+        {data.connected && <><button type="button" className={btn("outline", "sm")} disabled={busy} onClick={() => act("sync")}>{busy ? "Syncing…" : "Sync replies now"}</button><button type="button" className={btn("outline", "sm")} onClick={() => act("disconnect")}>Disconnect</button></>}
       </div>
       <p role="status" className="mt-2 text-meta text-silver">{note}</p>
     </section>
@@ -65,7 +67,8 @@ function GmailPanel({ token }: { token: string }) {
 
 function Today({ d, go, token, post }: { d: Data; go: (t: (typeof TABS)[number][0]) => void; token: string; post: Post }) {
   const today = new Date().toISOString().slice(0, 10);
-  const due = d.organisations.filter((o) => o.next_action_on && s(o.next_action_on) <= today && !["won", "lost", "suppressed", "disqualified"].includes(s(o.status)));
+  const test = new Set(d.testOrganisationIds ?? []);
+  const due = d.organisations.filter((o) => !test.has(s(o.id)) && o.next_action_on && s(o.next_action_on) <= today && !["won", "lost", "suppressed", "disqualified"].includes(s(o.status)));
   const open = d.opportunities.filter((o) => !["won", "lost"].includes(s(o.stage)));
   const weighted = d.pipeline.by;
   return (

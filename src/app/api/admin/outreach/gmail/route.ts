@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { createHash, randomBytes } from "node:crypto";
 import { audit, bad, withAdmin, type AdminDb } from "@/lib/admin-route";
 import * as gmail from "@/lib/outreach/gmail";
-import { effectOf, planSync } from "@/lib/outreach/sync";
+import { contactQueries, effectOf, planSync } from "@/lib/outreach/sync";
+import { allowRequest } from "@/lib/rate-limit";
 import { checkGmailDraftRelease } from "@/lib/outreach/draft-release";
 
 /**
@@ -36,10 +37,16 @@ export async function POST(req: Request) {
       const m = missing(); if (m.length) return bad("Gmail is not set up yet.", 409);
       const { data: conn } = await db.from("integration_connections").select("sealed_refresh_token,status").eq("provider", "gmail").maybeSingle();
       if (!conn || conn.status !== "connected") return bad("Gmail is not connected.", 409);
+      // Repeated or simultaneous presses were bursting Gmail's per-user rate limit (403). One sync per 20 seconds is plenty.
+      if (!(await allowRequest(req, "gmail_sync", 1, 20))) return bad("A sync only just ran. Wait about 20 seconds and press it once.", 429);
       try {
         const token = await gmail.refreshAccessToken({ clientId: e.clientId, clientSecret: e.clientSecret, refreshToken: gmail.unseal(conn.sealed_refresh_token, e.key) });
-        const [msgs, { data: contacts }, { data: have }] = await Promise.all([gmail.listRecent(token, "newer_than:14d -in:spam -in:trash", 50), db.from("crm_contacts").select("email,organisation_id").not("email", "is", null), db.from("crm_communications").select("gmail_message_id").not("gmail_message_id", "is", null).limit(5000)]);
-        const plan = planSync(msgs, (contacts ?? []).map((c: { email: string; organisation_id: string }) => ({ email: c.email, organisationId: c.organisation_id })), new Set((have ?? []).map((h: { gmail_message_id: string }) => h.gmail_message_id)));
+        const [{ data: contacts }, { data: have }] = await Promise.all([db.from("crm_contacts").select("email,organisation_id").not("email", "is", null), db.from("crm_communications").select("gmail_message_id").not("gmail_message_id", "is", null).limit(5000)]);
+        const known = new Set<string>((have ?? []).map((h: { gmail_message_id: string }) => h.gmail_message_id));
+        // Ask Gmail only for mail to or from people already in the CRM, and never re-read a message already recorded.
+        const stats = { failed: 0 }; const seen = new Set<string>(); const msgs: gmail.GmailMessage[] = [];
+        for (const q of contactQueries((contacts ?? []).map((c: { email: string }) => c.email))) for (const m of await gmail.listRecent(token, q, 50, fetch, { skip: known, stats })) if (!seen.has(m.id)) { seen.add(m.id); msgs.push(m); }
+        const plan = planSync(msgs, (contacts ?? []).map((c: { email: string; organisation_id: string }) => ({ email: c.email, organisationId: c.organisation_id })), known);
         for (const p of plan.plans) {
           const { error } = await db.from("crm_communications").insert({ organisation_id: p.organisationId, contact_email: p.contactEmail, direction: p.direction, subject: p.subject, gmail_thread_id: p.threadId, gmail_message_id: p.gmailMessageId, kind: p.kind, occurred_at: p.occurredAt });
           if (error) continue; // unique message id: already recorded
@@ -48,8 +55,8 @@ export async function POST(req: Request) {
           if (fx.orgStatus) await db.from("crm_organisations").update({ status: fx.orgStatus, updated_at: new Date().toISOString() }).eq("id", p.organisationId);
         }
         await db.from("integration_connections").update({ last_sync_at: new Date().toISOString(), last_error: null }).eq("provider", "gmail");
-        await audit(db, userId, "gmail.sync", "gmail", { recorded: plan.plans.length, ignored: plan.ignored });
-        return NextResponse.json({ ok: true, recorded: plan.plans.length, ignored: plan.ignored, needsReview: plan.needsReview.length, stopped: plan.plans.filter((p) => ["opt_out", "bounce", "complaint", "decline", "reply"].includes(p.kind)).length });
+        await audit(db, userId, "gmail.sync", "gmail", { recorded: plan.plans.length, ignored: plan.ignored, unreadable: stats.failed, queries: contactQueries((contacts ?? []).map((c: { email: string }) => c.email)).length });
+        return NextResponse.json({ ok: true, recorded: plan.plans.length, ignored: plan.ignored, unreadable: stats.failed, needsReview: plan.needsReview.length, stopped: plan.plans.filter((p) => ["opt_out", "bounce", "complaint", "decline", "reply"].includes(p.kind)).length });
       } catch (err) {
         const msg = err instanceof Error ? err.message.slice(0, 200) : "Sync failed";
         await db.from("integration_connections").update({ last_error: msg, ...(/refresh failed \(40[01]\)/.test(msg) ? { status: "needs_reauth" } : {}) }).eq("provider", "gmail");
