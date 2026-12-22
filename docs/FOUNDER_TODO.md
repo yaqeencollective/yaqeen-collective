@@ -8,7 +8,7 @@ Everything else is handled without waiting for you. Items are in priority order;
 3. **Darussalam UK supplier enquiry draft** in `/admin/outreach`: approve or reject (draft only).
 4. Affiliate terms to propose to creators: 10% on goods, 30-day window, product-in-kind first (`docs/COMMERCIAL_PLAN_RAMADAN_2027.md`, section 5). Say yes, or give your figure.
 
-5a. **London Muslim Shopping Festival, 30 to 31 Jan 2027 (ExCeL):** do you want a stand? It needs counted stock, live checkout or an order-by-email process, and a stand fee I have not found yet. I will find the booking page and the price first; a yes is only needed if it fits your spending limits. Time-critical.
+5a. **London Muslim Shopping Festival, 30 to 31 Jan 2027 (ExCeL):** do you want a stand? It needs counted stock, live checkout or an order-by-email process, and a stand fee that the organiser does not publish (their site has Exhibit and Sponsorship pages only). Say if you want me to draft a no-commitment enquiry for the stand price; any booking is your decision within your spending limits. Time-critical (30 to 31 Jan).
 5b. Eid on the Square (22 May 2027, free festival, stalls open to retailers): OK for me to draft a stall application email for you to review? Not urgent.
 
 ## B. Needed before the first real order (live Stripe is partly done)
