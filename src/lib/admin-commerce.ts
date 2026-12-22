@@ -1,4 +1,5 @@
 /** Validation for the founder dashboard's commerce writes (orders, stock, catalogue, media, settings, people). Pure; nothing is trusted from the browser. */
+import { parseIntlConfig } from "./intl-shipping";
 import { parseShippingConfig } from "./shipping-config";
 import type { Parsed } from "./admin-validate";
 
@@ -12,9 +13,9 @@ const SKU = /^[A-Za-z0-9][A-Za-z0-9._-]{0,39}$/;
 /** Tracking links must be https: they are sent to customers in an email. */
 const httpsUrl = (v: unknown) => { const s = text(v, 400); if (!s) return null; try { const u = new URL(s); return u.protocol === "https:" ? u.toString() : "bad"; } catch { return "bad"; } };
 
-export function parseOrderAction(b: unknown): Parsed<{ id: string; action: "fulfil" | "note" | "clear_review" | "resend_confirmation"; status?: string; carrier?: string | null; number?: string | null; url?: string | null; note?: string | null; notify?: boolean }> {
+export function parseOrderAction(b: unknown): Parsed<{ id: string; action: "fulfil" | "note" | "clear_review" | "resend_confirmation" | "shipping_cost"; actualPence?: number | null; status?: string; carrier?: string | null; number?: string | null; url?: string | null; note?: string | null; notify?: boolean }> {
   if (!isObj(b) || typeof b.id !== "string" || !UUID.test(b.id)) return { ok: false, error: "Choose an order." };
-  const action = (["fulfil", "note", "clear_review", "resend_confirmation"] as const).find((a) => a === b.action);
+  const action = (["fulfil", "note", "clear_review", "resend_confirmation", "shipping_cost"] as const).find((a) => a === b.action);
   if (!action) return { ok: false, error: "Unknown action." };
   if (action === "fulfil") {
     const status = ["unfulfilled", "packed", "shipped", "delivered", "cancelled"].find((s) => s === b.status);
@@ -22,6 +23,12 @@ export function parseOrderAction(b: unknown): Parsed<{ id: string; action: "fulf
     const url = httpsUrl(b.trackingUrl);
     if (url === "bad") return { ok: false, error: "The tracking link must start with https://." };
     return { ok: true, row: { id: b.id, action, status, carrier: text(b.carrier, 60), number: text(b.trackingNumber, 80), url, notify: b.notify !== false } };
+  }
+  if (action === "shipping_cost") {
+    if (b.actualPounds === null || b.actualPounds === "") return { ok: true, row: { id: b.id, action, actualPence: null, note: text(b.note, 200) } };
+    const n = Number(String(b.actualPounds).replace(/[£,\s]/g, ""));
+    if (!Number.isFinite(n) || n < 0 || n > 1000 || Math.round(n * 100) !== n * 100) return { ok: false, error: "Enter the postage you paid in pounds and pence, for example 7.85." };
+    return { ok: true, row: { id: b.id, action, actualPence: Math.round(n * 100), note: text(b.note, 200) } };
   }
   if (action === "note") return { ok: true, row: { id: b.id, action, note: typeof b.note === "string" ? b.note.slice(0, 2000) : "" } };
   return { ok: true, row: { id: b.id, action } };
@@ -141,6 +148,10 @@ export function parseSettings(b: unknown): Parsed<{ key: string; value: unknown 
   if (b.key === "config.shipping") {
     const p = parseShippingConfig(b.value);
     return p.ok ? { ok: true, row: { key: "config.shipping", value: p.value } } : { ok: false, error: p.error };
+  }
+  if (b.key === "config.shipping_intl") {
+    const p = parseIntlConfig(b.value);
+    return p.ok ? { ok: true, row: { key: "config.shipping_intl", value: p.value } } : { ok: false, error: p.error };
   }
   if (b.key === "config.announcement") {
     const v = isObj(b.value) ? b.value : null; if (!v) return { ok: false, error: "Invalid announcement." };

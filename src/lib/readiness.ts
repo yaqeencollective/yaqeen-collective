@@ -124,7 +124,7 @@ export function founderStatus(p: { status?: string | null; lifecycle?: string | 
 }
 
 /** Supplier and cost figures the founder types in from real quotes. Nothing is ever estimated or defaulted here. Stored at `products.metadata.commercial`. */
-export type Commercial = { supplier?: string; supplierNote?: string; wholesalePence?: number; landedPence?: number };
+export type Commercial = { supplier?: string; supplierNote?: string; wholesalePence?: number; landedPence?: number; /** Packed weight of ONE unit in grams, from a real scale. Never estimated; international delivery needs it. */ weightG?: number };
 
 export function readCommercial(metadata: unknown): Commercial {
   const c = (metadata as { commercial?: unknown } | null | undefined)?.commercial;
@@ -134,6 +134,7 @@ export function readCommercial(metadata: unknown): Commercial {
   if (typeof o.supplier === "string" && o.supplier) out.supplier = o.supplier.slice(0, 120);
   if (typeof o.supplierNote === "string" && o.supplierNote) out.supplierNote = o.supplierNote.slice(0, 500);
   for (const k of ["wholesalePence", "landedPence"] as const) if (typeof o[k] === "number" && Number.isInteger(o[k]) && (o[k] as number) >= 0) out[k] = o[k] as number;
+  if (typeof o.weightG === "number" && Number.isInteger(o.weightG) && o.weightG > 0 && o.weightG <= 5000) out.weightG = o.weightG;
   return out;
 }
 
@@ -156,7 +157,14 @@ export function parseCommercialPatch(b: unknown, current: Commercial = {}): CPar
     if (!Number.isFinite(n) || n < 0 || n > 100000) return "Prices must be a number of pounds, for example 12.50.";
     next[to] = Math.round(n * 100); return null;
   };
-  const err = text("supplier", 120) ?? text("supplierNote", 500) ?? money("wholesalePounds", "wholesalePence") ?? money("landedPounds", "landedPence");
+  const weight = (): string | null => {
+    if (o.weightG === undefined) return null;
+    if (o.weightG === null || o.weightG === "") { delete next.weightG; return null; }
+    const n = Number(o.weightG);
+    if (!Number.isInteger(n) || n < 1 || n > 5000) return "Weight must be whole grams from 1 to 5000, from a real scale.";
+    next.weightG = n; return null;
+  };
+  const err = weight() ?? text("supplier", 120) ?? text("supplierNote", 500) ?? money("wholesalePounds", "wholesalePence") ?? money("landedPounds", "landedPence");
   return err ? { ok: false, error: err } : { ok: true, value: next };
 }
 

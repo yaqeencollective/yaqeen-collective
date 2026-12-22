@@ -1,5 +1,5 @@
 # Codebase index (generated, do not edit)
-fingerprint: 3e8868da2a24bab9   files: 703   extraction: regex, not a parser
+fingerprint: 1190f02ea3df12bf   files: 732   extraction: regex, not a parser
 regenerate: npm run index    check: npm run index:check
 Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never load this file whole.
 
@@ -47,7 +47,7 @@ Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never lo
 /api/admin/overview                          route.ts   GET  src/app/api/admin/overview/route.ts
 /api/admin/people                            route.ts   GET PATCH  src/app/api/admin/people/route.ts
 /api/admin/products                          route.ts   PATCH  src/app/api/admin/products/route.ts
-/api/admin/readiness                         route.ts   GET PUT  src/app/api/admin/readiness/route.ts
+/api/admin/readiness                         route.ts   GET POST PUT  src/app/api/admin/readiness/route.ts
 /api/admin/settings                          route.ts   GET PUT  src/app/api/admin/settings/route.ts
 /api/admin/vat                               route.ts   GET PUT POST DELETE  src/app/api/admin/vat/route.ts
 /api/admin/waitlist                          route.ts   GET PATCH  src/app/api/admin/waitlist/route.ts
@@ -62,6 +62,7 @@ Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never lo
 /api/outreach/engage                         route.ts   POST  src/app/api/outreach/engage/route.ts
 /api/outreach/gmail/callback                 route.ts   GET  src/app/api/outreach/gmail/callback/route.ts
 /api/outreach/lead                           route.ts   POST  src/app/api/outreach/lead/route.ts
+/api/shipping/quote                          route.ts   POST  src/app/api/shipping/quote/route.ts
 /api/stripe/webhook                          route.ts   POST  src/app/api/stripe/webhook/route.ts
 /api/subscribe                               route.ts   POST  src/app/api/subscribe/route.ts
 /api/waitlist                                route.ts   POST  src/app/api/waitlist/route.ts
@@ -89,6 +90,7 @@ Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never lo
 src/lib/
   admin-auth.ts                      AdminResult, requireAdmin
   admin-commerce.ts                  UUID, parseOrderAction, ADJUST_REASONS, parseInventoryOp, parseProductEdit, IMAGE_ROLES, parseMediaPatch, UPLOAD_TYPES, UPLOAD_MAX_BYTES, DIRECT_UPLOAD_MAX_BYTES, parseMediaSign, parseMediaFinalize, sniffImage, parseSettings, parseStatusPatch
+  admin-redirect.ts                  ADMIN_HOME, magicLinkTarget, forwardToAdmin
   admin-route.ts                     AdminDb, withAdmin, audit, bad
   admin-validate.ts                  Parsed, parseLaunchItem, parseLaunchSettings, parseProductPatch, parseGiftBox, parseGiftSettings, parseGiftPreset
   analytics.ts                       EVENT_NAMES, EventName, Attribution, AnalyticsEvent, TAG, cleanTag, attributionFrom, cleanAttribution, consentGranted, parseEvent, funnel
@@ -110,14 +112,11 @@ src/lib/
   incentive.ts                       IncentiveInput, IncentiveCheck, checkIncentive, IncentiveConfig, incentiveActive, makeCode
   insights.ts                        MonthRow, ChannelRow, Summary, lastMonths, summarise, CostRow, marginReadiness, UsageRow, monthStartUtc, aiSpend, InsightOp, parseInsightOp
   interest.ts                        RAMADAN_INTERESTS
-  launch-flags.ts                    futureFeaturesPublic, enquiriesOnly, privateProductHandles, isPrivateProduct
-  launch.ts                          LaunchStage, LaunchItem, LaunchSettings, DEFAULT_SETTINGS, COMMITTED, PLANNED, irrecoverableVatPence, landedCostPence, Margin, marginOf, Budget, budgetOf, planWarnings, WaitEntry, ProductDemand, demandByProduct, popularGiftCombos, giftPieceDemand, csvCell, waitlistCsv
+  intl-quote.ts                      bagWeightG, quotesForBag, quoteForBag
+  intl-seed.ts                       REVIEWED_ON, SEED_RATES, SeedCountry, SEED_COUNTRIES, SEED_BLOCKED, EU_MEMBERS
+  intl-shipping.ts                   SERVICES, Service, SERVICE_LABEL, MAX_PARCEL_G, Band, RateTable, CountryStatus, CountryRule, RateSource, IntlConfig, defaultIntlConfig, zoneFor, parseIntlConfig, mergeIntl, offeredCountries, customerPence, QuoteError, Quote, packedWeightG, quoteInternational, quoteAll, ratesToText, textToRates, intlPolicySections, recommendedService, SERVICE_NOTE
   legal.ts                           LegalSlug, LegalSection, LegalPage, REQUIRED_ENTITY, NEW_PAGES, fillEntity, unresolvedPlaceholders, missingEntity, legalPage, legalApproved, legalDraft
-  log.ts                             logEvent
-  look.ts                            COMPLEMENTS, colourOf, completeTheLook, suggestForBag
-  mailer.ts                          makeMailer
-  order-mail.ts                      sendOrderEmail
-  ... 35 more file(s) not listed (budget)
+  ... 42 more file(s) not listed (budget)
 src/lib/acquisition/
   affiliate.ts                       Terms, CreatorFacts, OrderFacts, canonicalEmail, goodsPence, commissionOf, Eligibility, eligibility, EntryState, reconcile, summarise, Fee, EconomicsInput, Economics, contribution, Verdict, projectAgreement, validDiscountCode, referralLink
   content.ts                         STAGES, Stage, STAGE_LABEL, PILLARS, Pillar, PILLAR_LABEL, DEFAULT_WEIGHTS, PublishState, Item, normaliseWeights, allocatePillars, Verdict, approvalBlockers, canMove, batchEligible, claimFlags, EDITABLE, ContentOp, cleanFields, parseContentOp, PLATFORM_LIMITS, PlatformVersion, platformVersions, exportManifest, eligibleForExport
@@ -190,20 +189,22 @@ src/lib/gifts/
 src/lib/outreach/
   ai-draft.ts                        DossierEvidence, Dossier, DRAFT_SCHEMA, DRAFT_SYSTEM, DRAFT_SYSTEM_SUPPLIER, buildPrompt, Checked, checkModelDraft
   ai-run.ts                          ModelDraft, runModelDraft
-  crm.ts                             Segment, Evidence, qualify, FRAMEWORKS, Framework, FRAMEWORK_LABEL, DraftInput, composeDraft, Inbound, classifyInbound, Quote, landedUnitPence, compareQuotes, PurchaseCheck, recommendPurchase, STAGES, Opp, pipeline, costPer, laneOf
+  crm.ts                             isTestOrg, Segment, Evidence, qualify, FRAMEWORKS, Framework, FRAMEWORK_LABEL, DraftInput, composeDraft, Inbound, classifyInbound, Quote, landedUnitPence, compareQuotes, PurchaseCheck, recommendPurchase, STAGES, Opp, pipeline, costPer, laneOf
+  draft-release.ts                   ReleaseDraft, ReleaseApproval, Release, checkGmailDraftRelease
   gate.ts                            AddressStatus, Lane, Draft, Ctx, MAX_WORDS, BANNED, Result, gate, Event, ThreadState, Thread, FOLLOWUP, applyEvent, daysBetween, nextFollowUp, shouldSuppress
-  gmail.ts                           MAILBOX, SCOPES, isAllowedGmailCall, authUrl, seal, unseal, refreshAccessToken, GmailMessage, parseMessage, listRecent, createDraft, exchangeCode, profileEmail
+  gmail.ts                           MAILBOX, SCOPES, isAllowedGmailCall, authUrl, seal, unseal, refreshAccessToken, GmailMessage, parseMessage, googleFailure, listRecent, createDraft, exchangeCode, profileEmail
   landing-copy.ts                    LandingCopy, LANDING_COPY
   landing.ts                         KINDS, LinkKind, KIND_LABEL, Link, linkState, Address, LeadInput, parseLead, parseLinkCreate
   ops.ts                             Op, parseOp
   propose.ts                         bodyHash, submitDraft
-  sync.ts                            KnownContact, Planned, planSync, effectOf
+  sync.ts                            KnownContact, Planned, planSync, effectOf, contactQueries
 src/lib/supabase/
   client.ts                          createClient
   server.ts                          createServerClient
 src/components/
   accordion.tsx                      Accordion
   analytics.tsx                      consentedAttribution, track, Analytics
+  auth-forward.tsx                   AuthForward
   bag-drawer.tsx                     BagDrawer
   bag-line.tsx                       BagLine
   bag-summary.tsx                    DeliveryProgress
@@ -212,6 +213,7 @@ src/components/
   collection-view.tsx                CollectionView
   community-block.tsx                CommunityBlock
   contact-form.tsx                   ContactForm
+  destination-picker.tsx             PickedDelivery, DestinationPicker
   enquiry-form.tsx                   EnquiryForm
   gift-builder.tsx                   BuilderPreset, BuilderInitial, GiftBuilder
   gift-claim-form.tsx                GiftChoice, GiftClaimForm
@@ -253,6 +255,7 @@ src/components/admin/
   finance.tsx                        FinanceScreen, FinanceApp
   growth.tsx                         GrowthApp
   insights.tsx                       InsightsApp
+  intl-shipping.tsx                  IntlShippingForm
   inventory.tsx                      InventoryScreen, InventoryApp
   launch-app.tsx                     LaunchApp
   launch-availability.tsx            Availability
@@ -334,23 +337,28 @@ data/site.json                     launch, social, brand, navigation, shipping, 
 025_crm_evidence_signal.sql                      025: record which buying signal each piece of evidence supports (roadmap 1C.3). Additive: one nullable column 
 026_gmail_and_landing_links.sql                  026: Gmail connection (sealed tokens), OAuth state, personalised landing links and captured leads (roadmap 1C.
 027_link_engagement.sql                          027: engagement events for personalised links, and database-level duplicate gift protection (roadmap 1B.2, 1B.
+028_shipping_cost_tracking.sql                   028: actual postage cost per order, to compare with the estimate recorded at checkout (orders.items->'intl'->>
 
 ## Tests
 tests/acquisition-agents.test.ts             performance intelligence
 tests/acquisition.test.ts                    pillar balance
 tests/admin-commerce.test.ts                 every admin API route is behind withAdmin
+tests/admin-redirect.test.ts                 founder sign-in redirect
 tests/agents.test.ts                         schedules
 tests/ai.test.ts                             pricing
 tests/bag.test.ts                            bag reducer
 tests/card.test.ts                           sortCards
 tests/carousel.test.ts                       carousel specification
+tests/catalogue-mode.test.ts                 catalogue-only mode
 tests/catalogue.test.ts                      catalogue matches Shopify source
+tests/checkout-international.test.ts         checkout abroad is priced on the server
 tests/collections-launch.test.ts             range wording while future features are closed
 tests/commerce-checkout.test.ts              checkout re-pricing (the browser never supplies prices)
 tests/content-library.test.ts                file checks
 tests/content-pack.test.ts                   content status
 tests/creative-brief.test.ts                 creative briefs
 tests/cron-route.test.ts                     scheduler endpoint security (unit, no database)
+tests/data-collection-switch.test.ts         customer data collection switch
 tests/db/stock.test.ts                       migrations
 tests/discovery.test.ts                      reading public pages
 tests/e2e-fixtures.test.ts
@@ -359,6 +367,7 @@ tests/e2e/acquisition.cjs
 tests/e2e/admin.cjs
 tests/e2e/gesture.cjs
 tests/e2e/hero.cjs
+tests/e2e/intl.cjs
 tests/e2e/journey.cjs
 tests/e2e/landing.cjs
 tests/e2e/layout.cjs
@@ -378,19 +387,24 @@ tests/e2e/winter.cjs
 tests/env-check.test.ts                      environment audit
 tests/finance.test.ts                        expense ledger
 tests/gift-checkout.test.ts                  gift boxes at checkout (server authority)
+tests/gmail-sync-resilience.test.ts          Google
 tests/growth-admin.test.ts                   parseGrowthOp
 tests/growth.test.ts                         incentive gate
 tests/health.test.ts                         liveness probe
 tests/insights.test.ts                       summarise
+tests/intl-shipping.test.ts                  international shipping engine
 tests/launch.test.ts                         launch maths
 tests/legal.test.ts                          legal pages: draft until approved
 tests/migration-safety.test.ts               additive migrations
 tests/newsletter.test.ts                     parseSubscribe
+tests/orders-filter.test.ts                  test orders are excluded from commercial reporting
 tests/outreach-ai.test.ts                    model draft checks
 tests/outreach-crm.test.ts                   qualification
+tests/outreach-draft-release.test.ts         Gmail draft release gate
 tests/outreach-gate.test.ts                  pre-send gate
 tests/outreach-gmail.test.ts                 gmail module
 tests/outreach-landing-sync.test.ts          landing links
+tests/outreach-test-fixtures.test.ts         TEST fixtures never count
 tests/pack-items.test.ts                     nextMonday
 tests/part2.test.ts                          Part 2 stress-test regressions (Step 16)
 tests/payment-methods.test.ts                payment methods: the founder
@@ -411,6 +425,7 @@ tests/pg/security.test.ts
 tests/pg/vat.test.ts
 tests/pg/webhook.test.ts                     marketing attribution (one record per order, consent-gated, authoritative orders)
 tests/private-products.test.ts               private products (launch.privateProducts)
+tests/product-pipeline.test.ts               founder statuses
 tests/public-stock.test.ts                   exact stock is private
 tests/readiness.test.ts                      readiness stages and gate
 tests/referral-webhook.test.ts               creator credit in the payment webhook
@@ -468,6 +483,7 @@ docs/AI_OPERATIONS.md                    AI-powered growth: foundations (Steps 2
 docs/AI_PROVIDERS.md                     AI model provider: recommendation, costs and how to connect (nothing is connected or paid for yet)
 docs/ATTRIBUTION.md                      Marketing attribution: rules and limits
 docs/CINEMATIC_STORYBOARD.md             Cinematic storyboard, shot list and generation prompts
+docs/COMMERCIAL_PLAN_RAMADAN_2027.md     Commercial plan to Ramadan 2027 (20 Dec 2026)
 docs/CONTENT_LIBRARY.md                  Content library: your genuine footage, reused by the Content agent
 docs/CONTENT_PRODUCTION.md               Low-cost content production (evaluated 8 Dec 2026)
 docs/COSTS.md                            Running costs
@@ -483,7 +499,9 @@ docs/DEVICE_CHECKLIST.md                 Real-device verification checklist
 docs/DOMAIN_CUTOVER.md                   Domain migration readiness
 docs/EMAIL_SETUP.md                      Email setup: Resend sending domain, Supabase sign-in mail, Google Workspace kept intact (6 Dec 2026)
 docs/FOUNDER_LAUNCH_CHECKLIST.md         Founder launch checklist, in the order to do it (rewritten 19 Dec 2026, second pass)
+docs/FOUNDER_QUESTIONNAIRE.md            Founder questionnaire: everything I need from you to open the shop
 docs/FOUNDER_SETUP.md                    Founder setup checklist (one list, in order)
+docs/FOUNDER_TODO.md                     Founder task list (the single list; updated 20 Dec 2026)
 docs/FREE_AND_LOW_COST_ACCESS.md         Free and low-cost model access: comparison and recommendation
 docs/GROWTH_PLAYBOOK.md                  Growth playbook: Ramadan 2027, creators and affiliates
 docs/HIFDH_PARTNERSHIP.md                Hifdh Club: partnership structures (for the founder to choose and speak to them personally)
@@ -493,6 +511,7 @@ docs/INDEX.md                            Codebase index (generated, do not edit)
 docs/INFRA_COSTS.md                      Infrastructure cost assessment (8 Dec 2026)
 docs/INTEGRATIONS.md                     Integration architecture
 docs/INTEGRATION_STATUS.md               Integration status and activation path (Part 4B, 6 Dec 2026)
+docs/INTERNATIONAL_SHIPPING.md           International shipping (founder request, 20 Dec 2026)
 docs/KNOWLEDGE_BASE.md                   Knowledge base: sources the founder shared (read 9 Dec 2026)
 docs/LAUNCH.md                           Commerce launch readiness (input for Part 4)
 docs/LAUNCH_AUDIT.md                     Commercial launch audit: mandatory versus optional (12 Dec 2026)
@@ -502,6 +521,7 @@ docs/MASTER_ROADMAP.md                   MASTER ROADMAP: permanent post-launch o
 docs/MEDIA.md                            Media & content guide
 docs/MIGRATION_MANIFEST.md               Yaqeen Collective — Stage 1 Migration Audit & Manifest
 docs/OPERATIONS.md                       Operations: monitoring, recovery and the road to an AI business OS
+docs/OUTREACH_DRAFTS_2026-12.md          Outreach drafts for review (20 Dec 2026)
 docs/OWNER_CHECKLIST.md                  Owner checklist: the only things left that need you (7 Dec 2026)
 docs/PART2.md                            Part 2 brief: stress testing, SEO, cinematic media, performance (Steps 16 to 19 as one milestone)
 docs/PART4C_PREP.md                      Part 4C preparation: production launch and Shopify exit (6 Dec 2026)
@@ -514,6 +534,7 @@ docs/POLICIES_FOR_APPROVAL.md            Legal policies for your approval (draft
 docs/POLICY_AUDIT.md                     Policy and legal-copy audit
 docs/PRODUCTION_ENV_PLAN.md              Production environment plan and read-only verification (16 Dec 2026)
 docs/PRODUCT_READINESS.md                Product readiness and purchasing safeguards
+docs/PRODUCT_REGISTER.md                 Product register: every product discussed, where it lives, and what is missing
 docs/RAILWAY_TRIAL.md                    Railway compatibility trial (isolated, no spend, no migration)
 docs/RECOVERY.md                         Recovery, monitoring and spending limits (18 Dec 2026)
 docs/REPO_PRIVATE.md                     Making the repository private: assessment and exact steps (12 Dec 2026)

@@ -113,3 +113,9 @@ A temporary **order by enquiry** mode is built and **off**. When you approve it 
 
 ## Deferred, kept intact
 Acquisition migrations 022 and 023 (left unapplied by your decision on 13 Dec; the environment had also declined 022; storefront has no dependency; they are resolved in Phase 3 of `docs/MASTER_ROADMAP.md` by an authorised route), AI agents (paused, £0 spent), Part 2B/3A/3B, personalised gifting pages, social automation, Higgsfield, Google Reviews.
+
+## International delivery (added 20 Dec 2026; not needed for the UK launch)
+Rates and zones are already loaded (see `docs/INTERNATIONAL_SHIPPING.md`). Your part: weigh the outer packaging and each product, then give the final approval in `/admin/settings` (Approve all Ready destinations, switch on, Save). The US and non-EU countries stay off until their customs rules are checked.
+
+## Update 20 Dec 2026
+The single, current founder list is `docs/FOUNDER_TODO.md`. Live Stripe: account accessed by the founder; live keys, live webhook secret and one real verified order remain outstanding. Stock counts and product weights are postponed until the physical products are available.

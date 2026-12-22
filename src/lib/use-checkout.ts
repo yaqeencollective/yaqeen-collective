@@ -11,7 +11,8 @@ function storedRef() {
 }
 
 /** Sends the bag to the server, which re-prices every line and returns a Stripe Checkout URL. */
-export function useCheckout(items: BagItem[]) {
+export type Destination = { country: string; service: string } | null;
+export function useCheckout(items: BagItem[], destination: Destination = null) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -24,7 +25,7 @@ export function useCheckout(items: BagItem[]) {
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...splitBag(items), ref: storedRef(), attribution: consentedAttribution() }),
+        body: JSON.stringify({ ...splitBag(items), ref: storedRef(), attribution: consentedAttribution(), ...(destination && { destination }) }),
       });
       const data: { url?: string; error?: string } = await res.json().catch(() => ({}));
       if (data.url) {

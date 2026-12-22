@@ -1,6 +1,7 @@
 import { ContactForm } from "@/components/contact-form";
 import { resolveDeep, settingsOf } from "@/lib/settings";
-import { getShippingConfig } from "@/lib/shipping-settings";
+import { getShippingConfig, getIntlPublic } from "@/lib/shipping-settings";
+import { intlPolicySections } from "@/lib/intl-shipping";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -71,8 +72,9 @@ export default async function ContentPageView({ params }: PageProps<"/pages/[slu
   const { slug } = await params;
   const ship = settingsOf(await getShippingConfig());
   const raw = pageFor(slug);
-  const page = raw && resolveDeep(raw, ship);
-  if (!page) notFound();
+  const base = raw && resolveDeep(raw, ship);
+  if (!base) notFound();
+  const page = { ...base, sections: [...base.sections, ...intlPolicySections(slug, await getIntlPublic())] };
 
   if (slug === "about") return <About />;
 

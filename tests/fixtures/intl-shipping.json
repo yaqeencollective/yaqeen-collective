@@ -1,0 +1,18 @@
+{
+  "config": {
+    "enabled": true,
+    "handlingGBP": 1.5,
+    "roundUpToPound": true,
+    "packagingWeightG": 80,
+    "rates": {
+      "standard": { "TEST ZONE": [{ "maxG": 500, "priceGBP": 6.0 }, { "maxG": 1000, "priceGBP": 8.2 }, { "maxG": 2000, "priceGBP": 14.0 }] },
+      "tracked": { "TEST ZONE": [{ "maxG": 2000, "priceGBP": 19.0 }] }
+    },
+    "countries": {
+      "FR": { "name": "France", "zone": "TEST ZONE", "standard": true, "tracked": true, "status": "enabled", "dutiesNote": "TEST NOTE: import VAT may be due on delivery.", "restriction": "", "verifiedOn": "2026-12-20" },
+      "DE": { "name": "Germany", "zone": null, "standard": true, "tracked": true, "status": "unverified", "dutiesNote": "", "restriction": "not checked", "verifiedOn": null }
+    },
+    "sources": []
+  },
+  "weights": { "white-saudi-thobe-ad-daffa": 900 }
+}

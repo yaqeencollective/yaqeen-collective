@@ -51,6 +51,12 @@ export async function PATCH(req: Request) {
       await audit(db, userId, "order.note", a.id);
       return NextResponse.json({ ok: true });
     }
+    if (a.action === "shipping_cost") {
+      const { error } = await db.from("orders").update({ shipping_cost_actual_pence: a.actualPence ?? null, shipping_cost_note: a.note || null }).eq("id", a.id);
+      if (error) return bad("Could not save.", 500);
+      await audit(db, userId, "order.shipping_cost", a.id, { actualPence: a.actualPence ?? null });
+      return NextResponse.json({ ok: true });
+    }
     if (a.action === "clear_review") {
       const { error } = await db.from("orders").update({ needs_review: false }).eq("id", a.id);
       if (error) return bad("Could not save.", 500);
