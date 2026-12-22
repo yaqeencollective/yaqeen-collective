@@ -8,6 +8,9 @@ Everything else is handled without waiting for you. Items are in priority order;
 3. **Darussalam UK supplier enquiry draft** in `/admin/outreach`: approve or reject (draft only).
 4. Affiliate terms to propose to creators: 10% on goods, 30-day window, product-in-kind first (`docs/COMMERCIAL_PLAN_RAMADAN_2027.md`, section 5). Say yes, or give your figure.
 
+5a. **London Muslim Shopping Festival, 30 to 31 Jan 2027 (ExCeL):** do you want a stand? It needs counted stock, live checkout or an order-by-email process, and a stand fee I have not found yet. I will find the booking page and the price first; a yes is only needed if it fits your spending limits. Time-critical.
+5b. Eid on the Square (22 May 2027, free festival, stalls open to retailers): OK for me to draft a stall application email for you to review? Not urgent.
+
 ## B. Needed before the first real order (live Stripe is partly done)
 5. **Live Stripe:** you have accessed your live account (recorded 20 Dec). Still outstanding: confirm charges and payouts are enabled; give me the live secret key and the live webhook signing secret by adding them in Vercel Production (never in chat); final live verification with one real order and refund.
 6. **Legal details:** contact address, business type, ICO status. Then I set `approved: true` in `data/legal.json`.
