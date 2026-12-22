@@ -11,8 +11,8 @@ Everything else is handled without waiting for you. Items are in priority order;
 5a. **London Muslim Shopping Festival, 30 to 31 Jan 2027 (ExCeL):** do you want a stand? It needs counted stock, live checkout or an order-by-email process, and a stand fee that the organiser does not publish (their site has Exhibit and Sponsorship pages only). Say if you want me to draft a no-commitment enquiry for the stand price; any booking is your decision within your spending limits. Time-critical (30 to 31 Jan).
 5b. Eid on the Square (22 May 2027, free festival, stalls open to retailers): OK for me to draft a stall application email for you to review? Not urgent.
 
-5c. **Budget (£300):** approve or amend the proposed ceilings in `docs/BUDGET_300.md`; I order nothing without approval of each specific order.
-5d. **Storytelling:** approve the house style and concept 1 (the On-the-Go Kit film) as the one-film pilot, or give one or two lines of changes (`docs/STORYTELLING.md`).
+5c. **Your existing shemagh and kufi supplier:** tell me its name (it is not recorded in the repo) so the £90 restock goes to them. The £300 allocation you set is recorded in `docs/BUDGET_300.md`; no order without your approval of each one.
+5d. **Pilot film preview:** watch `on-the-go-kit-pilot-preview.mp4` (sent in chat) and tell me what to change; it is a motion and structure preview, not final production quality (see `docs/STORYTELLING.md`).
 
 ## B. Needed before the first real order (live Stripe is partly done)
 5. **Live Stripe:** you have accessed your live account (recorded 20 Dec). Still outstanding: confirm charges and payouts are enabled; give me the live secret key and the live webhook signing secret by adding them in Vercel Production (never in chat); final live verification with one real order and refund.

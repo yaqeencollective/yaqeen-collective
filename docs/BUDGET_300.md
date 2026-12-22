@@ -1,14 +1,14 @@
-# The founder's £300 product budget (22 Dec 2026)
+# The founder's £300 product budget (revised 22 Dec 2026, founder allocation)
 
-**Rule:** initial stock purchases and product development stay within £300 in total. **Nothing is ordered without the founder approving that specific order.** Every proposed purchase goes through the existing purchase gate (landed cost, price, margin floor) and is recorded in `/admin/readiness`. No real quote exists yet, so no figure below is a quote: these are **ceilings I propose for approval**, to be revised as quotes arrive.
+**Rule:** initial stock purchases and product development stay within £300 in total. **Nothing is ordered without the founder approving that specific order.** The allocations below are the founder's and are flexible, subject to real supplier quotes and landed costs (goods, shipping, duty, import VAT, packaging). No real quote exists yet, so no figure here is a quote.
 
-| Priority | Item | Proposed ceiling | Why this order | Gate before spending |
-|---|---|---|---|---|
-| 1 | On-the-Go Kit samples (mat, bottle, pouch) | up to £40 | Cheapest, fastest test of a new product; sample proves claims | Founder approves the exact sample order |
-| 2 | Heavyweight hooded Moroccan djellaba: ONE sample | up to £50 | A 54.99 to 59.99 retail product with the highest absolute profit; a sample proves quality before a batch | Quote with landed cost under about £21 to £23 (60% margin ceiling) |
-| 3 | Restock of proven shemagh colours and Masri kufis | up to £140 | Proven lines; needs the stock count and sell-through to choose colours | Stock counted; landed cost; margin from the plan table |
-| 4 | Gift-box components and packaging sample | up to £40 | Box needs real packaging cost and weight before any launch | Founder approves contents |
-| 5 | Reserve (photography props, shipping of samples) | £30 | Unplanned costs | Each use approved |
-| | **Total** | **£300** | | |
+| Allocation | Founder amount | Existing supplier discussions to use first (from `docs/PRODUCT_READINESS.md`, unverified until they answer) | Constraint found |
+|---|---|---|---|
+| Moroccan heavyweight hooded djellabas | **£140** | The founder's named candidates: Wholesale Thobes (WhatsApp), Zinxsouk (Birmingham), MenThobes, Al Khayat, Raheb, Jabador. Plan already agreed: one sample first, then 5 to 10 pieces. Also on file: Infinity Leather on Faire (about £100 minimum, unverified). No new supplier is recommended until these have answered | At a 54.99 to 59.99 retail price a 60% margin needs a landed cost under about £21 to £23, so £140 buys roughly 6 pieces at that ceiling, or one sample plus a small first batch |
+| Proven shemagh colours and premium Masri kufi restock | **£90** | The supplier of the current shemagh and kufi lines (the founder's existing one; its name is not recorded in the repo: please tell me which, so I reorder from them). Not a match: Womanscarf.com (polyester, MOQ 10) | Colours chosen from sell-through once live and after the stock count; margin ceilings in `docs/COMMERCIAL_PLAN_RAMADAN_2027.md` |
+| Gift-box components | **£40** | Use stock already held first. About 270 portable prayer mats exist (unverified count). Packaging quotes already seen and rejected or on hold: Custom Box Point (£152 for 10, rejected), BoxesGen (minimum 100, unsuitable), Xiamen Usmile (about £100 sample, on hold), Plus Printers and LD Packaging (need dimensions) | Darussalam UK's trade minimum is £200 or 10 items, so it does not fit this £40; do not buy custom packaging until component dimensions are confirmed |
+| On-the-Go Kit samples | **£20** | The mat is already in stock (existing pocket prayer mats). WuduMate bottles were noted as phase two. This covers one bottle sample and one pouch sample at most | Samples only; no claim until a sample proves it |
+| Contingency | **£10** | | Each use approved |
+| **Total** | **£300** | | |
 
-Notes: January photography should be shot with the product in hand at no cost where possible (any paid photographer or studio is outside this budget and needs separate approval). A paid festival stand, paid advertising, Higgsfield or any paid generation are NOT in this budget and remain off. If a quote for a priority-2 or 3 item is higher than its ceiling, the item waits or a smaller quantity is proposed. Postponed until products are in hand: counts and weights.
+Rules: a paid festival stand, advertising, paid generation and photographers are outside this budget and stay off. If a quote exceeds its allocation the order waits, shrinks, or the founder moves money between lines. Counts and weights are postponed by the founder until products are in hand; quotes can still be gathered meanwhile (written quotes only, nothing ordered).

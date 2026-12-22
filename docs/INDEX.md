@@ -1,5 +1,5 @@
 # Codebase index (generated, do not edit)
-fingerprint: 1190f02ea3df12bf   files: 732   extraction: regex, not a parser
+fingerprint: ffd123a1797877c1   files: 735   extraction: regex, not a parser
 regenerate: npm run index    check: npm run index:check
 Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never load this file whole.
 
@@ -482,6 +482,7 @@ docs/ACQUISITION_ENGINE.md               Customer acquisition engine (Part 2A, S
 docs/AI_OPERATIONS.md                    AI-powered growth: foundations (Steps 24-25), 7 Dec 2026
 docs/AI_PROVIDERS.md                     AI model provider: recommendation, costs and how to connect (nothing is connected or paid for yet)
 docs/ATTRIBUTION.md                      Marketing attribution: rules and limits
+docs/BUDGET_300.md                       The founder's £300 product budget (revised 22 Dec 2026, founder allocation)
 docs/CINEMATIC_STORYBOARD.md             Cinematic storyboard, shot list and generation prompts
 docs/COMMERCIAL_PLAN_RAMADAN_2027.md     Commercial plan to Ramadan 2027 (20 Dec 2026)
 docs/CONTENT_LIBRARY.md                  Content library: your genuine footage, reused by the Content agent
@@ -520,6 +521,7 @@ docs/MASTER_PROMPTS.md                   Master prompts (copy, fill the brackets
 docs/MASTER_ROADMAP.md                   MASTER ROADMAP: permanent post-launch order, and the status of every requirement
 docs/MEDIA.md                            Media & content guide
 docs/MIGRATION_MANIFEST.md               Yaqeen Collective — Stage 1 Migration Audit & Manifest
+docs/ON_THE_GO_KIT.md                    The Yaqeen On-the-Go Kit (name confirmed by the founder, 22 Dec 2026)
 docs/OPERATIONS.md                       Operations: monitoring, recovery and the road to an AI business OS
 docs/OUTREACH_DRAFTS_2026-12.md          Outreach drafts for review (20 Dec 2026)
 docs/OWNER_CHECKLIST.md                  Owner checklist: the only things left that need you (7 Dec 2026)
@@ -552,6 +554,7 @@ docs/SHOPIFY_CANCELLATION.md             Shopify cancellation gate
 docs/SHOPIFY_EXIT.md                     Shopify exit plan
 docs/SKILL_BACKBONE_YAQEEN.md            Skill backbone for Yaqeen: DOMAIN, REPEATED TASK, DOCUMENTED SKILL, VERIFIED AUTOMATION
 docs/SOCIAL_INTEGRATIONS.md              Instagram, TikTok and video generation: what is known, what is not (11 Dec 2026)
+docs/STORYTELLING.md                     Yaqeen as a media-led Islamic lifestyle brand: storytelling system (founder brief, 22 Dec 2026)
 docs/STRIPE.md                           Stripe integration (Payments + Tax)
 docs/THIRD_PARTY_SKILLS.md               Third-party design skills — sources, licences, pins
 docs/VAT.md                              VAT: position, monitor and what to do next

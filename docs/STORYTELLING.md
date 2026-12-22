@@ -30,3 +30,6 @@ Plan a no-cost session with the product in hand (kit, djellaba sample, shemagh c
 
 ## Founder input needed
 One decision: approve the house style and concept 1 as the pilot, or describe in a line or two the pace and tone you want changed.
+
+## Pilot film preview (made 22 Dec 2026)
+`scripts/pilot-film/` renders a 28.5 second 1080 by 1920 preview of concept 1 with free tools only (three.js scene in headless Chromium with software WebGL, Inter type, ffmpeg; no paid generation, no upload): `FILM_NODE_ROOT=<dir with node_modules/three> node scripts/pilot-film/render.cjs <frames> 30`, then ffmpeg. The founder's brief is applied (two-second hook, original faceless character, realistic 3D lit scenes with reflections, bold minimal type, whip transitions, sound design). **Honest level:** a motion and structure preview. The kit is a concept render of a product that does not exist yet (the film says so on screen and is never to be posted as the product), the figure and kit models are simple, there is no spoken narration (no free voice route was available; on-screen narration carries the story and a human or approved voice-over is the next step), and the sound is synthesised ambience and effects. A production version needs the real samples photographed or scanned, better models and an approved voice, but the pacing, hook and typography can be judged now.
