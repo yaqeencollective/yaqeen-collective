@@ -11,6 +11,9 @@ Everything else is handled without waiting for you. Items are in priority order;
 5a. **London Muslim Shopping Festival, 30 to 31 Jan 2027 (ExCeL):** do you want a stand? It needs counted stock, live checkout or an order-by-email process, and a stand fee that the organiser does not publish (their site has Exhibit and Sponsorship pages only). Say if you want me to draft a no-commitment enquiry for the stand price; any booking is your decision within your spending limits. Time-critical (30 to 31 Jan).
 5b. Eid on the Square (22 May 2027, free festival, stalls open to retailers): OK for me to draft a stall application email for you to review? Not urgent.
 
+5c. **The Yaqeen On-the-Go Kit:** confirm what goes in it (my suggestion: pocket prayer mat, wudu and istinja bottle, tasbih, attar) and whether the name is final. One line is enough.
+5d. **Storytelling style:** I cannot watch the HollowsBar short you linked. Describe in one or two lines what you want to emulate (pace, tone, format, length); I will make original concepts, not copies.
+
 ## B. Needed before the first real order (live Stripe is partly done)
 5. **Live Stripe:** you have accessed your live account (recorded 20 Dec). Still outstanding: confirm charges and payouts are enabled; give me the live secret key and the live webhook signing secret by adding them in Vercel Production (never in chat); final live verification with one real order and refund.
 6. **Legal details:** contact address, business type, ICO status. Then I set `approved: true` in `data/legal.json`.

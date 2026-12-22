@@ -44,3 +44,17 @@ Kind regards,
 Yaqeen Collective
 
 If you would rather not hear from us, reply STOP and we will not contact you again.
+
+## 4. London Muslim Shopping Festival (organiser Algebra Consulting), to info@algebra.consulting
+Requested by the founder 22 Dec 2026 as a no-commitment price enquiry. Address published on the festival's own site (https://www.muslimshoppingfest.com/); stand prices are not published there (https://www.muslimshoppingfest.com/exhibit-with-us). Still needs your OK for the address, like the three above. Nothing is booked or promised.
+
+Subject: Stand prices for London Muslim Shopping Festival 2027
+
+Assalamu alaikum,
+
+I saw that the London Muslim Shopping Festival 2027 is on 30 and 31 January at ExCeL, with 250+ stands. Yaqeen Collective is a UK Islamic clothing and gifting brand, and we are considering whether a stand would suit us. Could you send the stand sizes and prices, the booking deadline, and what is included? This is only an enquiry, and we are not committing to anything yet.
+
+Kind regards,
+Yaqeen Collective
+
+If you would rather not hear from us, reply STOP and we will not contact you again.

@@ -1,5 +1,5 @@
 # Codebase index (generated, do not edit)
-fingerprint: a724e898f54857a8   files: 729   extraction: regex, not a parser
+fingerprint: 1190f02ea3df12bf   files: 732   extraction: regex, not a parser
 regenerate: npm run index    check: npm run index:check
 Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never load this file whole.
 
@@ -483,6 +483,7 @@ docs/AI_OPERATIONS.md                    AI-powered growth: foundations (Steps 2
 docs/AI_PROVIDERS.md                     AI model provider: recommendation, costs and how to connect (nothing is connected or paid for yet)
 docs/ATTRIBUTION.md                      Marketing attribution: rules and limits
 docs/CINEMATIC_STORYBOARD.md             Cinematic storyboard, shot list and generation prompts
+docs/COMMERCIAL_PLAN_RAMADAN_2027.md     Commercial plan to Ramadan 2027 (20 Dec 2026)
 docs/CONTENT_LIBRARY.md                  Content library: your genuine footage, reused by the Content agent
 docs/CONTENT_PRODUCTION.md               Low-cost content production (evaluated 8 Dec 2026)
 docs/COSTS.md                            Running costs
@@ -500,6 +501,7 @@ docs/EMAIL_SETUP.md                      Email setup: Resend sending domain, Sup
 docs/FOUNDER_LAUNCH_CHECKLIST.md         Founder launch checklist, in the order to do it (rewritten 19 Dec 2026, second pass)
 docs/FOUNDER_QUESTIONNAIRE.md            Founder questionnaire: everything I need from you to open the shop
 docs/FOUNDER_SETUP.md                    Founder setup checklist (one list, in order)
+docs/FOUNDER_TODO.md                     Founder task list (the single list; updated 20 Dec 2026)
 docs/FREE_AND_LOW_COST_ACCESS.md         Free and low-cost model access: comparison and recommendation
 docs/GROWTH_PLAYBOOK.md                  Growth playbook: Ramadan 2027, creators and affiliates
 docs/HIFDH_PARTNERSHIP.md                Hifdh Club: partnership structures (for the founder to choose and speak to them personally)
@@ -519,6 +521,7 @@ docs/MASTER_ROADMAP.md                   MASTER ROADMAP: permanent post-launch o
 docs/MEDIA.md                            Media & content guide
 docs/MIGRATION_MANIFEST.md               Yaqeen Collective — Stage 1 Migration Audit & Manifest
 docs/OPERATIONS.md                       Operations: monitoring, recovery and the road to an AI business OS
+docs/OUTREACH_DRAFTS_2026-12.md          Outreach drafts for review (20 Dec 2026)
 docs/OWNER_CHECKLIST.md                  Owner checklist: the only things left that need you (7 Dec 2026)
 docs/PART2.md                            Part 2 brief: stress testing, SEO, cinematic media, performance (Steps 16 to 19 as one milestone)
 docs/PART4C_PREP.md                      Part 4C preparation: production launch and Shopify exit (6 Dec 2026)
