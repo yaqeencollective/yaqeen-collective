@@ -1,4 +1,5 @@
 import type { Summary } from "../insights";
+import { buildCommercial, type CommercialInput } from "./commercial";
 
 /**
  * The weekly founder digest. Pure: it turns counts the database already holds into a short, prioritised list of things to do, so the
@@ -25,9 +26,11 @@ export type DigestInput = {
   checkoutLive: boolean;
   emailFailed: number;
   webhookFailed: number;
+  /** Commercial pipeline, partners, suppliers, budget and deadlines (optional so older callers keep working). */
+  commercial?: CommercialInput;
 };
 
-export type Digest = { title: string; summary: string; actions: string[]; facts: string[]; lines: string[] };
+export type Digest = { title: string; summary: string; actions: string[]; facts: string[]; lines: string[]; top5: string[] };
 
 const gbp = (p: number) => `£${(p / 100).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -62,6 +65,7 @@ export function buildDigest(i: DigestInput): Digest {
 
   const summary = actions.length === 0 ? "Nothing needs you this week." : `${plural(actions.length, "thing")} for you this week.`;
   const title = `Weekly report, ${i.asOf}`;
-  const lines = [summary, "", ...(actions.length ? ["To do", ...actions.map((a) => `- ${a}`), ""] : []), "Where things stand", ...facts.map((f) => `- ${f}`)];
-  return { title, summary, actions, facts, lines };
+  const com = i.commercial ? buildCommercial(i.commercial) : null;
+  const lines = [summary, "", ...(com?.top5.length ? ["The five most valuable actions this week", ...com.top5, ""] : []), ...(actions.length ? ["To do", ...actions.map((a) => `- ${a}`), ""] : []), "Where things stand", ...facts.map((f) => `- ${f}`), ...(com ? ["", ...com.lines] : [])];
+  return { title, summary, actions, facts, lines, top5: com?.top5 ?? [] };
 }
