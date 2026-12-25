@@ -10,6 +10,13 @@ Everything else is handled without waiting for you. Items are in priority order;
 - Reconcile the djellaba catalogue prices (54.99 to 59.99) with the planned standard price 54.99 before launch.
 Details: `docs/WINTER_DROP.md`.
 
+## 0b. This week's one-click items
+- **Schedule the weekly executive report** (Monday 7am, owner-only email, £0) in `/admin/insights`, or tell me to leave it off.
+- **Approve outreach addresses** (four, in `docs/OUTREACH_DRAFTS_2026-12.md`).
+- **Shopping Festival stand decision** (30 to 31 Jan).
+- **Allow supplier records** for the founder-named suppliers (you declined the write; say if you want it later).
+- Tell me your existing **shemagh and kufi supplier**.
+
 ## A. Decisions and approvals (a line each; no research needed)
 1. ~~Push to main~~ Done 22 Dec (merge commit 813c993; backup `backup/main-before-eighth-merge`); International delivery stays OFF.
 2. **OK to use three published addresses** for first outreach (`docs/OUTREACH_DRAFTS_2026-12.md`): help@salamoccasions.com, admin@elmschools.co.uk, info@apex-forum.com. Then I queue the drafts for your approval. Nothing is sent by me.

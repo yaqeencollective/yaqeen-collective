@@ -175,6 +175,21 @@ Detail, controls and the go-live order: `docs/WINTER_DROP.md`. Same tables and r
 | 1G.7 | Gift-box waitlist: same system, defined but not open or public | Designed, off | 1G.1 to 1G.6 | rejected by the API (404) | Activate later |
 Order to launch: privacy and legal first, apply 029, photography, public and data switch on, then (separately) redemption.
 
+## PHASE 1H: Operating audit and Ramadan execution documents (founder directive, 26 Dec 2026)
+| ID | Deliverable | Status | Where |
+|---|---|---|---|
+| 1H.1 | Agent and workstream audit (15 agents, integrations, 11 functions, gaps) | Done | `docs/AGENT_AUDIT_2026-12-26.md` |
+| 1H.2 | Weekly executive report: top five actions, pipeline, budget, deadlines, reusing Weekly insights (rules, no model cost) | Built and tested; first edition hand-assembled; scheduling needs the founder's one click | `src/lib/agents/commercial.ts`, `data/commercial.json`, `docs/EXECUTIVE_REPORT_2026-W52.md` |
+| 1H.3 | Qualified B2B pipeline (target 20; 9 qualified, 11 identified) with a weekly process | In progress | `docs/PIPELINE_AND_PARTNERS.md` |
+| 1H.4 | Partnership programme: 15 identified partners, commission by contribution margin, referral and attribution | Designed; no partner contacted | same |
+| 1H.5 | Creative identity: pilot film preview, Ramadan calendar, 3 scripts, carousel briefs, captions, CTAs | Pilot built; calendar and scripts written | `docs/STORYTELLING.md`, `docs/CONTENT_CALENDAR_RAMADAN_2027.md` |
+| 1H.6 | Sourcing comparison across 8 categories with existing supplier discussions recorded accurately | Written; database records deferred (founder) | `docs/SOURCING_COMPARISON.md` |
+| 1H.7 | Profitability, budget, inventory rules, restock priorities and fulfilment checklist | Method and rules written; no data to report yet | `docs/PROFIT_AND_INVENTORY.md` |
+| 1H.8 | Weekly performance review across site, social, referrals, outreach and sales | Labels unavailable data; needs social connections | `docs/EXECUTIVE_REPORT_2026-W52.md` |
+| 1H.9 | Website audit desktop and mobile; Stripe, international, gift-box and djellaba pre-order preparation | Audit done (19 pages healthy); pre-orders deliberately NOT built (money before stock); Winter Drop waitlist is the safe route | `docs/AGENT_AUDIT_2026-12-26.md`, `docs/WINTER_DROP.md` |
+| 1H.10 | Giveaway, reviews, QR landing pages, retention, subscriptions | Safeguards documented; nothing collected | `docs/RELEASE_CHECKLIST.md`, Phase 1E |
+| 1H.11 | Security, privacy, backups, customs, promotion and disclosure review with a release checklist | Done; verified vs assumed separated | `docs/RELEASE_CHECKLIST.md` |
+
 ## PHASE 2: Steps 24 to 25
 | ID | Orig step | Requirement | Status | Integration dependencies | Migrations | Verification level | Founder actions | Blockers | Activation | Checkpoint |
 |---|---|---|---|---|---|---|---|---|---|---|
