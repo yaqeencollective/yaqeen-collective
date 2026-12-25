@@ -17,6 +17,7 @@ import { CHECKOUT_PAYMENT_METHODS, unexpectedMethods } from "@/lib/payment-metho
 import { checkoutBranding } from "@/lib/checkout-branding";
 import { parseRefCode } from "@/lib/referral";
 import { attributionMetadata } from "@/lib/attribution";
+import { canRedeem, earlyAccessLineOk, getCampaign, hashToken, REDEEM_MESSAGES, TOKEN_RE } from "@/lib/campaign";
 
 const MAX_BODY = 40_000;
 
@@ -32,7 +33,7 @@ export async function POST(req: NextRequest) {
   if (!(await allowRequest(req, "checkout", 30, 600))) return NextResponse.json({ error: "Too many attempts. Please wait a few minutes and try again." }, { status: 429 });
   const text = await req.text();
   if (text.length > MAX_BODY) return NextResponse.json({ error: "Invalid request." }, { status: 413 });
-  let body: { items?: unknown; bundles?: unknown; ref?: unknown; attribution?: unknown; destination?: unknown } | null = null;
+  let body: { items?: unknown; bundles?: unknown; ref?: unknown; attribution?: unknown; destination?: unknown; earlyAccess?: unknown } | null = null;
   try { body = JSON.parse(text); } catch { /* handled below */ }
   // Validate and re-price first: a malformed or tampered request is a 4xx whether or not payments are connected.
   const products = await getProducts();
@@ -45,6 +46,28 @@ export async function POST(req: NextRequest) {
     // Without the database there is nowhere to hold stock or record the order, so payment is refused rather than taken blind.
     return NextResponse.json({ error: "Checkout is not yet available. Please contact support@yaqeencollective.com" }, { status: 503 });
   }
+
+  // Winter Drop early access: a private, single-use link prices exactly one unit of the campaign product at the early access price. Every rule is
+  // enforced here (the browser sends only the token): redemption switched on by the founder, link valid, not used, not already in progress.
+  let eaEntry: string | null = null;
+  if (body?.earlyAccess !== undefined && body?.earlyAccess !== null) {
+    const camp = getCampaign("winter-drop"); const tok = typeof body.earlyAccess === "string" ? body.earlyAccess : "";
+    if (!camp || camp.kind !== "product" || !camp.earlyAccessPence || !TOKEN_RE.test(tok)) return NextResponse.json({ error: "This early access link is not valid." }, { status: 400 });
+    if (!camp.redemptionEnabled) return NextResponse.json({ error: REDEEM_MESSAGES.disabled }, { status: 409 });
+    if (!earlyAccessLineOk(result.lines, products, camp.productHandle)) return NextResponse.json({ error: "Early access is for one item only." }, { status: 400 });
+    const { createServerClient } = await import("@/lib/supabase/server");
+    const adb = createServerClient();
+    const { data: e } = await adb.from("waitlist_entries").select("id,email,status,campaign,redeem_expires_at,redeemed_at,redeem_started_at").eq("invite_token_hash", hashToken(tok)).maybeSingle();
+    if (!e || e.campaign !== camp.key) return NextResponse.json({ error: "This early access link is not valid." }, { status: 400 });
+    const can = canRedeem(e, camp, new Date());
+    if (!can.ok) return NextResponse.json({ error: REDEEM_MESSAGES[can.reason] }, { status: 409 });
+    const cutoff = new Date(Date.now() - 45 * 60_000).toISOString();
+    const { data: claimed } = await adb.from("waitlist_entries").update({ redeem_started_at: new Date().toISOString() }).eq("id", e.id).is("redeemed_at", null).or(`redeem_started_at.is.null,redeem_started_at.lt.${cutoff}`).select("id");
+    if (!claimed?.length) return NextResponse.json({ error: REDEEM_MESSAGES.in_progress }, { status: 409 });
+    eaEntry = e.id as string;
+    result.lines[0].unitAmountPence = camp.earlyAccessPence;
+  }
+  const releaseEa = async () => { if (!eaEntry) return; try { const { createServerClient } = await import("@/lib/supabase/server"); await createServerClient().from("waitlist_entries").update({ redeem_started_at: null }).eq("id", eaEntry).is("redeemed_at", null); } catch { /* the 45 minute window frees it */ } };
 
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://yaqeencollective.com").replace(/\/$/, "");
   const subtotal = result.lines.reduce((s, l) => s + l.unitAmountPence * l.quantity, 0);
@@ -71,8 +94,8 @@ export async function POST(req: NextRequest) {
   }
 
   // Stock is held (all-or-nothing, shared across single items and gift boxes) before the customer pays.
-  const held = await holdStock(result, subtotal, ship.expected);
-  if (!held.ok) return NextResponse.json({ error: held.error }, { status: held.status });
+  const held = await holdStock(result, subtotal, eaEntry ? { ...ship.expected, earlyAccess: { entry: eaEntry } } : ship.expected);
+  if (!held.ok) { await releaseEa(); return NextResponse.json({ error: held.error }, { status: held.status }); }
 
   const creatorCode = parseRefCode(body?.ref);
   const tax = automaticTaxOn();
@@ -104,18 +127,18 @@ export async function POST(req: NextRequest) {
       payment_intent_data: { metadata: { hold_ref: held.ref, source: "yaqeen-web" } },
       success_url: `${siteUrl}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${siteUrl}/cart`,
-      metadata: { source: "yaqeen-web", hold_ref: held.ref, ...intlNote, ...(creatorCode && { creator_code: creatorCode }), ...attributionMetadata(body?.attribution) },   // only a credit: the webhook checks it names an agreed creator
+      metadata: { source: "yaqeen-web", hold_ref: held.ref, ...(eaEntry && { ea_entry: eaEntry }), ...intlNote, ...(creatorCode && { creator_code: creatorCode }), ...attributionMetadata(body?.attribution) },   // only a credit: the webhook checks it names an agreed creator
     }, { idempotencyKey: `checkout-${held.ref}` });   // a retried request can never create a second session for the same hold
     // Defence in depth: if Stripe returned any method we did not ask for, do not let the customer pay with it. Fail closed and free the stock.
     const stray = unexpectedMethods(session.payment_method_types);
     if (stray.length || !session.url) {
       await stripe.checkout.sessions.expire(session.id).catch(() => undefined);
-      await releaseHold(held.ref);
+      await releaseHold(held.ref); await releaseEa();
       return NextResponse.json({ error: "We couldn't start checkout. Please try again in a moment." }, { status: 502 });
     }
     return NextResponse.json({ url: session.url });
   } catch {
-    await releaseHold(held.ref);
+    await releaseHold(held.ref); await releaseEa();
     return NextResponse.json({ error: "We couldn't start checkout. Please try again in a moment." }, { status: 502 });
   }
 }

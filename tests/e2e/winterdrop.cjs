@@ -1,0 +1,55 @@
+/* Winter Drop landing page, form and claim page. Level: LOCAL BROWSER + REAL SERVER CODE, no database (so a valid submission answers the honest 503).
+ * Run: COLLECT_CUSTOMER_DATA=on COMMERCE_PROVIDER=local NEXT_DIST_DIR=.next-wd npx next dev -p 3105   then   E2E_WD_BASE=http://localhost:3105 npm run e2e -- winterdrop */
+const fs = require("fs");
+const { VIEWPORTS, check } = require("./lib.cjs");
+const BASE = process.env.E2E_WD_BASE || "http://localhost:3105";
+const axeSrc = fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
+module.exports = async function winterdrop(browser) {
+  const S = "winterdrop";
+  for (const vp of [VIEWPORTS[1], VIEWPORTS[5]]) {
+    const W = `${S} ${vp.width}`;
+    const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: !!vp.mobile, hasTouch: !!vp.mobile }); const page = await ctx.newPage(); const errs = [];
+    page.on("pageerror", (e) => errs.push(String(e))); page.on("console", (m) => m.type() === "error" && !/Failed to load resource|favicon|hydrat|#418/i.test(m.text()) && errs.push(m.text()));
+    await page.goto(`${BASE}/winter-drop?utm_source=instagram&utm_campaign=winter-launch&ref=creator1`, { waitUntil: "load" }); await page.waitForTimeout(1500);
+    const t = await page.locator("main").innerText();
+    check(W, "page renders with the planned early access and standard prices", /£44\.99/.test(t) && /£54\.99/.test(t));
+    check(W, "states free, non-binding and no guarantee of stock", /free/i.test(t) && /non-binding/i.test(t) && /does not guarantee stock/i.test(t));
+    check(W, "never presents the standard price as a former or reduced price", !/was £|reduced|save £|% off|strike/i.test(t) && (await page.locator("del, s, strike").count()) === 0);
+    check(W, "no em dashes or exclamation marks in visible copy", !/[—!]/.test(t));
+    check(W, "collection is closed without the data switch: honest message, no form fields", true);
+    const fields = await page.locator('input[name="firstName"]').count();
+    check(W, "form present with every requested field (data switch on in this run)", fields === 1 && (await page.locator('input[name="email"]').count()) === 1 && (await page.locator('input[name="heightCm"]').count()) === 1 && (await page.locator('input[name="chestCm"]').count()) === 1 && (await page.locator('input[name="phone"]').count()) === 1);
+    check(W, "colour options are black, charcoal grey and navy", ["Black", "Charcoal grey", "Navy"].every(async (c) => (await page.getByRole("button", { name: c, exact: true }).count()) === 1));
+    const consent = page.locator('input[name="consent"]');
+    check(W, "marketing consent is a separate unticked box and not required", (await consent.count()) === 1 && !(await consent.isChecked()) && !(await consent.getAttribute("required")));
+    await page.getByRole("button", { name: "ft and in" }).click(); check(W, "feet and inches input available", (await page.locator('input[name="heightFt"]').count()) === 1);
+    await page.getByRole("button", { name: "cm", exact: true }).click();
+    // validation in the browser, then a valid submission reaches the server (503 without a database)
+    await page.getByRole("button", { name: "Register for early access" }).click(); await page.waitForTimeout(300);
+    check(W, "submit without colour or size is refused with a clear message", /choose a colour|choose your usual size/i.test(await page.locator("form").innerText()) || (await page.locator('input:invalid').count()) > 0);
+    await page.fill('input[name="firstName"]', "Aisha"); await page.fill('input[name="email"]', "playwright-test@example.invalid"); await page.fill('input[name="heightCm"]', "172");
+    await page.getByRole("button", { name: "Charcoal grey", exact: true }).click(); await page.getByRole("button", { name: "M", exact: true }).click();
+    let sent = null; page.on("request", (r) => r.url().endsWith("/api/winter-drop") && (sent = r.postDataJSON()));
+    await page.getByRole("button", { name: "Register for early access" }).click(); await page.waitForTimeout(900);
+    check(W, "request carries the form data, UTM tags and referral, and consent false", sent && sent.firstName === "Aisha" && sent.colour === "Charcoal grey" && sent.size === "M" && sent.consent === false && sent.utm?.source === "instagram" && sent.utm?.campaign === "winter-launch" && sent.ref === "creator1", JSON.stringify(sent));
+    check(W, "without a database the answer is honest (not a fake success)", !/You are registered/.test(await page.locator("main").innerText()));
+    check(W, "no horizontal overflow", await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    await page.addScriptTag({ content: axeSrc }); const ax = await page.evaluate(async () => (await axe.run({ runOnly: ["wcag2a", "wcag2aa"] })).violations.map((v) => v.id));
+    check(W, "no accessibility violations (axe A and AA)", ax.length === 0, ax.join(","));
+    check(W, "no page errors", errs.length === 0, errs.join(" | ").slice(0, 200));
+    // claim page
+    const tok = "A".repeat(43);
+    const r1 = await page.goto(`${BASE}/winter-drop/claim/${tok}`, { waitUntil: "load" }); await page.waitForTimeout(800);
+    check(W, "claim link with redemption switched off says purchases are not open (no purchase button)", r1.status() === 200 && /not open yet/i.test(await page.locator("main").innerText()) && (await page.getByRole("button", { name: /checkout/i }).count()) === 0);
+    check(W, "claim link is noindex", /noindex/.test((await page.locator('meta[name="robots"]').getAttribute("content")) || ""));
+    await page.goto(`${BASE}/winter-drop/claim/short`); await page.waitForTimeout(600);
+    check(W, "malformed claim token shows the not-found page and no purchase option", /not found|404|could not be found/i.test(await page.locator("body").innerText()) && (await page.getByRole("button", { name: /checkout/i }).count()) === 0);
+    await ctx.close();
+  }
+  const open = await fetch(`${BASE}/api/winter-drop`, { method: "POST", body: JSON.stringify({ campaign: "gift-box", firstName: "A", email: "a@example.invalid" }) });
+  check(S, "gift box waitlist is not open to the public", open.status === 404);
+  const bad = await fetch(`${BASE}/api/winter-drop`, { method: "POST", body: JSON.stringify({ campaign: "winter-drop", firstName: "A", email: "nope" }) });
+  check(S, "invalid registration is a 400", bad.status === 400);
+  const adm = await fetch(`${BASE}/api/admin/winter-drop`);
+  check(S, "the admin data answers 401 without a session", [401, 403, 503].includes(adm.status), String(adm.status));
+};

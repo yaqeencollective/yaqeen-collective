@@ -1,5 +1,5 @@
 # Codebase index (generated, do not edit)
-fingerprint: ffd123a1797877c1   files: 735   extraction: regex, not a parser
+fingerprint: 55333cedfe942deb   files: 739   extraction: regex, not a parser
 regenerate: npm run index    check: npm run index:check
 Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never load this file whole.
 
@@ -135,6 +135,7 @@ src/lib/acquisition/
 src/lib/agents/
   acquisition-agents.ts              Report, composeSocial, composePartners, composeRamadan, Compose, runRulesReport, RULES_COMPOSERS
   approvals.ts                       canonical, hashAction, Proposal, propose, Decision, approve, reject, requestRevision, edit, approveBatch
+  commercial.ts                      Allocation, CalendarItem, CommercialInput, Commercial, daysUntil, buildCommercial
   content-pack.ts                    ContentStatus, CatalogueItem, SITE_ASSETS, contentStatusOf, CONTENT_PACK_SCHEMA, relaxed, CONTENT_PACK_SCHEMA_CHECK, CONTENT_PACK_SCHEMA_API, CONTENT_SYSTEM, catalogueLine, contentPackPrompt, Pack, checkEntry, Sanitised, MIN_ACCEPTED, sanitisePack
   controls.ts                        MAX_MONTHLY_PENCE, MAX_DAILY_PENCE, MAX_RUN_PENCE, AgentOp, parseAgentOp
   creative-brief.ts                  BRIEF_SCHEMA, BRIEF_SCHEMA_CHECK, BRIEF_SYSTEM, ConceptInput, briefPrompt, checkBrief
@@ -300,6 +301,7 @@ src/context/
 
 ## Data and config (key names only)
 data/catalogue.json                _meta, collections, products, drafts, sizeGuides
+data/commercial.json               note, calendar, budget
 data/content.json                  _meta, media, config
 data/gifts.json                    _note, purchasingEnabled, messageMax, boxes, categories, tiers, presets
 data/legal.json                    _note, approved, entity, pages

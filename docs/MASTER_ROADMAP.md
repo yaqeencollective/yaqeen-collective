@@ -162,6 +162,19 @@ Order: 1E.1 first (no code, no spend), then 1E.2 to 1E.5 as one small build once
 | 1F.9 | **January photography** with product in hand, no paid photographer without approval (`docs/STORYTELLING.md`) | Planned | samples in hand | review | Do the shoot or approve a spend |
 | 1F.7 | **Monthly giveaway** (Phase 1E) | Not started | privacy/ICO, live checkout | see 1E | see 1E |
 | 1F.8 | **Original storytelling content** (system, ten concepts and pilot plan in `docs/STORYTELLING.md`; media-led brand goal: engagement, recognition, traffic, sales) (short vertical films, carousels): original characters, scripts and visuals built on real product photos and verified Islamic sources, one business objective each, through the existing content approval flow. The founder's reference (a HollowsBar short on YouTube) cannot be watched from this environment and its style is not to be copied: the founder describes in a line what to emulate (pacing, tone, format) and each concept is original | Not started | 1D.1, 1D.8 | review | Approve a style and the first set |
+## PHASE 1G: The Yaqeen Winter Drop waitlist and early access (founder, 26 Dec 2026; HIGH PRIORITY; built, not live)
+Detail, controls and the go-live order: `docs/WINTER_DROP.md`. Same tables and routes serve the later gift-box waitlist.
+| ID | Requirement | Status | Dependencies | Verification target | Founder actions |
+|---|---|---|---|---|---|
+| 1G.1 | `/winter-drop` landing page (planned £44.99 early access, planned £54.99 standard, free, non-binding, no stock guarantee), hidden on Production until public | Built, hidden | none | local browser 39/39, axe 0, mobile and desktop | Add photography; set `public` |
+| 1G.2 | Registration form and API (first name, email, height cm or ft/in, size, colour, optional chest and phone, separate unticked marketing consent, UTM and referral, honeypot, rate limit, duplicate protection, no email sent) | Built, closed | customer-data switch, privacy | unit 18 + route 11, browser | Privacy and ICO details; switch |
+| 1G.3 | Migration 029 (columns on `waitlist_entries`, append-only `waitlist_events`, RLS, retention, erasure) | Built, tested on real PostgreSQL, NOT applied live | 020 | real PostgreSQL 6 tests | Approve applying it |
+| 1G.4 | Founder dashboard `/admin/winter-drop`: totals, demand by colour, height and size, sources, UTM, referrals, inventory scenarios, conversion, revenue, consent and contact history, planning export (no PII), audited full export, retention erase, unsubscribe and erase | Built | 1G.3 | route auth tests, typecheck | none |
+| 1G.5 | Personalised early access email drafts through the existing outreach gate and approval flow (draft only; founder sends) | Built | 1G.3, Gmail integration | route logic via the shared gate | Approve each |
+| 1G.6 | Early access redemption: single-use expiring link, server-priced £44.99, one unit, atomic claim, webhook marks converted | Built, **OFF** (`redemptionEnabled` false) | live Stripe, counted stock, verified delivery timeline, founder approval | unit and route tests (token rules, tampering, in-progress, expiry) | Enable only after those |
+| 1G.7 | Gift-box waitlist: same system, defined but not open or public | Designed, off | 1G.1 to 1G.6 | rejected by the API (404) | Activate later |
+Order to launch: privacy and legal first, apply 029, photography, public and data switch on, then (separately) redemption.
+
 ## PHASE 2: Steps 24 to 25
 | ID | Orig step | Requirement | Status | Integration dependencies | Migrations | Verification level | Founder actions | Blockers | Activation | Checkpoint |
 |---|---|---|---|---|---|---|---|---|---|---|

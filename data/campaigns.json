@@ -1,0 +1,31 @@
+{
+  "note": "Waitlist campaigns. One table (waitlist_entries) and one set of routes serve every campaign; a campaign is switched on here, never by code. `public` false = the page answers 404 on Production. Customer data collection also needs COLLECT_CUSTOMER_DATA=on (the existing launch switch). `redemptionEnabled` false = no purchase link can be used; it must stay false until live Stripe, counted stock and a verified delivery timeline are all in place and the founder approves. Prices are PLANNED and are not an earlier selling price.",
+  "campaigns": {
+    "winter-drop": {
+      "title": "The Yaqeen Winter Drop",
+      "kind": "product",
+      "productHandle": "heavyweight-moroccan-djellaba",
+      "public": false,
+      "registrationOpen": true,
+      "redemptionEnabled": false,
+      "earlyAccessPence": 4499,
+      "plannedStandardPence": 5499,
+      "colours": ["Black", "Charcoal grey", "Navy"],
+      "sizes": ["XS", "S", "M", "L", "XL", "XXL", "3XL"],
+      "retentionMonths": 12,
+      "inviteValidDays": 7,
+      "images": []
+    },
+    "gift-box": {
+      "title": "Configurable Islamic gift boxes",
+      "kind": "gift_box",
+      "productHandle": null,
+      "public": false,
+      "registrationOpen": false,
+      "redemptionEnabled": false,
+      "retentionMonths": 12,
+      "inviteValidDays": 7,
+      "images": []
+    }
+  }
+}

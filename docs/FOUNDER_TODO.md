@@ -2,6 +2,14 @@
 
 Everything else is handled without waiting for you. Items are in priority order; only the first block is needed for the next revenue step. Postponed items stay here until you say you are ready.
 
+## 0. Winter Drop (highest priority; built, waiting on you)
+- **Approve applying migration 029** to the live database together with the next deployment (additive; no data changed).
+- **Privacy notice, ICO status and contact details** (item 6 below) unlock collection. Confirm the proposed 12 month retention period.
+- **Photography** for `/winter-drop` when you have it (the page shows quiet negative space until then).
+- Then say when to make the page public and switch collection on. Early access purchases stay off until live Stripe, counted stock and a delivery timeline are verified.
+- Reconcile the djellaba catalogue prices (54.99 to 59.99) with the planned standard price 54.99 before launch.
+Details: `docs/WINTER_DROP.md`.
+
 ## A. Decisions and approvals (a line each; no research needed)
 1. ~~Push to main~~ Done 22 Dec (merge commit 813c993; backup `backup/main-before-eighth-merge`); International delivery stays OFF.
 2. **OK to use three published addresses** for first outreach (`docs/OUTREACH_DRAFTS_2026-12.md`): help@salamoccasions.com, admin@elmschools.co.uk, info@apex-forum.com. Then I queue the drafts for your approval. Nothing is sent by me.
