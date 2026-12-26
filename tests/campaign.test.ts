@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { acceptsRegistration, allocationLeft, applySettings, canRedeem, countdownFor, CONSENT, entriesCsv, earlyAccessLineOk, feetInchesToCm, forecast, getCampaign, hashToken, heightBand, inviteDraft, newToken, parseCampaignSettings, parseUtm, planningCsv, redemptionOpen, TOKEN_RE, validateRegistration, campaignVisible, addMonths, type Campaign, type Row } from "../src/lib/campaign";
+import { acceptsRegistration, allocationLeft, applySettings, canRedeem, countdownFor, CONSENT, entriesCsv, earlyAccessLineOk, feetInchesToCm, forecast, supplierPlan, getCampaign, hashToken, heightBand, inviteDraft, newToken, parseCampaignSettings, parseUtm, planningCsv, redemptionOpen, TOKEN_RE, validateRegistration, campaignVisible, addMonths, type Campaign, type Row } from "../src/lib/campaign";
 
 const c = getCampaign("winter-drop") as Campaign;
 const good = { firstName: "Aisha", email: "Aisha@Example.invalid ", heightCm: "172", size: "m", colour: "charcoal grey", consent: false, source: "instagram", utm: { source: "instagram", campaign: "winter-launch", junk: "x" }, ref: "creator-1" };
@@ -24,6 +24,20 @@ describe("campaign configuration", () => {
     expect(redemptionOpen(st("register_interest", { redemptionEnabled: true }))).toBe(false);     // the switch alone is not enough
     expect(redemptionOpen(st("exclusive_preorder", { redemptionEnabled: false }))).toBe(false);   // the state alone is not enough
     expect(redemptionOpen(st("exclusive_preorder", { redemptionEnabled: true }))).toBe(true);
+  });
+  it("Instagram, TikTok and WhatsApp are recorded as attribution sources; anything else is 'other'", () => {
+    for (const src of ["instagram", "tiktok", "whatsapp"]) expect(validateRegistration({ ...good, source: src }, c, "2026-12-26")).toMatchObject({ ok: true, record: { source: src } });
+    expect(validateRegistration({ ...good, source: "carrier-pigeon" }, c, "2026-12-26")).toMatchObject({ ok: true, record: { source: "other" } });
+  });
+  it("supplier plan: registrations x assumed conversion + buffer, minimum order topped up, cost only when a unit cost is given", () => {
+    const grid = { Black: { M: 10, L: 5, XL: 0 }, Navy: { M: 2, L: 0, XL: 0 } };
+    const p = supplierPlan({ grid }, { conversionPct: 30, bufferPct: 10 });
+    expect(p.lines.find((l) => l.colour === "Black" && l.size === "M")?.units).toBe(4);   // ceil(10*.30*1.1)=4
+    expect(p.lines.find((l) => l.colour === "Black" && l.size === "XL")?.units).toBe(0);  // no demand, nothing recommended
+    expect(p.units).toBe(4 + 2 + 1); expect(p.costPence).toBeNull(); expect(p.withinBudget).toBeNull();
+    const m = supplierPlan({ grid }, { conversionPct: 30, moqPerColour: 10, unitCostPence: 2000, budgetPence: 20000 });
+    expect(m.perColour.Black).toBe(10); expect(m.perColour.Navy).toBe(10); expect(m.units).toBe(20); expect(m.costPence).toBe(40000); expect(m.withinBudget).toBe(false);
+    expect(supplierPlan({ grid: { Black: { M: 0 } } }, { conversionPct: 50, moqPerColour: 10 }).units).toBe(0);   // no demand, no minimum forced
   });
   it("a countdown appears only when the date is genuinely confirmed", () => {
     expect(countdownFor({ ...c, countdownAt: "2027-02-01", datesConfirmed: false })).toBeNull();

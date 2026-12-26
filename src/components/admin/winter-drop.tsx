@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { supplierPlan } from "@/lib/campaign";
 import { btn } from "../ui/button";
 import { AdminScreen, Async, Empty, useAdminGet } from "./admin-frame";
 import { adminFetch } from "./api";
@@ -84,6 +85,7 @@ export function WinterDropScreen({ token }: { token: string }) {
             <div className="mt-4 overflow-x-auto"><table className="w-full text-meta"><thead><tr className="text-left text-silver"><th className="py-2 pr-4">Colour</th>{Object.keys(Object.values(data.forecast.grid)[0] ?? {}).map((s) => <th key={s} className="py-2 pr-3 tabular">{s}</th>)}</tr></thead>
               <tbody>{Object.entries(data.forecast.grid).map(([col, m]) => <tr key={col} className="border-t border-line"><td className="py-2 pr-4 text-white">{col}</td>{Object.values(m).map((n, i) => <td key={i} className="py-2 pr-3 tabular text-white">{n}</td>)}</tr>)}</tbody></table></div>
             <ul className="mt-4 space-y-1 text-meta text-silver">{data.forecast.scenarios.map((s) => <li key={s.pct}>If {s.pct}% buy: <span className="tabular text-white">{s.total}</span> units in total.</li>)}</ul>
+            <SupplierPlan grid={data.forecast.grid} />
             <div className="mt-4 flex flex-wrap gap-3"><button type="button" className={btn("outline", "sm")} onClick={() => void download("planning")}>Download order planning (no personal data)</button><button type="button" className={btn("outline", "sm")} onClick={() => void download("full")}>Download registrations (personal data, logged)</button></div>
           </section>
 
@@ -154,4 +156,22 @@ function LaunchSettings({ c, token, onSaved, setMsg }: { c: Data["campaign"]; to
 
 export function WinterDropApp({ configured }: { configured: boolean }) {
   return <AdminScreen configured={configured}>{(token) => <WinterDropScreen token={token} />}</AdminScreen>;
+}
+
+function SupplierPlan({ grid }: { grid: Record<string, Record<string, number>> }) {
+  const [v, setV] = useState({ conv: "30", buf: "10", moq: "", cost: "", budget: "140" });
+  const num = (x: string) => (x.trim() === "" || Number.isNaN(Number(x)) ? null : Number(x));
+  const p = supplierPlan({ grid }, { conversionPct: num(v.conv) ?? 0, bufferPct: num(v.buf) ?? 10, moqPerColour: num(v.moq), unitCostPence: num(v.cost) === null ? null : Math.round(Number(v.cost) * 100), budgetPence: num(v.budget) === null ? null : Math.round(Number(v.budget) * 100) });
+  const sizes = Object.keys(Object.values(grid)[0] ?? {});
+  const f = (k: keyof typeof v, label: string, hint: string) => <label className="block text-meta text-silver">{label}<input inputMode="decimal" value={v[k]} onChange={(e) => setV({ ...v, [k]: e.target.value })} placeholder={hint} className="mt-1 block w-full rounded-none border border-line bg-transparent px-3 py-2 text-ui text-white" /></label>;
+  return (
+    <div className="mt-8 border-t border-line pt-6" aria-label="Recommended supplier order quantities">
+      <h3 className="t-sub">Recommended supplier order quantities</h3>
+      <p className="mt-2 text-meta text-silver">A planning aid. A registration is not a sale, so you choose the share you expect to buy. Quantities are registrations x that share, plus a safety buffer, rounded up per colour and size. Enter the supplier unit cost and minimum order only when you have a real quote; nothing is assumed.</p>
+      <div className="mt-4 grid gap-3 sm:grid-cols-5">{f("conv", "Expected buying share (%)", "30")}{f("buf", "Safety buffer (%)", "10")}{f("moq", "Supplier minimum per colour", "from quote")}{f("cost", "Unit cost (GBP)", "from quote")}{f("budget", "Budget (GBP)", "140")}</div>
+      <div className="mt-4 overflow-x-auto"><table className="w-full text-meta"><thead><tr className="text-left text-silver"><th className="py-2 pr-4">Colour</th>{sizes.map((s) => <th key={s} className="py-2 pr-3">{s}</th>)}<th className="py-2 pr-3">Total</th></tr></thead>
+        <tbody>{Object.keys(grid).map((col) => <tr key={col} className="border-t border-line"><td className="py-2 pr-4 text-white">{col}</td>{sizes.map((s) => <td key={s} className="py-2 pr-3 tabular text-white">{p.lines.find((l) => l.colour === col && l.size === s)?.units ?? 0}</td>)}<td className="py-2 pr-3 tabular text-white">{p.perColour[col] ?? 0}</td></tr>)}</tbody></table></div>
+      <p className="mt-3 text-meta text-silver">Recommended in total: <span className="tabular text-white">{p.units}</span> units.{p.costPence !== null ? <> Cost at that unit price: <span className="tabular text-white">£{(p.costPence / 100).toFixed(2)}</span>{p.withinBudget === false ? " (over your budget: reduce the buying share, or order fewer colours)" : p.withinBudget ? " (within budget)" : ""}.</> : " Add a real unit cost to see the cost."}</p>
+    </div>
+  );
 }

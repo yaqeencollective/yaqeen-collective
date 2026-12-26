@@ -38,7 +38,7 @@ export function WinterDropForm({ colours, sizes, consentText, open }: { colours:
       const res = await fetch("/api/winter-drop", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
         campaign: "winter-drop", firstName: f.get("firstName"), email: f.get("email"), colour, secondColour: colour2 || undefined, size,
         ...(unit === "cm" ? { heightCm: f.get("heightCm") } : { heightFt: f.get("heightFt"), heightIn: f.get("heightIn") || 0 }),
-        consent: f.get("consent") === "on", website: f.get("website"), source: tags.utm.source === "instagram" || tags.utm.source === "tiktok" ? tags.utm.source : tags.ref ? "referral" : "winter-drop", utm: tags.utm, ref: tags.ref,
+        consent: f.get("consent") === "on", website: f.get("website"), source: ["instagram", "tiktok", "whatsapp"].includes(String(tags.utm.source)) ? String(tags.utm.source) : tags.ref ? "referral" : "winter-drop", utm: tags.utm, ref: tags.ref,
       }) });
       const d = (await res.json().catch(() => ({}))) as { error?: string };
       if (res.ok) { setSt({ s: "done", msg: "" }); track("waitlist_join", { handle: "winter-drop" }); } else setSt({ s: "error", msg: d.error ?? "Something went wrong. Please try again." });

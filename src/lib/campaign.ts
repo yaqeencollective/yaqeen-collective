@@ -56,7 +56,7 @@ const clean = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/[
 const num = (v: unknown) => (typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v.replace(/,/g, ".")) : NaN);
 export const feetInchesToCm = (ft: number, inch: number) => Math.round((ft * 12 + inch) * 2.54);
 const NAME_RE = /^[\p{L}][\p{L}\p{M}' .-]{0,39}$/u;
-const SOURCES = ["winter-drop", "winter", "instagram", "tiktok", "creator", "referral", "email", "qr", "other"] as const;
+const SOURCES = ["winter-drop", "winter", "instagram", "tiktok", "whatsapp", "creator", "referral", "email", "qr", "other"] as const;
 
 const utmClean = (v: unknown) => clean(v, 60).replace(/[^A-Za-z0-9 _.-]/g, "");
 export function parseUtm(b: unknown): Record<string, string> {
@@ -127,6 +127,27 @@ export function forecast(rows: Row[], c: Campaign, scenarios = [20, 30, 40]) {
     /** Scenarios, NOT predictions: units to buy if this share of registrants buy, rounded up per colour and size. */
     scenarios: scenarios.map((pct) => ({ pct, units: need(pct), total: Object.values(need(pct)).reduce((a, m) => a + Object.values(m as Record<string, number>).reduce((x, y) => x + y, 0), 0) })),
   };
+}
+
+/**
+ * Recommended supplier order quantities. A PLANNING aid, not a forecast: registrations x an assumed conversion share, plus a safety buffer, rounded up per
+ * colour and size. A registration is not a sale, so the founder chooses the conversion share. `unitCostPence` is optional and never invented: with it
+ * the plan shows the cost and flags a budget overrun; without it only quantities are shown. `moq` raises a colour's total to the supplier minimum.
+ */
+export function supplierPlan(f: Pick<ReturnType<typeof forecast>, "grid">, o: { conversionPct: number; bufferPct?: number; moqPerColour?: number | null; unitCostPence?: number | null; budgetPence?: number | null }) {
+  const conv = Math.min(100, Math.max(0, o.conversionPct)), buf = Math.min(50, Math.max(0, o.bufferPct ?? 10)), moq = o.moqPerColour && o.moqPerColour > 0 ? Math.floor(o.moqPerColour) : 0;
+  const lines: { colour: string; size: string; registrations: number; units: number }[] = []; const perColour: Record<string, number> = {};
+  for (const [colour, sizes] of Object.entries(f.grid)) {
+    const rows = Object.entries(sizes).map(([size, n]) => ({ colour, size, registrations: n, units: n > 0 ? Math.ceil((n * conv * (1 + buf / 100)) / 100) : 0 }));
+    let total = rows.reduce((a, r) => a + r.units, 0);
+    // raise to the supplier minimum by topping up the sizes with the most demand first
+    const order = [...rows].sort((a, b) => b.registrations - a.registrations);
+    for (let i = 0; total > 0 && total < moq && order.length; i = (i + 1) % order.length) { order[i].units++; total++; }
+    perColour[colour] = total; lines.push(...rows);
+  }
+  const units = lines.reduce((a, r) => a + r.units, 0);
+  const cost = o.unitCostPence && o.unitCostPence > 0 ? units * Math.round(o.unitCostPence) : null;
+  return { conversionPct: conv, bufferPct: buf, lines, perColour, units, costPence: cost, withinBudget: cost === null || !o.budgetPence ? null : cost <= o.budgetPence };
 }
 
 // ── export and draft ────────────────────────────────────────────────────────────────────────────────────────
