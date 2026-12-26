@@ -7,11 +7,14 @@ alter table public.waitlist_entries
   add column if not exists campaign text check (campaign is null or campaign ~ '^[a-z0-9][a-z0-9-]{0,40}$'),
   add column if not exists first_name text check (first_name is null or length(first_name) between 1 and 40),
   add column if not exists height_cm integer check (height_cm is null or height_cm between 120 and 230),
-  add column if not exists chest_cm integer check (chest_cm is null or chest_cm between 60 and 160),
-  add column if not exists phone text check (phone is null or phone ~ '^\+?[0-9]{7,15}$'),
+  add column if not exists second_colour text check (second_colour is null or length(second_colour) <= 30),
   add column if not exists utm jsonb,
   add column if not exists ref_code text check (ref_code is null or length(ref_code) <= 40),
   add column if not exists consent_at timestamptz,
+  add column if not exists consent_version text,
+  add column if not exists privacy_version text,
+  add column if not exists unsubscribed_at timestamptz,
+  add column if not exists unsubscribe_token_hash text,
   add column if not exists retention_until date,
   add column if not exists erased_at timestamptz,
   add column if not exists invite_token_hash text,
@@ -21,6 +24,7 @@ alter table public.waitlist_entries
   add column if not exists redeemed_order_id uuid references public.orders(id) on delete set null;
 
 create unique index if not exists waitlist_invite_token_idx on public.waitlist_entries (invite_token_hash) where invite_token_hash is not null;
+create unique index if not exists waitlist_unsub_token_idx on public.waitlist_entries (unsubscribe_token_hash) where unsubscribe_token_hash is not null;
 create index if not exists waitlist_campaign_idx on public.waitlist_entries (campaign, created_at desc);
 create index if not exists waitlist_retention_idx on public.waitlist_entries (retention_until) where erased_at is null;
 

@@ -1,5 +1,5 @@
 {
-  "note": "Waitlist campaigns. One table (waitlist_entries) and one set of routes serve every campaign; a campaign is switched on here, never by code. `public` false = the page answers 404 on Production. Customer data collection also needs COLLECT_CUSTOMER_DATA=on (the existing launch switch). `redemptionEnabled` false = no purchase link can be used; it must stay false until live Stripe, counted stock and a verified delivery timeline are all in place and the founder approves. Prices are PLANNED and are not an earlier selling price.",
+  "note": "Waitlist campaigns. One table (waitlist_entries) and one set of routes serve every campaign. THIS FILE HOLDS ONLY PUBLIC-SAFE DEFAULTS: prices, dates, allocation and the launch state are private and are edited in the founder dashboard (site_content key config.campaigns, no deployment needed); the dashboard values override these defaults. A page answers 404 on Production until `public` is true. Customer data collection also needs COLLECT_CUSTOMER_DATA=on (the existing launch switch). Early access purchases need the state 'exclusive_preorder' AND `redemptionEnabled`; both stay off until live Stripe, counted stock, verified delivery and the founder's approval.",
   "campaigns": {
     "winter-drop": {
       "title": "The Yaqeen Winter Drop",
@@ -8,13 +8,30 @@
       "public": false,
       "registrationOpen": true,
       "redemptionEnabled": false,
-      "earlyAccessPence": 4499,
-      "plannedStandardPence": 5499,
-      "colours": ["Black", "Charcoal grey", "Navy"],
-      "sizes": ["XS", "S", "M", "L", "XL", "XXL", "3XL"],
+      "colours": [
+        "Black",
+        "Charcoal grey",
+        "Navy"
+      ],
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL",
+        "3XL"
+      ],
       "retentionMonths": 12,
-      "inviteValidDays": 7,
-      "images": []
+      "images": [],
+      "state": "register_interest",
+      "startsAt": null,
+      "endsAt": null,
+      "earlyAccessDays": 7,
+      "allocationUnits": null,
+      "perCustomerLimit": 1,
+      "countdownAt": null,
+      "datesConfirmed": false
     },
     "gift-box": {
       "title": "Configurable Islamic gift boxes",
@@ -24,8 +41,23 @@
       "registrationOpen": false,
       "redemptionEnabled": false,
       "retentionMonths": 12,
-      "inviteValidDays": 7,
-      "images": []
+      "images": [],
+      "state": "coming_soon",
+      "startsAt": null,
+      "endsAt": null,
+      "earlyAccessDays": 7,
+      "allocationUnits": null,
+      "perCustomerLimit": 1,
+      "countdownAt": null,
+      "datesConfirmed": false
     }
+  },
+  "consent": {
+    "version": "2026-12-26.1",
+    "text": "Keep me updated on exclusive offers, new collections, giveaways and early access from Yaqeen."
+  },
+  "privacy": {
+    "version": "draft-1",
+    "approved": false
   }
 }

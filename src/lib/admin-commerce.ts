@@ -1,5 +1,6 @@
 /** Validation for the founder dashboard's commerce writes (orders, stock, catalogue, media, settings, people). Pure; nothing is trusted from the browser. */
 import { parseIntlConfig } from "./intl-shipping";
+import { parseCampaignSettings } from "./campaign";
 import { parseShippingConfig } from "./shipping-config";
 import type { Parsed } from "./admin-validate";
 
@@ -148,6 +149,10 @@ export function parseSettings(b: unknown): Parsed<{ key: string; value: unknown 
   if (b.key === "config.shipping") {
     const p = parseShippingConfig(b.value);
     return p.ok ? { ok: true, row: { key: "config.shipping", value: p.value } } : { ok: false, error: p.error };
+  }
+  if (b.key === "config.campaigns") {
+    const p = parseCampaignSettings(b.value);
+    return p.ok ? { ok: true, row: { key: "config.campaigns", value: p.value } } : { ok: false, error: p.error };
   }
   if (b.key === "config.shipping_intl") {
     const p = parseIntlConfig(b.value);

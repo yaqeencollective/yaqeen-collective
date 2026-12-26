@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { collectingCustomerData, DATA_CLOSED_MESSAGE } from "@/lib/launch-flags";
 import { dbReady } from "@/lib/db-ready";
 import { allowRequest } from "@/lib/rate-limit";
-import { getCampaign, validateRegistration } from "@/lib/campaign";
-import { getConfig } from "@/lib/content";
+import { PRIVACY, acceptsRegistration, validateRegistration } from "@/lib/campaign";
+import { loadCampaign } from "@/lib/campaign-config";
 
 const MAX_BODY = 6_000;
 const SAME = { ok: true } as const;
@@ -22,8 +22,8 @@ export async function POST(req: NextRequest) {
   let b: Record<string, unknown> | null = null;
   try { b = JSON.parse(text) as Record<string, unknown>; } catch { /* below */ }
   if (!b || typeof b !== "object" || (typeof b.website === "string" && b.website)) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
-  const c = getCampaign(b.campaign ?? "winter-drop");
-  if (!c || !c.registrationOpen || c.kind !== "product") return NextResponse.json({ error: "This waiting list is not open yet." }, { status: 404 });
+  const c = await loadCampaign(b.campaign ?? "winter-drop");
+  if (!c || !acceptsRegistration(c) || c.kind !== "product") return NextResponse.json({ error: "This waiting list is not open yet." }, { status: 404 });
   const today = new Date().toISOString().slice(0, 10);
   const v = validateRegistration(b, c, today);
   if (!v.ok) return NextResponse.json({ error: v.error }, { status: 400 });
@@ -33,20 +33,19 @@ export async function POST(req: NextRequest) {
   try {
     const { createServerClient } = await import("@/lib/supabase/server");
     const db = createServerClient();
-    const { newsletter } = await getConfig();
     const now = new Date().toISOString();
     const { data: inserted, error } = await db.from("waitlist_entries").upsert({
-      kind: "product", campaign: r.campaign, email: r.email, first_name: r.firstName, height_cm: r.heightCm, size: r.size, colour: r.colour, chest_cm: r.chestCm, phone: r.phone,
-      product_handle: c.productHandle, product_title: c.title, consent: r.consent, consent_text: r.consent ? newsletter.consentText : null, consent_at: r.consent ? now : null,
+      kind: "product", campaign: r.campaign, email: r.email, first_name: r.firstName, height_cm: r.heightCm, size: r.size, colour: r.colour, second_colour: r.secondColour,
+      product_handle: c.productHandle, product_title: c.title, consent: r.consent, consent_text: r.consentText, consent_version: r.consentVersion, consent_at: r.consent ? now : null, privacy_version: PRIVACY.version,
       source: r.source, utm: Object.keys(r.utm).length ? r.utm : null, ref_code: r.refCode, dedupe_key: r.dedupeKey, retention_until: r.retentionUntil,
     }, { onConflict: "email,dedupe_key", ignoreDuplicates: true }).select("id");
     if (error) throw error;
     const id = inserted?.[0]?.id as string | undefined;
     if (id) {
-      await db.from("waitlist_events").insert([{ entry_id: id, campaign: r.campaign, kind: "registered", note: `source ${r.source}`, actor: "visitor" }, ...(r.consent ? [{ entry_id: id, campaign: r.campaign, kind: "consent_given", note: "marketing consent ticked on the form", actor: "visitor" }] : [])]);
+      await db.from("waitlist_events").insert([{ entry_id: id, campaign: r.campaign, kind: "registered", note: `source ${r.source}`, actor: "visitor" }, ...(r.consent ? [{ entry_id: id, campaign: r.campaign, kind: "consent_given", note: `marketing consent ticked, wording version ${r.consentVersion}`, actor: "visitor" }] : [])]);
       if (r.consent) {
-        const { data } = await db.from("subscribers").upsert({ email: r.email, status: "pending", source: `campaign-${r.campaign}`, consent_text: newsletter.consentText, consent_at: now }, { onConflict: "email", ignoreDuplicates: true }).select("id").maybeSingle();
-        if (data) await db.from("consent_events").insert({ subscriber_id: data.id, action: "opt_in", text_shown: newsletter.consentText, source: `campaign-${r.campaign}` });
+        const { data } = await db.from("subscribers").upsert({ email: r.email, status: "pending", source: `campaign-${r.campaign}`, consent_text: r.consentText, consent_at: now }, { onConflict: "email", ignoreDuplicates: true }).select("id").maybeSingle();
+        if (data) await db.from("consent_events").insert({ subscriber_id: data.id, action: "opt_in", text_shown: r.consentText, source: `campaign-${r.campaign}` });
       }
     }
     return NextResponse.json(SAME);

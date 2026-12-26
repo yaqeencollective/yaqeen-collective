@@ -17,7 +17,8 @@ import { CHECKOUT_PAYMENT_METHODS, unexpectedMethods } from "@/lib/payment-metho
 import { checkoutBranding } from "@/lib/checkout-branding";
 import { parseRefCode } from "@/lib/referral";
 import { attributionMetadata } from "@/lib/attribution";
-import { canRedeem, earlyAccessLineOk, getCampaign, hashToken, REDEEM_MESSAGES, TOKEN_RE } from "@/lib/campaign";
+import { allocationLeft, canRedeem, earlyAccessLineOk, hashToken, REDEEM_MESSAGES, TOKEN_RE } from "@/lib/campaign";
+import { loadCampaign } from "@/lib/campaign-config";
 
 const MAX_BODY = 40_000;
 
@@ -51,10 +52,10 @@ export async function POST(req: NextRequest) {
   // enforced here (the browser sends only the token): redemption switched on by the founder, link valid, not used, not already in progress.
   let eaEntry: string | null = null;
   if (body?.earlyAccess !== undefined && body?.earlyAccess !== null) {
-    const camp = getCampaign("winter-drop"); const tok = typeof body.earlyAccess === "string" ? body.earlyAccess : "";
-    if (!camp || camp.kind !== "product" || !camp.earlyAccessPence || !TOKEN_RE.test(tok)) return NextResponse.json({ error: "This early access link is not valid." }, { status: 400 });
-    if (!camp.redemptionEnabled) return NextResponse.json({ error: REDEEM_MESSAGES.disabled }, { status: 409 });
-    if (!earlyAccessLineOk(result.lines, products, camp.productHandle)) return NextResponse.json({ error: "Early access is for one item only." }, { status: 400 });
+    const camp = await loadCampaign("winter-drop"); const tok = typeof body.earlyAccess === "string" ? body.earlyAccess : "";
+    if (!camp || camp.kind !== "product" || !TOKEN_RE.test(tok)) return NextResponse.json({ error: "This early access link is not valid." }, { status: 400 });
+    if (!(camp.redemptionEnabled && camp.state === "exclusive_preorder") || !camp.earlyAccessPence) return NextResponse.json({ error: REDEEM_MESSAGES.disabled }, { status: 409 });
+    if (!earlyAccessLineOk(result.lines, products, camp.productHandle, camp.perCustomerLimit)) return NextResponse.json({ error: "Early access is for one item only." }, { status: 400 });
     const { createServerClient } = await import("@/lib/supabase/server");
     const adb = createServerClient();
     const { data: e } = await adb.from("waitlist_entries").select("id,email,status,campaign,redeem_expires_at,redeemed_at,redeem_started_at").eq("invite_token_hash", hashToken(tok)).maybeSingle();
@@ -62,10 +63,15 @@ export async function POST(req: NextRequest) {
     const can = canRedeem(e, camp, new Date());
     if (!can.ok) return NextResponse.json({ error: REDEEM_MESSAGES[can.reason] }, { status: 409 });
     const cutoff = new Date(Date.now() - 45 * 60_000).toISOString();
+    if (camp.allocationUnits !== null) {
+      const { count: done } = await adb.from("waitlist_entries").select("id", { count: "exact", head: true }).eq("campaign", camp.key).not("redeemed_at", "is", null);
+      const { count: live } = await adb.from("waitlist_entries").select("id", { count: "exact", head: true }).eq("campaign", camp.key).is("redeemed_at", null).gte("redeem_started_at", cutoff);
+      if (!allocationLeft(camp, (done ?? 0) + (live ?? 0))) return NextResponse.json({ error: REDEEM_MESSAGES.sold_out }, { status: 409 });
+    }
     const { data: claimed } = await adb.from("waitlist_entries").update({ redeem_started_at: new Date().toISOString() }).eq("id", e.id).is("redeemed_at", null).or(`redeem_started_at.is.null,redeem_started_at.lt.${cutoff}`).select("id");
     if (!claimed?.length) return NextResponse.json({ error: REDEEM_MESSAGES.in_progress }, { status: 409 });
     eaEntry = e.id as string;
-    result.lines[0].unitAmountPence = camp.earlyAccessPence;
+    result.lines[0].unitAmountPence = camp.earlyAccessPence as number;
   }
   const releaseEa = async () => { if (!eaEntry) return; try { const { createServerClient } = await import("@/lib/supabase/server"); await createServerClient().from("waitlist_entries").update({ redeem_started_at: null }).eq("id", eaEntry).is("redeemed_at", null); } catch { /* the 45 minute window frees it */ } };
 

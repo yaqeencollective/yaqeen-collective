@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { audit, bad, withAdmin } from "@/lib/admin-route";
 import { LIVE_ORDERS_FILTER } from "@/lib/orders-filter";
-import { entriesCsv, forecast, getCampaign, inviteDraft, newToken, OPT_OUT, planningCsv, type Campaign, type Row } from "@/lib/campaign";
+import { entriesCsv, forecast, inviteDraft, newToken, OPT_OUT, planningCsv, redemptionOpen, STATE_LABEL, parseCampaignSettings, type Campaign, type Row } from "@/lib/campaign";
+import { loadCampaign } from "@/lib/campaign-config";
 import { submitDraft } from "@/lib/outreach/propose";
 import type { Ctx } from "@/lib/outreach/gate";
 import { SITE_BASE } from "@/lib/email-templates";
@@ -13,8 +15,8 @@ const PAGE = 5000;
 export async function GET(req: Request) {
   return withAdmin(req, async ({ db, userId }) => {
     const u = new URL(req.url);
-    const c = getCampaign(u.searchParams.get("campaign") ?? "winter-drop"); if (!c) return bad("Unknown campaign.");
-    const { data: all, error } = await db.from("waitlist_entries").select("id,created_at,first_name,email,phone,height_cm,size,colour,chest_cm,consent,status,source,utm,ref_code,retention_until,erased_at,redeemed_at,redeemed_order_id").eq("campaign", c.key).order("created_at", { ascending: false }).limit(PAGE);
+    const c = await loadCampaign(u.searchParams.get("campaign") ?? "winter-drop"); if (!c) return bad("Unknown campaign.");
+    const { data: all, error } = await db.from("waitlist_entries").select("id,created_at,first_name,email,height_cm,size,colour,second_colour,consent,consent_version,status,source,utm,ref_code,retention_until,erased_at,redeemed_at,redeemed_order_id").eq("campaign", c.key).order("created_at", { ascending: false }).limit(PAGE);
     if (error) return bad("Could not load the waitlist.", 500);
     const rows = (all ?? []) as (Row & Record<string, unknown>)[];
     const f = forecast(rows, c);
@@ -46,9 +48,9 @@ export async function GET(req: Request) {
       boughtLater = buyers.size;
     }
     const due = rows.filter((r) => !r.erased_at && r.retention_until && String(r.retention_until) <= new Date().toISOString().slice(0, 10) && r.status !== "converted").length;
-    return NextResponse.json({ campaign: { key: c.key, title: c.title, public: c.public, registrationOpen: c.registrationOpen, redemptionEnabled: c.redemptionEnabled, earlyAccessPence: c.earlyAccessPence ?? null, plannedStandardPence: c.plannedStandardPence ?? null, retentionMonths: c.retentionMonths },
+    return NextResponse.json({ campaign: { key: c.key, title: c.title, public: c.public, registrationOpen: c.registrationOpen, redemptionEnabled: c.redemptionEnabled, redemptionOpen: redemptionOpen(c), state: c.state, stateLabel: STATE_LABEL[c.state], earlyAccessPence: c.earlyAccessPence ?? null, standardPence: c.standardPence ?? null, startsAt: c.startsAt, endsAt: c.endsAt, earlyAccessDays: c.earlyAccessDays, allocationUnits: c.allocationUnits, perCustomerLimit: c.perCustomerLimit, countdownAt: c.countdownAt, datesConfirmed: c.datesConfirmed, retentionMonths: c.retentionMonths },
       forecast: f, conversion: { registrations: rows.length, boughtLater, ratePct: rows.length ? Math.round((boughtLater / rows.length) * 1000) / 10 : null, redeemedOrders, redeemedRevenuePence: revenuePence, matchedRevenuePence }, retentionDue: due,
-      entries: rows.filter((r) => !r.erased_at).slice(0, 500).map((r) => ({ id: r.id, created_at: r.created_at, first_name: r.first_name, email: r.email, phone: r.phone, height_cm: r.height_cm, size: r.size, colour: r.colour, chest_cm: r.chest_cm, consent: r.consent, status: r.status, source: r.source, ref_code: r.ref_code, retention_until: r.retention_until })) });
+      entries: rows.filter((r) => !r.erased_at).slice(0, 500).map((r) => ({ id: r.id, created_at: r.created_at, first_name: r.first_name, email: r.email, height_cm: r.height_cm, size: r.size, colour: r.colour, second_colour: r.second_colour, consent: r.consent, consent_version: r.consent_version, status: r.status, source: r.source, ref_code: r.ref_code, retention_until: r.retention_until })) });
   });
 }
 
@@ -56,14 +58,14 @@ type Body = { action?: unknown; id?: unknown; campaign?: unknown };
 export async function POST(req: Request) {
   return withAdmin(req, async ({ db, userId }) => {
     const b = (await req.json().catch(() => null)) as Body | null; if (!b) return bad("Invalid request.");
-    const c = getCampaign(b.campaign ?? "winter-drop") as Campaign | null; if (!c) return bad("Unknown campaign.");
+    const c = (await loadCampaign(b.campaign ?? "winter-drop")) as Campaign | null; if (!c) return bad("Unknown campaign.");
     const act = String(b.action);
     const evt = (entry_id: string | null, kind: string, note: string) => db.from("waitlist_events").insert({ entry_id, campaign: c.key, kind, note, actor: `admin:${userId}` });
     if (act === "purge_due") {
       const today = new Date().toISOString().slice(0, 10);
       const { data } = await db.from("waitlist_entries").select("id").eq("campaign", c.key).is("erased_at", null).lte("retention_until", today).neq("status", "converted").limit(1000);
       const ids = (data ?? []).map((r: { id: string }) => r.id);
-      for (const id of ids) { await db.from("waitlist_entries").update({ email: `erased-${id}@erased.invalid`, first_name: null, phone: null, height_cm: null, chest_cm: null, utm: null, ref_code: null, consent_text: null, invite_token_hash: null, status: "removed", erased_at: new Date().toISOString() }).eq("id", id); await evt(id, "retention_purge", "retention period ended"); }
+      for (const id of ids) { await db.from("waitlist_entries").update({ email: `erased-${id}@erased.invalid`, first_name: null, height_cm: null, second_colour: null, utm: null, ref_code: null, consent_text: null, invite_token_hash: null, unsubscribe_token_hash: null, status: "removed", erased_at: new Date().toISOString() }).eq("id", id); await evt(id, "retention_purge", "retention period ended"); }
       await audit(db, userId, "winter_drop.purge", c.key, { count: ids.length });
       return NextResponse.json({ ok: true, erased: ids.length });
     }
@@ -71,7 +73,7 @@ export async function POST(req: Request) {
     const { data: e } = await db.from("waitlist_entries").select("id,email,first_name,colour,size,height_cm,status,campaign,erased_at,consent").eq("id", id).maybeSingle();
     if (!e || e.campaign !== c.key || e.erased_at) return bad("Entry not found.", 404);
     if (act === "erase") {
-      const { error } = await db.from("waitlist_entries").update({ email: `erased-${id}@erased.invalid`, first_name: null, phone: null, height_cm: null, chest_cm: null, utm: null, ref_code: null, consent_text: null, consent: false, invite_token_hash: null, status: "removed", erased_at: new Date().toISOString() }).eq("id", id);
+      const { error } = await db.from("waitlist_entries").update({ email: `erased-${id}@erased.invalid`, first_name: null, height_cm: null, second_colour: null, utm: null, ref_code: null, consent_text: null, consent: false, invite_token_hash: null, unsubscribe_token_hash: null, status: "removed", erased_at: new Date().toISOString() }).eq("id", id);
       if (error) return bad("Could not erase.", 500);
       await evt(id, "erased", "erased on request or by the founder");
       await audit(db, userId, "winter_drop.erase", id);
@@ -87,14 +89,16 @@ export async function POST(req: Request) {
       if (e.status !== "active" && e.status !== "notified") return bad("This person is not eligible for an email.");
       // Include a private link only when redemption is genuinely open; the token is single use and expires.
       let link: string | null = null;
-      if (c.redemptionEnabled) {
+      if (redemptionOpen(c)) {
         const t = newToken(); const exp = new Date(Date.now() + c.inviteValidDays * 86_400_000).toISOString();
         const { error } = await db.from("waitlist_entries").update({ invite_token_hash: t.hash, redeem_expires_at: exp, redeem_started_at: null }).eq("id", id);
         if (error) return bad("Could not issue the link.", 500);
         link = `${SITE_BASE}/winter-drop/claim/${t.token}`;
         await evt(id, "invite_link_issued", `link valid ${c.inviteValidDays} days`);
       }
-      const d = inviteDraft({ first_name: e.first_name ?? "there", colour: e.colour, size: e.size, height_cm: e.height_cm }, c, link);
+      const u = newToken();
+      await db.from("waitlist_entries").update({ unsubscribe_token_hash: u.hash }).eq("id", id);
+      const d = inviteDraft({ first_name: e.first_name ?? "there", colour: e.colour, size: e.size, height_cm: e.height_cm }, c, link, `${SITE_BASE}/winter-drop/unsubscribe/${u.token}`);
       const dom = e.email.split("@")[1] ?? "";
       const [{ data: sup }, { data: live }] = await Promise.all([db.from("crm_suppressions").select("value"), db.from("crm_drafts").select("to_address").in("status", ["pending", "approved"]).eq("to_address", e.email)]);
       const ctx: Ctx = { ownDomains: ["yaqeencollective.com"], suppressed: new Set((sup ?? []).map((s: { value: string }) => s.value)), liveThreads: (live ?? []).map((l: { to_address: string }) => ({ org: "Winter Drop waitlist", address: l.to_address })), sentToday: 0, dailyLimit: 25, sentToRecipientRecently: 0, perRecipientLimit: 1, knownDomains: new Set([dom]), killSwitch: false, unsubscribeLine: OPT_OUT };
@@ -104,5 +108,23 @@ export async function POST(req: Request) {
       return NextResponse.json(r.ok ? { ok: true, draftId: r.draftId, holds: r.holds, withLink: Boolean(link) } : { ok: false, blockers: r.blockers });
     }
     return bad("Unknown action.");
+  });
+}
+
+/** Private launch settings for a campaign (state, prices, dates, allocation, limits, switches). Merged into the stored settings so other campaigns are untouched. */
+export async function PUT(req: Request) {
+  return withAdmin(req, async ({ db, userId }) => {
+    const b = (await req.json().catch(() => null)) as { campaign?: unknown; settings?: unknown } | null;
+    const c = await loadCampaign(b?.campaign ?? "winter-drop"); if (!c || !b || typeof b.settings !== "object" || !b.settings) return bad("Invalid request.");
+    const { data: cur } = await db.from("site_content").select("value").eq("key", "config.campaigns").maybeSingle();
+    const stored = (cur?.value && typeof cur.value === "object" && !Array.isArray(cur.value) ? cur.value : {}) as Record<string, Record<string, unknown>>;
+    const next = { ...stored, [c.key]: { ...(stored[c.key] ?? {}), ...(b.settings as Record<string, unknown>) } };
+    const p = parseCampaignSettings(next);
+    if (!p.ok) return bad(p.error);
+    const { error } = await db.from("site_content").upsert({ key: "config.campaigns", value: p.value, updated_at: new Date().toISOString() }, { onConflict: "key" });
+    if (error) return bad("Could not save.", 500);
+    await audit(db, userId, "campaign.settings", c.key, { state: p.value[c.key]?.state ?? null, redemptionEnabled: p.value[c.key]?.redemptionEnabled ?? null });
+    revalidateTag("settings", "max");
+    return NextResponse.json({ ok: true });
   });
 }

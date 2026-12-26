@@ -13,7 +13,7 @@ function chain(table: string) {
     upsert: (row: unknown, opts: unknown) => { calls.push({ table, op: "upsert", row, opts }); return c; },
     insert: async (row: unknown) => { calls.push({ table, op: "insert", row }); return { data: null, error: null }; },
     update: (row: unknown) => { calls.push({ table, op: "update", row }); return c; },
-    select: () => c, eq: self, is: self, or: self, order: self, limit: self,
+    select: () => c, eq: self, neq: self, is: self, or: self, not: self, gte: self, order: self, limit: self,
     maybeSingle: async () => ({ data: table === "waitlist_entries" ? entry : table === "subscribers" ? { id: "s1" } : null, error: null }),
     then: (res: (v: unknown) => void) => res({ data: table === "waitlist_entries" && calls.at(-1)?.op === "update" ? (claimed ? [{ id: "e1" }] : []) : [{ id: "new-id" }], error: null }),
   });
@@ -34,18 +34,19 @@ vi.mock("@/lib/stripe", () => ({ getStripeServer: async () => ({ checkout: { ses
 vi.mock("@/lib/stock-hold", () => ({ SESSION_MINUTES: 30, holdStock: async (...a: unknown[]) => { holdCalls.push(a); return { ok: true as const, ref: "ref1" }; }, releaseHold: async () => undefined }));
 vi.mock("@/lib/shipping-settings", () => ({ loadShippingConfigFresh: async () => ({ freeThresholdGBP: 50, ukStandardPriceGBP: 3.95, countries: ["GB"], internationalPriceGBP: null, deliveryDays: null, approved: false }), loadIntlConfigFresh: async () => ({ enabled: false }), loadWeightsByHandle: async () => new Map() }));
 vi.mock("@/lib/availability", async (orig) => ({ ...(await orig<typeof import("../src/lib/availability")>()), variantAvailability: () => ({ canPurchase: true, state: "in_stock" }) }));
-let redemptionOn = false;
-vi.mock("@/lib/campaign", async (orig) => { const real = await orig<typeof import("../src/lib/campaign")>(); return { ...real, getCampaign: (k: unknown) => { const c = real.getCampaign(k); return c ? { ...c, redemptionEnabled: redemptionOn } : c; } }; });
+let redemptionOn = false; let settings: Record<string, unknown> = {};
+vi.mock("@/lib/campaign-config", async () => { const real = await vi.importActual<typeof import("../src/lib/campaign")>("../src/lib/campaign"); return { loadCampaign: async (k: unknown) => { const c = real.getCampaign(k); return c ? real.applySettings(c, { ...(redemptionOn ? { state: "exclusive_preorder" as const, redemptionEnabled: true, earlyAccessPence: 4499 } : {}), ...settings }) : c; } }; });
 
 import { POST as register } from "../src/app/api/winter-drop/route";
+import { POST as unsubscribe } from "../src/app/api/winter-drop/unsubscribe/route";
 import { POST as checkout } from "../src/app/api/checkout/route";
-import { GET as adminGet, POST as adminPost } from "../src/app/api/admin/winter-drop/route";
+import { GET as adminGet, POST as adminPost, PUT as adminPut } from "../src/app/api/admin/winter-drop/route";
 import { hashToken, newToken } from "../src/lib/campaign";
 
 const req = (url: string, body: unknown) => new Request(url, { method: "POST", body: JSON.stringify(body) }) as never;
 const good = { campaign: "winter-drop", firstName: "Aisha", email: "Aisha@Example.invalid", heightCm: 172, size: "M", colour: "Black", source: "instagram", consent: false };
 
-beforeEach(() => { calls.length = 0; holdCalls.length = 0; allow = true; entry = null; claimed = true; redemptionOn = false; deliver.mockClear(); stripeCreate = vi.fn(async () => ({ url: "https://checkout.stripe.test/s", payment_method_types: ["card", "link", "revolut_pay"], id: "cs_test_1" })); vi.unstubAllEnvs(); });
+beforeEach(() => { calls.length = 0; holdCalls.length = 0; allow = true; entry = null; claimed = true; redemptionOn = false; settings = {}; deliver.mockClear(); stripeCreate = vi.fn(async () => ({ url: "https://checkout.stripe.test/s", payment_method_types: ["card", "link", "revolut_pay"], id: "cs_test_1" })); vi.unstubAllEnvs(); });
 
 describe("POST /api/winter-drop (public registration)", () => {
   it("stores one registration, with consent unticked, and sends NO email", async () => {
@@ -53,13 +54,16 @@ describe("POST /api/winter-drop (public registration)", () => {
     expect(r.status).toBe(200); expect(await r.json()).toEqual({ ok: true });
     const up = calls.find((c) => c.table === "waitlist_entries" && c.op === "upsert")!;
     expect(up.opts).toMatchObject({ onConflict: "email,dedupe_key", ignoreDuplicates: true });
-    expect(up.row).toMatchObject({ campaign: "winter-drop", email: "aisha@example.invalid", first_name: "Aisha", height_cm: 172, size: "M", colour: "Black", consent: false, consent_at: null, dedupe_key: "campaign:winter-drop" });
+    expect(up.row).toMatchObject({ campaign: "winter-drop", email: "aisha@example.invalid", first_name: "Aisha", height_cm: 172, size: "M", colour: "Black", second_colour: null, consent: false, consent_at: null, consent_version: null, consent_text: null, privacy_version: "draft-1", dedupe_key: "campaign:winter-drop" });
+    expect(Object.keys(up.row as object)).not.toContain("phone"); expect(Object.keys(up.row as object)).not.toContain("chest_cm");
     expect(calls.some((c) => c.table === "subscribers")).toBe(false);          // no subscription without the separate tick
     expect(calls.find((c) => c.table === "waitlist_events")).toBeTruthy();
     expect(deliver).not.toHaveBeenCalled();
   });
   it("records marketing consent only when ticked, with its history", async () => {
-    await register(req("http://x/api/winter-drop", { ...good, consent: true }));
+    await register(req("http://x/api/winter-drop", { ...good, consent: true, secondColour: "Navy" }));
+    const row = calls.find((c) => c.table === "waitlist_entries" && c.op === "upsert")!.row as Record<string, unknown>;
+    expect(row).toMatchObject({ consent: true, consent_version: "2026-12-26.1", consent_text: "Keep me updated on exclusive offers, new collections, giveaways and early access from Yaqeen.", second_colour: "Navy" }); expect(row.consent_at).toBeTruthy();
     const events = calls.filter((c) => c.table === "waitlist_events").flatMap((c) => c.row as { kind: string }[]);
     expect(events.map((e) => e.kind)).toEqual(["registered", "consent_given"]);
     expect(calls.some((c) => c.table === "consent_events")).toBe(true);
@@ -79,6 +83,10 @@ describe("POST /api/winter-drop (public registration)", () => {
     expect((await register(req("http://x/api/winter-drop", { ...good, campaign: "__proto__" }))).status).toBe(404);
     expect(calls.length).toBe(0);
   });
+  it("takes no registrations outside the Register interest state", async () => {
+    for (const state of ["coming_soon", "exclusive_preorder", "public"]) { settings = { state }; expect((await register(req("http://x/api/winter-drop", good))).status, state).toBe(404); }
+    expect(calls.length).toBe(0);
+  });
   it("a repeated registration gives the identical answer (no way to learn who is registered)", async () => {
     const a = await (await register(req("http://x/api/winter-drop", good))).json();
     const b = await (await register(req("http://x/api/winter-drop", good))).json();
@@ -86,9 +94,21 @@ describe("POST /api/winter-drop (public registration)", () => {
   });
 });
 
+describe("POST /api/winter-drop/unsubscribe", () => {
+  it("accepts only a well-formed token, rate limits, and stops marketing for the matching entry", async () => {
+    expect((await unsubscribe(req("http://x/u", { token: "short" }))).status).toBe(400);
+    allow = false; expect((await unsubscribe(req("http://x/u", { token: "A".repeat(43) }))).status).toBe(429); allow = true;
+    const r = await unsubscribe(req("http://x/u", { token: newToken().token }));
+    expect(r.status).toBe(200);
+    const up = calls.find((c) => c.table === "waitlist_entries" && c.op === "update")!.row as Record<string, unknown>;
+    expect(up).toMatchObject({ status: "unsubscribed", consent: false }); expect(up.unsubscribed_at).toBeTruthy();
+    expect(calls.some((c) => c.table === "waitlist_events")).toBe(true);
+  });
+});
+
 describe("admin routes are authorised server-side", () => {
   it("answer 401 or 403 with no credentials, for reading, exporting and every action", async () => {
-    for (const r of [await adminGet(new Request("http://x/api/admin/winter-drop")), await adminGet(new Request("http://x/api/admin/winter-drop?export=full")), await adminPost(req("http://x/api/admin/winter-drop", { action: "purge_due" })), await adminPost(req("http://x/api/admin/winter-drop", { action: "erase", id: "11111111-1111-1111-1111-111111111111" }))]) {
+    for (const r of [await adminGet(new Request("http://x/api/admin/winter-drop")), await adminGet(new Request("http://x/api/admin/winter-drop?export=full")), await adminPost(req("http://x/api/admin/winter-drop", { action: "purge_due" })), await adminPost(req("http://x/api/admin/winter-drop", { action: "erase", id: "11111111-1111-1111-1111-111111111111" })), await adminPut(new Request("http://x/api/admin/winter-drop", { method: "PUT", body: JSON.stringify({ settings: { state: "public" } }) }))]) {
       expect([401, 403]).toContain(r.status);
     }
     expect(calls.length).toBe(0);
@@ -126,6 +146,17 @@ describe("early access redemption through /api/checkout", () => {
     expect((await checkout(req("http://x/api/checkout", body({ items: [{ variantId: "v9", quantity: 1 }] })))).status).toBe(400);
     claimed = false; expect((await checkout(req("http://x/api/checkout", body()))).status).toBe(409);
     expect(stripeCreate).not.toHaveBeenCalled();
+  });
+  it("respects the per-customer limit and the early access allocation", async () => {
+    redemptionOn = true; entry = valid();
+    expect((await checkout(req("http://x/api/checkout", body({ items: [{ variantId: "v1", quantity: 2 }] })))).status).toBe(400);   // limit 1
+    settings = { perCustomerLimit: 2 };
+    expect((await checkout(req("http://x/api/checkout", body({ items: [{ variantId: "v1", quantity: 2 }] })))).status).toBe(200);
+    expect((stripeCreate.mock.calls[0][0] as { line_items: { quantity: number }[] }).line_items[0].quantity).toBe(2);
+  });
+  it("is refused when the launch state is not exclusive pre-orders, even with the switch on", async () => {
+    redemptionOn = true; entry = valid(); settings = { state: "register_interest", redemptionEnabled: true };
+    const r = await checkout(req("http://x/api/checkout", body())); expect(r.status).toBe(409); expect(stripeCreate).not.toHaveBeenCalled();
   });
   it("an ordinary checkout is unaffected (full catalogue price, no early access fields)", async () => {
     const r = await checkout(req("http://x/api/checkout", { items: [{ variantId: "v1", quantity: 1 }] }));

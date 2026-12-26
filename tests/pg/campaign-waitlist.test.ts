@@ -29,9 +29,14 @@ describe.skipIf(!hasPg)("campaign waitlists (migration 029)", () => {
   });
   it("rejects impossible heights, chest sizes, phones and bad campaign keys", async () => {
     await expect(ins({ email: "b@example.invalid", height_cm: 80 })).rejects.toThrow();
-    await expect(ins({ email: "c@example.invalid", chest_cm: 20 })).rejects.toThrow();
-    await expect(ins({ email: "d@example.invalid", phone: "not a phone" })).rejects.toThrow();
+    await expect(ins({ email: "c@example.invalid", second_colour: "x".repeat(40) })).rejects.toThrow();
     await expect(ins({ email: "e@example.invalid", campaign: "Bad Key!" })).rejects.toThrow();
+  });
+  it("the unsubscribe token hash is unique and consent wording and version are stored", async () => {
+    const a = await ins({ email: "u1@example.invalid", consent: true, consent_text: "Keep me updated", consent_version: "2026-12-26.1", privacy_version: "draft-1", second_colour: "Navy" }), b = await ins({ email: "u2@example.invalid" });
+    await db.q("update waitlist_entries set unsubscribe_token_hash='u1' where id=$1", [a.id]);
+    await expect(db.q("update waitlist_entries set unsubscribe_token_hash='u1' where id=$1", [b.id])).rejects.toThrow();
+    const r = await db.one<{ consent_version: string; second_colour: string }>("select consent_version, second_colour from waitlist_entries where id=$1", [a.id]); expect(r).toMatchObject({ consent_version: "2026-12-26.1", second_colour: "Navy" });
   });
   it("a single-use token hash is unique", async () => {
     const a = await ins({ email: "f@example.invalid" }), b = await ins({ email: "g@example.invalid" });
@@ -49,13 +54,13 @@ describe.skipIf(!hasPg)("campaign waitlists (migration 029)", () => {
     expect(admin.rows[0]?.c).toBeGreaterThan(0);
   });
   it("the history is append-only and an erasure UPDATE scrubs the personal fields", async () => {
-    const e = await ins({ email: "h@example.invalid", phone: "+447700900123" });
+    const e = await ins({ email: "h@example.invalid" });
     await db.q("insert into waitlist_events (entry_id, campaign, kind, note, actor) values ($1,'winter-drop','registered','test','system')", [e.id]);
     await expect(db.q("update waitlist_events set note='x' where entry_id=$1", [e.id])).rejects.toThrow(/append-only/);
     await expect(db.q("delete from waitlist_events where entry_id=$1", [e.id])).rejects.toThrow(/append-only/);
-    await db.q("update waitlist_entries set email='erased-'||id||'@erased.invalid', first_name=null, phone=null, height_cm=null, chest_cm=null, utm=null, status='removed', erased_at=now() where id=$1", [e.id]);
-    const r = await db.one<{ email: string; phone: string | null; first_name: string | null }>("select email, phone, first_name from waitlist_entries where id=$1", [e.id]);
-    expect(r.email).toMatch(/@erased\.invalid$/); expect(r.phone).toBeNull(); expect(r.first_name).toBeNull();
+    await db.q("update waitlist_entries set email='erased-'||id||'@erased.invalid', first_name=null, height_cm=null, second_colour=null, utm=null, status='removed', erased_at=now() where id=$1", [e.id]);
+    const r = await db.one<{ email: string; first_name: string | null }>("select email, first_name from waitlist_entries where id=$1", [e.id]);
+    expect(r.email).toMatch(/@erased\.invalid$/); expect(r.first_name).toBeNull();
   });
   it("the migration can run twice without error", async () => {
     const { readFileSync } = await import("node:fs");

@@ -25,7 +25,7 @@ function useTags() {
  * optional, unticked box and is never required. The confirmation never claims an email was sent (none is).
  */
 export function WinterDropForm({ colours, sizes, consentText, open }: { colours: string[]; sizes: string[]; consentText: string; open: boolean }) {
-  const [colour, setColour] = useState(""); const [size, setSize] = useState(""); const [unit, setUnit] = useState<"cm" | "ft">("cm");
+  const [colour, setColour] = useState(""); const [colour2, setColour2] = useState(""); const [size, setSize] = useState(""); const [unit, setUnit] = useState<"cm" | "ft">("cm");
   const [st, setSt] = useState<{ s: "idle" | "loading" | "done" | "error"; msg: string }>({ s: "idle", msg: "" });
   const tags = useTags();
 
@@ -36,7 +36,7 @@ export function WinterDropForm({ colours, sizes, consentText, open }: { colours:
     const f = new FormData(e.currentTarget); setSt({ s: "loading", msg: "" });
     try {
       const res = await fetch("/api/winter-drop", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
-        campaign: "winter-drop", firstName: f.get("firstName"), email: f.get("email"), colour, size, chestCm: f.get("chestCm") || undefined, phone: f.get("phone") || undefined,
+        campaign: "winter-drop", firstName: f.get("firstName"), email: f.get("email"), colour, secondColour: colour2 || undefined, size,
         ...(unit === "cm" ? { heightCm: f.get("heightCm") } : { heightFt: f.get("heightFt"), heightIn: f.get("heightIn") || 0 }),
         consent: f.get("consent") === "on", website: f.get("website"), source: tags.utm.source === "instagram" || tags.utm.source === "tiktok" ? tags.utm.source : tags.ref ? "referral" : "winter-drop", utm: tags.utm, ref: tags.ref,
       }) });
@@ -54,7 +54,7 @@ export function WinterDropForm({ colours, sizes, consentText, open }: { colours:
   if (st.s === "done") return (
     <div role="status" className="animate-swap flex items-start gap-3 text-row text-white">
       <IconCheck size={20} className="mt-1 shrink-0 text-gold" />
-      <p>You are registered for the Winter Drop. Registering is free, does not reserve stock and commits you to nothing. We will email you if early access opens.</p>
+      <p>You are on the waiting list. Registering is free and commits you to nothing. We will email you if early access opens.</p>
     </div>
   );
   return (
@@ -68,6 +68,10 @@ export function WinterDropForm({ colours, sizes, consentText, open }: { colours:
         <div className="flex flex-wrap gap-2">{colours.map((c) => <button key={c} type="button" aria-pressed={colour === c} onClick={() => setColour(c)} className={`${pill} ${colour === c ? "border-white bg-white text-black" : "border-line-strong text-white [@media(hover:hover)]:hover:border-white"}`}>{c}</button>)}</div>
       </fieldset>
       <fieldset>
+        <legend className="mb-3 flex w-full justify-between text-meta"><span className="font-medium text-white">Second colour (optional)</span><span className="text-silver">{colour2 || "None"}</span></legend>
+        <div className="flex flex-wrap gap-2">{colours.filter((c) => c !== colour).map((c) => <button key={c} type="button" aria-pressed={colour2 === c} onClick={() => setColour2(colour2 === c ? "" : c)} className={`${pill} ${colour2 === c ? "border-white bg-white text-black" : "border-line-strong text-white [@media(hover:hover)]:hover:border-white"}`}>{c}</button>)}</div>
+      </fieldset>
+      <fieldset>
         <legend className="mb-3 flex w-full justify-between text-meta"><span className="font-medium text-white">Your usual size</span><span className="text-silver">{size || "Choose one"}</span></legend>
         <div className="flex flex-wrap gap-2">{sizes.map((s) => <button key={s} type="button" aria-pressed={size === s} onClick={() => setSize(s)} className={`${pill} ${size === s ? "border-white bg-white text-black" : "border-line-strong text-white [@media(hover:hover)]:hover:border-white"}`}>{s}</button>)}</div>
       </fieldset>
@@ -77,15 +81,11 @@ export function WinterDropForm({ colours, sizes, consentText, open }: { colours:
         {unit === "cm" ? <input name="heightCm" inputMode="numeric" required aria-label="Height in centimetres" placeholder="e.g. 178" className={input} /> :
           <div className="grid grid-cols-2 gap-3"><input name="heightFt" inputMode="numeric" required aria-label="Feet" placeholder="Feet, e.g. 5" className={input} /><input name="heightIn" inputMode="numeric" aria-label="Inches" placeholder="Inches, e.g. 10" className={input} /></div>}
       </fieldset>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className="grid gap-2 text-meta text-silver">Chest in cm (optional)<input name="chestCm" inputMode="numeric" className={input} /></label>
-        <label className="grid gap-2 text-meta text-silver">Phone (optional)<input name="phone" type="tel" autoComplete="tel" maxLength={30} className={input} /></label>
-      </div>
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] h-0 w-0 opacity-0" />
-      <label className="flex min-h-11 cursor-pointer items-start gap-3 text-meta leading-snug text-silver"><input type="checkbox" name="consent" className="mt-0.5 shrink-0" /><span>Optional: {consentText}</span></label>
+      <label className="flex min-h-11 cursor-pointer items-start gap-3 text-meta leading-snug text-silver"><input type="checkbox" name="consent" className="mt-0.5 shrink-0" /><span>{consentText} <span className="text-ash">(optional)</span></span></label>
       <div>
-        <button type="submit" disabled={st.s === "loading"} className={btn("primary", "lg", "w-full")}><BusyLabel busy={st.s === "loading"} idle="Register for early access" working="Saving…" /></button>
-        <p className="mt-3 text-meta text-ash">Free and non-binding. No payment is taken, nothing is reserved and registering does not guarantee stock.</p>
+        <button type="submit" disabled={st.s === "loading"} className={btn("primary", "lg", "w-full")}><BusyLabel busy={st.s === "loading"} idle="Join the waiting list" working="Saving…" /></button>
+        <p className="mt-3 text-meta text-ash">Free to register. No obligation to purchase. No payment is taken.</p>
         <p role="alert" className={`mt-2 text-meta ${st.s === "error" ? "text-white" : "sr-only"}`}>{st.msg}</p>
       </div>
     </form>

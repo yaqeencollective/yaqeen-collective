@@ -1,31 +1,58 @@
 import { describe, expect, it } from "vitest";
-import { canRedeem, entriesCsv, earlyAccessLineOk, feetInchesToCm, forecast, getCampaign, hashToken, heightBand, inviteDraft, newToken, normalisePhone, parseUtm, planningCsv, TOKEN_RE, validateRegistration, campaignVisible, addMonths, type Campaign, type Row } from "../src/lib/campaign";
+import { acceptsRegistration, allocationLeft, applySettings, canRedeem, countdownFor, CONSENT, entriesCsv, earlyAccessLineOk, feetInchesToCm, forecast, getCampaign, hashToken, heightBand, inviteDraft, newToken, parseCampaignSettings, parseUtm, planningCsv, redemptionOpen, TOKEN_RE, validateRegistration, campaignVisible, addMonths, type Campaign, type Row } from "../src/lib/campaign";
 
 const c = getCampaign("winter-drop") as Campaign;
 const good = { firstName: "Aisha", email: "Aisha@Example.invalid ", heightCm: "172", size: "m", colour: "charcoal grey", consent: false, source: "instagram", utm: { source: "instagram", campaign: "winter-launch", junk: "x" }, ref: "creator-1" };
 
 describe("campaign configuration", () => {
-  it("Winter Drop carries the founder's planned prices as plans, closed to the public by default; the gift box campaign is defined but off", () => {
-    expect(c.earlyAccessPence).toBe(4499); expect(c.plannedStandardPence).toBe(5499);
-    expect(c.public).toBe(false); expect(c.redemptionEnabled).toBe(false);
+  it("the shipped file holds NO prices: they are private founder settings; purchases are off; the gift box campaign is defined but off", () => {
+    expect(c.earlyAccessPence).toBeNull(); expect(c.standardPence).toBeNull();
+    expect(JSON.stringify(require("../data/campaigns.json").campaigns)).not.toMatch(/Pence|4499|5499/);
+    expect(c.public).toBe(false); expect(c.redemptionEnabled).toBe(false); expect(c.state).toBe("register_interest");
     expect(c.colours).toEqual(["Black", "Charcoal grey", "Navy"]);
-    const g = getCampaign("gift-box")!; expect(g.kind).toBe("gift_box"); expect(g.registrationOpen).toBe(false); expect(g.public).toBe(false);
+    const g = getCampaign("gift-box")!; expect(g.kind).toBe("gift_box"); expect(g.state).toBe("coming_soon"); expect(g.registrationOpen).toBe(false); expect(g.public).toBe(false);
     expect(getCampaign("nope")).toBeNull(); expect(getCampaign("__proto__")).toBeNull();
   });
   it("is 404 on Production until public, visible on previews for testing", () => {
-    expect(campaignVisible(c, { VERCEL_ENV: "production" })).toBe(false);
-    expect(campaignVisible(c, { VERCEL_ENV: "preview" })).toBe(true);
-    expect(campaignVisible({ ...c, public: true }, { VERCEL_ENV: "production" })).toBe(true);
-    expect(campaignVisible(null)).toBe(false);
+    expect(campaignVisible(c, { VERCEL_ENV: "production" })).toBe(false); expect(campaignVisible(c, { VERCEL_ENV: "preview" })).toBe(true);
+    expect(campaignVisible({ ...c, public: true }, { VERCEL_ENV: "production" })).toBe(true); expect(campaignVisible(null)).toBe(false);
+  });
+  it("the four launch states decide what is possible", () => {
+    const st = (state: Campaign["state"], more: Partial<Campaign> = {}) => ({ ...c, state, ...more }) as Campaign;
+    expect(acceptsRegistration(st("coming_soon"))).toBe(false); expect(acceptsRegistration(st("register_interest"))).toBe(true);
+    expect(acceptsRegistration(st("exclusive_preorder"))).toBe(false); expect(acceptsRegistration(st("public"))).toBe(false);
+    expect(redemptionOpen(st("register_interest", { redemptionEnabled: true }))).toBe(false);     // the switch alone is not enough
+    expect(redemptionOpen(st("exclusive_preorder", { redemptionEnabled: false }))).toBe(false);   // the state alone is not enough
+    expect(redemptionOpen(st("exclusive_preorder", { redemptionEnabled: true }))).toBe(true);
+  });
+  it("a countdown appears only when the date is genuinely confirmed", () => {
+    expect(countdownFor({ ...c, countdownAt: "2027-02-01", datesConfirmed: false })).toBeNull();
+    expect(countdownFor({ ...c, countdownAt: "2027-02-01", datesConfirmed: true })).toBe("2027-02-01");
+    expect(countdownFor({ ...c, countdownAt: null, datesConfirmed: true })).toBeNull();
+  });
+  it("private settings are validated: prices in whole pence, dates, limits, and purchases cannot be switched on outside the pre-order state", () => {
+    expect(parseCampaignSettings({ "winter-drop": { state: "register_interest", earlyAccessPence: 4499, standardPence: 5499, perCustomerLimit: 1 } }).ok).toBe(true);
+    for (const bad of [{ state: "nope" }, { earlyAccessPence: 12.5 }, { earlyAccessPence: -1 }, { startsAt: "tomorrow" }, { perCustomerLimit: 9 }, { allocationUnits: 0 }, { earlyAccessDays: 100 }, { startsAt: "2027-02-10", endsAt: "2027-02-01" }, { redemptionEnabled: true, state: "register_interest" }, { state: "exclusive_preorder", redemptionEnabled: true }]) expect(parseCampaignSettings({ "winter-drop": bad }).ok, JSON.stringify(bad)).toBe(false);
+    expect(parseCampaignSettings({ "winter-drop": { state: "exclusive_preorder", redemptionEnabled: true, earlyAccessPence: 4499 } }).ok).toBe(true);
+    expect(parseCampaignSettings({ nope: {} }).ok).toBe(false);
+  });
+  it("applying settings layers them over the defaults, and a stored unsafe combination can never open purchases", () => {
+    const m = applySettings(c, { earlyAccessPence: 4499, state: "exclusive_preorder", redemptionEnabled: true, earlyAccessDays: 10 });
+    expect(m.earlyAccessPence).toBe(4499); expect(m.inviteValidDays).toBe(10); expect(redemptionOpen(m)).toBe(true);
+    expect(redemptionOpen(applySettings(c, { state: "register_interest", redemptionEnabled: true }))).toBe(false);
+  });
+  it("early access allocation counts claimed units", () => {
+    expect(allocationLeft({ ...c, allocationUnits: null }, 999)).toBe(true); expect(allocationLeft({ ...c, allocationUnits: 10 }, 9)).toBe(true); expect(allocationLeft({ ...c, allocationUnits: 10 }, 10)).toBe(false);
   });
 });
 
 describe("registration validation", () => {
   it("normalises a good registration and keeps marketing consent unticked unless ticked", () => {
     const r = validateRegistration(good, c, "2026-12-26");
-    expect(r.ok && r.record).toMatchObject({ email: "aisha@example.invalid", firstName: "Aisha", heightCm: 172, size: "M", colour: "Charcoal grey", consent: false, chestCm: null, phone: null, dedupeKey: "campaign:winter-drop", retentionUntil: "2027-12-26", refCode: "creator-1" });
+    expect(r.ok && r.record).toMatchObject({ email: "aisha@example.invalid", firstName: "Aisha", heightCm: 172, size: "M", colour: "Charcoal grey", secondColour: null, consent: false, consentVersion: null, consentText: null, dedupeKey: "campaign:winter-drop", retentionUntil: "2027-12-26", refCode: "creator-1" });
     expect(r.ok && r.record.utm).toEqual({ source: "instagram", campaign: "winter-launch" });
-    expect(validateRegistration({ ...good, consent: true }, c, "2026-12-26")).toMatchObject({ ok: true, record: { consent: true } });
+    expect(validateRegistration({ ...good, consent: true }, c, "2026-12-26")).toMatchObject({ ok: true, record: { consent: true, consentVersion: CONSENT.version, consentText: CONSENT.text } });
+    expect(CONSENT.text).toBe("Keep me updated on exclusive offers, new collections, giveaways and early access from Yaqeen.");
     expect(validateRegistration({ ...good, consent: "yes" }, c, "2026-12-26")).toMatchObject({ ok: true, record: { consent: false } });
   });
   it("accepts feet and inches and converts to centimetres", () => {
@@ -37,11 +64,14 @@ describe("registration validation", () => {
     const bad = (o: Record<string, unknown>) => validateRegistration({ ...good, ...o }, c, "2026-12-26").ok;
     expect(bad({ email: "nope" })).toBe(false); expect(bad({ firstName: "" })).toBe(false); expect(bad({ firstName: "<script>" })).toBe(false);
     expect(bad({ heightCm: "90" })).toBe(false); expect(bad({ heightCm: "abc" })).toBe(false); expect(bad({ size: "XXXXL" })).toBe(false); expect(bad({ colour: "Pink" })).toBe(false);
-    expect(bad({ chestCm: "30" })).toBe(false); expect(bad({ phone: "call me" })).toBe(false);
-    expect(bad({ chestCm: "104", phone: "+44 7700 900123" })).toBe(true);
+    expect(bad({ secondColour: "Pink" })).toBe(false); expect(bad({ secondColour: "Navy" })).toBe(true); expect(bad({ secondColour: "navy" })).toBe(true);
   });
-  it("normalises phone numbers and strips unsafe UTM text", () => {
-    expect(normalisePhone("+44 (0)7700 900123")).toBe("+4407700900123"); expect(normalisePhone("")).toBeNull(); expect(normalisePhone("12")).toBe("bad");
+  it("a second colour equal to the first is dropped; chest and phone are no longer collected at all", () => {
+    expect(validateRegistration({ ...good, secondColour: "charcoal grey" }, c, "2026-12-26")).toMatchObject({ ok: true, record: { secondColour: null } });
+    expect(validateRegistration({ ...good, secondColour: "Navy", chestCm: 100, phone: "07700900123" }, c, "2026-12-26")).toMatchObject({ ok: true, record: { secondColour: "Navy" } });
+    const r = validateRegistration({ ...good, chestCm: 100, phone: "07700900123" }, c, "2026-12-26"); expect(r.ok && Object.keys(r.record)).not.toContain("phone"); expect(r.ok && Object.keys(r.record)).not.toContain("chestCm");
+  });
+  it("strips unsafe UTM text", () => {
     expect(parseUtm({ source: "ig<b>", campaign: "x".repeat(200) }).source).toBe("igb"); expect(parseUtm({ campaign: "x".repeat(200) }).campaign?.length).toBe(60);
   });
   it("a closed (gift box) campaign cannot take registrations through the product validator", () => {
@@ -51,17 +81,21 @@ describe("registration validation", () => {
 });
 
 describe("early access tokens (single use, expiring, hashed)", () => {
-  const open: Campaign = { ...c, redemptionEnabled: true };
+  const open: Campaign = { ...c, redemptionEnabled: true, state: "exclusive_preorder" };
   const e = { id: "e1", email: "a@b.invalid", status: "active", campaign: "winter-drop", redeem_expires_at: "2027-01-10T00:00:00Z", redeemed_at: null, redeem_started_at: null };
   it("generates unguessable tokens and stores only a hash", () => {
     const t = newToken(); expect(TOKEN_RE.test(t.token)).toBe(true); expect(t.hash).toBe(hashToken(t.token)); expect(t.hash).not.toContain(t.token); expect(newToken().token).not.toBe(t.token);
   });
   it("cannot be redeemed while the founder switch is off, however valid the link", () => {
     expect(canRedeem(e, c, new Date("2027-01-05T00:00:00Z"))).toEqual({ ok: false, reason: "disabled" });
+    expect(canRedeem(e, { ...open, redemptionEnabled: false }, new Date("2027-01-05T00:00:00Z"))).toEqual({ ok: false, reason: "disabled" });
+    expect(canRedeem(e, { ...open, state: "register_interest" }, new Date("2027-01-05T00:00:00Z"))).toEqual({ ok: false, reason: "disabled" });
   });
   it("redeems once, only before expiry, never while another purchase is in progress", () => {
     const now = new Date("2027-01-05T00:00:00Z");
     expect(canRedeem(e, open, now)).toEqual({ ok: true });
+    expect(canRedeem(e, { ...open, startsAt: "2027-02-01" }, now)).toEqual({ ok: false, reason: "not_started" });
+    expect(canRedeem(e, { ...open, endsAt: "2027-01-02" }, now)).toEqual({ ok: false, reason: "ended" });
     expect(canRedeem(e, open, new Date("2027-01-11T00:00:00Z"))).toEqual({ ok: false, reason: "expired" });
     expect(canRedeem({ ...e, redeemed_at: "2027-01-02T00:00:00Z" }, open, now)).toEqual({ ok: false, reason: "used" });
     expect(canRedeem({ ...e, status: "converted" }, open, now)).toEqual({ ok: false, reason: "used" });
@@ -74,6 +108,8 @@ describe("early access tokens (single use, expiring, hashed)", () => {
     const products = [{ handle: "heavyweight-moroccan-djellaba", variants: [{ id: "v1" }] }, { handle: "other", variants: [{ id: "v2" }] }];
     expect(earlyAccessLineOk([{ variantId: "v1", quantity: 1 }], products, "heavyweight-moroccan-djellaba")).toBe(true);
     expect(earlyAccessLineOk([{ variantId: "v1", quantity: 2 }], products, "heavyweight-moroccan-djellaba")).toBe(false);
+    expect(earlyAccessLineOk([{ variantId: "v1", quantity: 2 }], products, "heavyweight-moroccan-djellaba", 2)).toBe(true);
+    expect(earlyAccessLineOk([{ variantId: "v1", quantity: 3 }], products, "heavyweight-moroccan-djellaba", 2)).toBe(false);
     expect(earlyAccessLineOk([{ variantId: "v2", quantity: 1 }], products, "heavyweight-moroccan-djellaba")).toBe(false);
     expect(earlyAccessLineOk([{ variantId: "v1", quantity: 1 }, { variantId: "v2", quantity: 1 }], products, "heavyweight-moroccan-djellaba")).toBe(false);
     expect(earlyAccessLineOk([{ variantId: "v1", quantity: 1 }], products, null)).toBe(false);
@@ -115,9 +151,9 @@ describe("invitation draft", () => {
     expect(d.body).toMatch(/do not have a purchase date yet/); expect(d.body).toMatch(/does not reserve stock/); expect(d.body).not.toMatch(/https?:/); expect(d.body).toContain("reply STOP");
     expect(d.subject + d.body).not.toMatch(/[—!]/);
   });
-  it("with a link it names the planned early access price and that the link is private, single use and expires", () => {
-    const d = inviteDraft(e, c, "https://yaqeencollective.com/winter-drop/claim/abc");
-    expect(d.body).toMatch(/£44\.99/); expect(d.body).toMatch(/for you alone, works once and expires/); expect(d.body).toContain("Navy, size L");
-    expect(d.body).not.toMatch(/£54\.99/);
+  it("with a link it names exclusive introductory pricing but never writes a price or a discount, and carries an unsubscribe link", () => {
+    const d = inviteDraft(e, { ...c, earlyAccessPence: 4499, standardPence: 5499 }, "https://yaqeencollective.com/winter-drop/claim/abc", "https://yaqeencollective.com/winter-drop/unsubscribe/xyz");
+    expect(d.body).toMatch(/exclusive introductory pricing/); expect(d.body).toMatch(/for you alone, works once and expires/); expect(d.body).toContain("Navy, size L");
+    expect(d.body).not.toMatch(/£|\d+% off|44\.99|54\.99/); expect(d.body).toContain("unsubscribe/xyz");
   });
 });

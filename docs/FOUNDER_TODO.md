@@ -2,15 +2,23 @@
 
 Everything else is handled without waiting for you. Items are in priority order; only the first block is needed for the next revenue step. Postponed items stay here until you say you are ready.
 
-## 0. Winter Drop (highest priority; built, waiting on you)
-- **Approve applying migration 029** to the live database together with the next deployment (additive; no data changed).
-- **Privacy notice, ICO status and contact details** (item 6 below) unlock collection. Confirm the proposed 12 month retention period.
-- **Photography** for `/winter-drop` when you have it (the page shows quiet negative space until then).
-- Then say when to make the page public and switch collection on. Early access purchases stay off until live Stripe, counted stock and a delivery timeline are verified.
-- Reconcile the djellaba catalogue prices (54.99 to 59.99) with the planned standard price 54.99 before launch.
-Details: `docs/WINTER_DROP.md`.
+## 0. Winter Collection waitlist (highest priority; implemented, waiting on you)
+**Recommended answers in bold; approve or amend.**
+1. **Approve the production database migration 029 and the code deployment** (reviewed: no destructive operation; collection stays closed, the page stays hidden, purchases stay off). Also carries the hourly agent wake-up and the Audience screen.
+2. Privacy notice, ICO status and business information (needed before collection opens). **Keep 12 months retention.**
+3. Approved photography for the page (optional until launch).
+4. Set private prices in the dashboard when ready (**44.99 and 54.99 as proposed; not final until you say**).
+5. Reconcile the djellaba catalogue prices (54.99 to 59.99) with the 54.99 standard.
+## 0b. Decisions (one place; recommended answers)
+- **Reject the 19 stale or duplicate content and report approvals; approve the Darussalam draft** (details in the audit).
+- **Schedule the six agent workflows** in `/admin/insights` (timetable in `docs/AGENT_SCHEDULE.md`; weekly report first).
+- **Email marketing: stay on Resend** (no purchase) for the first campaigns (`docs/EMAIL_PROVIDERS.md`).
+- **Creative experiment: up to £25 total** for Runway credits and one month of ElevenLabs to make ONE finished pilot with narration and footage, then cancel (explained in `docs/CREATIVE_STUDIO.md`). Say yes, no or a different figure.
+- Describe the three reference Shorts in a line each (I cannot watch video), or paste key frames.
+- Confirm Remotion's commercial licence terms on remotion.dev for a business of your size.
+- Rotate any credential you showed in a screenshot (I cannot know which); optionally rotate the Vercel protection bypass secret, because one expired bypass token value appeared once in my terminal output on 20 Dec.
 
-## 0b. This week's one-click items
+## 0c. Previously listed one-click items
 - **Schedule the weekly executive report** (Monday 7am, owner-only email, £0) in `/admin/insights`, or tell me to leave it off.
 - **Approve outreach addresses** (four, in `docs/OUTREACH_DRAFTS_2026-12.md`).
 - **Shopping Festival stand decision** (30 to 31 Jan).

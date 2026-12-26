@@ -21,7 +21,7 @@ export function ClaimClient({ token, colour, size, priceLabel, handle }: { token
   }
   return (
     <div className="mt-8 grid gap-6">
-      <p className="t-lead">One heavyweight hooded djellaba{colour ? `, ${colour}` : ""}{size ? `, size ${size}` : ""}, at the early access price of {priceLabel}. This link is for you alone and works once.</p>
+      <p className="t-lead">One Moroccan hooded djellaba{colour ? `, ${colour}` : ""}{size ? `, size ${size}` : ""}, at your exclusive introductory price{priceLabel ? ` of ${priceLabel}` : ""}. This link is for you alone and works once.</p>
       <div><button onClick={go} disabled={busy} className={btn("primary", "lg", "w-full")}><BusyLabel busy={busy} idle="Continue to secure checkout" working="Preparing checkout…" /></button>
         <p role="alert" className={`mt-3 text-meta ${err ? "text-white" : "sr-only"}`}>{err}</p></div>
     </div>

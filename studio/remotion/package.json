@@ -1,0 +1,7 @@
+{
+  "name": "yaqeen-studio",
+  "private": true,
+  "description": "Separate video rendering workspace. Not part of the website build; never deployed to Vercel. See docs/CREATIVE_STUDIO.md.",
+  "scripts": { "render:proof": "remotion render src/index.jsx Proof out/proof.mp4 --browser-executable=$CHROME" },
+  "dependencies": { "@remotion/cli": "4", "react": "18", "react-dom": "18", "remotion": "4" }
+}
