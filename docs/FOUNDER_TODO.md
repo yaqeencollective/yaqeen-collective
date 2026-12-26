@@ -54,7 +54,7 @@ Everything else is handled without waiting for you. Items are in priority order;
 14. Phase 1E (The Yaqeen Gift) terms wording, after the privacy and ICO details in item 6.
 
 ## 0d. Waiting list go-live blockers (26 Dec 2026)
-1. **Database backup (blocks migration 029 under your condition):** Supabase is on the Free plan, which has no automatic backups. Either run `scripts/backup-db.sh` on your own machine (needs the database password, which I must not see), or tell me in writing that you accept proceeding without one because migration 029 is additive and `waitlist_entries` has 0 rows (rollback: `supabase/rollback/029_rollback.sql`).
+1. **Database backup (blocks migration 029 under your condition):** Supabase is on the Free plan, which has no automatic backups. Either run `scripts/backup-db.sh` on your own machine (needs the database password, which I must not see), or tell me in writing that you accept proceeding without one because migration 029 is additive and `waitlist_entries` has 0 rows (rollback: `supabase/rollback/029_rollback.sql`).  UPDATE 26 Dec: you chose to run the backup yourself. Follow `docs/BACKUP_WINDOWS.md`.
 2. **Privacy details** (see `docs/WINTER_PRIVACY.md`): address, trading status, ICO fee status, retention confirmation, then set `approved` in `data/legal.json`.
 3. After 1 and 2: your exact approval to push to main and to set `COLLECT_CUSTOMER_DATA`.
 4. Note: migrations 022 and 023 (acquisition engine tables) are not in the live migration list; say if you want them applied.
