@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import { WinterDropForm } from "@/components/winter-drop-form";
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
  * (prices and dates are private founder settings). It answers 404 on Production until the founder makes it public, shows only approved imagery
  * (campaigns.json `images`), and the form takes entries only in the "Register interest" state with the customer-data switch on.
  */
-export default async function WinterDropPage() {
+async function WinterDropContent() {
   const c = await loadCampaign("winter-drop");
   if (!c || !campaignVisible(c)) notFound();
   const open = acceptsRegistration(c) && collectingCustomerData();
@@ -54,4 +55,8 @@ export default async function WinterDropPage() {
       </section>
     </div>
   );
+}
+
+export default function WinterDropPage() {
+  return <Suspense fallback={<div className="wrap top-pad pb-10" aria-busy="true" />}><WinterDropContent /></Suspense>;
 }
