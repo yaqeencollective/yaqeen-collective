@@ -39,7 +39,9 @@
     ".next-admin/types/**/*.ts",
     ".next-admin/dev/types/**/*.ts",
     ".next-vb/types/**/*.ts",
-    ".next-vb/dev/types/**/*.ts"
+    ".next-vb/dev/types/**/*.ts",
+    ".next-wd/types/**/*.ts",
+    ".next-wd/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"
