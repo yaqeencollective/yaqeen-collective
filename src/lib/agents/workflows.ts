@@ -1,3 +1,4 @@
+import { RULES_WORKFLOWS, runRulesWorkflow } from "./rules-workflows";
 import type { AdminDb } from "../admin-route";
 import { generate, type GenerateDeps } from "../ai/generate";
 import { propose } from "./approvals";
@@ -138,6 +139,11 @@ export function buildHandlers(db: AdminDb, env: { ownerEmail: string; generate?:
       if (!r.ok) { if (r.status === 409) throw new BlockedError(r.error); throw new Error(r.error); }
       return { runId: r.runId };
     }) as Handler])),
+    ...Object.fromEntries(Object.keys(RULES_WORKFLOWS).map((k) => { const [agent, wf] = k.split(":"); return [k, (async () => {
+      const r = await runRulesWorkflow(db, agent, wf, "schedule");
+      if (!r.ok) { if (r.status === 409) throw new BlockedError(r.error); throw new Error(r.error); }
+      return { runId: r.runId };
+    }) as Handler]; })),
     "content:weekly_content_plan": async (job) => ({ runId: (await runContentPlan(db, job, env.generate)).runId }),
     "creators:creator_shortlist": async (job) => ({ runId: (await runCreatorDiscovery(db, job, env.generate)).runId }),
   };

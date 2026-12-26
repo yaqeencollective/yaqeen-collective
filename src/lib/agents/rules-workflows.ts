@@ -1,0 +1,76 @@
+import type { AdminDb } from "../admin-route";
+import { LIVE_ORDERS_FILTER } from "../orders-filter";
+import { forecast, getCampaign, supplierPlan, type Row } from "../campaign";
+import { runRulesReport, type Compose, type Report } from "./acquisition-agents";
+
+/**
+ * Rules-only workflows (no model, no cost, nothing sent) that give the existing agents their daily and weekly jobs. Each reads data we already hold,
+ * degrades to a plain "nothing to report" when a table is empty or absent, and writes ONE report for the founder. They propose; they never contact
+ * anyone, change data or spend. Wired through `RULES_WORKFLOWS` (handler key `${agent}:${workflow}`) and registered in registry.ts.
+ */
+async function soft<T>(q: PromiseLike<{ data: T[] | null; error: unknown }>): Promise<T[]> { try { const r = await q; return r.error ? [] : r.data ?? []; } catch { return []; } }
+const gbp = (p: number) => `£${(p / 100).toFixed(2)}`;
+const daysAgo = (n: number, now: Date) => new Date(now.getTime() - n * 86_400_000).toISOString();
+
+/** wholesale:crm_followups (daily): who is waiting for us. Identifies; never writes to or emails anyone. */
+export const composeFollowups: Compose = async (db, now) => {
+  const today = now.toISOString().slice(0, 10);
+  const orgs = await soft<{ id: string; name: string; segment: string; status: string; next_action: string | null; next_action_on: string | null; updated_at: string }>(
+    db.from("crm_organisations").select("id,name,segment,status,next_action,next_action_on,updated_at").in("status", ["qualified", "contacted", "replied", "meeting", "quoted"]).limit(500));
+  const due = orgs.filter((o) => (o.next_action_on && o.next_action_on <= today) || (o.status === "replied") || (o.status === "contacted" && o.updated_at < daysAgo(7, now)));
+  const actions = due.slice(0, 12).map((o) => `${o.name} (${o.segment}, ${o.status}): ${o.status === "replied" ? "they replied, a response is owed" : o.next_action ?? "follow up (nothing sent for 7+ days)"}`);
+  return { title: `CRM follow-ups: ${due.length} need attention`, summary: `${orgs.length} active prospects, ${due.length} need a follow-up or a reply. Nothing has been sent; drafts need your approval.`, facts: { active: orgs.length, due: due.map((o) => ({ name: o.name, status: o.status, segment: o.segment, nextActionOn: o.next_action_on })) }, actions };
+};
+
+/** supplier:supplier_watch (daily): supplier records, quotes and enquiries waiting. */
+export const composeSupplierWatch: Compose = async (db) => {
+  const sup = await soft<{ id: string; name: string; status: string; country: string | null }>(db.from("suppliers").select("id,name,status,country").limit(200));
+  const quotes = await soft<{ supplier_id: string }>(db.from("supplier_quotes").select("supplier_id").limit(500));
+  const waiting = await soft<{ title: string }>(db.from("ai_approvals").select("title").eq("status", "proposed").in("agent_key", ["supplier"]).limit(50));
+  const quoted = new Set(quotes.map((q) => q.supplier_id));
+  const noQuote = sup.filter((s) => !quoted.has(s.id));
+  return { title: `Supplier watch: ${sup.length} suppliers, ${quotes.length} quotes`, summary: `${sup.length} suppliers on file, ${noQuote.length} with no quote yet, ${waiting.length} supplier draft${waiting.length === 1 ? "" : "s"} awaiting your approval. Prices, stock and lead times are never assumed: a supplier counts as comparable only once a real quote is recorded.`, facts: { suppliers: sup.map((s) => ({ name: s.name, status: s.status, country: s.country, hasQuote: quoted.has(s.id) })), awaiting: waiting.map((w) => w.title) }, actions: [...waiting.map((w) => `Review and approve or change: ${w.title}`), ...noQuote.slice(0, 5).map((s) => `Request a written quote from ${s.name}`)] };
+};
+
+/** insights:waitlist_demand (daily): demand by colour, size and source, and the recommended order quantities. */
+export const composeWaitlistDemand: Compose = async (db) => {
+  const rows = await soft<Row>(db.from("waitlist_entries").select("colour,size,height_cm,source,utm,ref_code,consent,status,email").eq("campaign", "winter-drop").is("erased_at", null).limit(5000));
+  const c = getCampaign("winter-drop"); if (!c) throw new Error("Campaign not found.");
+  if (!rows.length) return { title: "Waiting list: no registrations yet", summary: "No Winter Collection registrations are recorded yet (the form is closed on Production until the privacy notice is approved).", facts: { registrations: 0 }, actions: ["Approve the privacy notice and business details so registration can open."] };
+  const f = forecast(rows, c); const p = supplierPlan(f, { conversionPct: 30, bufferPct: 10 });
+  const top = (m: Record<string, number>) => Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, n]) => `${k} (${n})`).join(", ") || "none";
+  return { title: `Waiting list: ${f.unique} people, top colour ${top(f.byColour).split(" (")[0]}`, summary: `${f.unique} unique registrations, ${f.withMarketingConsent} with marketing consent. Colours: ${top(f.byColour)}. Sizes: ${top(f.bySize)}. Sources: ${top(f.bySource)}. At an assumed 30% buying share plus 10% buffer, about ${p.units} units; this is a planning scenario, not a forecast.`, facts: { registrations: f.registrations, unique: f.unique, byColour: f.byColour, bySize: f.bySize, bySource: f.bySource, plan: { conversionPct: 30, bufferPct: 10, units: p.units, perColour: p.perColour } }, actions: [`Choose the buying share and enter a real supplier quote in the dashboard to turn ${p.units} units into a cost.`] };
+};
+
+/** operations:site_health (daily): fetches our own public pages and reports status and speed; counts failed agent runs. */
+export const composeSiteHealth: Compose = async (db, now) => {
+  const base = (process.env.NEXT_PUBLIC_SITE_URL || "https://yaqeencollective.com").replace(/\/$/, "");
+  const paths = ["/", "/shop", "/cart", "/shipping", "/pages/privacy"];
+  const checks = await Promise.all(paths.map(async (p) => { const t0 = Date.now(); try { const r = await fetch(base + p, { redirect: "follow", signal: AbortSignal.timeout(8000) }); return { path: p, status: r.status, ms: Date.now() - t0 }; } catch { return { path: p, status: 0, ms: Date.now() - t0 }; } }));
+  const failedRuns = await soft<{ agent_key: string }>(db.from("ai_runs").select("agent_key").eq("status", "failed").gte("created_at", daysAgo(1, now)).limit(100));
+  const bad = checks.filter((c) => c.status === 0 || c.status >= 400); const slow = checks.filter((c) => c.ms > 3000 && !bad.includes(c));
+  return { title: bad.length ? `Site health: ${bad.length} page${bad.length === 1 ? "" : "s"} failing` : `Site health: all ${checks.length} pages up`, summary: `${checks.length - bad.length} of ${checks.length} public pages answered normally${slow.length ? `, ${slow.length} slowly` : ""}. ${failedRuns.length} agent run${failedRuns.length === 1 ? "" : "s"} failed in the last day. A page answering 200 does not prove checkout works; checkout stays closed until Stripe is verified.`, facts: { checks, failedRuns: failedRuns.length }, actions: [...bad.map((c) => `${c.path} returned ${c.status || "no answer"}: check the latest deployment`), ...slow.map((c) => `${c.path} took ${c.ms} ms`)] };
+};
+
+/** finance:profit_snapshot (weekly): paid orders, revenue and refunds from our own data. No costs are invented; margin shows only where a product cost exists. */
+export const composeProfitSnapshot: Compose = async (db, now) => {
+  const orders = await soft<{ total_pence: number; shipping_pence: number; discount_pence: number; refunded_pence: number; payment_status: string; paid_at: string | null }>(
+    db.from("orders").select("total_pence,shipping_pence,discount_pence,refunded_pence,payment_status,paid_at").or(LIVE_ORDERS_FILTER).in("payment_status", ["paid", "partially_refunded", "refunded"]).gte("created_at", daysAgo(30, now)).limit(2000));
+  const rev = orders.reduce((a, o) => a + (o.total_pence || 0), 0), ref = orders.reduce((a, o) => a + (o.refunded_pence || 0), 0), disc = orders.reduce((a, o) => a + (o.discount_pence || 0), 0);
+  return { title: `Profit snapshot: ${orders.length} paid orders in 30 days`, summary: orders.length ? `${orders.length} paid orders, ${gbp(rev)} taken, ${gbp(ref)} refunded, ${gbp(disc)} discounts. Net of refunds ${gbp(rev - ref)}. Product costs and shipping costs are shown only where recorded; no profit figure is stated without them.` : "No paid live orders in the last 30 days (checkout is closed until Stripe, stock and legal checks pass). Nothing to analyse yet.", facts: { orders: orders.length, revenuePence: rev, refundedPence: ref, discountPence: disc }, actions: orders.length ? [] : ["Record real product costs so margin can be calculated when orders begin."] };
+};
+
+/** operations:purchasing_plan (weekly): stock that is low, and the order plan implied by the waiting list. Recommends; never orders. */
+export const composePurchasingPlan: Compose = async (db, now) => {
+  const vars = await soft<{ title: string; inventory_quantity: number | null; product_id: string }>(db.from("product_variants").select("title,inventory_quantity,product_id").limit(2000));
+  const low = vars.filter((v) => (v.inventory_quantity ?? 0) <= 2);
+  const demand = await composeWaitlistDemand(db, now);
+  return { title: `Purchasing: ${low.length} variants at 2 or fewer`, summary: `${low.length} of ${vars.length} variants have 2 or fewer counted units. ${demand.summary} The £300 stock budget is a ceiling, not an approval: each order needs your approval of that specific order.`, facts: { lowStock: low.slice(0, 40).map((v) => ({ title: v.title, units: v.inventory_quantity })), demand: demand.facts }, actions: [...low.slice(0, 5).map((v) => `Restock decision: ${v.title}`), ...demand.actions] };
+};
+
+export const RULES_WORKFLOWS: Record<string, Compose> = {
+  "wholesale:crm_followups": composeFollowups, "supplier:supplier_watch": composeSupplierWatch, "insights:waitlist_demand": composeWaitlistDemand,
+  "operations:site_health": composeSiteHealth, "finance:profit_snapshot": composeProfitSnapshot, "operations:purchasing_plan": composePurchasingPlan,
+};
+export type { Report };
+export const runRulesWorkflow = (db: AdminDb, agent: string, workflow: string, trigger: "manual" | "schedule", now = new Date()) => runRulesReport(db, agent, trigger, RULES_WORKFLOWS[`${agent}:${workflow}`], now, true);
