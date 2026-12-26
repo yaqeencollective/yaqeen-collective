@@ -58,3 +58,7 @@ Everything else is handled without waiting for you. Items are in priority order;
 2. **Privacy details** (see `docs/WINTER_PRIVACY.md`): address, trading status, ICO fee status, retention confirmation, then set `approved` in `data/legal.json`.
 3. After 1 and 2: your exact approval to push to main and to set `COLLECT_CUSTOMER_DATA`.
 4. Note: migrations 022 and 023 (acquisition engine tables) are not in the live migration list; say if you want them applied.
+
+## 0e. Work completed 26 Dec for your review (no action unless you want changes)
+- Windows backup guide `docs/BACKUP_WINDOWS.md` (your action).
+- `docs/MIGRATIONS_022_023.md`, `docs/APPROVALS_REVIEW_2026-12-26.md` (click approve/reject yourself), `docs/REMOTION_LICENCE.md` (free for you), `docs/WINTER_LAUNCH_ASSETS.md`, `docs/AGENT_ACTIVATION_SCHEDULE.md`, email templates `src/lib/email-templates.ts` (draft only).

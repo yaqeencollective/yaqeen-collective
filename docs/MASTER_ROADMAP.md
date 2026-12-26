@@ -346,3 +346,9 @@ Which segments to open first; the monthly partnership budget and per-partner and
 
 ## Product strategy (permanent)
 Portable prayer mats stay private for now (TikTok Shop, complimentary customer gifts, private prospecting gifts); no automatic gifting rule without approval. Future products stay private: no speculative dates, countdowns or commitments; a supplier-dependent product is published only after quality, cost, stock, photography and commercial readiness are approved (the readiness gate enforces it). Photography follows the DAOUD reference: realistic product, cinematic light, premium presentation, bold Inter campaign type; real photography stays the source of truth; nothing generated is presented as the product.
+
+### Update 26 Dec 2026
+- 1G Winter Collection: built and tested on branch; preview build fixed (Suspense); WhatsApp source and recommended order quantities done; BLOCKED on database backup (founder running, `docs/BACKUP_WINDOWS.md`) and privacy details (`docs/WINTER_PRIVACY.md`).
+- 1I agents: 6 rules-only workflows built and unit-tested (not live-run, nothing scheduled); activation schedule in `docs/AGENT_ACTIVATION_SCHEDULE.md`.
+- Remotion licence verified free for Yaqeen (`docs/REMOTION_LICENCE.md`). Migrations 022/023 investigated, not required for waiting list or checkout (`docs/MIGRATIONS_022_023.md`). Email templates (8 kinds) built as pure drafts with tests. Launch assets drafted.
+- Still open: B2B outreach research round 2, creator/sponsorship research, Creative Studio submission interface and weekly pack, Ramadan 2027 campaign pack, supplier quotes (record only real quotes; no supplier DB writes per founder).
