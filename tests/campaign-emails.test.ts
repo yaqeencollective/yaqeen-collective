@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { MARKETING, renderEmail, type TemplateKind } from "../src/lib/email-templates";
+import { MARKETING, renderEmail, type TemplateKind } from "../src/lib/campaign-emails";
 const kinds: TemplateKind[] = ["waitlist_confirmation", "early_access_invitation", "launch", "back_in_stock", "ramadan", "retention", "review_request", "reactivation"];
-describe("email templates", () => {
+describe("campaign emails", () => {
   it("every template renders, carries the opt-out line and never contains a price", () => {
     for (const k of kinds) { const r = renderEmail(k, { firstName: "Amina", unsubscribeUrl: "https://x.test/u/abc", consent: true, link: "https://x.test/l" }); expect(r.ok, k).toBe(true); if (r.ok) { expect(r.text).toContain("reply STOP"); expect(r.text).toContain("https://x.test/u/abc"); expect(r.text + r.subject).not.toMatch(/£\s?\d/); } }
   });

@@ -61,4 +61,4 @@ Everything else is handled without waiting for you. Items are in priority order;
 
 ## 0e. Work completed 26 Dec for your review (no action unless you want changes)
 - Windows backup guide `docs/BACKUP_WINDOWS.md` (your action).
-- `docs/MIGRATIONS_022_023.md`, `docs/APPROVALS_REVIEW_2026-12-26.md` (click approve/reject yourself), `docs/REMOTION_LICENCE.md` (free for you), `docs/WINTER_LAUNCH_ASSETS.md`, `docs/AGENT_ACTIVATION_SCHEDULE.md`, email templates `src/lib/email-templates.ts` (draft only).
+- `docs/MIGRATIONS_022_023.md`, `docs/APPROVALS_REVIEW_2026-12-26.md` (click approve/reject yourself), `docs/REMOTION_LICENCE.md` (free for you), `docs/WINTER_LAUNCH_ASSETS.md`, `docs/AGENT_ACTIVATION_SCHEDULE.md`, email templates `src/lib/campaign-emails.ts` (draft only).
