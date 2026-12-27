@@ -75,6 +75,21 @@ export async function POST(req: NextRequest) {
   }
   const releaseEa = async () => { if (!eaEntry) return; try { const { createServerClient } = await import("@/lib/supabase/server"); await createServerClient().from("waitlist_entries").update({ redeem_started_at: null }).eq("id", eaEntry).is("redeemed_at", null); } catch { /* the 45 minute window frees it */ } };
 
+  // Paid pre-orders: any line whose product has pre-order switched on. Allowed only while the founder has opened the pre-order state with a price and a
+  // CONFIRMED delivery date, and priced here from the dashboard price (never from the browser). Without the opening, such a basket is refused.
+  const preVariants = new Set(products.filter((p) => p.preorderEnabled).flatMap((p) => p.variants.map((v) => v.id)));
+  const isPreorder = result.lines.some((l) => l.variantId && preVariants.has(l.variantId));
+  let preorderNote: string | null = null;
+  if (isPreorder) {
+    const camp = await loadCampaign("winter-drop");
+    const preHandles = new Set(products.filter((p) => p.preorderEnabled).map((p) => p.handle));
+    if (!camp || camp.state !== "preorder_open" || !camp.redemptionEnabled || !camp.preorderPence || !camp.datesConfirmed || !camp.countdownAt || !camp.productHandle || !preHandles.has(camp.productHandle)) return NextResponse.json({ error: "Pre-orders are not open yet." }, { status: 409 });
+    if (result.lines.some((l) => l.variantId && preVariants.has(l.variantId) && l.quantity > camp.perCustomerLimit)) return NextResponse.json({ error: "That is more than one order can include." }, { status: 400 });
+    const campVariants = new Set(products.find((p) => p.handle === camp.productHandle)!.variants.map((v) => v.id));
+    for (const l of result.lines) if (l.variantId && campVariants.has(l.variantId)) l.unitAmountPence = camp.preorderPence;
+    preorderNote = `Pre-order. Estimated delivery from ${new Date(camp.countdownAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}. Refundable under our returns policy.`;
+  }
+
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://yaqeencollective.com").replace(/\/$/, "");
   const subtotal = result.lines.reduce((s, l) => s + l.unitAmountPence * l.quantity, 0);
   // The old flat "international" option is retired: abroad is priced per destination, weight and service below. UK checkout is UK only.
@@ -100,7 +115,7 @@ export async function POST(req: NextRequest) {
   }
 
   // Stock is held (all-or-nothing, shared across single items and gift boxes) before the customer pays.
-  const held = await holdStock(result, subtotal, eaEntry ? { ...ship.expected, earlyAccess: { entry: eaEntry } } : ship.expected);
+  const held = await holdStock(result, subtotal, eaEntry ? { ...ship.expected, earlyAccess: { entry: eaEntry } } : ship.expected, undefined, { preorder: isPreorder });
   if (!held.ok) { await releaseEa(); return NextResponse.json({ error: held.error }, { status: held.status }); }
 
   const creatorCode = parseRefCode(body?.ref);
@@ -118,6 +133,7 @@ export async function POST(req: NextRequest) {
       allow_promotion_codes: true, // welcome codes are single-use + first-order-only, enforced by Stripe; the 10% incentive stays off until approved
       phone_number_collection: { enabled: true },
       client_reference_id: held.ref,
+      ...(preorderNote && { custom_text: { submit: { message: preorderNote } } }),
       expires_at: Math.floor(Date.now() / 1000) + SESSION_MINUTES * 60,
       line_items: result.lines.map((l) => ({
         quantity: l.quantity,
@@ -133,7 +149,7 @@ export async function POST(req: NextRequest) {
       payment_intent_data: { metadata: { hold_ref: held.ref, source: "yaqeen-web" } },
       success_url: `${siteUrl}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${siteUrl}/cart`,
-      metadata: { source: "yaqeen-web", hold_ref: held.ref, ...(eaEntry && { ea_entry: eaEntry }), ...intlNote, ...(creatorCode && { creator_code: creatorCode }), ...attributionMetadata(body?.attribution) },   // only a credit: the webhook checks it names an agreed creator
+      metadata: { source: "yaqeen-web", hold_ref: held.ref, ...(isPreorder && { preorder: "1" }), ...(eaEntry && { ea_entry: eaEntry }), ...intlNote, ...(creatorCode && { creator_code: creatorCode }), ...attributionMetadata(body?.attribution) },   // only a credit: the webhook checks it names an agreed creator
     }, { idempotencyKey: `checkout-${held.ref}` });   // a retried request can never create a second session for the same hold
     // Defence in depth: if Stripe returned any method we did not ask for, do not let the customer pay with it. Fail closed and free the stock.
     const stray = unexpectedMethods(session.payment_method_types);

@@ -104,6 +104,7 @@ export async function handleStripeEvent(event: StripeEventLike, deps: Deps): Pro
     if (isLapsed) {
       const { error } = await db.rpc("release_reservation", { p_ref: ref });
       if (error) throw new Error("release failed");
+      await db.rpc("preorder_release", { p_ref: ref });   // frees pre-order capacity for an expired or failed checkout (no-op otherwise)
       await db.from("checkout_holds").update({ status: "released" }).eq("ref", ref).eq("status", "held");
       await finish(true);
       logEvent("info", "hold.released", { event: event.type });
