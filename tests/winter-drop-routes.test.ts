@@ -20,6 +20,8 @@ function chain(table: string) {
   return c;
 }
 vi.mock("@/lib/supabase/server", () => ({ createServerClient: () => ({ from: (t: string) => chain(t) }) }));
+let legalOk = true;
+vi.mock("@/lib/legal", async (orig) => ({ ...(await orig<typeof import("@/lib/legal")>()), legalApproved: () => legalOk }));
 vi.mock("@/lib/db-ready", () => ({ dbReady: () => true }));
 vi.mock("@/lib/rate-limit", () => ({ allowRequest: async () => allow }));
 vi.mock("@/lib/content", () => ({ getConfig: async () => ({ newsletter: { consentText: "Email me about new Yaqeen products." } }) }));
@@ -46,7 +48,7 @@ import { hashToken, newToken } from "../src/lib/campaign";
 const req = (url: string, body: unknown) => new Request(url, { method: "POST", body: JSON.stringify(body) }) as never;
 const good = { campaign: "winter-drop", firstName: "Aisha", email: "Aisha@Example.invalid", heightCm: 172, size: "M", colour: "Black", source: "instagram", consent: false };
 
-beforeEach(() => { calls.length = 0; holdCalls.length = 0; allow = true; entry = null; claimed = true; redemptionOn = false; settings = {}; deliver.mockClear(); stripeCreate = vi.fn(async () => ({ url: "https://checkout.stripe.test/s", payment_method_types: ["card", "link", "revolut_pay"], id: "cs_test_1" })); vi.unstubAllEnvs(); });
+beforeEach(() => { legalOk = true; calls.length = 0; holdCalls.length = 0; allow = true; entry = null; claimed = true; redemptionOn = false; settings = {}; deliver.mockClear(); stripeCreate = vi.fn(async () => ({ url: "https://checkout.stripe.test/s", payment_method_types: ["card", "link", "revolut_pay"], id: "cs_test_1" })); vi.unstubAllEnvs(); });
 
 describe("POST /api/winter-drop (public registration)", () => {
   it("stores one registration, with consent unticked, and sends NO email", async () => {
@@ -73,6 +75,17 @@ describe("POST /api/winter-drop (public registration)", () => {
     const r = await register(req("http://x/api/winter-drop", good));
     expect(r.status).toBe(503); expect((await r.json()).error).toMatch(/support@yaqeencollective\.com/);
     expect(calls.length).toBe(0);
+  });
+  it("refuses to collect anything until the privacy notice is approved, even when the switch is on", async () => {
+    legalOk = false;
+    const r = await register(req("http://x/api/winter-drop", good));
+    expect(r.status).toBe(503); expect(calls.length).toBe(0);
+  });
+  it("the waiting-list switch opens only the waiting list: checkout and the site-wide data switch stay closed", async () => {
+    vi.stubEnv("COLLECT_CUSTOMER_DATA", ""); vi.stubEnv("COLLECT_WINTER_WAITLIST", "on"); vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_x");
+    const { collectingCustomerData, checkoutIsLive, collectingWinterWaitlist } = await import("../src/lib/launch-flags");
+    expect(collectingWinterWaitlist()).toBe(true); expect(collectingCustomerData()).toBe(false); expect(checkoutIsLive()).toBe(false);
+    expect((await register(req("http://x/api/winter-drop", good))).status).toBe(200);
   });
   it("refuses bots (honeypot), bad input, oversized bodies, rate-limited callers and a campaign that is not open", async () => {
     expect((await register(req("http://x/api/winter-drop", { ...good, website: "http://spam" }))).status).toBe(400);

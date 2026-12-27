@@ -6,7 +6,7 @@ import { WinterDropForm } from "@/components/winter-drop-form";
 import { Placeholder } from "@/components/ui/placeholder";
 import { CONSENT, acceptsRegistration, campaignVisible, countdownFor } from "@/lib/campaign";
 import { loadCampaign } from "@/lib/campaign-config";
-import { collectingCustomerData } from "@/lib/launch-flags";
+import { collectingWinterWaitlist } from "@/lib/launch-flags";
 import { legalApproved } from "@/lib/legal";
 
 export const metadata: Metadata = {
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 async function WinterDropContent() {
   const c = await loadCampaign("winter-drop");
   if (!c || !campaignVisible(c)) notFound();
-  const open = acceptsRegistration(c) && collectingCustomerData();
+  const open = acceptsRegistration(c) && collectingWinterWaitlist() && legalApproved();
   const countdown = countdownFor(c);
   return (
     <div className="relative">

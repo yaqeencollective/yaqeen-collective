@@ -44,6 +44,12 @@ export const isPrivateProduct = (p: string | { handle: string; tags?: readonly s
  */
 export const collectingCustomerData = (): boolean => process.env.COLLECT_CUSTOMER_DATA === "on";
 
+/**
+ * The Winter Collection waiting list has its OWN switch, so it can open without opening anything else. `COLLECT_CUSTOMER_DATA` is the site-wide
+ * switch that also opens checkout, the bag and every other form; it must stay off while only the free waiting list is wanted.
+ */
+export const collectingWinterWaitlist = (): boolean => process.env.COLLECT_WINTER_WAITLIST === "on" || collectingCustomerData();
+
 export const DATA_CLOSED_MESSAGE = `We are not taking messages, sign-ups or orders through the website just yet. Please email ${(site as { brand?: { supportEmail?: string } }).brand?.supportEmail ?? "support@yaqeencollective.com"} and we will reply.`;
 
 /** Catalogue-only mode: the whole site is browsable but nothing can be ordered. It is simply "customer data collection is closed". */
