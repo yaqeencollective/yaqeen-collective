@@ -206,12 +206,11 @@ module.exports = async function admin(browser) {
     check("admin flows", "stock history lists the ledger", /received/.test(await page.locator("main").innerText()));
 
     await page.goto(ADMIN + "/admin/settings", { waitUntil: "load" }); await page.waitForTimeout(700);
-    await page.getByRole("checkbox", { name: "FR", exact: true }).check();
-    check("admin flows", "enabling another country without an international price warns", /Set an international price/.test(await page.locator("main").innerText()));
-    await page.getByLabel("International delivery (£)").fill("9.5");
+    // The UK delivery form no longer holds countries or an international price (international delivery is configured separately, per destination); this checks the UK form.
+    await page.getByLabel("Free UK delivery from (£)").fill("75");
     await page.getByRole("button", { name: "Save delivery settings" }).click(); await page.waitForTimeout(500);
     const put = calls.find((c) => c.method === "PUT" && /shipping/.test(c.body || ""));
-    check("admin flows", "delivery settings save sends the config key with countries and prices", put && /"key":"config.shipping"/.test(put.body) && /"FR"/.test(put.body) && /"internationalPriceGBP":9.5/.test(put.body), put?.body);
+    check("admin flows", "UK delivery settings save sends the config key and the new threshold, with no international price", put && /"key":"config.shipping"/.test(put.body) && /"freeThresholdGBP":75/.test(put.body) && /"internationalPriceGBP":null/.test(put.body), put?.body);
 
     await page.goto(ADMIN + "/admin/vat", { waitUntil: "load" }); await page.waitForTimeout(800);
     t = await page.locator("main").innerText();

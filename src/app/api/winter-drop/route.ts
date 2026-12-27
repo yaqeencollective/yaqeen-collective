@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { collectingCustomerData, DATA_CLOSED_MESSAGE } from "@/lib/launch-flags";
+import { collectingWinterWaitlist, DATA_CLOSED_MESSAGE } from "@/lib/launch-flags";
+import { legalApproved } from "@/lib/legal";
 import { dbReady } from "@/lib/db-ready";
 import { allowRequest } from "@/lib/rate-limit";
 import { PRIVACY, acceptsRegistration, validateRegistration } from "@/lib/campaign";
@@ -16,7 +17,7 @@ const SAME = { ok: true } as const;
  * - Marketing consent is a separate, unticked box stored with the exact wording shown; it is never required.
  */
 export async function POST(req: NextRequest) {
-  if (!collectingCustomerData()) return NextResponse.json({ error: DATA_CLOSED_MESSAGE }, { status: 503 });
+  if (!collectingWinterWaitlist() || !legalApproved()) return NextResponse.json({ error: DATA_CLOSED_MESSAGE }, { status: 503 });   // never collect personal data before the privacy notice is approved
   const text = await req.text();
   if (text.length > MAX_BODY) return NextResponse.json({ error: "Invalid request." }, { status: 413 });
   let b: Record<string, unknown> | null = null;

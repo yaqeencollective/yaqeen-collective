@@ -23,3 +23,6 @@ Activation order I recommend: the six free rules workflows first (after 029 for 
 
 ## Finding (27 Dec): scheduling the new workflows needs migration 030
 `ai_schedules` has no `workflow` column, so a schedule can only run an agent's FIRST workflow. The six new rules workflows are not first, so they cannot be scheduled until migration 030 (`supabase/migrations/030_schedule_workflow.sql`, one nullable column plus a unique index, additive, rollback written) is applied. Not applied: needs your approval. After it, I add the schedules above as `ai_schedules` rows (enabled only on your word). The Today screen on the Admin overview already shows their results through the existing approvals queue and run log.
+
+## ACTIVATED 27 Dec 2026 (founder approved; migration 030 applied)
+Operations and Finance agents set to active (no model workflow scheduled for them). Seven enabled schedules, all rules-only, £0, nothing sent except the owner-only weekly report: site_health daily@5, waitlist_demand daily@6, crm_followups daily@7, supplier_watch daily@7, purchasing_plan weekly Mon@8, profit_snapshot weekly Mon@8, weekly_report weekly Mon@7. First runs happen at the next cron wake-up (16:00 UTC) because their latest slot has already passed. Disable any row in Admin > Agents, Scheduled work. Model workflows are NOT scheduled yet.

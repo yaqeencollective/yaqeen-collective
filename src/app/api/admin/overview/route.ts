@@ -61,7 +61,7 @@ export async function GET(req: Request) {
     const camp = getCampaign("winter-drop"); const fc = camp && wlRows.length ? forecast(wlRows, camp) : null;
     const top = (m: Record<string, number> | undefined) => Object.entries(m ?? {}).sort((a, b) => b[1] - a[1]).slice(0, 3);
     const work = {
-      approvals: { count: approvalRows.length, byAgent, newest: approvalRows.slice(0, 5).map((a) => ({ id: a.id, agent: a.agent_key, title: a.title })) },
+      approvals: { count: approvalRows.length, duplicates: (() => { const seen = new Set<string>(); let n = 0; for (const a of [...approvalRows].reverse()) { const k = `${a.agent_key}|${a.title}`; if (seen.has(k)) n++; else seen.add(k); } return n; })(), byAgent, newest: approvalRows.slice(0, 5).map((a) => ({ id: a.id, agent: a.agent_key, title: a.title })) },
       outreach: { draftsPending: draftRows.length, followUpsDue: followups.due.length, activeProspects: followups.active.length, due: followups.due.slice(0, 5).map((o) => ({ name: o.name, segment: o.segment, status: o.status })) },
       winter: { registrations: fc?.unique ?? 0, withConsent: fc?.withMarketingConsent ?? 0, topColours: top(fc?.byColour), topSizes: top(fc?.bySize), topSources: top(fc?.bySource) },
       suppliers: { count: supRows.length, quotes: quoteRows.length },
