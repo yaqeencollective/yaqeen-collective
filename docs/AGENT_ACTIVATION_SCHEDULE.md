@@ -20,3 +20,6 @@ Cron: Vercel Pro hourly wake-up (already in `vercel.json` on the branch, deploys
 | retention, reviews, support | retention_plan, review_summary, draft_reply | model | monthly/on demand | need customers and reviews first | Repeat rate, review count |
 Total expected model cost when all model agents run: roughly £0.10 to £0.40 a week, within the £8/month cap.
 Activation order I recommend: the six free rules workflows first (after 029 for waitlist_demand), then model agents once you confirm the Anthropic key is set in Vercel.
+
+## Finding (27 Dec): scheduling the new workflows needs migration 030
+`ai_schedules` has no `workflow` column, so a schedule can only run an agent's FIRST workflow. The six new rules workflows are not first, so they cannot be scheduled until migration 030 (`supabase/migrations/030_schedule_workflow.sql`, one nullable column plus a unique index, additive, rollback written) is applied. Not applied: needs your approval. After it, I add the schedules above as `ai_schedules` rows (enabled only on your word). The Today screen on the Admin overview already shows their results through the existing approvals queue and run log.

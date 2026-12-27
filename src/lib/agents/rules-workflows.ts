@@ -12,12 +12,18 @@ async function soft<T>(q: PromiseLike<{ data: T[] | null; error: unknown }>): Pr
 const gbp = (p: number) => `£${(p / 100).toFixed(2)}`;
 const daysAgo = (n: number, now: Date) => new Date(now.getTime() - n * 86_400_000).toISOString();
 
+type FollowUpOrg = { id: string; name: string; segment: string; status: string; next_action: string | null; next_action_on: string | null; updated_at: string };
+/** One definition of "who is waiting for us", used by the daily workflow and by the Today screen so they can never disagree. */
+export async function crmFollowups(db: AdminDb, now: Date): Promise<{ active: FollowUpOrg[]; due: FollowUpOrg[] }> {
+  const today = now.toISOString().slice(0, 10);
+  const active = await soft<FollowUpOrg>(db.from("crm_organisations").select("id,name,segment,status,next_action,next_action_on,updated_at").in("status", ["qualified", "contacted", "replied", "meeting", "quoted"]).limit(500));
+  const due = active.filter((o) => (o.next_action_on && o.next_action_on <= today) || o.status === "replied" || (o.status === "contacted" && o.updated_at < daysAgo(7, now)));
+  return { active, due };
+}
+
 /** wholesale:crm_followups (daily): who is waiting for us. Identifies; never writes to or emails anyone. */
 export const composeFollowups: Compose = async (db, now) => {
-  const today = now.toISOString().slice(0, 10);
-  const orgs = await soft<{ id: string; name: string; segment: string; status: string; next_action: string | null; next_action_on: string | null; updated_at: string }>(
-    db.from("crm_organisations").select("id,name,segment,status,next_action,next_action_on,updated_at").in("status", ["qualified", "contacted", "replied", "meeting", "quoted"]).limit(500));
-  const due = orgs.filter((o) => (o.next_action_on && o.next_action_on <= today) || (o.status === "replied") || (o.status === "contacted" && o.updated_at < daysAgo(7, now)));
+  const { active: orgs, due } = await crmFollowups(db, now);
   const actions = due.slice(0, 12).map((o) => `${o.name} (${o.segment}, ${o.status}): ${o.status === "replied" ? "they replied, a response is owed" : o.next_action ?? "follow up (nothing sent for 7+ days)"}`);
   return { title: `CRM follow-ups: ${due.length} need attention`, summary: `${orgs.length} active prospects, ${due.length} need a follow-up or a reply. Nothing has been sent; drafts need your approval.`, facts: { active: orgs.length, due: due.map((o) => ({ name: o.name, status: o.status, segment: o.segment, nextActionOn: o.next_action_on })) }, actions };
 };
