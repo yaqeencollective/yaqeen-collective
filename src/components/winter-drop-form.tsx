@@ -25,7 +25,7 @@ function useTags() {
  * optional, unticked box and is never required. The confirmation never claims an email was sent (none is).
  */
 export function WinterDropForm({ colours, sizes, consentText, open, intentPrice = null }: { colours: string[]; sizes: string[]; consentText: string; open: boolean; intentPrice?: string | null }) {
-  const [token] = useState(() => Array.from(crypto.getRandomValues(new Uint8Array(16)), (x) => x.toString(16).padStart(2, "0")).join(""));
+  const [token] = useState(() => Array.from(crypto.getRandomValues(new Uint8Array(16)), (x) => ("0" + x.toString(16)).slice(-2)).join(""));
   const [intent, setIntent] = useState<"" | "definite" | "maybe" | "wait" | "error">("");
   const [colour, setColour] = useState(""); const [colour2, setColour2] = useState(""); const [size, setSize] = useState(""); const [unit, setUnit] = useState<"cm" | "ft">("cm");
   const [st, setSt] = useState<{ s: "idle" | "loading" | "done" | "error"; msg: string }>({ s: "idle", msg: "" });
