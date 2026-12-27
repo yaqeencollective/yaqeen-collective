@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { getCollection, getProduct, getPublicCollectionHandles, formatMoney } from "@/lib/commerce";
 import { getMedia } from "@/lib/content";
@@ -374,6 +375,29 @@ function Trust({ s }: { s: TrustSection }) {
   );
 }
 
+/** Winter Collection feature: shown only once the founder has made the campaign public. Real concept imagery, no price, no claim beyond what the page states. */
+async function WinterFeature() {
+  const { loadCampaign } = await import("@/lib/campaign-config");
+  const c = await loadCampaign("winter-drop");
+  if (!c || !c.public) return null;
+  const black = c.images.find((i) => i.colour === "Black" && i.view === "front") ?? c.images[0];
+  const SW: Record<string, string> = { Black: "#0b0b0c", "Charcoal grey": "#8b9096", Navy: "#1d3a70" };
+  return (
+    <section aria-labelledby="winter-h" className="border-t border-line">
+      <div className="wrap grid items-center gap-8 py-[var(--space-section)] md:grid-cols-2 md:gap-16">
+        {black && <Link href="/winter-drop" className="relative block aspect-[4/5] max-h-[70svh] w-full overflow-hidden bg-[#0a0a0a] md:max-h-none"><Image src={black.src} alt={black.alt} fill sizes="(min-width:768px) 560px, 100vw" className="object-cover transition-transform duration-700 hover:scale-[1.02]" /><span className="absolute bottom-3 left-3 rounded-full bg-black/60 px-3 py-1 text-fine text-silver backdrop-blur">Concept imagery</span></Link>}
+        <div>
+          <p className="t-label mb-4 text-gold">The Winter Collection</p>
+          <h2 id="winter-h" className="t-display max-w-[14ch] text-white">Introducing the Winter Collection</h2>
+          <p className="t-lead mt-5 max-w-md">Discover our upcoming Moroccan djellabas in Black, Grey and Navy.</p>
+          <div className="mt-7 flex gap-3" aria-label="Colours">{(c.colours ?? []).map((n) => <Link key={n} href={`/winter-drop?colour=${encodeURIComponent(n)}`} aria-label={n === "Charcoal grey" ? "Grey" : n} className="h-10 w-10 rounded-full border border-line-strong" style={{ background: SW[n] ?? "#444" }} />)}</div>
+          <Link href="/winter-drop" className="press mt-8 inline-flex min-h-12 items-center rounded-full bg-white px-8 text-ui font-medium text-black">Explore the collection</Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 async function Community() {
   const { newsletter } = await getConfig();
   if (!newsletter.enabled) return null;
@@ -393,6 +417,7 @@ export function SectionView({ section }: { section: Section }) {
     case "reviews": return <Reviews s={section} />;
     case "trust": return <Trust s={section} />;
     case "community": return <Community />;
+    case "winter": return <WinterFeature />;
     case "closing": return <Closing s={section} />;
   }
 }

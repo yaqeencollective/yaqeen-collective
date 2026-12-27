@@ -1,6 +1,6 @@
 import type { Section, SectionType } from "./types";
 
-export const SECTION_TYPES: SectionType[] = ["hero", "brand", "statement", "feature", "products", "collections", "values", "occasions", "reviews", "trust", "community", "closing"];
+export const SECTION_TYPES: SectionType[] = ["hero", "brand", "statement", "feature", "products", "collections", "values", "occasions", "reviews", "trust", "community", "winter", "closing"];
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 const str = (v: unknown) => (typeof v === "string" ? v : undefined);

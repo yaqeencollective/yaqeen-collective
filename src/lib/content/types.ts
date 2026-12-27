@@ -90,11 +90,14 @@ export type ReviewsSection = Base & { type: "reviews"; heading?: string; limit?:
 export type TrustSection = Base & { type: "trust"; items: { title: string; text: string; href?: string; needs?: "checkout" }[] };
 /** Incentivised community sign-up (reads config.newsletter). */
 export type CommunitySection = Base & { type: "community" };
+/** Winter Collection feature. Renders only when the founder has made the campaign public; otherwise nothing. */
+export type WinterSection = Base & { type: "winter" };
 export type ValuesSection = Base & { type: "values"; items: { title: string; text: string }[] };
 export type ClosingSection = Base & { type: "closing"; heading: string; cta?: Cta };
 
 export type Section =
   | HeroSection
+  | WinterSection
   | BrandSection
   | StatementSection
   | FeatureSection
@@ -117,8 +120,12 @@ export type NewsletterConfig = {
   enabled: boolean;
   headline: string;
   body: string;
-  /** Primary button text on the community landing page / section. */
+  /** Primary button text on the community landing page / section while a discount is active. */
   cta: string;
+  /** Button text when no discount is active (the default). */
+  joinCta?: string;
+  /** What subscribers genuinely receive. List only what is delivered; nothing here promises a discount. */
+  benefits?: string[];
   /** Shown instead of `body` while the incentive is active. */
   incentiveBody: string;
   /**

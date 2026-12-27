@@ -6,8 +6,8 @@ import { CommunityBlock } from "@/components/community-block";
 import { Mark } from "@/components/logo";
 
 export const metadata: Metadata = {
-  title: "Join the Yaqeen Community",
-  description: "New arrivals, restocks and member-only offers from Yaqeen Collective.",
+  title: "The Yaqeen List",
+  description: "Be first to discover new collections, restocks and Ramadan and Eid releases from Yaqeen Collective.",
   alternates: { canonical: "/community" },
 };
 

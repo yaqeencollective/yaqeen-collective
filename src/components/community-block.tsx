@@ -13,6 +13,7 @@ export function CommunityBlock({ view, source, as: H = "h2" }: { view: SignupVie
           {view.offer && <p className="t-label mb-4 !text-white">{view.offer}</p>}
           <H className="t-display max-w-[14ch] text-white"><ScrollWords text={view.headline} /></H>
           <p className="t-lead mt-5 max-w-lg">{view.body}</p>
+          {view.benefits.length > 0 && <ul className="mt-8 grid max-w-lg gap-3 text-ui text-silver">{view.benefits.map((b) => <li key={b} className="flex gap-3 border-t border-line pt-3"><span aria-hidden className="text-gold">·</span><span>{b}</span></li>)}</ul>}
         </Reveal>
         <Reveal>
           <NewsletterForm config={view} source={source} />

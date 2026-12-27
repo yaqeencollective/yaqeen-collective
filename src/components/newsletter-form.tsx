@@ -16,7 +16,7 @@ export function NewsletterForm({
   tone = "default",
 }: {
   config: Pick<SignupView, "consentText" | "offer" | "cta">;
-  source: "footer" | "home" | "landing" | "prompt";
+  source: "footer" | "home" | "landing" | "prompt" | "cart";
   onDone?: () => void;
   tone?: "default" | "compact";
 }) {

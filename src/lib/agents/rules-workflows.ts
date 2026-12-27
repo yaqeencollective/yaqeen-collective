@@ -85,7 +85,10 @@ export const composePurchasingPlan: Compose = async (db, now) => {
   const vars = await soft<{ title: string; inventory_quantity: number | null; product_id: string }>(db.from("product_variants").select("title,inventory_quantity,product_id").limit(2000));
   const low = vars.filter((v) => (v.inventory_quantity ?? 0) <= 2);
   const demand = await composeWaitlistDemand(db, now);
-  return { title: `Purchasing: ${low.length} variants at 2 or fewer`, summary: `${low.length} of ${vars.length} variants have 2 or fewer counted units. ${demand.summary} The £300 stock budget is a ceiling, not an approval: each order needs your approval of that specific order.`, facts: { lowStock: low.slice(0, 40).map((v) => ({ title: v.title, units: v.inventory_quantity })), demand: demand.facts }, actions: [...low.slice(0, 5).map((v) => `Restock decision: ${v.title}`), ...demand.actions] };
+  const rr = await soft<{ product_title: string | null; product_handle: string | null; colour: string | null; size: string | null }>(db.from("waitlist_entries").select("product_title,product_handle,colour,size").eq("kind", "product").is("campaign", null).eq("status", "active").limit(5000));
+  const rb: Record<string, number> = {}; for (const r of rr) { const k = [r.product_title ?? r.product_handle ?? "Unknown", r.colour, r.size].filter(Boolean).join(" / "); rb[k] = (rb[k] ?? 0) + 1; }
+  const restock = Object.entries(rb).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  return { title: `Purchasing: ${low.length} variants at 2 or fewer`, summary: `${low.length} of ${vars.length} variants have 2 or fewer counted units. ${demand.summary} The £300 stock budget is a ceiling, not an approval: each order needs your approval of that specific order.`, facts: { lowStock: low.slice(0, 40).map((v) => ({ title: v.title, units: v.inventory_quantity })), demand: demand.facts, restockRequests: restock }, actions: [...restock.map(([k, n]) => `Customers asked to be told when available: ${k} (${n})`), ...low.slice(0, 5).map((v) => `Restock decision: ${v.title}`), ...demand.actions] };
 };
 
 /** founder:founder_briefing (weekly): one prioritised page from the other modules' own data. Rules only, £0; it ranks decisions, it never acts. */
