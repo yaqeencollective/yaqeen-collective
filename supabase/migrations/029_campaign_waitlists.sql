@@ -1,4 +1,4 @@
--- 029: campaign waitlists (Winter Drop first; the same tables serve a later gift-box waitlist).
+-- 029: campaign waitlists (the Winter Collection first; the same tables serve a later gift-box waitlist).
 -- Additive and re-runnable. Needs 020 (private.is_admin). Extends waitlist_entries (migration 007) with the registration details, attribution, retention and
 -- early-access redemption fields, and adds an append-only event log for consent and contact history. No data is changed or deleted.
 -- Personal data lives only in admin-only tables (RLS on, no anon policy). Erasure is an UPDATE that scrubs the personal fields.
@@ -40,11 +40,20 @@ create table if not exists public.waitlist_events (
 );
 create index if not exists waitlist_events_entry_idx on public.waitlist_events (entry_id, created_at);
 alter table public.waitlist_events enable row level security;
-drop policy if exists waitlist_events_admin_all on public.waitlist_events;
-create policy waitlist_events_admin_all on public.waitlist_events for all using (private.is_admin()) with check (private.is_admin());
+-- Created only if absent (this migration contains no destructive statements). The table is new, so these always run on first application.
+do $$ begin
+  if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'waitlist_events' and policyname = 'waitlist_events_admin_all') then
+    create policy waitlist_events_admin_all on public.waitlist_events for all using (private.is_admin()) with check (private.is_admin());
+  end if;
+end $$;
 revoke all on public.waitlist_events from anon;
 
-create or replace function public.waitlist_events_append_only() returns trigger language plpgsql as $$
-begin raise exception 'waitlist_events is append-only'; end $$;
-drop trigger if exists waitlist_events_no_update on public.waitlist_events;
-create trigger waitlist_events_no_update before update or delete on public.waitlist_events for each row execute function public.waitlist_events_append_only();
+do $$ begin
+  if to_regproc('public.waitlist_events_append_only') is null then
+    create function public.waitlist_events_append_only() returns trigger language plpgsql as $f$
+    begin raise exception 'waitlist_events is append-only'; end $f$;
+  end if;
+  if not exists (select 1 from pg_trigger where tgname = 'waitlist_events_no_update' and tgrelid = 'public.waitlist_events'::regclass) then
+    create trigger waitlist_events_no_update before update or delete on public.waitlist_events for each row execute function public.waitlist_events_append_only();
+  end if;
+end $$;
