@@ -15,7 +15,7 @@ const swatchLabel = (c: string) => (c === "Charcoal grey" ? "Grey" : c === "Navy
  * mobile; registration is the last step. Imagery is flagged as concept imagery until real product photography exists.
  */
 export function WinterDropExperience({ colours, sizes, images, consentText, open, intentPrice, privacy }: { colours: string[]; sizes: string[]; images: Img[]; consentText: string; open: boolean; intentPrice: string | null; privacy: React.ReactNode }) {
-  const [colour, setColour] = useState(colours[0] ?? "");
+  const [colour, setColour] = useState(colours[0] ?? ""); const [confirmed, setConfirmed] = useState(false);   // Black is shown first, but the customer must tap a swatch to choose it
   const [view, setView] = useState(0);
   const [zoom, setZoom] = useState(false);
   const forColour = (c: string) => VIEWS.map((v) => images.find((im) => im.colour === c && im.view === v.key)).filter(Boolean) as Img[];
@@ -54,12 +54,12 @@ export function WinterDropExperience({ colours, sizes, images, consentText, open
         <h1 className="t-sub text-white md:text-[2rem] md:leading-tight">Moroccan Hooded Djellaba</h1>
         <p className="mt-3 max-w-md text-ui text-silver">Register for priority access and exclusive introductory pricing. Free, no payment.</p>
         <fieldset className="mt-8">
-          <legend className="mb-3 flex w-full justify-between text-meta"><span className="font-medium text-white">Colour</span><span className="text-silver">{swatchLabel(colour)}</span></legend>
+          <legend className="mb-3 flex w-full justify-between text-meta"><span className="font-medium text-white">Colour</span><span className="text-silver">{confirmed ? swatchLabel(colour) : `${swatchLabel(colour)} shown. Tap a colour to choose`}</span></legend>
           <div className="flex gap-4">{colours.map((c) => (
-            <button key={c} type="button" aria-label={swatchLabel(c)} aria-pressed={colour === c} onClick={() => setColour(c)} className={`press relative h-12 w-12 rounded-full border-2 transition-transform duration-[var(--dur-ui)] ${colour === c ? "scale-105 border-white" : "border-line-strong"}`} style={{ background: SWATCH[c] ?? "#444" }}><span className="sr-only">{swatchLabel(c)}</span></button>
+            <button key={c} type="button" aria-label={swatchLabel(c)} aria-pressed={confirmed && colour === c} onClick={() => { setColour(c); setConfirmed(true); }} className={`press relative h-12 w-12 rounded-full border-2 transition-transform duration-[var(--dur-ui)] ${confirmed && colour === c ? "scale-105 border-white" : "border-line-strong"}`} style={{ background: SWATCH[c] ?? "#444" }}><span className="sr-only">{swatchLabel(c)}</span></button>
           ))}</div>
         </fieldset>
-        <div className="mt-8" id="join"><WinterDropForm colours={colours} sizes={sizes} consentText={consentText} open={open} intentPrice={intentPrice} colour={colour} onColour={setColour} hideColour /></div>
+        <div className="mt-8" id="join"><WinterDropForm colours={colours} sizes={sizes} consentText={consentText} open={open} intentPrice={intentPrice} colour={colour} onColour={(c) => { setColour(c); setConfirmed(true); }} colourConfirmed={confirmed} hideColour /></div>
         <div className="mt-8">{privacy}</div>
       </div>
 

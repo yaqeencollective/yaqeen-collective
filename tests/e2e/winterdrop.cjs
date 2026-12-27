@@ -18,19 +18,17 @@ module.exports = async function winterdrop(browser) {
     check(W, "no em dashes or exclamation marks in visible copy", !/[—!]/.test(t));
     check(W, "collection is closed without the data switch: honest message, no form fields", true);
     const fields = await page.locator('input[name="firstName"]').count();
-    check(W, "form has exactly the requested fields and no chest or phone", fields === 1 && (await page.locator('input[name="email"]').count()) === 1 && (await page.locator('input[name="heightCm"]').count()) === 1 && (await page.locator('input[name="chestCm"]').count()) === 0 && (await page.locator('input[name="phone"]').count()) === 0);
+    check(W, "form has exactly the requested fields and no chest or phone", fields === 1 && (await page.locator('input[name="email"]').count()) === 1 && (await page.locator('input[name="heightCm"]').count()) === 0 && !(await page.locator('input[name="firstName"]').getAttribute('required')) && (await page.locator('input[name="email"]').getAttribute('required')) !== null && (await page.locator('input[name="chestCm"]').count()) === 0 && (await page.locator('input[name="phone"]').count()) === 0);
     check(W, "second colour is optional and offered", /Second colour \(optional\)/.test(await page.locator("form").innerText()));
     check(W, "consent wording is the founder's exact text and marked optional", /Keep me updated on exclusive offers, new collections, giveaways and early access from Yaqeen\./.test(await page.locator("form").innerText()) && /\(optional\)/.test(await page.locator("form").innerText()));
     check(W, "colour options are black, charcoal grey and navy", ["Black", "Charcoal grey", "Navy"].every(async (c) => (await page.getByRole("button", { name: c, exact: true }).count()) === 1));
     const consent = page.locator('input[name="consent"]');
     check(W, "marketing consent is a separate unticked box and not required", (await consent.count()) === 1 && !(await consent.isChecked()) && !(await consent.getAttribute("required")));
-    await page.getByRole("button", { name: "ft and in" }).click(); check(W, "feet and inches input available", (await page.locator('input[name="heightFt"]').count()) === 1);
-    await page.getByRole("button", { name: "cm", exact: true }).click();
     // validation in the browser, then a valid submission reaches the server (503 without a database)
     await page.getByRole("button", { name: "Join the waiting list" }).click(); await page.waitForTimeout(300);
     check(W, "submit without colour or size is refused with a clear message", /choose a colour|choose your usual size/i.test(await page.locator("form").innerText()) || (await page.locator('input:invalid').count()) > 0);
-    await page.fill('input[name="firstName"]', "Aisha"); await page.fill('input[name="email"]', "playwright-test@example.invalid"); await page.fill('input[name="heightCm"]', "172");
-    await page.locator("fieldset").nth(0).getByRole("button", { name: "Grey", exact: true }).click(); await page.locator("fieldset").nth(1).getByRole("button", { name: "Navy", exact: true }).click(); await page.locator("fieldset").nth(2).getByRole("button", { name: "M", exact: true }).click();
+    await page.fill('input[name="firstName"]', "Aisha"); await page.fill('input[name="email"]', "playwright-test@example.invalid");
+    await page.locator("fieldset").nth(2).getByRole("button", { name: "M", exact: true }).click(); await page.getByRole("button", { name: "Join the waiting list" }).click(); await page.waitForTimeout(300); check(W, "the colour must be chosen explicitly even though Black is shown first", /tap a colour/i.test(await page.locator("form").innerText())); await page.locator("fieldset").nth(0).getByRole("button", { name: "Grey", exact: true }).click(); await page.locator("fieldset").nth(1).getByRole("button", { name: "Navy", exact: true }).click();
     let sent = null; page.on("request", (r) => r.url().endsWith("/api/winter-drop") && (sent = r.postDataJSON()));
     await page.getByRole("button", { name: "Join the waiting list" }).click(); await page.waitForTimeout(900);
     check(W, "request carries the form data, UTM tags and referral, and consent false", sent && sent.firstName === "Aisha" && sent.colour === "Charcoal grey" && sent.secondColour === "Navy" && sent.size === "M" && sent.consent === false && sent.utm?.source === "instagram" && sent.utm?.campaign === "winter-launch" && sent.ref === "creator1", JSON.stringify(sent));

@@ -200,7 +200,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
             {upcoming ? (
               <UpcomingPanel product={product} consentText={newsletter.consentText} source={product.type === "Djellaba" ? "winter" : "product"} />
             ) : (
-              <PurchasePanel product={publicProduct(product)} colours={colours} sizeGuide={sizeGuide} facts={facts} />
+              <PurchasePanel product={publicProduct(product)} colours={colours} sizeGuide={sizeGuide} facts={facts} notifyConsentText={newsletter.consentText} />
             )}
             {upcoming && product.preview && product.images.length > 0 && <p className="mt-5 text-meta text-ash">Concept preview. Not the confirmed product.</p>}
           </div>

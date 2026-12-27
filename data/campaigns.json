@@ -13,15 +13,7 @@
         "Charcoal grey",
         "Navy"
       ],
-      "sizes": [
-        "XS",
-        "S",
-        "M",
-        "L",
-        "XL",
-        "XXL",
-        "3XL"
-      ],
+      "sizes": ["S", "M", "L", "XL", "XXL", "Not sure"],
       "retentionMonths": 12,
       "images": [
         {

@@ -7,9 +7,9 @@ import data from "../../data/campaigns.json";
 import { EMAIL_RE } from "./newsletter";
 import { parseRefCode } from "./referral";
 
-export const STATES = ["coming_soon", "register_interest", "exclusive_preorder", "public"] as const;
+export const STATES = ["coming_soon", "register_interest", "preorder_open", "exclusive_preorder", "public"] as const;
 export type State = (typeof STATES)[number];
-export const STATE_LABEL: Record<State, string> = { coming_soon: "Coming soon", register_interest: "Register interest", exclusive_preorder: "Exclusive pre-orders", public: "Public purchasing" };
+export const STATE_LABEL: Record<State, string> = { coming_soon: "Coming soon", register_interest: "Register interest", preorder_open: "Paid pre-orders (test mode only)", exclusive_preorder: "Exclusive pre-orders", public: "Public purchasing" };
 export type Campaign = {
   key: string; title: string; kind: "product" | "gift_box"; productHandle: string | null;
   public: boolean; registrationOpen: boolean; redemptionEnabled: boolean;
@@ -48,7 +48,7 @@ export const countdownFor = (c: Campaign) => (c.datesConfirmed && c.countdownAt 
 
 // ── registration ────────────────────────────────────────────────────────────────────────────────────────────
 export type Registration = {
-  campaign: string; email: string; firstName: string; heightCm: number; size: string; colour: string; secondColour: string | null;
+  campaign: string; email: string; firstName: string | null; heightCm: number | null; size: string; colour: string; secondColour: string | null;
   consent: boolean; consentVersion: string | null; consentText: string | null; source: string; utm: Record<string, string>; refCode: string | null; dedupeKey: string; retentionUntil: string;
 };
 export type RegResult = { ok: true; record: Registration } | { ok: false; error: string };
@@ -72,13 +72,10 @@ export function validateRegistration(body: unknown, c: Campaign, today: string):
   if (c.kind !== "product") return { ok: false, error: "This waiting list is not open yet." };
   const email = clean(b.email, 254).toLowerCase();
   if (!EMAIL_RE.test(email)) return { ok: false, error: "Please enter a valid email address." };
-  const firstName = clean(b.firstName, 40);
-  if (!NAME_RE.test(firstName)) return { ok: false, error: "Please enter your first name." };
-  // Height: centimetres, or feet and inches.
-  let heightCm = NaN;
-  if (b.heightCm !== undefined && b.heightCm !== "" && b.heightCm !== null) heightCm = Math.round(num(b.heightCm));
-  else if (b.heightFt !== undefined && b.heightFt !== "") heightCm = feetInchesToCm(num(b.heightFt), b.heightIn === undefined || b.heightIn === "" ? 0 : num(b.heightIn));
-  if (!Number.isFinite(heightCm) || heightCm < 120 || heightCm > 230) return { ok: false, error: "Please enter your height in centimetres (120 to 230) or in feet and inches." };
+  // First name is optional. Height is not collected at registration for now (supplier measurements and height-based sizing come later).
+  const rawName = clean(b.firstName, 40);
+  if (rawName && !NAME_RE.test(rawName)) return { ok: false, error: "That name contains characters we cannot accept. You can leave it blank." };
+  const firstName = rawName || null; const heightCm: number | null = null;
   const size = (c.sizes ?? []).find((s) => s.toLowerCase() === clean(b.size, 10).toLowerCase());
   if (!size) return { ok: false, error: "Please choose your usual clothing size." };
   const colour = (c.colours ?? []).find((s) => s.toLowerCase() === clean(b.colour, 30).toLowerCase());
@@ -170,10 +167,10 @@ export function entriesCsv(rows: Record<string, unknown>[]) {
 }
 export const OPT_OUT = "If you would rather not hear from us, reply STOP and we will not contact you again.";
 /** Personalised email for the founder to approve. No price figure is ever written here (prices are not final until the founder approves them). The private link is included only when early access purchases are genuinely open. */
-export function inviteDraft(e: { first_name: string; colour: string | null; size: string | null; height_cm: number | null }, c: Campaign, link: string | null, unsubscribeLink: string | null = null) {
+export function inviteDraft(e: { first_name: string | null; colour: string | null; size: string | null; height_cm: number | null }, c: Campaign, link: string | null, unsubscribeLink: string | null = null) {
   const mine = [e.colour, e.size && `size ${e.size}`].filter(Boolean).join(", ");
   const body = [
-    `Assalamu alaikum ${e.first_name},`, "",
+    e.first_name ? `Assalamu alaikum ${e.first_name},` : "Assalamu alaikum,", "",
     `Thank you for registering your interest in the ${c.title}${mine ? ` (you told us: ${mine})` : ""}.`,
     link ? `You asked to hear first, so here is your private early access link, with your exclusive introductory pricing. It is for you alone, works once and expires on a set date: ${link}` : `We do not have a purchase date yet. When we do, we will email you a private link. Registering was free and does not reserve stock.`,
     "", "Kind regards,", "Yaqeen Collective", "", OPT_OUT, ...(unsubscribeLink ? [`Or unsubscribe here: ${unsubscribeLink}`] : []),
@@ -221,7 +218,8 @@ export function parseCampaignSettings(raw: unknown): { ok: true; value: Record<s
     if (o.retentionMonths !== undefined) { const n = posInt(o.retentionMonths, 60); if (Number.isNaN(n)) return { ok: false, error: "Retention is 1 to 60 months." }; s.retentionMonths = n; }
     // Safety rails: early access purchases can never be switched on for a campaign that is not in the pre-order state, and a gift box campaign cannot take registrations here.
     const merged = { ...base, ...s };
-    if (s.redemptionEnabled === true && merged.state !== "exclusive_preorder") return { ok: false, error: "Early access purchases can only be on in the Exclusive pre-orders state." };
+    if (s.redemptionEnabled === true && merged.state !== "exclusive_preorder" && merged.state !== "preorder_open") return { ok: false, error: "Purchases can only be on in a pre-order state." };
+    if (merged.state === "preorder_open" && merged.redemptionEnabled && (!merged.preorderPence || !merged.datesConfirmed || !merged.countdownAt)) return { ok: false, error: "Set the pre-order price and a confirmed delivery date before opening paid pre-orders." };
     if (merged.state === "exclusive_preorder" && merged.redemptionEnabled && !merged.earlyAccessPence) return { ok: false, error: "Set the introductory price before opening early access purchases." };
     if (merged.kind === "gift_box" && (merged.registrationOpen || merged.redemptionEnabled || merged.public) && s.public !== false) { /* allowed to be configured later; the gift box page does not exist yet */ }
     { const t = [merged.preorderPence, merged.earlyAccessPence, merged.standardPence]; const set = t.filter((x): x is number => typeof x === "number"); if (set.some((x, i) => i > 0 && x < set[i - 1])) return { ok: false, error: "Prices should rise from the pre-order price to early access to general release." }; }
@@ -235,6 +233,6 @@ export function applySettings(base: Campaign, s: CampaignSettings | undefined): 
   const m = { ...base, ...s } as Campaign;
   m.inviteValidDays = m.earlyAccessDays;
   // Defence in depth: never trust a stored combination that would open purchases outside the pre-order state.
-  if (m.redemptionEnabled && m.state !== "exclusive_preorder") m.redemptionEnabled = false;
+  if (m.redemptionEnabled && m.state !== "exclusive_preorder" && m.state !== "preorder_open") m.redemptionEnabled = false;
   return m;
 }

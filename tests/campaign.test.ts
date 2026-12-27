@@ -74,21 +74,24 @@ describe("campaign configuration", () => {
 describe("registration validation", () => {
   it("normalises a good registration and keeps marketing consent unticked unless ticked", () => {
     const r = validateRegistration(good, c, "2026-12-26");
-    expect(r.ok && r.record).toMatchObject({ email: "aisha@example.invalid", firstName: "Aisha", heightCm: 172, size: "M", colour: "Charcoal grey", secondColour: null, consent: false, consentVersion: null, consentText: null, dedupeKey: "campaign:winter-drop", retentionUntil: "2027-12-26", refCode: "creator-1" });
+    expect(r.ok && r.record).toMatchObject({ email: "aisha@example.invalid", firstName: "Aisha", heightCm: null, size: "M", colour: "Charcoal grey", secondColour: null, consent: false, consentVersion: null, consentText: null, dedupeKey: "campaign:winter-drop", retentionUntil: "2027-12-26", refCode: "creator-1" });
     expect(r.ok && r.record.utm).toEqual({ source: "instagram", campaign: "winter-launch" });
     expect(validateRegistration({ ...good, consent: true }, c, "2026-12-26")).toMatchObject({ ok: true, record: { consent: true, consentVersion: CONSENT.version, consentText: CONSENT.text } });
     expect(CONSENT.text).toBe("Keep me updated on exclusive offers, new collections, giveaways and early access from Yaqeen.");
     expect(validateRegistration({ ...good, consent: "yes" }, c, "2026-12-26")).toMatchObject({ ok: true, record: { consent: false } });
   });
-  it("accepts feet and inches and converts to centimetres", () => {
-    expect(feetInchesToCm(5, 10)).toBe(178);
-    const r = validateRegistration({ ...good, heightCm: undefined, heightFt: "5", heightIn: "10" }, c, "2026-12-26");
-    expect(r.ok && r.record.heightCm).toBe(178);
+  it("needs only an email, a colour and a usual size: name is optional and height is not collected", () => {
+    expect(feetInchesToCm(5, 10)).toBe(178);                                   // kept for later height-based sizing
+    const r = validateRegistration({ email: "a@example.invalid", colour: "Black", size: "Not sure", heightCm: "172" }, c, "2026-12-27");
+    expect(r.ok && r.record).toMatchObject({ firstName: null, heightCm: null, size: "Not sure", colour: "Black" });
+    expect(validateRegistration({ email: "a@example.invalid", colour: "Black" }, c, "2026-12-27").ok).toBe(false);   // size is required
+    expect(validateRegistration({ email: "a@example.invalid", size: "M" }, c, "2026-12-27").ok).toBe(false);          // colour is required
+    expect(validateRegistration({ colour: "Black", size: "M" }, c, "2026-12-27").ok).toBe(false);                     // email is required
   });
   it("rejects bad email, name, height, size, colour, chest and phone", () => {
     const bad = (o: Record<string, unknown>) => validateRegistration({ ...good, ...o }, c, "2026-12-26").ok;
-    expect(bad({ email: "nope" })).toBe(false); expect(bad({ firstName: "" })).toBe(false); expect(bad({ firstName: "<script>" })).toBe(false);
-    expect(bad({ heightCm: "90" })).toBe(false); expect(bad({ heightCm: "abc" })).toBe(false); expect(bad({ size: "XXXXL" })).toBe(false); expect(bad({ colour: "Pink" })).toBe(false);
+    expect(bad({ email: "nope" })).toBe(false); expect(bad({ firstName: "" })).toBe(true); expect(bad({ firstName: "<script>" })).toBe(false);
+    expect(bad({ size: "XXXXL" })).toBe(false); expect(bad({ colour: "Pink" })).toBe(false);
     expect(bad({ secondColour: "Pink" })).toBe(false); expect(bad({ secondColour: "Navy" })).toBe(true); expect(bad({ secondColour: "navy" })).toBe(true);
   });
   it("a second colour equal to the first is dropped; chest and phone are no longer collected at all", () => {

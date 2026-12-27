@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { collectingCustomerData, DATA_CLOSED_MESSAGE } from "@/lib/launch-flags";
+import { collectingInterest, DATA_CLOSED_MESSAGE } from "@/lib/launch-flags";
 import { EMAIL_RE } from "@/lib/newsletter";
 import { getConfig } from "@/lib/content";
 import { RAMADAN_INTERESTS } from "@/lib/interest";
@@ -10,7 +10,7 @@ const OPTIONS: readonly string[] = RAMADAN_INTERESTS;
 
 /** Ramadan reserve: records product interest. Marketing consent is a SEPARATE explicit tick — interest alone never subscribes anyone. */
 export async function POST(req: NextRequest) {
-  if (!collectingCustomerData()) return NextResponse.json({ error: DATA_CLOSED_MESSAGE }, { status: 503 });
+  if (!collectingInterest()) return NextResponse.json({ error: DATA_CLOSED_MESSAGE }, { status: 503 });
   const b = (await req.json().catch(() => null)) as Record<string, unknown> | null;
   if (!b || (typeof b.website === "string" && b.website)) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   const email = typeof b.email === "string" ? b.email.trim().toLowerCase() : "";

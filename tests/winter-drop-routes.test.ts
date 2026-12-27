@@ -56,7 +56,7 @@ describe("POST /api/winter-drop (public registration)", () => {
     expect(r.status).toBe(200); expect(await r.json()).toEqual({ ok: true });
     const up = calls.find((c) => c.table === "waitlist_entries" && c.op === "upsert")!;
     expect(up.opts).toMatchObject({ onConflict: "email,dedupe_key", ignoreDuplicates: true });
-    expect(up.row).toMatchObject({ campaign: "winter-drop", email: "aisha@example.invalid", first_name: "Aisha", height_cm: 172, size: "M", colour: "Black", second_colour: null, consent: false, consent_at: null, consent_version: null, consent_text: null, privacy_version: "draft-1", dedupe_key: "campaign:winter-drop" });
+    expect(up.row).toMatchObject({ campaign: "winter-drop", email: "aisha@example.invalid", first_name: "Aisha", height_cm: null, size: "M", colour: "Black", second_colour: null, consent: false, consent_at: null, consent_version: null, consent_text: null, privacy_version: "draft-1", dedupe_key: "campaign:winter-drop" });
     expect(Object.keys(up.row as object)).not.toContain("phone"); expect(Object.keys(up.row as object)).not.toContain("chest_cm");
     expect(calls.some((c) => c.table === "subscribers")).toBe(false);          // no subscription without the separate tick
     expect(calls.find((c) => c.table === "waitlist_events")).toBeTruthy();

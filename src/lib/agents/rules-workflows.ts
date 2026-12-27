@@ -64,7 +64,8 @@ export const composeWaitlistDemand: Compose = async (db) => {
 /** operations:site_health (daily): fetches our own public pages and reports status and speed; counts failed agent runs. */
 export const composeSiteHealth: Compose = async (db, now) => {
   const base = (process.env.NEXT_PUBLIC_SITE_URL || "https://yaqeencollective.com").replace(/\/$/, "");
-  const paths = ["/", "/shop", "/cart", "/shipping", "/pages/privacy"];
+  // Only real public pages. (/shipping does not exist, the page is /pages/shipping; /pages/privacy is hidden until the notice is approved, so it must not be checked yet.)
+  const paths = ["/", "/shop", "/cart", "/pages/shipping", "/pages/faq"];
   const checks = await Promise.all(paths.map(async (p) => { const t0 = Date.now(); try { const r = await fetch(base + p, { redirect: "follow", signal: AbortSignal.timeout(8000) }); return { path: p, status: r.status, ms: Date.now() - t0 }; } catch { return { path: p, status: 0, ms: Date.now() - t0 }; } }));
   const failedRuns = await soft<{ agent_key: string }>(db.from("ai_runs").select("agent_key").eq("status", "failed").gte("created_at", daysAgo(1, now)).limit(100));
   const bad = checks.filter((c) => c.status === 0 || c.status >= 400); const slow = checks.filter((c) => c.ms > 3000 && !bad.includes(c));

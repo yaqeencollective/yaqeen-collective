@@ -46,5 +46,5 @@ async function WinterDropContent() {
 }
 
 export default function WinterDropPage() {
-  return <Suspense fallback={<div className="wrap top-pad pb-10" aria-busy="true" />}><WinterDropContent /></Suspense>;
+  return <Suspense fallback={<div className="wrap pb-24 pt-[calc(var(--bar-h)+var(--ann-h)+1rem)]" aria-busy="true" role="status"><span className="sr-only">Loading</span><div className="mx-auto grid max-w-6xl gap-8 md:grid-cols-2 md:gap-14"><div className="aspect-[4/5] max-h-[68svh] w-full bg-[#0a0a0a] md:max-h-none" /><div className="grid content-start gap-4"><div className="h-4 w-40 bg-[#0a0a0a]" /><div className="h-9 w-3/4 bg-[#0a0a0a]" /><div className="h-12 w-48 bg-[#0a0a0a]" /></div></div></div>}><WinterDropContent /></Suspense>;
 }
