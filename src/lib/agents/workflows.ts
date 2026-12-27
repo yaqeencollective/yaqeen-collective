@@ -1,3 +1,4 @@
+import { runProspectDiscovery } from "./prospect-discovery";
 import { RULES_WORKFLOWS, runRulesWorkflow } from "./rules-workflows";
 import type { AdminDb } from "../admin-route";
 import { generate, type GenerateDeps } from "../ai/generate";
@@ -145,6 +146,7 @@ export function buildHandlers(db: AdminDb, env: { ownerEmail: string; generate?:
       return { runId: r.runId };
     }) as Handler]; })),
     "content:weekly_content_plan": async (job) => ({ runId: (await runContentPlan(db, job, env.generate)).runId }),
+    "wholesale:prospect_list": async (job) => ({ runId: (await runProspectDiscovery(db, job, env.generate)).runId }),
     "creators:creator_shortlist": async (job) => ({ runId: (await runCreatorDiscovery(db, job, env.generate)).runId }),
   };
 }

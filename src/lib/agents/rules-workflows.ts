@@ -1,5 +1,6 @@
 import type { AdminDb } from "../admin-route";
 import { LIVE_ORDERS_FILTER } from "../orders-filter";
+import { compareQuotes, type Quote } from "../outreach/crm";
 import { forecast, getCampaign, supplierPlan, type Row } from "../campaign";
 import { runRulesReport, type Compose, type Report } from "./acquisition-agents";
 
@@ -38,6 +39,17 @@ export const composeSupplierWatch: Compose = async (db) => {
   return { title: `Supplier watch: ${sup.length} suppliers, ${quotes.length} quotes`, summary: `${sup.length} suppliers on file, ${noQuote.length} with no quote yet, ${waiting.length} supplier draft${waiting.length === 1 ? "" : "s"} awaiting your approval. Prices, stock and lead times are never assumed: a supplier counts as comparable only once a real quote is recorded.`, facts: { suppliers: sup.map((s) => ({ name: s.name, status: s.status, country: s.country, hasQuote: quoted.has(s.id) })), awaiting: waiting.map((w) => w.title) }, actions: [...waiting.map((w) => `Review and approve or change: ${w.title}`), ...noQuote.slice(0, 5).map((s) => `Request a written quote from ${s.name}`)] };
 };
 
+/** supplier:quote_comparison (weekly): ranks RECORDED supplier quotes by landed cost per product at a planning quantity. Only real quotes count; nothing here is an estimate. */
+export const composeQuoteComparison: Compose = async (db) => {
+  const sup = await soft<{ id: string; name: string }>(db.from("suppliers").select("id,name").limit(200));
+  const qs = await soft<{ supplier_id: string; product_handle: string | null; currency: string; unit_price_minor: number; moq: number; shipping_minor: number; duty_bps: number; other_minor: number; fx_to_gbp: number; lead_time_days: number | null; sample_status: string; quote_source: string }>(db.from("supplier_quotes").select("*").limit(500));
+  if (!qs.length) return { title: "Supplier quotes: none recorded yet", summary: `No supplier quote is recorded, so no price comparison is possible. ${sup.length} suppliers are on file. Any price you see elsewhere is an estimate, not a quote.`, facts: { suppliers: sup.length, quotes: 0 }, actions: ["Approve and send supplier enquiries asking for a written price list, MOQ, shipping and lead time (Admin > Outreach), then record each reply as a quote."] };
+  const name = new Map(sup.map((s) => [s.id, s.name])); const byProduct = new Map<string, Quote[]>();
+  for (const q of qs) { const k = q.product_handle ?? "unspecified"; const row: Quote = { supplier: name.get(q.supplier_id) ?? "Unknown", currency: q.currency, unitMinor: q.unit_price_minor, moq: q.moq, shippingMinor: q.shipping_minor, dutyBps: q.duty_bps, otherMinor: q.other_minor, fxToGbp: Number(q.fx_to_gbp), leadDays: q.lead_time_days, sampleApproved: q.sample_status === "approved", source: q.quote_source }; byProduct.set(k, [...(byProduct.get(k) ?? []), row]); }
+  const out = [...byProduct].map(([product, quotes]) => { const qty = Math.max(...quotes.map((x) => x.moq)); return { product, qty, ...compareQuotes(quotes, qty) }; });
+  return { title: `Supplier quotes: ${qs.length} recorded across ${out.length} product${out.length === 1 ? "" : "s"}`, summary: out.map((o) => `${o.product}: ${o.ranked.length ? `best landed ${gbp(o.ranked[0].landedPence)} a unit at ${o.qty} units (${o.ranked[0].supplier})` : "no quote usable"}`).join("; ") + ". All figures are from recorded quotes.", facts: { comparison: out }, actions: out.filter((o) => o.ranked.length).map((o) => `${o.product}: ${o.ranked[0].supplier} is cheapest landed at ${gbp(o.ranked[0].landedPence)} a unit${o.ranked[0].sampleApproved ? "" : " (sample not yet approved)"}`) };
+};
+
 /** insights:waitlist_demand (daily): demand by colour, size and source, and the recommended order quantities. */
 export const composeWaitlistDemand: Compose = async (db) => {
   const rows = await soft<Row>(db.from("waitlist_entries").select("colour,size,height_cm,source,utm,ref_code,consent,status,email").eq("campaign", "winter-drop").is("erased_at", null).limit(5000));
@@ -74,9 +86,35 @@ export const composePurchasingPlan: Compose = async (db, now) => {
   return { title: `Purchasing: ${low.length} variants at 2 or fewer`, summary: `${low.length} of ${vars.length} variants have 2 or fewer counted units. ${demand.summary} The £300 stock budget is a ceiling, not an approval: each order needs your approval of that specific order.`, facts: { lowStock: low.slice(0, 40).map((v) => ({ title: v.title, units: v.inventory_quantity })), demand: demand.facts }, actions: [...low.slice(0, 5).map((v) => `Restock decision: ${v.title}`), ...demand.actions] };
 };
 
+/** founder:founder_briefing (weekly): one prioritised page from the other modules' own data. Rules only, £0; it ranks decisions, it never acts. */
+export const composeFounderBriefing: Compose = async (db, now) => {
+  const [approvals, drafts, ship, review, orders7, low] = await Promise.all([
+    soft<{ agent_key: string }>(db.from("ai_approvals").select("agent_key").eq("status", "proposed").limit(300)),
+    soft<{ id: string }>(db.from("crm_drafts").select("id").eq("status", "pending").limit(200)),
+    soft<{ order_number: number }>(db.from("orders").select("order_number").or(LIVE_ORDERS_FILTER).in("payment_status", ["paid", "partially_refunded"]).in("fulfilment_status", ["unfulfilled", "packed"]).limit(100)),
+    soft<{ order_number: number }>(db.from("orders").select("order_number").or(LIVE_ORDERS_FILTER).eq("needs_review", true).limit(100)),
+    soft<{ total_pence: number; refunded_pence: number }>(db.from("orders").select("total_pence,refunded_pence").or(LIVE_ORDERS_FILTER).in("payment_status", ["paid", "partially_refunded", "refunded"]).gte("created_at", daysAgo(7, now)).limit(2000)),
+    soft<{ inventory_quantity: number | null }>(db.from("product_variants").select("inventory_quantity").limit(2000)),
+  ]);
+  const fu = await crmFollowups(db, now); const wl = await composeWaitlistDemand(db, now);
+  const rev = orders7.reduce((a, o) => a + (o.total_pence || 0) - (o.refunded_pence || 0), 0); const lowN = low.filter((v) => (v.inventory_quantity ?? 0) <= 2).length;
+  const ranked: [number, string][] = [
+    [ship.length ? 100 : 0, `Pack and send ${ship.length} paid order${ship.length === 1 ? "" : "s"} (Admin > Orders)`],
+    [review.length ? 95 : 0, `Check ${review.length} order${review.length === 1 ? "" : "s"} flagged for review (Admin > Orders)`],
+    [fu.due.some((o) => o.status === "replied") ? 90 : 0, `${fu.due.filter((o) => o.status === "replied").length} prospect(s) replied: a response is owed (Admin > Outreach)`],
+    [drafts.length ? 80 : 0, `Approve or change ${drafts.length} outreach draft${drafts.length === 1 ? "" : "s"} (Admin > Outreach)`],
+    [approvals.length ? 60 : 0, `Review ${approvals.length} agent proposal${approvals.length === 1 ? "" : "s"} (Admin > Agents)`],
+    [fu.due.length ? 55 : 0, `${fu.due.length} prospect follow-up${fu.due.length === 1 ? "" : "s"} due (Admin > Outreach)`],
+    [wl.facts.registrations ? 50 : 0, `Waiting list: ${wl.summary}`],
+    [lowN ? 40 : 0, `${lowN} variant${lowN === 1 ? "" : "s"} at 2 units or fewer: decide restocks within the £300 ceiling (Admin > Stock)`],
+  ];
+  const actions = ranked.filter(([w]) => w > 0).sort((a, b) => b[0] - a[0]).map(([, t]) => t).slice(0, 8);
+  return { title: `Founder briefing: ${actions.length} thing${actions.length === 1 ? "" : "s"} for you`, summary: `Last 7 days: ${orders7.length} paid orders, net ${gbp(rev)}. ${actions.length ? `Top priority: ${actions[0]}.` : "Nothing needs a decision this week."}`, facts: { orders7: orders7.length, netPence7: rev, toShip: ship.length, drafts: drafts.length, approvals: approvals.length, followUpsDue: fu.due.length, lowStock: lowN }, actions: actions.length ? actions : ["Nothing needs a decision this week."] };
+};
+
 export const RULES_WORKFLOWS: Record<string, Compose> = {
   "wholesale:crm_followups": composeFollowups, "supplier:supplier_watch": composeSupplierWatch, "insights:waitlist_demand": composeWaitlistDemand,
-  "operations:site_health": composeSiteHealth, "finance:profit_snapshot": composeProfitSnapshot, "operations:purchasing_plan": composePurchasingPlan,
+  "operations:site_health": composeSiteHealth, "finance:profit_snapshot": composeProfitSnapshot, "operations:purchasing_plan": composePurchasingPlan, "founder:founder_briefing": composeFounderBriefing, "supplier:quote_comparison": composeQuoteComparison,
 };
 export type { Report };
 export const runRulesWorkflow = (db: AdminDb, agent: string, workflow: string, trigger: "manual" | "schedule", now = new Date()) => runRulesReport(db, agent, trigger, RULES_WORKFLOWS[`${agent}:${workflow}`], now, true);
