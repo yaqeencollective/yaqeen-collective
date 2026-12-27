@@ -3,6 +3,8 @@ import { withAdmin } from "@/lib/admin-route";
 import { loadSalesForMonitor, loadVatConfig } from "@/lib/vat-data";
 import { assess } from "@/lib/vat-monitor";
 import { LIVE_ORDERS_FILTER } from "@/lib/orders-filter";
+import { crmFollowups } from "@/lib/agents/rules-workflows";
+import { forecast, getCampaign, type Row } from "@/lib/campaign";
 
 const DAY = 86_400_000;
 
@@ -43,6 +45,28 @@ export async function GET(req: Request) {
       const a = assess((await loadSalesForMonitor(db, asOf)).sales, cfg, asOf);
       vat = { trailing12Pence: a.trailing12Pence, thresholdPence: cfg.registrationThresholdPence, percent: a.percentOfThreshold, state: a.state, label: a.level?.label ?? null, registered: cfg.registered };
     } catch { vat = null; }
+    // Today: work the agents have prepared and the opportunities they found, read from the same tables the other admin pages use. Each piece degrades to empty.
+    const soft = async <T,>(q: PromiseLike<{ data: T[] | null; error: unknown }>): Promise<T[]> => { try { const r = await q; return r.error ? [] : r.data ?? []; } catch { return []; } };
+    const now = new Date();
+    const [approvalRows, draftRows, runRows, followups, wlRows, supRows, quoteRows] = await Promise.all([
+      soft<{ id: string; agent_key: string; kind: string; title: string; created_at: string }>(db.from("ai_approvals").select("id,agent_key,kind,title,created_at").eq("status", "proposed").order("created_at", { ascending: false }).limit(200)),
+      soft<{ id: string }>(db.from("crm_drafts").select("id").eq("status", "pending").limit(200)),
+      soft<{ id: string; agent_key: string; status: string; summary: string | null; started_at: string }>(db.from("ai_runs").select("id,agent_key,status,summary,started_at").order("started_at", { ascending: false }).limit(6)),
+      crmFollowups(db, now).catch(() => ({ active: [], due: [] })),
+      soft<Row>(db.from("waitlist_entries").select("colour,size,height_cm,source,utm,ref_code,consent,status,email").eq("campaign", "winter-drop").is("erased_at", null).limit(5000)),
+      soft<{ id: string }>(db.from("suppliers").select("id").limit(200)),
+      soft<{ supplier_id: string }>(db.from("supplier_quotes").select("supplier_id").limit(500)),
+    ]);
+    const byAgent: Record<string, number> = {}; for (const a of approvalRows) byAgent[a.agent_key] = (byAgent[a.agent_key] ?? 0) + 1;
+    const camp = getCampaign("winter-drop"); const fc = camp && wlRows.length ? forecast(wlRows, camp) : null;
+    const top = (m: Record<string, number> | undefined) => Object.entries(m ?? {}).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    const work = {
+      approvals: { count: approvalRows.length, byAgent, newest: approvalRows.slice(0, 5).map((a) => ({ id: a.id, agent: a.agent_key, title: a.title })) },
+      outreach: { draftsPending: draftRows.length, followUpsDue: followups.due.length, activeProspects: followups.active.length, due: followups.due.slice(0, 5).map((o) => ({ name: o.name, segment: o.segment, status: o.status })) },
+      winter: { registrations: fc?.unique ?? 0, withConsent: fc?.withMarketingConsent ?? 0, topColours: top(fc?.byColour), topSizes: top(fc?.bySize), topSources: top(fc?.bySource) },
+      suppliers: { count: supRows.length, quotes: quoteRows.length },
+      recentRuns: runRows.map((r) => ({ id: r.id, agent: r.agent_key, status: r.status, summary: r.summary, at: r.started_at })),
+    };
     const incomingRows = (incoming.data ?? []) as { quantity: number; eta: string | null }[];
     return NextResponse.json({
       window: "last 30 days",
@@ -54,7 +78,7 @@ export async function GET(req: Request) {
       people: { waitlistActive: waitlist.count ?? 0, subscribers: subs.count ?? 0, newMessages: msgs.count ?? 0, newWholesale: whole.count ?? 0 },
       integrity: (integrity.data ?? []).filter((r: { n: number }) => r.n > 0),
       products: products.count ?? 0,
-      vat,
+      vat, work,
       systems: { emailFailed: mailFailed.count ?? 0, emailQueued: mailQueued.count ?? 0, webhookFailed: hooksFailed.count ?? 0 },
       unavailable: ["Website visitors and conversion rate (analytics is not switched on)", "Advertising spend and return (no ad accounts connected)", "Profit per order (needs supplier costs entered under Ramadan Launch)"],
     });

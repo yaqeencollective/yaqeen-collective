@@ -13,8 +13,57 @@ type Overview = {
   people: { waitlistActive: number; subscribers: number; newMessages: number; newWholesale: number };
   integrity: { severity: string; check_name: string; n: number }[]; products: number; unavailable: string[];
   systems: { emailFailed: number; emailQueued: number; webhookFailed: number };
+  work?: Work;
   vat: { trailing12Pence: number; thresholdPence: number; percent: number; state: string; label: string | null; registered: boolean } | null;
 };
+
+type Work = {
+  approvals: { count: number; byAgent: Record<string, number>; newest: { id: string; agent: string; title: string }[] };
+  outreach: { draftsPending: number; followUpsDue: number; activeProspects: number; due: { name: string; segment: string; status: string }[] };
+  winter: { registrations: number; withConsent: number; topColours: [string, number][]; topSizes: [string, number][]; topSources: [string, number][] };
+  suppliers: { count: number; quotes: number };
+  recentRuns: { id: string; agent: string; status: string; summary: string | null; at: string }[];
+};
+const tally = (t: [string, number][]) => (t.length ? t.map(([k, n]) => `${k} ${n}`).join(", ") : "none yet");
+
+/** The Today action centre: one place that reads what the agents prepared and what needs a decision, with a link into the module that owns each thing. */
+function Today({ d }: { d: Overview }) {
+  const w = d.work; if (!w) return null;
+  const row = "flex min-h-11 items-center justify-between gap-4 border-t border-line py-3 text-meta";
+  const go = "text-white underline-offset-4 hover:underline";
+  return (
+    <section aria-labelledby="ov-today">
+      <h2 id="ov-today" className="t-sub">Decisions waiting for you</h2>
+      <div className="mt-6 grid grid-cols-2 gap-x-8 gap-y-6 md:grid-cols-4">
+        <Stat label="Agent work to approve" value={w.approvals.count} tone={w.approvals.count ? "warn" : undefined} sub={<Link href="/admin/agents#ag-appr" className={go}>Open approvals</Link>} />
+        <Stat label="Outreach drafts to approve" value={w.outreach.draftsPending} tone={w.outreach.draftsPending ? "warn" : undefined} sub={<Link href="/admin/outreach" className={go}>Open outreach</Link>} />
+        <Stat label="Prospects awaiting follow-up" value={w.outreach.followUpsDue} tone={w.outreach.followUpsDue ? "warn" : undefined} sub={`${w.outreach.activeProspects} active`} />
+        <Stat label="Orders to pack and send" value={d.toFulfil.count} tone={d.toFulfil.count ? "warn" : undefined} sub={<Link href="/admin/orders" className={go}>Open orders</Link>} />
+      </div>
+      {w.approvals.newest.length > 0 && (
+        <ul className="mt-6" aria-label="Newest approvals">{w.approvals.newest.map((a) => <li key={a.id} className={row}><span className="min-w-0 truncate text-white">{a.title}</span><Link href="/admin/agents#ag-appr" className={`${go} shrink-0 text-silver`}>{a.agent}</Link></li>)}</ul>
+      )}
+      {w.outreach.due.length > 0 && (
+        <ul className="mt-6" aria-label="Prospects needing follow-up">{w.outreach.due.map((o) => <li key={o.name} className={row}><span className="min-w-0 truncate text-white">{o.name}</span><span className="shrink-0 text-silver">{o.segment}, {o.status}</span></li>)}</ul>
+      )}
+
+      <h2 className="t-sub mt-12">Demand and opportunities</h2>
+      <div className="mt-6 grid grid-cols-2 gap-x-8 gap-y-6 md:grid-cols-4">
+        <Stat label="Winter Collection registrations" value={w.winter.registrations} sub={<Link href="/admin/winter-drop" className={go}>Open demand and order planner</Link>} />
+        <Stat label="With marketing consent" value={w.winter.withConsent} />
+        <Stat label="Suppliers with a quote" value={`${w.suppliers.quotes} quotes`} sub={`${w.suppliers.count} suppliers on file`} />
+        <Stat label="Running low" value={d.lowStock.length} tone={d.lowStock.length ? "warn" : undefined} sub={<Link href="/admin/inventory" className={go}>Open stock</Link>} />
+      </div>
+      {w.winter.registrations > 0 && <p className="mt-4 text-meta text-silver">Colours: {tally(w.winter.topColours)}. Sizes: {tally(w.winter.topSizes)}. Sources: {tally(w.winter.topSources)}.</p>}
+
+      <h2 className="t-sub mt-12">What the agents did lately</h2>
+      {w.recentRuns.length === 0 ? <p className="mt-4 text-meta text-ash">No agent has run recently. Nothing is scheduled until you approve it (Agents, Scheduled work).</p> : (
+        <ul className="mt-4" aria-label="Recent agent runs">{w.recentRuns.map((r) => <li key={r.id} className={row}><span className="min-w-0 truncate text-white">{r.agent}: {r.summary ?? r.status}</span><span className="shrink-0 text-silver">{r.status}, {dateShort(r.at)}</span></li>)}</ul>
+      )}
+      <p className="mt-4 text-meta"><Link href="/admin/agents" className={go}>All agents, schedules and spending limits</Link></p>
+    </section>
+  );
+}
 
 const LABEL: Record<string, string> = { negative_stock: "Negative stock", reserved_exceeds_stock: "More held than in stock", stale_holds: "Old checkout holds not released", paid_order_without_items: "Paid order missing its lines", orders_needing_review: "Orders needing review", sellable_variant_untracked_stock: "On sale without a stock count", sellable_variant_without_sku: "On sale without a SKU" };
 
@@ -24,6 +73,7 @@ export function OverviewScreen({ token }: { token: string }) {
     <Async loading={loading} error={error} retry={reload}>
       {d && (
         <div className="grid grid-cols-[minmax(0,1fr)] gap-12">
+          <Today d={d} />
           <section aria-labelledby="ov-orders">
             <h2 id="ov-orders" className="t-sub">Orders, {d.window}</h2>
             <div className="mt-6 grid grid-cols-2 gap-x-8 gap-y-6 md:grid-cols-4">

@@ -23,8 +23,8 @@ export async function GET(req: Request) {
   try {
     const db = createServerClient();
     const now = new Date();
-    const { data: schedules } = await db.from("ai_schedules").select("agent_key,cron,enabled");
-    const sched = (schedules ?? []) as { agent_key: string; cron: string; enabled: boolean }[];
+    const { data: schedules } = await db.from("ai_schedules").select("*");   // "*" so this works before and after migration 030 (workflow column)
+    const sched = (schedules ?? []) as { agent_key: string; cron: string; enabled: boolean; workflow?: string | null }[];
     // Queue what is due (one job per schedule slot, idempotent), then work the queue. A missed wake-up runs late, never twice.
     const queued = await enqueueDue(db, sched, KNOWN_WORKFLOWS, now);
     const worked = await processQueue(db, buildHandlers(db, { ownerEmail: process.env.ADMIN_ALERT_EMAIL || site.brand.supportEmail }), { worker: `cron-${now.getTime().toString(36)}`, now, limit: 10 });

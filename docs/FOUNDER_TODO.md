@@ -62,3 +62,8 @@ Everything else is handled without waiting for you. Items are in priority order;
 ## 0e. Work completed 26 Dec for your review (no action unless you want changes)
 - Windows backup guide `docs/BACKUP_WINDOWS.md` (your action).
 - `docs/MIGRATIONS_022_023.md`, `docs/APPROVALS_REVIEW_2026-12-26.md` (click approve/reject yourself), `docs/REMOTION_LICENCE.md` (free for you), `docs/WINTER_LAUNCH_ASSETS.md`, `docs/AGENT_ACTIVATION_SCHEDULE.md`, email templates `src/lib/campaign-emails.ts` (draft only).
+
+## 0f. 27 Dec 2026: migration 029 applied, main deployed (feebec9)
+- Done: backup verified (75 tables); 029 applied (33 columns on waitlist_entries, waitlist_events created, policies intact); main pushed non-force; Production READY. Registration still closed (503), /winter-drop hidden (noindex), admin APIs 401, cron 401 without secret.
+- YOUR ACTIONS: (1) Download Supabase Storage > private-exports > shopify/2026-12-06 (7 files, contains customer data: keep offline, do not share). (2) Send the privacy details (`docs/WINTER_PRIVACY.md`). (3) Click through the 22 approvals (`docs/APPROVALS_REVIEW_2026-12-26.md`). (4) Approved djellaba photos. (5) Tell me when to switch on the free workflows.
+- The 7 stored Shopify files hold: products and inventory (16 products, 29 variants), customers (19, with consent state), 4 historical orders (GBP 102.44), analytics, discounts/collections, policies/pages/shipping, and a manifest. Products and variants are in the live database (re-seeded catalogue); customers, the 4 orders, consent state and analytics are NOT in the database (1 customer, 1 order there). Keep the files; do not delete them.
