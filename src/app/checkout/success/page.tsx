@@ -17,6 +17,23 @@ async function Reference({ searchParams }: { searchParams: Promise<{ session_id?
   );
 }
 
+/** A Stripe TEST session (cs_test_) must never read as a real purchase: it says plainly that nothing was charged and nothing will be sent. */
+async function Heading({ searchParams }: { searchParams: Promise<{ session_id?: string }> }) {
+  const { session_id } = await searchParams;
+  if (session_id?.startsWith("cs_test_")) return (
+    <>
+      <h1 className="t-display mt-8">Test order only.</h1>
+      <p className="t-lead mt-6 max-w-md">This was a payment test. No money was taken and nothing will be sent. If you did not expect to see this page, please email support@yaqeencollective.com.</p>
+    </>
+  );
+  return (
+    <>
+      <h1 className="t-display mt-8">Order confirmed.</h1>
+      <p className="t-lead mt-6 max-w-md">JazakAllah khair. A confirmation email is on its way, and we&apos;ll send tracking once your order has been dispatched.</p>
+    </>
+  );
+}
+
 export default function CheckoutSuccess({ searchParams }: { searchParams: Promise<{ session_id?: string }> }) {
   return (
     <div className="wrap top-pad pb-24 pt-16">
@@ -24,10 +41,9 @@ export default function CheckoutSuccess({ searchParams }: { searchParams: Promis
       <span className="animate-pop flex h-12 w-12 items-center justify-center rounded-full border border-gold text-gold">
         <IconCheck size={22} />
       </span>
-      <h1 className="t-display mt-8">Order confirmed.</h1>
-      <p className="t-lead mt-6 max-w-md">
-        JazakAllah khair. A confirmation email is on its way, and we&apos;ll send tracking once your order has been dispatched.
-      </p>
+      <Suspense fallback={<h1 className="t-display mt-8">Thank you.</h1>}>
+        <Heading searchParams={searchParams} />
+      </Suspense>
       <Suspense>
         <Reference searchParams={searchParams} />
       </Suspense>

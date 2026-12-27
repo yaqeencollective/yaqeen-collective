@@ -79,6 +79,10 @@
         ]
       },
       {
+        "id": "winter",
+        "type": "winter"
+      },
+      {
         "id": "collections",
         "type": "collections",
         "layout": "tiles",
@@ -231,8 +235,15 @@
     ],
     "newsletter": {
       "enabled": true,
-      "headline": "Join the Yaqeen Community.",
-      "body": "New arrivals and restocks, sent sparingly.",
+      "headline": "First access. More benefits.",
+      "body": "Be first to discover new collections, restocks and subscriber-only offers.",
+      "joinCta": "Get early access",
+      "benefits": [
+        "First to hear about new collections and restocks",
+        "Ramadan and Eid collection updates",
+        "Occasional product stories and Islamic lifestyle notes",
+        "Sent sparingly. Unsubscribe at any time"
+      ],
       "incentive": {
         "enabled": false,
         "percent": 10,

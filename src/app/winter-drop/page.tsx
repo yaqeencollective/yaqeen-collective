@@ -19,7 +19,8 @@ export const metadata: Metadata = {
  * (prices and dates are private founder settings). It answers 404 on Production until the founder makes it public, shows only approved imagery
  * (campaigns.json `images`), and the form takes entries only in the "Register interest" state with the customer-data switch on.
  */
-async function WinterDropContent() {
+async function WinterDropContent({ searchParams }: { searchParams: Promise<{ colour?: string }> }) {
+  const { colour: wanted } = await searchParams;
   const c = await loadCampaign("winter-drop");
   if (!c || !campaignVisible(c)) notFound();
   const open = acceptsRegistration(c) && collectingWinterWaitlist() && legalApproved();
@@ -32,7 +33,7 @@ async function WinterDropContent() {
       <section className="wrap pb-24 pt-[calc(var(--bar-h)+var(--ann-h)+1rem)] md:pt-[calc(var(--bar-h)+var(--ann-h)+2.5rem)]">
         {countdown && <p className="mx-auto mb-4 max-w-6xl text-meta text-silver">Opens <time dateTime={countdown}>{new Date(countdown).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</time></p>}
         {c.images.length ? (
-          <WinterDropExperience colours={c.colours ?? []} sizes={c.sizes ?? []} images={c.images} consentText={CONSENT.text} open={open} intentPrice={c.preorderPence ? `£${(c.preorderPence / 100).toFixed(2)}` : null} privacy={privacy} />
+          <WinterDropExperience colours={c.colours ?? []} sizes={c.sizes ?? []} images={c.images} consentText={CONSENT.text} open={open} intentPrice={c.preorderPence ? `£${(c.preorderPence / 100).toFixed(2)}` : null} privacy={privacy} initialColour={(c.colours ?? []).find((x) => x === wanted)} />
         ) : (
           <div className="mx-auto max-w-xl">
             <h1 className="t-sub">Moroccan Hooded Djellaba</h1>
@@ -45,6 +46,6 @@ async function WinterDropContent() {
   );
 }
 
-export default function WinterDropPage() {
-  return <Suspense fallback={<div className="wrap pb-24 pt-[calc(var(--bar-h)+var(--ann-h)+1rem)]" aria-busy="true" role="status"><span className="sr-only">Loading</span><div className="mx-auto grid max-w-6xl gap-8 md:grid-cols-2 md:gap-14"><div className="aspect-[4/5] max-h-[68svh] w-full bg-[#0a0a0a] md:max-h-none" /><div className="grid content-start gap-4"><div className="h-4 w-40 bg-[#0a0a0a]" /><div className="h-9 w-3/4 bg-[#0a0a0a]" /><div className="h-12 w-48 bg-[#0a0a0a]" /></div></div></div>}><WinterDropContent /></Suspense>;
+export default function WinterDropPage(props: { searchParams: Promise<{ colour?: string }> }) {
+  return <Suspense fallback={<div className="wrap pb-24 pt-[calc(var(--bar-h)+var(--ann-h)+1rem)]" aria-busy="true" role="status"><span className="sr-only">Loading</span><div className="mx-auto grid max-w-6xl gap-8 md:grid-cols-2 md:gap-14"><div className="aspect-[4/5] max-h-[68svh] w-full bg-[#0a0a0a] md:max-h-none" /><div className="grid content-start gap-4"><div className="h-4 w-40 bg-[#0a0a0a]" /><div className="h-9 w-3/4 bg-[#0a0a0a]" /><div className="h-12 w-48 bg-[#0a0a0a]" /></div></div></div>}><WinterDropContent searchParams={props.searchParams} /></Suspense>;
 }

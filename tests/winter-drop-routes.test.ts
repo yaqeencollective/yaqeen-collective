@@ -145,6 +145,11 @@ describe("early access redemption through /api/checkout", () => {
   const valid = () => ({ id: "e1", email: "a@x.invalid", status: "active", campaign: "winter-drop", redeem_expires_at: new Date(Date.now() + 86_400_000).toISOString(), redeemed_at: null, redeem_started_at: null });
   const body = (o: Record<string, unknown> = {}) => ({ items: [{ variantId: "v1", quantity: 1 }], earlyAccess: tok.token, ...o });
 
+  it("a Stripe test key on the real site never takes a payment, so a test can never look like a purchase", async () => {
+    vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_abc"); vi.stubEnv("VERCEL_ENV", "production");
+    const r = await checkout(req("http://x/api/checkout", body())); expect(r.status).toBe(503);
+    expect(calls.length).toBe(0); expect(stripeCreate).not.toHaveBeenCalled();
+  });
   it("cannot be used while the founder's redemption switch is off, even with a perfectly valid link", async () => {
     entry = valid();
     const r = await checkout(req("http://x/api/checkout", body()));

@@ -48,7 +48,7 @@ export async function GET(req: Request) {
     // Today: work the agents have prepared and the opportunities they found, read from the same tables the other admin pages use. Each piece degrades to empty.
     const soft = async <T,>(q: PromiseLike<{ data: T[] | null; error: unknown }>): Promise<T[]> => { try { const r = await q; return r.error ? [] : r.data ?? []; } catch { return []; } };
     const now = new Date();
-    const [approvalRows, draftRows, runRows, followups, wlRows, supRows, quoteRows] = await Promise.all([
+    const [approvalRows, draftRows, runRows, followups, wlRows, supRows, quoteRows, restockRows] = await Promise.all([
       soft<{ id: string; agent_key: string; kind: string; title: string; created_at: string }>(db.from("ai_approvals").select("id,agent_key,kind,title,created_at").eq("status", "proposed").order("created_at", { ascending: false }).limit(200)),
       soft<{ id: string }>(db.from("crm_drafts").select("id").eq("status", "pending").limit(200)),
       soft<{ id: string; agent_key: string; status: string; summary: string | null; started_at: string }>(db.from("ai_runs").select("id,agent_key,status,summary,started_at").order("started_at", { ascending: false }).limit(6)),
@@ -56,7 +56,9 @@ export async function GET(req: Request) {
       soft<Row>(db.from("waitlist_entries").select("purchase_intent,colour,size,height_cm,source,utm,ref_code,consent,status,email").eq("campaign", "winter-drop").is("erased_at", null).limit(5000)),
       soft<{ id: string }>(db.from("suppliers").select("id").limit(200)),
       soft<{ supplier_id: string }>(db.from("supplier_quotes").select("supplier_id").limit(500)),
+      soft<{ product_title: string | null; product_handle: string | null; colour: string | null; size: string | null }>(db.from("waitlist_entries").select("product_title,product_handle,colour,size").eq("kind", "product").is("campaign", null).eq("status", "active").limit(5000)),
     ]);
+    const restockBy: Record<string, number> = {}; for (const r of restockRows) { const k = [r.product_title ?? r.product_handle ?? "Unknown", r.colour, r.size].filter(Boolean).join(" / "); restockBy[k] = (restockBy[k] ?? 0) + 1; }
     const byAgent: Record<string, number> = {}; for (const a of approvalRows) byAgent[a.agent_key] = (byAgent[a.agent_key] ?? 0) + 1;
     const camp = getCampaign("winter-drop"); const fc = camp && wlRows.length ? forecast(wlRows, camp) : null;
     const top = (m: Record<string, number> | undefined) => Object.entries(m ?? {}).sort((a, b) => b[1] - a[1]).slice(0, 3);
@@ -65,6 +67,7 @@ export async function GET(req: Request) {
       outreach: { draftsPending: draftRows.length, followUpsDue: followups.due.length, activeProspects: followups.active.length, due: followups.due.slice(0, 5).map((o) => ({ name: o.name, segment: o.segment, status: o.status })) },
       winter: { strongIntent: fc?.intent.definite ?? 0, registrations: fc?.unique ?? 0, withConsent: fc?.withMarketingConsent ?? 0, topColours: top(fc?.byColour), topSizes: top(fc?.bySize), topSources: top(fc?.bySource) },
       suppliers: { count: supRows.length, quotes: quoteRows.length },
+      restock: { requests: restockRows.length, top: Object.entries(restockBy).sort((a, b) => b[1] - a[1]).slice(0, 5) },
       recentRuns: runRows.map((r) => ({ id: r.id, agent: r.agent_key, status: r.status, summary: r.summary, at: r.started_at })),
     };
     const incomingRows = (incoming.data ?? []) as { quantity: number; eta: string | null }[];

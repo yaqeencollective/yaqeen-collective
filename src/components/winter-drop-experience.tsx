@@ -14,8 +14,8 @@ const swatchLabel = (c: string) => (c === "Charcoal grey" ? "Grey" : c === "Navy
  * photographs while keeping the current angle, swipe on touch, tap to enlarge. Colour and size sit beside the gallery on desktop and directly under it on
  * mobile; registration is the last step. Imagery is flagged as concept imagery until real product photography exists.
  */
-export function WinterDropExperience({ colours, sizes, images, consentText, open, intentPrice, privacy }: { colours: string[]; sizes: string[]; images: Img[]; consentText: string; open: boolean; intentPrice: string | null; privacy: React.ReactNode }) {
-  const [colour, setColour] = useState(colours[0] ?? ""); const [confirmed, setConfirmed] = useState(false);   // Black is shown first, but the customer must tap a swatch to choose it
+export function WinterDropExperience({ colours, sizes, images, consentText, open, intentPrice, privacy, initialColour }: { initialColour?: string; colours: string[]; sizes: string[]; images: Img[]; consentText: string; open: boolean; intentPrice: string | null; privacy: React.ReactNode }) {
+  const [colour, setColour] = useState(initialColour ?? colours[0] ?? ""); const [confirmed, setConfirmed] = useState(false);   // Black is shown first, but the customer must tap a swatch to choose it
   const [view, setView] = useState(0);
   const [zoom, setZoom] = useState(false);
   const forColour = (c: string) => VIEWS.map((v) => images.find((im) => im.colour === c && im.view === v.key)).filter(Boolean) as Img[];

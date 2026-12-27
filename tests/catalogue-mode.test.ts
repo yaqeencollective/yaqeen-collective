@@ -17,6 +17,8 @@ describe("catalogue-only mode", () => {
   it("never claims payments are live with a Stripe key alone", () => {
     vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_x"); vi.stubEnv("COLLECT_CUSTOMER_DATA", ""); expect(checkoutIsLive()).toBe(false);
     vi.stubEnv("COLLECT_CUSTOMER_DATA", "on"); expect(checkoutIsLive()).toBe(true);
+    vi.stubEnv("VERCEL_ENV", "production"); expect(checkoutIsLive()).toBe(false);   // a test key on the real site never opens checkout
+    vi.stubEnv("STRIPE_SECRET_KEY", "sk_live_x"); expect(checkoutIsLive()).toBe(true);
     vi.stubEnv("STRIPE_SECRET_KEY", ""); expect(checkoutIsLive()).toBe(false);
   });
   it("cards show the real colour count and carry the catalogue flag instead of an availability claim", () => {

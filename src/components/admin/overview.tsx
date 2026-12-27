@@ -22,6 +22,7 @@ type Work = {
   outreach: { draftsPending: number; followUpsDue: number; activeProspects: number; due: { name: string; segment: string; status: string }[] };
   winter: { strongIntent?: number; registrations: number; withConsent: number; topColours: [string, number][]; topSizes: [string, number][]; topSources: [string, number][] };
   suppliers: { count: number; quotes: number };
+  restock?: { requests: number; top: [string, number][] };
   recentRuns: { id: string; agent: string; status: string; summary: string | null; at: string }[];
 };
 const tally = (t: [string, number][]) => (t.length ? t.map(([k, n]) => `${k} ${n}`).join(", ") : "none yet");
@@ -54,6 +55,7 @@ function Today({ d }: { d: Overview }) {
         <Stat label="Suppliers with a quote" value={`${w.suppliers.quotes} quotes`} sub={`${w.suppliers.count} suppliers on file`} />
         <Stat label="Running low" value={d.lowStock.length} tone={d.lowStock.length ? "warn" : undefined} sub={<Link href="/admin/inventory" className={go}>Open stock</Link>} />
       </div>
+      {w.restock && w.restock.requests > 0 && <p className="mt-4 text-meta text-silver">Restock requests ({w.restock.requests}): {w.restock.top.map(([k, n]) => `${k} ${n}`).join(", ")}. <Link href="/admin/inventory" className={go}>Decide restocks</Link></p>}
       {w.winter.registrations > 0 && <p className="mt-4 text-meta text-silver">Colours: {tally(w.winter.topColours)}. Sizes: {tally(w.winter.topSizes)}. Sources: {tally(w.winter.topSources)}.</p>}
 
       <h2 className="t-sub mt-12">What the agents did lately</h2>

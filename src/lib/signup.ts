@@ -10,6 +10,7 @@ export type SignupView = {
   offer: string | null;
   percent: number;
   consentText: string;
+  benefits: string[];
 };
 
 export function resolveSignup(n: NewsletterConfig, issuanceReady: boolean): SignupView {
@@ -17,9 +18,10 @@ export function resolveSignup(n: NewsletterConfig, issuanceReady: boolean): Sign
   return {
     headline: n.headline,
     body: live ? n.incentiveBody : n.body,
-    cta: live ? n.cta : "Join",
+    cta: live ? n.cta : n.joinCta ?? "Get early access",
     offer: live ? n.incentive.label : null,
     percent: n.incentive.percent,
     consentText: n.consentText,
+    benefits: n.benefits ?? [],
   };
 }
