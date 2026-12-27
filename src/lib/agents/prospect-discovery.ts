@@ -75,7 +75,11 @@ export async function runProspectDiscovery(db: AdminDb, job: Pick<Job, "id"> & P
     let added = 0; const host = hostOf(sp.url);
     for (const l of sp.links) { if (pages.size >= MAX_PAGES || added >= 2) break; if (hostOf(l) !== host || pages.has(pageKey(l)) || !RELEVANT_LINK.test(l) || !checkFetchable(l).ok) continue; const r = await fetchPublicPage(l, deps.pageFetch); if (r.ok) { pages.set(pageKey(r.page.url), r.page); added++; } }
   }
-  if (rotate && all.length) await db.from("site_content").upsert({ key: "config.research_cursor", value: { b2b: (cursor + ROTATE) % all.length } });
+  if (rotate && all.length) {
+    const value = { b2b: (cursor + ROTATE) % all.length };
+    const u = await db.from("site_content").update({ value }).eq("key", "config.research_cursor").select("key");
+    if (!u.error && !(u.data ?? []).length) await db.from("site_content").insert({ key: "config.research_cursor", value });
+  }
   if (!pages.size) { await finish({ status: "failed", error: "No page could be read.", output: notes }); throw new BlockedError(`None of the pages could be read: ${notes.pages_skipped.join("; ").slice(0, 300)}`); }
   const block = (p: { url: string; text: string; links: string[] }, label: string) => ({ label, text: `Address: ${p.url}\nLinks on the page: ${p.links.slice(0, 60).join(" ")}\n---\n${p.text}` });
   const call = async (user: string, untrusted: { label: string; text: string }[], schema: Schema) => {
