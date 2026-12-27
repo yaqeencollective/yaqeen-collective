@@ -20,7 +20,7 @@ type Overview = {
 type Work = {
   approvals: { count: number; duplicates?: number; byAgent: Record<string, number>; newest: { id: string; agent: string; title: string }[] };
   outreach: { draftsPending: number; followUpsDue: number; activeProspects: number; due: { name: string; segment: string; status: string }[] };
-  winter: { registrations: number; withConsent: number; topColours: [string, number][]; topSizes: [string, number][]; topSources: [string, number][] };
+  winter: { strongIntent?: number; registrations: number; withConsent: number; topColours: [string, number][]; topSizes: [string, number][]; topSources: [string, number][] };
   suppliers: { count: number; quotes: number };
   recentRuns: { id: string; agent: string; status: string; summary: string | null; at: string }[];
 };
@@ -50,7 +50,7 @@ function Today({ d }: { d: Overview }) {
       <h2 className="t-sub mt-12">Demand and opportunities</h2>
       <div className="mt-6 grid grid-cols-2 gap-x-8 gap-y-6 md:grid-cols-4">
         <Stat label="Winter Collection registrations" value={w.winter.registrations} sub={<Link href="/admin/winter-drop" className={go}>Open demand and order planner</Link>} />
-        <Stat label="With marketing consent" value={w.winter.withConsent} />
+        <Stat label="Strong intent (said yes, definitely)" value={w.winter.strongIntent ?? 0} sub={`${w.winter.withConsent} with marketing consent`} />
         <Stat label="Suppliers with a quote" value={`${w.suppliers.quotes} quotes`} sub={`${w.suppliers.count} suppliers on file`} />
         <Stat label="Running low" value={d.lowStock.length} tone={d.lowStock.length ? "warn" : undefined} sub={<Link href="/admin/inventory" className={go}>Open stock</Link>} />
       </div>

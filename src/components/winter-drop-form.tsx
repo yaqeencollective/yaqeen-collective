@@ -24,7 +24,9 @@ function useTags() {
  * Winter Drop registration. Free, non-binding, no payment, no stock reserved. The honeypot is `website`. Marketing consent is its own
  * optional, unticked box and is never required. The confirmation never claims an email was sent (none is).
  */
-export function WinterDropForm({ colours, sizes, consentText, open }: { colours: string[]; sizes: string[]; consentText: string; open: boolean }) {
+export function WinterDropForm({ colours, sizes, consentText, open, intentPrice = null }: { colours: string[]; sizes: string[]; consentText: string; open: boolean; intentPrice?: string | null }) {
+  const [token] = useState(() => Array.from(crypto.getRandomValues(new Uint8Array(16)), (x) => x.toString(16).padStart(2, "0")).join(""));
+  const [intent, setIntent] = useState<"" | "definite" | "maybe" | "wait" | "error">("");
   const [colour, setColour] = useState(""); const [colour2, setColour2] = useState(""); const [size, setSize] = useState(""); const [unit, setUnit] = useState<"cm" | "ft">("cm");
   const [st, setSt] = useState<{ s: "idle" | "loading" | "done" | "error"; msg: string }>({ s: "idle", msg: "" });
   const tags = useTags();
@@ -38,7 +40,7 @@ export function WinterDropForm({ colours, sizes, consentText, open }: { colours:
       const res = await fetch("/api/winter-drop", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
         campaign: "winter-drop", firstName: f.get("firstName"), email: f.get("email"), colour, secondColour: colour2 || undefined, size,
         ...(unit === "cm" ? { heightCm: f.get("heightCm") } : { heightFt: f.get("heightFt"), heightIn: f.get("heightIn") || 0 }),
-        consent: f.get("consent") === "on", website: f.get("website"), source: ["instagram", "tiktok", "whatsapp"].includes(String(tags.utm.source)) ? String(tags.utm.source) : tags.ref ? "referral" : "winter-drop", utm: tags.utm, ref: tags.ref,
+        intentToken: token, consent: f.get("consent") === "on", website: f.get("website"), source: ["instagram", "tiktok", "whatsapp"].includes(String(tags.utm.source)) ? String(tags.utm.source) : tags.ref ? "referral" : "winter-drop", utm: tags.utm, ref: tags.ref,
       }) });
       const d = (await res.json().catch(() => ({}))) as { error?: string };
       if (res.ok) { setSt({ s: "done", msg: "" }); track("waitlist_join", { handle: "winter-drop" }); } else setSt({ s: "error", msg: d.error ?? "Something went wrong. Please try again." });
@@ -51,10 +53,25 @@ export function WinterDropForm({ colours, sizes, consentText, open }: { colours:
       <p className="mt-3 text-ui">Until then, email <a className="underline underline-offset-4" href="mailto:support@yaqeencollective.com">support@yaqeencollective.com</a> and we will note your interest by hand.</p>
     </div>
   );
+  async function answer(v: "definite" | "maybe" | "wait") {
+    setIntent(v);
+    try { const r = await fetch("/api/winter-drop/intent", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, intent: v }) }); if (!r.ok) setIntent("error"); } catch { setIntent("error"); }
+  }
   if (st.s === "done") return (
-    <div role="status" className="animate-swap flex items-start gap-3 text-row text-white">
-      <IconCheck size={20} className="mt-1 shrink-0 text-gold" />
-      <p>You are on the waiting list. Registering is free and commits you to nothing. We will email you if early access opens.</p>
+    <div role="status" className="animate-swap grid gap-8 text-row text-white">
+      <div className="flex items-start gap-3"><IconCheck size={20} className="mt-1 shrink-0 text-gold" /><p>You are on the waiting list. Registering is free and commits you to nothing. We will email you if early access opens.</p></div>
+      {intentPrice && (
+        <div className="border-t border-line pt-8">
+          {intent === "definite" || intent === "maybe" || intent === "wait" ? <p className="text-ui text-silver">Thank you, noted. Nothing has been charged and nothing is reserved. This only helps us decide how much to make.</p> : (
+            <>
+              <p className="font-medium">Would you be interested in securing yours for {intentPrice} before general release?</p>
+              <p className="mt-2 text-meta text-ash">Optional. No payment is taken now.</p>
+              <div className="mt-4 grid gap-2">{([["definite", "Yes, definitely"], ["maybe", "Maybe"], ["wait", "I'd prefer to wait"]] as const).map(([k, label]) => <button key={k} type="button" onClick={() => void answer(k)} className={`${pill} justify-center border-line-strong text-white`}>{label}</button>)}</div>
+              {intent === "error" && <p role="alert" className="mt-3 text-meta text-white">That did not save. You can ignore this question; you are still on the list.</p>}
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
   return (

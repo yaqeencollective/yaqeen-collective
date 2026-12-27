@@ -39,17 +39,18 @@ async function WinterDropContent() {
         </header>
       </section>
       <section aria-label="The collection" className="wrap pb-16">
-        <div className="mx-auto grid max-w-5xl gap-4 md:grid-cols-2">
+        <div className="mx-auto grid max-w-5xl grid-cols-2 gap-3 md:grid-cols-3">
           {c.images.length
-            ? c.images.map((im) => <div key={im.src} className="relative aspect-[4/5] overflow-hidden"><Image src={im.src} alt={im.alt} fill sizes="(min-width:768px) 480px, 100vw" className="object-cover" /></div>)
+            ? c.images.map((im) => <div key={im.src} className="relative aspect-[4/5] overflow-hidden"><Image src={im.src} alt={im.alt} fill sizes="(min-width:768px) 320px, 50vw" className="object-cover" /></div>)
             : [0, 1].map((i) => <div key={i} className="relative aspect-[4/5] overflow-hidden"><Placeholder variant="tile" /></div>)}
         </div>
+        {c.images.some((im) => im.concept) && <p className="mx-auto mt-4 max-w-5xl text-center text-meta text-ash">Concept imagery. Final product photography to follow; fabric, colour and detailing may differ slightly.</p>}
       </section>
       <section id="join" className="wrap border-t border-line pb-28 pt-16">
         <div className="mx-auto max-w-xl">
           <h2 className="t-sub">Join the waiting list</h2>
           <p className="mt-3 text-ui text-silver">Tell us a little so we can offer you the right colour and size first. Registering is free, commits you to nothing and does not reserve stock.</p>
-          <div className="mt-8"><WinterDropForm colours={c.colours ?? []} sizes={c.sizes ?? []} consentText={CONSENT.text} open={open} /></div>
+          <div className="mt-8"><WinterDropForm colours={c.colours ?? []} sizes={c.sizes ?? []} consentText={CONSENT.text} open={open} intentPrice={c.preorderPence ? `£${(c.preorderPence / 100).toFixed(2)}` : null} /></div>
           <p className="t-small mt-8">We use your details only for this collection, keep them privately and delete them after {c.retentionMonths} months. {legalApproved() ? <>Read our <a className="underline underline-offset-4" href="/pages/privacy">privacy notice</a>. </> : "Our privacy notice will be published before registration opens. "}You can unsubscribe or ask us to delete your details at any time: support@yaqeencollective.com.</p>
         </div>
       </section>

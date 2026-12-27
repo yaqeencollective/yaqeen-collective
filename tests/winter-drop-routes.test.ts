@@ -87,6 +87,18 @@ describe("POST /api/winter-drop (public registration)", () => {
     expect(collectingWinterWaitlist()).toBe(true); expect(collectingCustomerData()).toBe(false); expect(checkoutIsLive()).toBe(false);
     expect((await register(req("http://x/api/winter-drop", good))).status).toBe(200);
   });
+  it("stores only a hash of the visitor's intent token, and the intent answer attaches to that entry without leaking whether one exists", async () => {
+    const token = "a".repeat(32);
+    await register(req("http://x/api/winter-drop", { ...good, intentToken: token }));
+    const row = calls.find((x) => x.table === "waitlist_entries" && x.op === "upsert")!.row as Record<string, unknown>;
+    expect(row.intent_token_hash).toMatch(/^[a-f0-9]{64}$/); expect(JSON.stringify(row)).not.toContain(token);
+    const { POST: intent } = await import("../src/app/api/winter-drop/intent/route");
+    expect((await intent(req("http://x/api/winter-drop/intent", { token, intent: "definite" }))).status).toBe(200);
+    expect((await intent(req("http://x/api/winter-drop/intent", { token, intent: "buy-now" }))).status).toBe(400);
+    expect((await intent(req("http://x/api/winter-drop/intent", { token: "short", intent: "maybe" }))).status).toBe(400);
+    expect(calls.some((x) => x.table === "waitlist_entries" && x.op === "update" && (x.row as Record<string, unknown>).purchase_intent === "definite")).toBe(true);
+    legalOk = false; expect((await intent(req("http://x/api/winter-drop/intent", { token, intent: "maybe" }))).status).toBe(503);
+  });
   it("refuses bots (honeypot), bad input, oversized bodies, rate-limited callers and a campaign that is not open", async () => {
     expect((await register(req("http://x/api/winter-drop", { ...good, website: "http://spam" }))).status).toBe(400);
     expect((await register(req("http://x/api/winter-drop", { ...good, email: "nope" }))).status).toBe(400);

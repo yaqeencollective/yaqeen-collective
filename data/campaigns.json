@@ -23,7 +23,53 @@
         "3XL"
       ],
       "retentionMonths": 12,
-      "images": [],
+      "images": [
+        {
+          "src": "/media/winter-drop/black-placket.webp",
+          "alt": "Black Moroccan djellaba, embroidered front placket with knotted buttons (concept imagery)",
+          "concept": true
+        },
+        {
+          "src": "/media/winter-drop/black-cuff.webp",
+          "alt": "Black Moroccan djellaba, sleeve cuff with braided trim (concept imagery)",
+          "concept": true
+        },
+        {
+          "src": "/media/winter-drop/black-hood.webp",
+          "alt": "Black Moroccan djellaba, hood and back seam (concept imagery)",
+          "concept": true
+        },
+        {
+          "src": "/media/winter-drop/grey-placket.webp",
+          "alt": "Charcoal grey Moroccan djellaba, embroidered front placket with knotted buttons (concept imagery)",
+          "concept": true
+        },
+        {
+          "src": "/media/winter-drop/grey-cuff.webp",
+          "alt": "Charcoal grey Moroccan djellaba, sleeve cuff with braided trim (concept imagery)",
+          "concept": true
+        },
+        {
+          "src": "/media/winter-drop/grey-hood.webp",
+          "alt": "Charcoal grey Moroccan djellaba, hood and back seam (concept imagery)",
+          "concept": true
+        },
+        {
+          "src": "/media/winter-drop/navy-placket.webp",
+          "alt": "Navy Moroccan djellaba, embroidered front placket with knotted buttons (concept imagery)",
+          "concept": true
+        },
+        {
+          "src": "/media/winter-drop/navy-cuff.webp",
+          "alt": "Navy Moroccan djellaba, sleeve cuff with braided trim (concept imagery)",
+          "concept": true
+        },
+        {
+          "src": "/media/winter-drop/navy-hood.webp",
+          "alt": "Navy Moroccan djellaba, hood and back seam (concept imagery)",
+          "concept": true
+        }
+      ],
       "state": "register_interest",
       "startsAt": null,
       "endsAt": null,

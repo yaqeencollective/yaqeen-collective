@@ -52,12 +52,13 @@ export const composeQuoteComparison: Compose = async (db) => {
 
 /** insights:waitlist_demand (daily): demand by colour, size and source, and the recommended order quantities. */
 export const composeWaitlistDemand: Compose = async (db) => {
-  const rows = await soft<Row>(db.from("waitlist_entries").select("colour,size,height_cm,source,utm,ref_code,consent,status,email").eq("campaign", "winter-drop").is("erased_at", null).limit(5000));
+  const rows = await soft<Row>(db.from("waitlist_entries").select("purchase_intent,colour,size,height_cm,source,utm,ref_code,consent,status,email").eq("campaign", "winter-drop").is("erased_at", null).limit(5000));
   const c = getCampaign("winter-drop"); if (!c) throw new Error("Campaign not found.");
   if (!rows.length) return { title: "Waiting list: no registrations yet", summary: "No Winter Collection registrations are recorded yet (the form is closed on Production until the privacy notice is approved).", facts: { registrations: 0 }, actions: ["Approve the privacy notice and business details so registration can open."] };
   const f = forecast(rows, c); const p = supplierPlan(f, { conversionPct: 30, bufferPct: 10 });
+  const strong = f.intent.definite;
   const top = (m: Record<string, number>) => Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, n]) => `${k} (${n})`).join(", ") || "none";
-  return { title: `Waiting list: ${f.unique} people, top colour ${top(f.byColour).split(" (")[0]}`, summary: `${f.unique} unique registrations, ${f.withMarketingConsent} with marketing consent. Colours: ${top(f.byColour)}. Sizes: ${top(f.bySize)}. Sources: ${top(f.bySource)}. At an assumed 30% buying share plus 10% buffer, about ${p.units} units; this is a planning scenario, not a forecast.`, facts: { registrations: f.registrations, unique: f.unique, byColour: f.byColour, bySize: f.bySize, bySource: f.bySource, plan: { conversionPct: 30, bufferPct: 10, units: p.units, perColour: p.perColour } }, actions: [`Choose the buying share and enter a real supplier quote in the dashboard to turn ${p.units} units into a cost.`] };
+  return { title: `Waiting list: ${f.unique} people, top colour ${top(f.byColour).split(" (")[0]}`, summary: `${f.unique} unique registrations, ${f.withMarketingConsent} with marketing consent. Colours: ${top(f.byColour)}. Sizes: ${top(f.bySize)}. Sources: ${top(f.bySource)}. Said "yes, definitely" to securing one early: ${strong} (maybe ${f.intent.maybe}, prefer to wait ${f.intent.wait}, no answer ${f.intent.unanswered}). At an assumed 30% buying share plus 10% buffer, about ${p.units} units; this is a planning scenario, not a forecast.`, facts: { registrations: f.registrations, unique: f.unique, byColour: f.byColour, bySize: f.bySize, bySource: f.bySource, intent: f.intent, strongUnits: p.strongUnits, plan: { conversionPct: 30, bufferPct: 10, units: p.units, perColour: p.perColour } }, actions: [`Choose the buying share and enter a real supplier quote in the dashboard to turn ${p.units} units into a cost.`] };
 };
 
 /** operations:site_health (daily): fetches our own public pages and reports status and speed; counts failed agent runs. */

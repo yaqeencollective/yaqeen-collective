@@ -3,7 +3,7 @@ import { collectingWinterWaitlist, DATA_CLOSED_MESSAGE } from "@/lib/launch-flag
 import { legalApproved } from "@/lib/legal";
 import { dbReady } from "@/lib/db-ready";
 import { allowRequest } from "@/lib/rate-limit";
-import { PRIVACY, acceptsRegistration, validateRegistration } from "@/lib/campaign";
+import { PRIVACY, acceptsRegistration, hashToken, validateRegistration } from "@/lib/campaign";
 import { loadCampaign } from "@/lib/campaign-config";
 
 const MAX_BODY = 6_000;
@@ -38,6 +38,7 @@ export async function POST(req: NextRequest) {
     const { data: inserted, error } = await db.from("waitlist_entries").upsert({
       kind: "product", campaign: r.campaign, email: r.email, first_name: r.firstName, height_cm: r.heightCm, size: r.size, colour: r.colour, second_colour: r.secondColour,
       product_handle: c.productHandle, product_title: c.title, consent: r.consent, consent_text: r.consentText, consent_version: r.consentVersion, consent_at: r.consent ? now : null, privacy_version: PRIVACY.version,
+      ...(typeof b.intentToken === "string" && /^[a-f0-9]{32}$/.test(b.intentToken) ? { intent_token_hash: hashToken(b.intentToken) } : {}),
       source: r.source, utm: Object.keys(r.utm).length ? r.utm : null, ref_code: r.refCode, dedupe_key: r.dedupeKey, retention_until: r.retentionUntil,
     }, { onConflict: "email,dedupe_key", ignoreDuplicates: true }).select("id");
     if (error) throw error;

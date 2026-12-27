@@ -53,7 +53,7 @@ export async function GET(req: Request) {
       soft<{ id: string }>(db.from("crm_drafts").select("id").eq("status", "pending").limit(200)),
       soft<{ id: string; agent_key: string; status: string; summary: string | null; started_at: string }>(db.from("ai_runs").select("id,agent_key,status,summary,started_at").order("started_at", { ascending: false }).limit(6)),
       crmFollowups(db, now).catch(() => ({ active: [], due: [] })),
-      soft<Row>(db.from("waitlist_entries").select("colour,size,height_cm,source,utm,ref_code,consent,status,email").eq("campaign", "winter-drop").is("erased_at", null).limit(5000)),
+      soft<Row>(db.from("waitlist_entries").select("purchase_intent,colour,size,height_cm,source,utm,ref_code,consent,status,email").eq("campaign", "winter-drop").is("erased_at", null).limit(5000)),
       soft<{ id: string }>(db.from("suppliers").select("id").limit(200)),
       soft<{ supplier_id: string }>(db.from("supplier_quotes").select("supplier_id").limit(500)),
     ]);
@@ -63,7 +63,7 @@ export async function GET(req: Request) {
     const work = {
       approvals: { count: approvalRows.length, duplicates: (() => { const seen = new Set<string>(); let n = 0; for (const a of [...approvalRows].reverse()) { const k = `${a.agent_key}|${a.title}`; if (seen.has(k)) n++; else seen.add(k); } return n; })(), byAgent, newest: approvalRows.slice(0, 5).map((a) => ({ id: a.id, agent: a.agent_key, title: a.title })) },
       outreach: { draftsPending: draftRows.length, followUpsDue: followups.due.length, activeProspects: followups.active.length, due: followups.due.slice(0, 5).map((o) => ({ name: o.name, segment: o.segment, status: o.status })) },
-      winter: { registrations: fc?.unique ?? 0, withConsent: fc?.withMarketingConsent ?? 0, topColours: top(fc?.byColour), topSizes: top(fc?.bySize), topSources: top(fc?.bySource) },
+      winter: { strongIntent: fc?.intent.definite ?? 0, registrations: fc?.unique ?? 0, withConsent: fc?.withMarketingConsent ?? 0, topColours: top(fc?.byColour), topSizes: top(fc?.bySize), topSources: top(fc?.bySource) },
       suppliers: { count: supRows.length, quotes: quoteRows.length },
       recentRuns: runRows.map((r) => ({ id: r.id, agent: r.agent_key, status: r.status, summary: r.summary, at: r.started_at })),
     };

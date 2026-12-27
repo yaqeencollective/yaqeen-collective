@@ -39,6 +39,17 @@ describe("campaign configuration", () => {
     expect(m.perColour.Black).toBe(10); expect(m.perColour.Navy).toBe(10); expect(m.units).toBe(20); expect(m.costPence).toBe(40000); expect(m.withinBudget).toBe(false);
     expect(supplierPlan({ grid: { Black: { M: 0 } } }, { conversionPct: 50, moqPerColour: 10 }).units).toBe(0);   // no demand, no minimum forced
   });
+  it("three price tiers are accepted in rising order and refused out of order", () => {
+    expect(parseCampaignSettings({ "winter-drop": { preorderPence: 4499, earlyAccessPence: 4999, standardPence: 5499 } }).ok).toBe(true);
+    expect(parseCampaignSettings({ "winter-drop": { preorderPence: 5999, earlyAccessPence: 4999, standardPence: 5499 } }).ok).toBe(false);
+    expect(parseCampaignSettings({ "winter-drop": { preorderPence: 44.99 } }).ok).toBe(false);
+  });
+  it("intent answers are counted separately from general interest, and the firm floor counts only 'yes, definitely'", () => {
+    const rows = [["definite", "Black", "M"], ["definite", "Black", "M"], ["maybe", "Navy", "L"], ["wait", "Navy", "L"], [null, "Navy", "L"]].map(([i, col, sz], n) => ({ purchase_intent: i as "definite" | "maybe" | "wait" | null, colour: col, size: sz, height_cm: 180, source: "whatsapp", utm: null, ref_code: null, consent: false, status: "active", email: `p${n}@x.invalid` }));
+    const f = forecast(rows, c);
+    expect(f.intent).toEqual({ definite: 2, maybe: 1, wait: 1, unanswered: 1 }); expect(f.strongGrid.Black.M).toBe(2); expect(f.strongGrid.Navy.L).toBe(0);
+    expect(supplierPlan(f, { conversionPct: 30 }).strongUnits).toBe(2);
+  });
   it("a countdown appears only when the date is genuinely confirmed", () => {
     expect(countdownFor({ ...c, countdownAt: "2027-02-01", datesConfirmed: false })).toBeNull();
     expect(countdownFor({ ...c, countdownAt: "2027-02-01", datesConfirmed: true })).toBe("2027-02-01");

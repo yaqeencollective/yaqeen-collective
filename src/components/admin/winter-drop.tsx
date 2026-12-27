@@ -9,8 +9,8 @@ import { adminFetch } from "./api";
 type Counts = Record<string, number>;
 type Entry = { id: string; created_at: string; first_name: string | null; email: string; height_cm: number | null; size: string | null; colour: string | null; second_colour: string | null; consent: boolean; consent_version: string | null; status: string; source: string | null; ref_code: string | null; retention_until: string | null };
 type Data = {
-  campaign: { key: string; title: string; public: boolean; registrationOpen: boolean; redemptionEnabled: boolean; redemptionOpen: boolean; state: string; stateLabel: string; earlyAccessPence: number | null; standardPence: number | null; startsAt: string | null; endsAt: string | null; earlyAccessDays: number; allocationUnits: number | null; perCustomerLimit: number; countdownAt: string | null; datesConfirmed: boolean; retentionMonths: number };
-  forecast: { registrations: number; unique: number; withMarketingConsent: number; byColour: Counts; bySize: Counts; byHeight: Counts; bySource: Counts; byUtmCampaign: Counts; byReferral: Counts; grid: Record<string, Counts>; scenarios: { pct: number; total: number; units: Record<string, Counts> }[] };
+  campaign: { key: string; title: string; public: boolean; registrationOpen: boolean; redemptionEnabled: boolean; redemptionOpen: boolean; state: string; stateLabel: string; preorderPence: number | null; earlyAccessPence: number | null; standardPence: number | null; startsAt: string | null; endsAt: string | null; earlyAccessDays: number; allocationUnits: number | null; perCustomerLimit: number; countdownAt: string | null; datesConfirmed: boolean; retentionMonths: number };
+  forecast: { intent?: { definite: number; maybe: number; wait: number; unanswered: number }; strongGrid?: Record<string, Counts>; registrations: number; unique: number; withMarketingConsent: number; byColour: Counts; bySize: Counts; byHeight: Counts; bySource: Counts; byUtmCampaign: Counts; byReferral: Counts; grid: Record<string, Counts>; scenarios: { pct: number; total: number; units: Record<string, Counts> }[] };
   conversion: { registrations: number; boughtLater: number; ratePct: number | null; redeemedOrders: number; redeemedRevenuePence: number; matchedRevenuePence: number };
   retentionDue: number; entries: Entry[];
 };
@@ -73,6 +73,17 @@ export function WinterDropScreen({ token }: { token: string }) {
             <p className="mt-3 text-meta text-ash">Revenue is turnover, not profit. Test orders are excluded. Email matching is an attribution estimate, not proof the waitlist caused the sale.</p>
           </section>
 
+          <section aria-label="Strength of interest" className="max-w-4xl">
+            <h2 className="t-sub">Strength of interest</h2>
+            <p className="mt-2 text-meta text-silver">Four different things, kept apart. Only the last two involve money, and neither exists yet because payments are off.</p>
+            <dl className="mt-4 grid grid-cols-2 gap-x-8 gap-y-5 md:grid-cols-4">
+              <div className="border-t border-line pt-3"><dt className="text-meta text-silver">General interest</dt><dd className="tabular mt-1 text-[1.5rem] text-white">{data.forecast.unique}</dd><p className="text-fine text-ash">Registered on the list</p></div>
+              <div className="border-t border-line pt-3"><dt className="text-meta text-silver">Strong intent</dt><dd className="tabular mt-1 text-[1.5rem] text-white">{data.forecast.intent?.definite ?? 0}</dd><p className="text-fine text-ash">{data.forecast.intent ? `Said yes, definitely. Maybe ${data.forecast.intent.maybe}, prefer to wait ${data.forecast.intent.wait}, not asked or no answer ${data.forecast.intent.unanswered}` : "No answers yet"}</p></div>
+              <div className="border-t border-line pt-3"><dt className="text-meta text-silver">Paid pre-orders</dt><dd className="tabular mt-1 text-[1.5rem] text-white">0</dd><p className="text-fine text-ash">Payments are off</p></div>
+              <div className="border-t border-line pt-3"><dt className="text-meta text-silver">Confirmed sales</dt><dd className="tabular mt-1 text-[1.5rem] text-white">{data.conversion.redeemedOrders}</dd><p className="text-fine text-ash">Paid orders from early access links</p></div>
+            </dl>
+          </section>
+
           <section aria-label="Demand" className="grid gap-8 sm:grid-cols-3">
             <h2 className="t-sub sm:col-span-3">Demand</h2>
             <Tally title="By colour" c={data.forecast.byColour} /><Tally title="By size" c={data.forecast.bySize} /><Tally title="By height" c={data.forecast.byHeight} />
@@ -85,7 +96,7 @@ export function WinterDropScreen({ token }: { token: string }) {
             <div className="mt-4 overflow-x-auto"><table className="w-full text-meta"><thead><tr className="text-left text-silver"><th className="py-2 pr-4">Colour</th>{Object.keys(Object.values(data.forecast.grid)[0] ?? {}).map((s) => <th key={s} className="py-2 pr-3 tabular">{s}</th>)}</tr></thead>
               <tbody>{Object.entries(data.forecast.grid).map(([col, m]) => <tr key={col} className="border-t border-line"><td className="py-2 pr-4 text-white">{col}</td>{Object.values(m).map((n, i) => <td key={i} className="py-2 pr-3 tabular text-white">{n}</td>)}</tr>)}</tbody></table></div>
             <ul className="mt-4 space-y-1 text-meta text-silver">{data.forecast.scenarios.map((s) => <li key={s.pct}>If {s.pct}% buy: <span className="tabular text-white">{s.total}</span> units in total.</li>)}</ul>
-            <SupplierPlan grid={data.forecast.grid} />
+            <SupplierPlan grid={data.forecast.grid} strongGrid={data.forecast.strongGrid} />
             <div className="mt-4 flex flex-wrap gap-3"><button type="button" className={btn("outline", "sm")} onClick={() => void download("planning")}>Download order planning (no personal data)</button><button type="button" className={btn("outline", "sm")} onClick={() => void download("full")}>Download registrations (personal data, logged)</button></div>
           </section>
 
@@ -123,12 +134,12 @@ const STATES: [string, string][] = [["coming_soon", "Coming soon"], ["register_i
 const inp = "h-11 w-full rounded-full border border-line-strong bg-transparent px-4 text-[16px] text-white focus:border-white";
 function LaunchSettings({ c, token, onSaved, setMsg }: { c: Data["campaign"]; token: string; onSaved: () => void; setMsg: (m: string) => void }) {
   const pounds = (p: number | null) => (p === null ? "" : (p / 100).toFixed(2));
-  const [f, setF] = useState({ state: c.state, public: c.public, registrationOpen: c.registrationOpen, redemptionEnabled: c.redemptionEnabled, early: pounds(c.earlyAccessPence), standard: pounds(c.standardPence), startsAt: c.startsAt?.slice(0, 10) ?? "", endsAt: c.endsAt?.slice(0, 10) ?? "", days: String(c.earlyAccessDays), alloc: c.allocationUnits === null ? "" : String(c.allocationUnits), limit: String(c.perCustomerLimit), countdownAt: c.countdownAt?.slice(0, 10) ?? "", datesConfirmed: c.datesConfirmed });
+  const [f, setF] = useState({ state: c.state, public: c.public, registrationOpen: c.registrationOpen, redemptionEnabled: c.redemptionEnabled, pre: pounds(c.preorderPence), early: pounds(c.earlyAccessPence), standard: pounds(c.standardPence), startsAt: c.startsAt?.slice(0, 10) ?? "", endsAt: c.endsAt?.slice(0, 10) ?? "", days: String(c.earlyAccessDays), alloc: c.allocationUnits === null ? "" : String(c.allocationUnits), limit: String(c.perCustomerLimit), countdownAt: c.countdownAt?.slice(0, 10) ?? "", datesConfirmed: c.datesConfirmed });
   async function save(e: React.FormEvent) {
     e.preventDefault();
     const toP = (v: string) => (v.trim() === "" ? null : Math.round(Number(v) * 100));
     setMsg("Saving…");
-    const r = await adminFetch(token, "/api/admin/winter-drop", { method: "PUT", body: { campaign: c.key, settings: { state: f.state, public: f.public, registrationOpen: f.registrationOpen, redemptionEnabled: f.redemptionEnabled, earlyAccessPence: toP(f.early), standardPence: toP(f.standard), startsAt: f.startsAt || null, endsAt: f.endsAt || null, earlyAccessDays: Number(f.days), allocationUnits: f.alloc === "" ? null : Number(f.alloc), perCustomerLimit: Number(f.limit), countdownAt: f.countdownAt || null, datesConfirmed: f.datesConfirmed } } });
+    const r = await adminFetch(token, "/api/admin/winter-drop", { method: "PUT", body: { campaign: c.key, settings: { state: f.state, public: f.public, registrationOpen: f.registrationOpen, redemptionEnabled: f.redemptionEnabled, preorderPence: toP(f.pre), earlyAccessPence: toP(f.early), standardPence: toP(f.standard), startsAt: f.startsAt || null, endsAt: f.endsAt || null, earlyAccessDays: Number(f.days), allocationUnits: f.alloc === "" ? null : Number(f.alloc), perCustomerLimit: Number(f.limit), countdownAt: f.countdownAt || null, datesConfirmed: f.datesConfirmed } } });
     setMsg(r.ok ? "Launch settings saved. They apply immediately; nothing was sent." : r.data.error ?? "Could not save."); if (r.ok) onSaved();
   }
   return (
@@ -136,7 +147,8 @@ function LaunchSettings({ c, token, onSaved, setMsg }: { c: Data["campaign"]; to
       <h2 className="t-sub">Launch settings (private)</h2>
       <label className="grid gap-2 text-meta text-silver">Launch state<select value={f.state} onChange={(e) => setF({ ...f, state: e.target.value })} className={inp}>{STATES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="grid gap-2 text-meta text-silver">Introductory price, £ (private; not final until you approve it)<input inputMode="decimal" value={f.early} onChange={(e) => setF({ ...f, early: e.target.value })} className={inp} placeholder="e.g. 44.99" /></label>
+        <label className="grid gap-2 text-meta text-silver">Pre-order price, £ (pay upfront; private and provisional; shown only in the optional question after registering)<input inputMode="decimal" value={f.pre} onChange={(e) => setF({ ...f, pre: e.target.value })} className={inp} placeholder="e.g. 44.99" /></label>
+        <label className="grid gap-2 text-meta text-silver">Waiting-list early access price, £ (private; not final until you approve it)<input inputMode="decimal" value={f.early} onChange={(e) => setF({ ...f, early: e.target.value })} className={inp} placeholder="e.g. 49.99" /></label>
         <label className="grid gap-2 text-meta text-silver">Standard retail price, £ (private)<input inputMode="decimal" value={f.standard} onChange={(e) => setF({ ...f, standard: e.target.value })} className={inp} placeholder="e.g. 54.99" /></label>
         <label className="grid gap-2 text-meta text-silver">Starts<input type="date" value={f.startsAt} onChange={(e) => setF({ ...f, startsAt: e.target.value })} className={inp} /></label>
         <label className="grid gap-2 text-meta text-silver">Ends<input type="date" value={f.endsAt} onChange={(e) => setF({ ...f, endsAt: e.target.value })} className={inp} /></label>
@@ -158,10 +170,10 @@ export function WinterDropApp({ configured }: { configured: boolean }) {
   return <AdminScreen configured={configured}>{(token) => <WinterDropScreen token={token} />}</AdminScreen>;
 }
 
-function SupplierPlan({ grid }: { grid: Record<string, Record<string, number>> }) {
+function SupplierPlan({ grid, strongGrid }: { grid: Record<string, Record<string, number>>; strongGrid?: Record<string, Record<string, number>> }) {
   const [v, setV] = useState({ conv: "30", buf: "10", moq: "", cost: "", budget: "140" });
   const num = (x: string) => (x.trim() === "" || Number.isNaN(Number(x)) ? null : Number(x));
-  const p = supplierPlan({ grid }, { conversionPct: num(v.conv) ?? 0, bufferPct: num(v.buf) ?? 10, moqPerColour: num(v.moq), unitCostPence: num(v.cost) === null ? null : Math.round(Number(v.cost) * 100), budgetPence: num(v.budget) === null ? null : Math.round(Number(v.budget) * 100) });
+  const p = supplierPlan({ grid, strongGrid }, { conversionPct: num(v.conv) ?? 0, bufferPct: num(v.buf) ?? 10, moqPerColour: num(v.moq), unitCostPence: num(v.cost) === null ? null : Math.round(Number(v.cost) * 100), budgetPence: num(v.budget) === null ? null : Math.round(Number(v.budget) * 100) });
   const sizes = Object.keys(Object.values(grid)[0] ?? {});
   const f = (k: keyof typeof v, label: string, hint: string) => <label className="block text-meta text-silver">{label}<input inputMode="decimal" value={v[k]} onChange={(e) => setV({ ...v, [k]: e.target.value })} placeholder={hint} className="mt-1 block w-full rounded-none border border-line bg-transparent px-3 py-2 text-ui text-white" /></label>;
   return (
@@ -171,7 +183,7 @@ function SupplierPlan({ grid }: { grid: Record<string, Record<string, number>> }
       <div className="mt-4 grid gap-3 sm:grid-cols-5">{f("conv", "Expected buying share (%)", "30")}{f("buf", "Safety buffer (%)", "10")}{f("moq", "Supplier minimum per colour", "from quote")}{f("cost", "Unit cost (GBP)", "from quote")}{f("budget", "Budget (GBP)", "140")}</div>
       <div className="mt-4 overflow-x-auto"><table className="w-full text-meta"><thead><tr className="text-left text-silver"><th className="py-2 pr-4">Colour</th>{sizes.map((s) => <th key={s} className="py-2 pr-3">{s}</th>)}<th className="py-2 pr-3">Total</th></tr></thead>
         <tbody>{Object.keys(grid).map((col) => <tr key={col} className="border-t border-line"><td className="py-2 pr-4 text-white">{col}</td>{sizes.map((s) => <td key={s} className="py-2 pr-3 tabular text-white">{p.lines.find((l) => l.colour === col && l.size === s)?.units ?? 0}</td>)}<td className="py-2 pr-3 tabular text-white">{p.perColour[col] ?? 0}</td></tr>)}</tbody></table></div>
-      <p className="mt-3 text-meta text-silver">Recommended in total: <span className="tabular text-white">{p.units}</span> units.{p.costPence !== null ? <> Cost at that unit price: <span className="tabular text-white">£{(p.costPence / 100).toFixed(2)}</span>{p.withinBudget === false ? " (over your budget: reduce the buying share, or order fewer colours)" : p.withinBudget ? " (within budget)" : ""}.</> : " Add a real unit cost to see the cost."}</p>
+      <p className="mt-3 text-meta text-silver">Recommended in total: <span className="tabular text-white">{p.units}</span> units.{p.strongUnits !== null ? <> Firm floor, people who said "yes, definitely": <span className="tabular text-white">{p.strongUnits}</span>.</> : null}{p.costPence !== null ? <> Cost at that unit price: <span className="tabular text-white">£{(p.costPence / 100).toFixed(2)}</span>{p.withinBudget === false ? " (over your budget: reduce the buying share, or order fewer colours)" : p.withinBudget ? " (within budget)" : ""}.</> : " Add a real unit cost to see the cost."}</p>
     </div>
   );
 }

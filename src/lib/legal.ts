@@ -36,5 +36,6 @@ export function legalPage(slug: string, d: Data = data): LegalPage | null {
   return { ...page, sections: page.sections.map((s) => ({ ...s, p: s.p.map((t) => fillEntity(t, d.entity)) })) };
 }
 
-export const legalApproved = (d: Data = data) => d.approved && missingEntity(d.entity).length === 0;
+/** The privacy notice is approved and complete. `E2E_LEGAL_APPROVED=1` lets the local browser tests exercise the open form; it is ignored in production builds. */
+export const legalApproved = (d: Data = data) => (process.env.NODE_ENV !== "production" && process.env.E2E_LEGAL_APPROVED === "1") || (d.approved && missingEntity(d.entity).length === 0);
 export const legalDraft = data;

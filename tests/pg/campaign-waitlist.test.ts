@@ -27,6 +27,12 @@ describe.skipIf(!hasPg)("campaign waitlists (migration 029)", () => {
     await expect(ins()).rejects.toThrow();
     await expect(ins({ campaign: "gift-box", dedupe_key: "campaign:gift-box", kind: "gift_box" })).resolves.toBeTruthy();
   });
+  it("stores a purchase-intent answer only from the allowed set, with a unique token hash", async () => {
+    const a = await ins({ email: "i1@example.invalid", dedupe_key: "campaign:winter-drop:i1", intent_token_hash: "h".repeat(64) });
+    await db.q("update waitlist_entries set purchase_intent='definite', intent_at=now() where id=$1", [a.id]);
+    await expect(db.q("update waitlist_entries set purchase_intent='buy-now' where id=$1", [a.id])).rejects.toThrow();
+    await expect(ins({ email: "i2@example.invalid", dedupe_key: "campaign:winter-drop:i2", intent_token_hash: "h".repeat(64) })).rejects.toThrow();
+  });
   it("rejects impossible heights, chest sizes, phones and bad campaign keys", async () => {
     await expect(ins({ email: "b@example.invalid", height_cm: 80 })).rejects.toThrow();
     await expect(ins({ email: "c@example.invalid", second_colour: "x".repeat(40) })).rejects.toThrow();
