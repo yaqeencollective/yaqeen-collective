@@ -18,7 +18,7 @@ type Overview = {
 };
 
 type Work = {
-  approvals: { count: number; byAgent: Record<string, number>; newest: { id: string; agent: string; title: string }[] };
+  approvals: { count: number; duplicates?: number; byAgent: Record<string, number>; newest: { id: string; agent: string; title: string }[] };
   outreach: { draftsPending: number; followUpsDue: number; activeProspects: number; due: { name: string; segment: string; status: string }[] };
   winter: { registrations: number; withConsent: number; topColours: [string, number][]; topSizes: [string, number][]; topSources: [string, number][] };
   suppliers: { count: number; quotes: number };
@@ -35,7 +35,7 @@ function Today({ d }: { d: Overview }) {
     <section aria-labelledby="ov-today">
       <h2 id="ov-today" className="t-sub">Decisions waiting for you</h2>
       <div className="mt-6 grid grid-cols-2 gap-x-8 gap-y-6 md:grid-cols-4">
-        <Stat label="Agent work to approve" value={w.approvals.count} tone={w.approvals.count ? "warn" : undefined} sub={<Link href="/admin/agents#ag-appr" className={go}>Open approvals</Link>} />
+        <Stat label="Agent work to approve" value={w.approvals.count} tone={w.approvals.count ? "warn" : undefined} sub={<><Link href="/admin/agents#ag-appr" className={go}>Open approvals</Link>{w.approvals.duplicates ? ` · ${w.approvals.duplicates} look like duplicates (nothing is removed)` : ""}</>} />
         <Stat label="Outreach drafts to approve" value={w.outreach.draftsPending} tone={w.outreach.draftsPending ? "warn" : undefined} sub={<Link href="/admin/outreach" className={go}>Open outreach</Link>} />
         <Stat label="Prospects awaiting follow-up" value={w.outreach.followUpsDue} tone={w.outreach.followUpsDue ? "warn" : undefined} sub={`${w.outreach.activeProspects} active`} />
         <Stat label="Orders to pack and send" value={d.toFulfil.count} tone={d.toFulfil.count ? "warn" : undefined} sub={<Link href="/admin/orders" className={go}>Open orders</Link>} />
