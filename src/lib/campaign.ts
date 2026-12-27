@@ -7,20 +7,21 @@ import data from "../../data/campaigns.json";
 import { EMAIL_RE } from "./newsletter";
 import { parseRefCode } from "./referral";
 
-export const STATES = ["coming_soon", "register_interest", "exclusive_preorder", "public"] as const;
+export const STATES = ["coming_soon", "register_interest", "preorder_open", "exclusive_preorder", "public"] as const;
 export type State = (typeof STATES)[number];
-export const STATE_LABEL: Record<State, string> = { coming_soon: "Coming soon", register_interest: "Register interest", exclusive_preorder: "Exclusive pre-orders", public: "Public purchasing" };
+export const STATE_LABEL: Record<State, string> = { coming_soon: "Coming soon", register_interest: "Register interest", preorder_open: "Paid pre-orders (test mode only)", exclusive_preorder: "Exclusive pre-orders", public: "Public purchasing" };
 export type Campaign = {
   key: string; title: string; kind: "product" | "gift_box"; productHandle: string | null;
   public: boolean; registrationOpen: boolean; redemptionEnabled: boolean;
   state: State;
   /** PRIVATE (founder dashboard only, never rendered publicly): introductory and standard prices in pence, null until the founder sets them. */
-  earlyAccessPence?: number | null; standardPence?: number | null;
+  /** Three provisional tiers, all editable in the dashboard: pre-order (pay upfront, lowest), waitlist early access, general release. */
+  preorderPence?: number | null; earlyAccessPence?: number | null; standardPence?: number | null;
   startsAt: string | null; endsAt: string | null; earlyAccessDays: number; allocationUnits: number | null; perCustomerLimit: number;
   /** A countdown is shown only when the date is genuinely confirmed. */
   countdownAt: string | null; datesConfirmed: boolean;
   colours?: string[]; sizes?: string[];
-  retentionMonths: number; images: { src: string; alt: string }[];
+  retentionMonths: number; images: { src: string; alt: string; concept?: boolean; colour?: string; view?: string }[];
   /** Days a private early access link stays valid. */
   inviteValidDays: number;
 };
@@ -31,7 +32,7 @@ const raw = file.campaigns;
 export const campaignKeys = Object.keys(raw);
 function build(key: string, o: Record<string, unknown>): Campaign {
   const r = o as Partial<Campaign> & { earlyAccessDays?: number };
-  return { earlyAccessPence: null, standardPence: null, ...(r as object), key, state: (STATES as readonly string[]).includes(String(r.state)) ? (r.state as State) : "coming_soon", inviteValidDays: r.earlyAccessDays ?? 7 } as Campaign;
+  return { preorderPence: null, earlyAccessPence: null, standardPence: null, ...(r as object), key, state: (STATES as readonly string[]).includes(String(r.state)) ? (r.state as State) : "coming_soon", inviteValidDays: r.earlyAccessDays ?? 7 } as Campaign;
 }
 /** Public-safe DEFAULTS from data/campaigns.json. Server code should use loadCampaign (campaign-config.ts), which layers the founder's private settings on top. */
 export const getCampaign = (key: unknown): Campaign | null => (typeof key === "string" && Object.hasOwn(raw, key) ? build(key, raw[key]) : null);
@@ -47,7 +48,7 @@ export const countdownFor = (c: Campaign) => (c.datesConfirmed && c.countdownAt 
 
 // ── registration ────────────────────────────────────────────────────────────────────────────────────────────
 export type Registration = {
-  campaign: string; email: string; firstName: string; heightCm: number; size: string; colour: string; secondColour: string | null;
+  campaign: string; email: string; firstName: string | null; heightCm: number | null; size: string; colour: string; secondColour: string | null;
   consent: boolean; consentVersion: string | null; consentText: string | null; source: string; utm: Record<string, string>; refCode: string | null; dedupeKey: string; retentionUntil: string;
 };
 export type RegResult = { ok: true; record: Registration } | { ok: false; error: string };
@@ -71,13 +72,10 @@ export function validateRegistration(body: unknown, c: Campaign, today: string):
   if (c.kind !== "product") return { ok: false, error: "This waiting list is not open yet." };
   const email = clean(b.email, 254).toLowerCase();
   if (!EMAIL_RE.test(email)) return { ok: false, error: "Please enter a valid email address." };
-  const firstName = clean(b.firstName, 40);
-  if (!NAME_RE.test(firstName)) return { ok: false, error: "Please enter your first name." };
-  // Height: centimetres, or feet and inches.
-  let heightCm = NaN;
-  if (b.heightCm !== undefined && b.heightCm !== "" && b.heightCm !== null) heightCm = Math.round(num(b.heightCm));
-  else if (b.heightFt !== undefined && b.heightFt !== "") heightCm = feetInchesToCm(num(b.heightFt), b.heightIn === undefined || b.heightIn === "" ? 0 : num(b.heightIn));
-  if (!Number.isFinite(heightCm) || heightCm < 120 || heightCm > 230) return { ok: false, error: "Please enter your height in centimetres (120 to 230) or in feet and inches." };
+  // First name is optional. Height is not collected at registration for now (supplier measurements and height-based sizing come later).
+  const rawName = clean(b.firstName, 40);
+  if (rawName && !NAME_RE.test(rawName)) return { ok: false, error: "That name contains characters we cannot accept. You can leave it blank." };
+  const firstName = rawName || null; const heightCm: number | null = null;
   const size = (c.sizes ?? []).find((s) => s.toLowerCase() === clean(b.size, 10).toLowerCase());
   if (!size) return { ok: false, error: "Please choose your usual clothing size." };
   const colour = (c.colours ?? []).find((s) => s.toLowerCase() === clean(b.colour, 30).toLowerCase());
@@ -110,7 +108,8 @@ export function canRedeem(e: EntryForRedeem, c: Campaign, now: Date, holdMinutes
 }
 
 // ── demand forecast ─────────────────────────────────────────────────────────────────────────────────────────
-export type Row = { colour: string | null; size: string | null; height_cm: number | null; source: string | null; utm: Record<string, string> | null; ref_code: string | null; consent: boolean; status: string; email: string };
+export type Intent = "definite" | "maybe" | "wait";
+export type Row = { purchase_intent?: Intent | null; colour: string | null; size: string | null; height_cm: number | null; source: string | null; utm: Record<string, string> | null; ref_code: string | null; consent: boolean; status: string; email: string };
 export const heightBand = (cm: number | null) => (cm === null ? "unknown" : cm < 165 ? "under 165 cm" : cm < 175 ? "165 to 174 cm" : cm < 185 ? "175 to 184 cm" : "185 cm and over");
 const tally = (xs: (string | null | undefined)[]) => { const m: Record<string, number> = {}; for (const x of xs) { const k = x || "unknown"; m[k] = (m[k] ?? 0) + 1; } return m; };
 export function forecast(rows: Row[], c: Campaign, scenarios = [20, 30, 40]) {
@@ -124,6 +123,9 @@ export function forecast(rows: Row[], c: Campaign, scenarios = [20, 30, 40]) {
     byColour: tally(live.map((r) => r.colour)), bySize: tally(live.map((r) => r.size)), byHeight: tally(live.map((r) => heightBand(r.height_cm))),
     bySource: tally(live.map((r) => r.source)), byUtmCampaign: tally(live.map((r) => r.utm?.campaign)), byReferral: tally(live.map((r) => r.ref_code)),
     grid,
+    /** Optional answer to "would you secure yours before general release?". Interest is not a purchase: paid pre-orders and confirmed sales come from orders, never from here. */
+    intent: { definite: live.filter((r) => r.purchase_intent === "definite").length, maybe: live.filter((r) => r.purchase_intent === "maybe").length, wait: live.filter((r) => r.purchase_intent === "wait").length, unanswered: live.filter((r) => !r.purchase_intent).length },
+    strongGrid: (() => { const g: Record<string, Record<string, number>> = {}; for (const col of colours) g[col] = Object.fromEntries(sizes.map((x) => [x, 0])); for (const r of live) if (r.purchase_intent === "definite" && r.colour && r.size && g[r.colour]) g[r.colour][r.size]++; return g; })(),
     /** Scenarios, NOT predictions: units to buy if this share of registrants buy, rounded up per colour and size. */
     scenarios: scenarios.map((pct) => ({ pct, units: need(pct), total: Object.values(need(pct)).reduce((a, m) => a + Object.values(m as Record<string, number>).reduce((x, y) => x + y, 0), 0) })),
   };
@@ -134,7 +136,7 @@ export function forecast(rows: Row[], c: Campaign, scenarios = [20, 30, 40]) {
  * colour and size. A registration is not a sale, so the founder chooses the conversion share. `unitCostPence` is optional and never invented: with it
  * the plan shows the cost and flags a budget overrun; without it only quantities are shown. `moq` raises a colour's total to the supplier minimum.
  */
-export function supplierPlan(f: Pick<ReturnType<typeof forecast>, "grid">, o: { conversionPct: number; bufferPct?: number; moqPerColour?: number | null; unitCostPence?: number | null; budgetPence?: number | null }) {
+export function supplierPlan(f: Pick<ReturnType<typeof forecast>, "grid"> & { strongGrid?: Record<string, Record<string, number>> }, o: { conversionPct: number; bufferPct?: number; moqPerColour?: number | null; unitCostPence?: number | null; budgetPence?: number | null }) {
   const conv = Math.min(100, Math.max(0, o.conversionPct)), buf = Math.min(50, Math.max(0, o.bufferPct ?? 10)), moq = o.moqPerColour && o.moqPerColour > 0 ? Math.floor(o.moqPerColour) : 0;
   const lines: { colour: string; size: string; registrations: number; units: number }[] = []; const perColour: Record<string, number> = {};
   for (const [colour, sizes] of Object.entries(f.grid)) {
@@ -147,7 +149,9 @@ export function supplierPlan(f: Pick<ReturnType<typeof forecast>, "grid">, o: { 
   }
   const units = lines.reduce((a, r) => a + r.units, 0);
   const cost = o.unitCostPence && o.unitCostPence > 0 ? units * Math.round(o.unitCostPence) : null;
-  return { conversionPct: conv, bufferPct: buf, lines, perColour, units, costPence: cost, withinBudget: cost === null || !o.budgetPence ? null : cost <= o.budgetPence };
+  // The firmest floor: people who said "yes, definitely" (counted one for one, no buffer). A floor to compare with, not an instruction to buy.
+  const strongUnits = f.strongGrid ? Object.values(f.strongGrid).reduce((a, m) => a + Object.values(m).reduce((x, y) => x + y, 0), 0) : null;
+  return { conversionPct: conv, bufferPct: buf, strongUnits, lines, perColour, units, costPence: cost, withinBudget: cost === null || !o.budgetPence ? null : cost <= o.budgetPence };
 }
 
 // ── export and draft ────────────────────────────────────────────────────────────────────────────────────────
@@ -163,10 +167,10 @@ export function entriesCsv(rows: Record<string, unknown>[]) {
 }
 export const OPT_OUT = "If you would rather not hear from us, reply STOP and we will not contact you again.";
 /** Personalised email for the founder to approve. No price figure is ever written here (prices are not final until the founder approves them). The private link is included only when early access purchases are genuinely open. */
-export function inviteDraft(e: { first_name: string; colour: string | null; size: string | null; height_cm: number | null }, c: Campaign, link: string | null, unsubscribeLink: string | null = null) {
+export function inviteDraft(e: { first_name: string | null; colour: string | null; size: string | null; height_cm: number | null }, c: Campaign, link: string | null, unsubscribeLink: string | null = null) {
   const mine = [e.colour, e.size && `size ${e.size}`].filter(Boolean).join(", ");
   const body = [
-    `Assalamu alaikum ${e.first_name},`, "",
+    e.first_name ? `Assalamu alaikum ${e.first_name},` : "Assalamu alaikum,", "",
     `Thank you for registering your interest in the ${c.title}${mine ? ` (you told us: ${mine})` : ""}.`,
     link ? `You asked to hear first, so here is your private early access link, with your exclusive introductory pricing. It is for you alone, works once and expires on a set date: ${link}` : `We do not have a purchase date yet. When we do, we will email you a private link. Registering was free and does not reserve stock.`,
     "", "Kind regards,", "Yaqeen Collective", "", OPT_OUT, ...(unsubscribeLink ? [`Or unsubscribe here: ${unsubscribeLink}`] : []),
@@ -194,7 +198,7 @@ export const REDEEM_MESSAGES: Record<RedeemReason, string> = {
 export const allocationLeft = (c: Campaign, claimed: number) => c.allocationUnits === null || claimed < c.allocationUnits;
 
 // ── the founder's private settings (stored in site_content key config.campaigns; the dashboard edits them, no deployment) ──
-export type CampaignSettings = Partial<Pick<Campaign, "state" | "public" | "registrationOpen" | "redemptionEnabled" | "earlyAccessPence" | "standardPence" | "startsAt" | "endsAt" | "earlyAccessDays" | "allocationUnits" | "perCustomerLimit" | "countdownAt" | "datesConfirmed" | "retentionMonths">>;
+export type CampaignSettings = Partial<Pick<Campaign, "state" | "public" | "registrationOpen" | "redemptionEnabled" | "preorderPence" | "earlyAccessPence" | "standardPence" | "startsAt" | "endsAt" | "earlyAccessDays" | "allocationUnits" | "perCustomerLimit" | "countdownAt" | "datesConfirmed" | "retentionMonths">>;
 const iso = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}(T[\d:.]+Z?)?$/.test(v) && !Number.isNaN(Date.parse(v)) ? v : null);
 const pence = (v: unknown, max = 100000) => { if (v === null || v === undefined || v === "") return null; const n = Number(v); return Number.isInteger(n) && n >= 0 && n <= max ? n : NaN; };
 const posInt = (v: unknown, max: number) => { const n = Number(v); return Number.isInteger(n) && n >= 1 && n <= max ? n : NaN; };
@@ -206,7 +210,7 @@ export function parseCampaignSettings(raw: unknown): { ok: true; value: Record<s
     const o = v as Record<string, unknown>; const s: CampaignSettings = {};
     if (o.state !== undefined) { if (!(STATES as readonly string[]).includes(String(o.state))) return { ok: false, error: "Choose a launch state." }; s.state = o.state as State; }
     for (const k of ["public", "registrationOpen", "redemptionEnabled", "datesConfirmed"] as const) if (o[k] !== undefined) s[k] = o[k] === true;
-    for (const k of ["earlyAccessPence", "standardPence"] as const) if (o[k] !== undefined) { const n = pence(o[k]); if (Number.isNaN(n)) return { ok: false, error: "Prices are whole pence from 0 to £1,000." }; s[k] = n; }
+    for (const k of ["preorderPence", "earlyAccessPence", "standardPence"] as const) if (o[k] !== undefined) { const n = pence(o[k]); if (Number.isNaN(n)) return { ok: false, error: "Prices are whole pence from 0 to £1,000." }; s[k] = n; }
     for (const k of ["startsAt", "endsAt", "countdownAt"] as const) if (o[k] !== undefined) { if (o[k] === null || o[k] === "") s[k] = null; else { const d = iso(o[k]); if (!d) return { ok: false, error: "Dates must be valid (YYYY-MM-DD or a full timestamp)." }; s[k] = d; } }
     if (o.earlyAccessDays !== undefined) { const n = posInt(o.earlyAccessDays, 60); if (Number.isNaN(n)) return { ok: false, error: "Early access lasts 1 to 60 days." }; s.earlyAccessDays = n; }
     if (o.perCustomerLimit !== undefined) { const n = posInt(o.perCustomerLimit, 5); if (Number.isNaN(n)) return { ok: false, error: "Per-customer limit is 1 to 5." }; s.perCustomerLimit = n; }
@@ -214,9 +218,11 @@ export function parseCampaignSettings(raw: unknown): { ok: true; value: Record<s
     if (o.retentionMonths !== undefined) { const n = posInt(o.retentionMonths, 60); if (Number.isNaN(n)) return { ok: false, error: "Retention is 1 to 60 months." }; s.retentionMonths = n; }
     // Safety rails: early access purchases can never be switched on for a campaign that is not in the pre-order state, and a gift box campaign cannot take registrations here.
     const merged = { ...base, ...s };
-    if (s.redemptionEnabled === true && merged.state !== "exclusive_preorder") return { ok: false, error: "Early access purchases can only be on in the Exclusive pre-orders state." };
+    if (s.redemptionEnabled === true && merged.state !== "exclusive_preorder" && merged.state !== "preorder_open") return { ok: false, error: "Purchases can only be on in a pre-order state." };
+    if (merged.state === "preorder_open" && merged.redemptionEnabled && (!merged.preorderPence || !merged.datesConfirmed || !merged.countdownAt)) return { ok: false, error: "Set the pre-order price and a confirmed delivery date before opening paid pre-orders." };
     if (merged.state === "exclusive_preorder" && merged.redemptionEnabled && !merged.earlyAccessPence) return { ok: false, error: "Set the introductory price before opening early access purchases." };
     if (merged.kind === "gift_box" && (merged.registrationOpen || merged.redemptionEnabled || merged.public) && s.public !== false) { /* allowed to be configured later; the gift box page does not exist yet */ }
+    { const t = [merged.preorderPence, merged.earlyAccessPence, merged.standardPence]; const set = t.filter((x): x is number => typeof x === "number"); if (set.some((x, i) => i > 0 && x < set[i - 1])) return { ok: false, error: "Prices should rise from the pre-order price to early access to general release." }; }
     if (merged.startsAt && merged.endsAt && Date.parse(merged.endsAt) <= Date.parse(merged.startsAt)) return { ok: false, error: "The end must be after the start." };
     out[key] = s;
   }
@@ -227,6 +233,6 @@ export function applySettings(base: Campaign, s: CampaignSettings | undefined): 
   const m = { ...base, ...s } as Campaign;
   m.inviteValidDays = m.earlyAccessDays;
   // Defence in depth: never trust a stored combination that would open purchases outside the pre-order state.
-  if (m.redemptionEnabled && m.state !== "exclusive_preorder") m.redemptionEnabled = false;
+  if (m.redemptionEnabled && m.state !== "exclusive_preorder" && m.state !== "preorder_open") m.redemptionEnabled = false;
   return m;
 }

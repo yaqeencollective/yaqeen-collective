@@ -14,7 +14,8 @@ import type { Ctx } from "../outreach/gate";
  * the existing CRM (crm_organisations, crm_evidence, crm_contacts) and, for qualified organisations with a published contact, a template draft goes through
  * the existing outreach gate into the approvals queue. Nothing is sent. At most two model calls per run; spend, pause and caps are enforced by generate().
  */
-const MAX_SEEDS = 6, MAX_ORGS = 6;
+const MAX_SEEDS = 6, MAX_ORGS = 6, ROTATE = 3, MAX_PAGES = 8;
+const RELEVANT_LINK = /(directory|list|stockist|exhibitor|find|school|academy|mosque|masjid|retail|shop|event|supplier|partner)/i;
 const SEGMENTS = ["masjid", "academy", "event", "nikah_wedding", "retailer", "corporate_gifting", "other"] as const;
 const SIGNALS = ["audience", "gifting_occasion", "buys_apparel", "uk_based", "contact_published", "recent_activity"] as const;
 const str = (min: number, max: number): Schema => ({ type: "string", minLength: min, maxLength: max });
@@ -50,8 +51,12 @@ export function verifyDossier(raw: unknown, pages: Fetched): { ok: true; value: 
 type Deps = GenerateDeps & { pageFetch?: typeof fetch; now?: Date };
 export async function runProspectDiscovery(db: AdminDb, job: Pick<Job, "id"> & Partial<Pick<Job, "payload">>, deps: Deps = {}): Promise<{ runId: string; saved: number; drafts: number; costPence: number }> {
   const today = (deps.now ?? new Date()).toISOString().slice(0, 10);
-  let seedList = ((job.payload?.seeds as unknown[]) ?? []).map(String);
-  if (!seedList.length) { const { data } = await db.from("site_content").select("value").eq("key", "config.research_seeds").maybeSingle(); const v = (data?.value as { b2b?: unknown[] } | undefined)?.b2b; seedList = Array.isArray(v) ? v.map(String) : []; }
+  // Autonomous source selection: the founder's saved list is ROTATED (three pages a run, a cursor remembers where it stopped), and each page's own
+  // directory-style links on the same site are followed one step. Code only, no model cost. A payload (manual run) overrides the saved list.
+  let seedList = ((job.payload?.seeds as unknown[]) ?? []).map(String); let rotate = false; let all: string[] = [];
+  if (!seedList.length) { const { data } = await db.from("site_content").select("value").eq("key", "config.research_seeds").maybeSingle(); const v = (data?.value as { b2b?: unknown[] } | undefined)?.b2b; all = Array.isArray(v) ? [...new Set(v.map(String))].filter((u) => checkFetchable(u).ok) : []; rotate = true; }
+  let cursor = 0;
+  if (rotate && all.length) { const { data } = await db.from("site_content").select("value").eq("key", "config.research_cursor").maybeSingle(); cursor = Number((data?.value as { b2b?: number } | undefined)?.b2b ?? 0) % all.length; seedList = Array.from({ length: Math.min(ROTATE, all.length) }, (_, i) => all[(cursor + i) % all.length]); }
   const seeds = [...new Set(seedList)].filter((u) => checkFetchable(u).ok).slice(0, MAX_SEEDS);
   if (!seeds.length) throw new BlockedError("No research pages saved. Add public https pages (directories, lists, event exhibitor pages) under Settings > research pages, or pass them when running.");
   const probe = await db.from("crm_organisations").select("name,domain").limit(5000);
@@ -66,6 +71,15 @@ export async function runProspectDiscovery(db: AdminDb, job: Pick<Job, "id"> & P
   let cost = 0;
   const pages: Fetched = new Map();
   for (const s of seeds) { const r = await fetchPublicPage(s, deps.pageFetch); if (r.ok) pages.set(pageKey(r.page.url), r.page); else notes.pages_skipped.push(`${s.slice(0, 80)}: ${r.reason}`); }
+  for (const sp of [...pages.values()]) {   // one step of same-site expansion, only directory-like links, capped
+    let added = 0; const host = hostOf(sp.url);
+    for (const l of sp.links) { if (pages.size >= MAX_PAGES || added >= 2) break; if (hostOf(l) !== host || pages.has(pageKey(l)) || !RELEVANT_LINK.test(l) || !checkFetchable(l).ok) continue; const r = await fetchPublicPage(l, deps.pageFetch); if (r.ok) { pages.set(pageKey(r.page.url), r.page); added++; } }
+  }
+  if (rotate && all.length) {
+    const value = { b2b: (cursor + ROTATE) % all.length };
+    const u = await db.from("site_content").update({ value }).eq("key", "config.research_cursor").select("key");
+    if (!u.error && !(u.data ?? []).length) await db.from("site_content").insert({ key: "config.research_cursor", value });
+  }
   if (!pages.size) { await finish({ status: "failed", error: "No page could be read.", output: notes }); throw new BlockedError(`None of the pages could be read: ${notes.pages_skipped.join("; ").slice(0, 300)}`); }
   const block = (p: { url: string; text: string; links: string[] }, label: string) => ({ label, text: `Address: ${p.url}\nLinks on the page: ${p.links.slice(0, 60).join(" ")}\n---\n${p.text}` });
   const call = async (user: string, untrusted: { label: string; text: string }[], schema: Schema) => {

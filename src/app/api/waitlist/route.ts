@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { collectingCustomerData, DATA_CLOSED_MESSAGE } from "@/lib/launch-flags";
+import { collectingInterest, DATA_CLOSED_MESSAGE } from "@/lib/launch-flags";
 import { dbReady } from "@/lib/db-ready";
 import { getProducts } from "@/lib/commerce";
 import { loadGiftConfig } from "@/lib/gifts/load";
@@ -20,7 +20,7 @@ const MAX_BODY = 8_000;
  * - Without a database it answers 503 honestly. It never claims an email was sent.
  */
 export async function POST(req: NextRequest) {
-  if (!collectingCustomerData()) return NextResponse.json({ error: DATA_CLOSED_MESSAGE }, { status: 503 });
+  if (!collectingInterest()) return NextResponse.json({ error: DATA_CLOSED_MESSAGE }, { status: 503 });
   const raw = await req.text();
   if (raw.length > MAX_BODY) return NextResponse.json({ error: "Invalid request." }, { status: 413 });
   let b: Record<string, unknown> | null = null;

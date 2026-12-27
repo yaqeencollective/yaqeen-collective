@@ -16,7 +16,7 @@ export async function GET(req: Request) {
   return withAdmin(req, async ({ db, userId }) => {
     const u = new URL(req.url);
     const c = await loadCampaign(u.searchParams.get("campaign") ?? "winter-drop"); if (!c) return bad("Unknown campaign.");
-    const { data: all, error } = await db.from("waitlist_entries").select("id,created_at,first_name,email,height_cm,size,colour,second_colour,consent,consent_version,status,source,utm,ref_code,retention_until,erased_at,redeemed_at,redeemed_order_id").eq("campaign", c.key).order("created_at", { ascending: false }).limit(PAGE);
+    const { data: all, error } = await db.from("waitlist_entries").select("id,created_at,first_name,email,height_cm,size,colour,second_colour,consent,consent_version,status,source,utm,ref_code,retention_until,erased_at,redeemed_at,redeemed_order_id,purchase_intent").eq("campaign", c.key).order("created_at", { ascending: false }).limit(PAGE);
     if (error) return bad("Could not load the waitlist.", 500);
     const rows = (all ?? []) as (Row & Record<string, unknown>)[];
     const f = forecast(rows, c);
@@ -48,7 +48,7 @@ export async function GET(req: Request) {
       boughtLater = buyers.size;
     }
     const due = rows.filter((r) => !r.erased_at && r.retention_until && String(r.retention_until) <= new Date().toISOString().slice(0, 10) && r.status !== "converted").length;
-    return NextResponse.json({ campaign: { key: c.key, title: c.title, public: c.public, registrationOpen: c.registrationOpen, redemptionEnabled: c.redemptionEnabled, redemptionOpen: redemptionOpen(c), state: c.state, stateLabel: STATE_LABEL[c.state], earlyAccessPence: c.earlyAccessPence ?? null, standardPence: c.standardPence ?? null, startsAt: c.startsAt, endsAt: c.endsAt, earlyAccessDays: c.earlyAccessDays, allocationUnits: c.allocationUnits, perCustomerLimit: c.perCustomerLimit, countdownAt: c.countdownAt, datesConfirmed: c.datesConfirmed, retentionMonths: c.retentionMonths },
+    return NextResponse.json({ campaign: { key: c.key, title: c.title, public: c.public, registrationOpen: c.registrationOpen, redemptionEnabled: c.redemptionEnabled, redemptionOpen: redemptionOpen(c), state: c.state, stateLabel: STATE_LABEL[c.state], preorderPence: c.preorderPence ?? null, earlyAccessPence: c.earlyAccessPence ?? null, standardPence: c.standardPence ?? null, startsAt: c.startsAt, endsAt: c.endsAt, earlyAccessDays: c.earlyAccessDays, allocationUnits: c.allocationUnits, perCustomerLimit: c.perCustomerLimit, countdownAt: c.countdownAt, datesConfirmed: c.datesConfirmed, retentionMonths: c.retentionMonths },
       forecast: f, conversion: { registrations: rows.length, boughtLater, ratePct: rows.length ? Math.round((boughtLater / rows.length) * 1000) / 10 : null, redeemedOrders, redeemedRevenuePence: revenuePence, matchedRevenuePence }, retentionDue: due,
       entries: rows.filter((r) => !r.erased_at).slice(0, 500).map((r) => ({ id: r.id, created_at: r.created_at, first_name: r.first_name, email: r.email, height_cm: r.height_cm, size: r.size, colour: r.colour, second_colour: r.second_colour, consent: r.consent, consent_version: r.consent_version, status: r.status, source: r.source, ref_code: r.ref_code, retention_until: r.retention_until })) });
   });

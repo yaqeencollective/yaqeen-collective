@@ -13,12 +13,13 @@ import { SizeGuide } from "./size-guide";
 import { useSlider } from "./ui/slider";
 import { useSiteFlags } from "@/context/site-flags";
 import { ORDER_NOT_OPEN_NOTE } from "@/lib/launch-flags";
+import { WaitlistForm } from "./waitlist-form";
 
 const isDefault = (t: string) => t === "Default" || t === "Default Title";
 
 export type Colour = { handle: string; label: string; hex: string; active?: boolean };
 
-export function PurchasePanel({ product, colours = [], sizeGuide, facts = [] }: { product: Product; colours?: Colour[]; sizeGuide?: { height: string; size: string }[] | null; facts?: { text: string; href: string }[] }) {
+export function PurchasePanel({ product, colours = [], sizeGuide, facts = [], notifyConsentText }: { product: Product; colours?: Colour[]; sizeGuide?: { height: string; size: string }[] | null; facts?: { text: string; href: string }[]; notifyConsentText?: string }) {
   const { dispatch } = useBag();
   const { catalogueOnly } = useSiteFlags();
   const first = product.variants.find((v) => v.availableForSale) ?? product.variants[0];
@@ -142,6 +143,14 @@ export function PurchasePanel({ product, colours = [], sizeGuide, facts = [] }: 
           {label}
         </span>
       </button>}
+
+      {!canBuy && notifyConsentText && (
+        <details className="mt-6 border-t border-line pt-5" open>
+          <summary className="cursor-pointer text-meta font-medium text-white">Notify me when available</summary>
+          <p className="mt-2 text-meta text-silver">Choose your colour and size. We will email you once about this piece. Free, no obligation, and not added to general marketing unless you tick the separate box.</p>
+          <div className="mt-4"><WaitlistForm consentText={notifyConsentText} source="product" cta="Notify me when available" product={{ handle: product.handle, title: product.title, colours: product.options.find((o) => ["Colour", "Color"].includes(o.name))?.values ?? [], sizes: product.options.find((o) => o.name === "Size")?.values ?? [] }} /></div>
+        </details>
+      )}
 
       {facts.length > 0 && !catalogueOnly && (
         <ul className="mt-3 text-meta text-silver">

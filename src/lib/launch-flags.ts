@@ -48,7 +48,12 @@ export const collectingCustomerData = (): boolean => process.env.COLLECT_CUSTOME
  * The Winter Collection waiting list has its OWN switch, so it can open without opening anything else. `COLLECT_CUSTOMER_DATA` is the site-wide
  * switch that also opens checkout, the bag and every other form; it must stay off while only the free waiting list is wanted.
  */
-export const collectingWinterWaitlist = (): boolean => process.env.COLLECT_WINTER_WAITLIST === "on" || collectingCustomerData();
+export const collectingWinterWaitlist = (): boolean => process.env.COLLECT_WINTER_WAITLIST === "on" || collectingInterest();
+/**
+ * Demand capture (mailing list, restock and early-access requests) has its own switch, `COLLECT_INTEREST`, separate from `COLLECT_CUSTOMER_DATA`, which
+ * also opens checkout, the bag and every order and enquiry form. Interest capture can therefore go live without opening commerce.
+ */
+export const collectingInterest = (): boolean => process.env.COLLECT_INTEREST === "on" || collectingCustomerData();
 
 export const DATA_CLOSED_MESSAGE = `We are not taking messages, sign-ups or orders through the website just yet. Please email ${(site as { brand?: { supportEmail?: string } }).brand?.supportEmail ?? "support@yaqeencollective.com"} and we will reply.`;
 

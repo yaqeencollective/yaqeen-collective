@@ -26,7 +26,7 @@ describe.skipIf(!hasPg)("B2B prospect discovery (PostgreSQL, mocked provider and
   beforeAll(async () => { db = await createTestDb(10); adb = pgAdapter(db); }, 120_000);
   afterAll(async () => { await db?.drop(); });
   const ready = async () => {
-    await db.q("delete from crm_drafts; delete from crm_evidence; delete from crm_contacts; delete from crm_organisations; delete from ai_usage; delete from ai_approvals; delete from ai_runs; delete from ai_jobs;");
+    await db.q("delete from site_content where key in ('config.research_seeds','config.research_cursor'); delete from crm_drafts; delete from crm_evidence; delete from crm_contacts; delete from crm_organisations; delete from ai_usage; delete from ai_approvals; delete from ai_runs; delete from ai_jobs;");
     await db.q("update ai_budget set monthly_cap_pence=500, daily_cap_pence=100, emergency_pause=false");
     await db.q("update ai_agents set status='active', emergency_stopped=false, allowed_models=array['claude-haiku-5-5'], monthly_cap_pence=300, daily_cap_pence=50, max_cost_per_run_pence=20 where key='wholesale'");
   };
@@ -54,6 +54,14 @@ describe.skipIf(!hasPg)("B2B prospect discovery (PostgreSQL, mocked provider and
     await ready();
     const r2 = await runProspectDiscovery(adb, await job(), { env: ENV, provider: provider([dossier({ contact_email: "invented@masjid-noor.example" })]), pageFetch });
     expect(r2.saved).toBe(1); expect((await db.q("select 1 from crm_contacts")).length).toBe(0);   // the organisation is kept, the made-up address is not
+  });
+  it("with no pages supplied it rotates through the founder's saved list, three at a time, and remembers where it stopped", async () => {
+    await ready();
+    await db.q("insert into site_content (key, value) values ('config.research_seeds', $1::jsonb) on conflict (key) do update set value = excluded.value", [JSON.stringify({ b2b: [SEED, "https://x.example/a", "https://x.example/b", "https://x.example/c"] })]);
+    await db.q("delete from site_content where key = 'config.research_cursor'");
+    const r = await runProspectDiscovery(adb, { id: (await enqueue(adb, { agentKey: "wholesale", workflow: "prospect_list", idempotencyKey: "prospect-rotation-test", kind: "manual" })).id!, payload: {} }, { env: ENV, provider: provider([dossier()]), pageFetch });
+    expect(r.saved).toBe(1);
+    expect(await db.one<{ value: { b2b: number } }>("select value from site_content where key = 'config.research_cursor'")).toMatchObject({ value: { b2b: 3 } });
   });
   it("blocks with a clear reason when no research pages are saved", async () => {
     await ready();
