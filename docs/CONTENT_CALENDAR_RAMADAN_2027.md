@@ -1,0 +1,22 @@
+# Ramadan 2027 content calendar, scripts and captions (26 Dec 2026)
+
+Rules (unchanged): original work; no copying of HollowsBar or anyone; one objective per piece; real product photography for products (a generated scene is never presented as the product); religious statements only from a named verified source with the founder's approval; no invented claims, prices, dates or reviews; gifted and affiliate content disclosed; nothing is published without approval; paid generation stays off. The pilot film (`on-the-go-kit-pilot-preview.mp4`) is concept 1 and sets the style (`docs/STORYTELLING.md`).
+## Calendar (Instagram and TikTok; 3 posts a week, 1 film every 2 weeks)
+| Dates | Objective | Pieces |
+|---|---|---|
+| 4 to 17 Jan | Build the Winter Drop and Ramadan lists | Film A "The coat that survives a British winter" (djellaba, Winter Drop page link); carousel "How to choose a shemagh"; carousel "Thobe fabrics explained" |
+| 18 to 29 Jan | Discovery, festival run-up | Film B (On-the-Go Kit pilot, once real samples exist, else the concept film labelled); carousel "Packing for a day with no prayer room"; festival teaser only if a stand is approved |
+| 30 to 31 Jan | Festival weekend (only if a stand is approved) | Behind the stand stories; link to the waitlist |
+| 1 to 7 Feb | Pre-Ramadan gifting | Film C "What do you give someone who has everything?" (gift box builder, once purchasable); carousel gift guide; The Yaqeen Gift announcement only after safeguards |
+| 8 Feb to 8 Mar | Ramadan relevance | Weekly reflective or educational piece (verified source), weekly product-in-use clip, packing film; creator and scholar partner content (disclosed) |
+| 1 to 10 Mar | Eid orders | Last order dates only once real dispatch dates are confirmed; Eid gift guide |
+## Three film scripts (30 seconds each, vertical, original faceless characters, on-screen narration with a voice-over option)
+**A. The coat that survives a British winter** (Winter Drop). 0 to 2 s: rain on a glass window, bold type "-3C. Still walking." 2 to 10 s: the figure leaves a station, wind pulls at a thin coat; type "Thin layers fail." 10 to 22 s: macro of heavyweight wool-blend weave and the hood lifted (real photo of the sample once supplied); type "Heavyweight. Hooded. Moroccan cut." 22 to 28 s: figure walks on, calm; "Register free for early access." 28 to 30 s: YAQEEN, `/winter-drop`. No price in the film; the page states the planned prices.
+**B. Where do you pray when there is no prayer room?** Already rendered as the pilot. Production version swaps the concept kit for photographed samples; add a human voice-over.
+**C. The gift that says you thought about it.** 0 to 2 s: a hand hesitates over a shop shelf, type "Another scented candle?" 2 to 12 s: the figure writes a name on a card; the box opens in a lit scene (real components photographed). 12 to 26 s: three pieces placed one by one, each with one line of why. 26 to 30 s: "Build a box" and the site. Only when boxes are purchasable.
+## Carousel designs (existing tool `scripts/render-carousel.mjs`, black and white, Inter)
+1. "How to choose a shemagh": slide 1 hook "Three things that change how it wears"; slides 2 to 4 weave, size, colour with real product photos; slide 5 CTA to the shop. 2. "Thobe fabrics explained": hook "Why the same thobe feels different in July and January"; slides on weight, breathability, care; CTA. 3. "Packing for a day with no prayer room": checklist of what to carry; the Kit as one item among several, not the headline.
+## Captions and calls to action (template; edit per piece)
+Caption: one-sentence hook, two short lines of substance, one line of context, link line. Example: "Winter is coming and a thin coat will not do. We are planning a heavyweight hooded Moroccan djellaba and the first people to hear will be the people who register. Free, no commitment. Link in bio." CTAs, in order of preference: register for early access (Winter Drop), browse the shop, email for gifting or wholesale. Never: urgency claims, "only X left", unverified claims.
+## Measurement (weekly review; unavailable until Instagram and TikTok are connected)
+Per piece: views, saves, shares, link clicks, Winter Drop registrations by UTM (`utm_source`, `utm_campaign` recorded on the form), orders by referral code. Until accounts are connected, the founder pastes platform numbers into the content plan; the report labels them "entered by you".

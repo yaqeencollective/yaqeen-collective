@@ -5,6 +5,8 @@ import { loadSalesForMonitor, loadVatConfig } from "../vat-data";
 import { assess, addDays } from "../vat-monitor";
 import type { DigestInput } from "./digest";
 import { LIVE_ORDERS_FILTER } from "@/lib/orders-filter";
+import commercialData from "../../../data/commercial.json";
+import type { CommercialInput } from "./commercial";
 
 const count = async (q: PromiseLike<{ count: number | null; error: unknown }>) => { const r = await q; return r.error ? 0 : r.count ?? 0; };
 
@@ -37,6 +39,30 @@ export async function gatherDigestInput(db: AdminDb, now: Date, env: Record<stri
     count(db.from("email_outbox").select("id", { count: "exact", head: true }).eq("status", "failed")),
     count(db.from("webhook_events").select("id", { count: "exact", head: true }).in("status", ["failed", "dead"])),
   ]);
+  // Commercial pipeline for the executive report. Each read is independent; a failed read is listed as unavailable, never shown as zero.
+  const unavailable: string[] = [];
+  const orgsR = await db.from("crm_organisations").select("status,name").limit(2000);
+  if (orgsR.error) unavailable.push("CRM organisations");
+  const orgRows = ((orgsR.data ?? []) as { status: string; name: string }[]).filter((o) => !/^\s*test\s*:/i.test(o.name));
+  const byStatus: Record<string, number> = {}; for (const o of orgRows) byStatus[o.status] = (byStatus[o.status] ?? 0) + 1;
+  const draftsR = await db.from("crm_drafts").select("status").limit(2000);
+  if (draftsR.error) unavailable.push("outreach drafts");
+  const draftRows = ((draftsR.data ?? []) as { status: string }[]);
+  const [approvalsWaiting, supIdentified, supQuoted, partners] = await Promise.all([
+    count(db.from("ai_approvals").select("id", { count: "exact", head: true }).eq("status", "proposed")),
+    count(db.from("suppliers").select("id", { count: "exact", head: true })),
+    count(db.from("supplier_quotes").select("id", { count: "exact", head: true })),
+    count(db.from("creators").select("id", { count: "exact", head: true })),
+  ]);
+  const exp = await db.from("expenses").select("amount_pence,category").in("category", (commercialData.budget.committedCategories as string[])).limit(2000);
+  if (exp.error) unavailable.push("expenses");
+  const committed = ((exp.data ?? []) as { amount_pence: number }[]).reduce((a, r) => a + r.amount_pence, 0);
+  const commercial: CommercialInput = {
+    asOf, orgs: { total: orgRows.length, byStatus }, drafts: { pending: draftRows.filter((d) => d.status === "pending").length, blocked: draftRows.filter((d) => d.status === "rejected").length },
+    approvalsWaiting, partners: { identified: partners }, suppliers: { identified: supIdentified, quoted: supQuoted },
+    budget: { totalPence: commercialData.budget.totalPence, allocations: commercialData.budget.allocations, committedPence: committed },
+    calendar: commercialData.calendar, uncountedVariants: uncounted, checkoutLive: Boolean(env.STRIPE_SECRET_KEY), unavailable,
+  };
   const planRows = ((plan.data ?? []) as { title: string; due_on: string; channel: string }[]);
   const cs = ((creators.data ?? []) as { status: string }[]);
   return {
@@ -52,5 +78,6 @@ export async function gatherDigestInput(db: AdminDb, now: Date, env: Record<stri
     ai: { spentPence: ((usage.data ?? []) as { cost_pence: number }[]).reduce((a, r) => a + r.cost_pence, 0), capPence: ((cap.data ?? []) as { monthly_cap_pence: number }[])[0]?.monthly_cap_pence ?? 0 },
     checkoutLive: Boolean(env.STRIPE_SECRET_KEY),
     emailFailed: mailFailed, webhookFailed: hooksFailed,
+    commercial,
   };
 }

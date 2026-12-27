@@ -95,6 +95,7 @@ export async function handleStripeEvent(event: StripeEventLike, deps: Deps): Pro
       const flagged = r.ok === false;
       if (flagged) logEvent("warn", "order.needs_review", { order: r.order_number, reasons: (r.reasons ?? []).join(",") });
       await creditCreator(deps, s, r.order_id);
+      await markEarlyAccess(deps, s, r.order_id);
       await notify(deps, r, flagged);
       await finish(true);
       logEvent("info", "order.committed", { order: r.order_number, created: r.created === true, flagged });
@@ -174,4 +175,16 @@ async function creditCreator(deps: Deps, s: Session, orderId?: string) {
   } catch (e) {
     logEvent("warn", "attribution.failed", { error: (e as Error).message });
   }
+}
+
+/** A paid order that came from an early-access link marks that waitlist entry as converted (single use). Best-effort: never fails the webhook. */
+async function markEarlyAccess(deps: Deps, s: Session, orderId?: string) {
+  const entry = typeof s.metadata?.ea_entry === "string" ? s.metadata.ea_entry : null;
+  if (!entry || !orderId || !/^[0-9a-f-]{36}$/i.test(entry)) return;
+  try {
+    const now = new Date().toISOString();
+    const { error } = await deps.db.from("waitlist_entries").update({ status: "converted", redeemed_at: now, redeemed_order_id: orderId, invite_token_hash: null }).eq("id", entry);
+    if (error) throw error;
+    await deps.db.from("waitlist_events").insert({ entry_id: entry, campaign: "winter-drop", kind: "redeemed", note: "paid order from the early access link", actor: "stripe" });
+  } catch (e) { logEvent("warn", "early_access.mark_failed", { error: (e as Error).message }); }
 }

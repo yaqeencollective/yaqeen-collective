@@ -1,5 +1,5 @@
 # Codebase index (generated, do not edit)
-fingerprint: 1190f02ea3df12bf   files: 732   extraction: regex, not a parser
+fingerprint: 8a04073e98b747fa   files: 763   extraction: regex, not a parser
 regenerate: npm run index    check: npm run index:check
 Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never load this file whole.
 
@@ -24,6 +24,7 @@ Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never lo
 /admin/readiness                             page.tsx     src/app/admin/readiness/page.tsx
 /admin/settings                              page.tsx     src/app/admin/settings/page.tsx
 /admin/vat                                   page.tsx     src/app/admin/vat/page.tsx
+/admin/winter-drop                           page.tsx     src/app/admin/winter-drop/page.tsx
 /api/admin/acquisition                       route.ts   GET POST  src/app/api/admin/acquisition/route.ts
 /api/admin/acquisition/carousel              route.ts   GET POST  src/app/api/admin/acquisition/carousel/route.ts
 /api/admin/acquisition/insights              route.ts   GET POST  src/app/api/admin/acquisition/insights/route.ts
@@ -51,6 +52,7 @@ Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never lo
 /api/admin/settings                          route.ts   GET PUT  src/app/api/admin/settings/route.ts
 /api/admin/vat                               route.ts   GET PUT POST DELETE  src/app/api/admin/vat/route.ts
 /api/admin/waitlist                          route.ts   GET PATCH  src/app/api/admin/waitlist/route.ts
+/api/admin/winter-drop                       route.ts   GET POST PUT  src/app/api/admin/winter-drop/route.ts
 /api/checkout                                route.ts   POST  src/app/api/checkout/route.ts
 /api/contact                                 route.ts   POST  src/app/api/contact/route.ts
 /api/cron/agents                             route.ts   GET  src/app/api/cron/agents/route.ts
@@ -66,6 +68,8 @@ Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never lo
 /api/stripe/webhook                          route.ts   POST  src/app/api/stripe/webhook/route.ts
 /api/subscribe                               route.ts   POST  src/app/api/subscribe/route.ts
 /api/waitlist                                route.ts   POST  src/app/api/waitlist/route.ts
+/api/winter-drop                             route.ts   POST  src/app/api/winter-drop/route.ts
+/api/winter-drop/variant                     route.ts   GET  src/app/api/winter-drop/variant/route.ts
 /cart                                        page.tsx     src/app/cart/page.tsx
 /checkout/success                            page.tsx     src/app/checkout/success/page.tsx
 /collections/[handle]                        page.tsx     src/app/collections/[handle]/page.tsx
@@ -85,6 +89,8 @@ Use: grep -n "<name>" docs/INDEX.md, then read only the lines you need. Never lo
 /search                                      page.tsx     src/app/search/page.tsx
 /shop                                        page.tsx     src/app/shop/page.tsx
 /winter                                      page.tsx     src/app/winter/page.tsx
+/winter-drop                                 page.tsx     src/app/winter-drop/page.tsx
+/winter-drop/claim/[token]                   page.tsx     src/app/winter-drop/claim/[token]/page.tsx
 
 ## Exports (names only, regex-extracted; shared folders first)
 src/lib/
@@ -96,6 +102,7 @@ src/lib/
   analytics.ts                       EVENT_NAMES, EventName, Attribution, AnalyticsEvent, TAG, cleanTag, attributionFrom, cleanAttribution, consentGranted, parseEvent, funnel
   attribution.ts                     META_KEYS, attributionMetadata, attributionFromMetadata, TouchLike, channelName, EventRow, OrderRow, TouchRow, ChannelRow, attributionReport
   availability.ts                    AvailabilityState, Availability, DEFAULT_LOW_STOCK, UNAVAILABLE_LABEL, STATE_LABEL, availabilityOf, variantAvailability, productAvailability, isUpcoming, isUpcomingProduct
+  campaign.ts                        STATES, State, STATE_LABEL, Campaign, CONSENT, PRIVACY, campaignKeys, getCampaign, dedupeKeyFor, campaignVisible, acceptsRegistration, redemptionOpen, countdownFor, Registration, RegResult, feetInchesToCm, parseUtm, addMonths, validateRegistration, hashToken, newToken, TOKEN_RE, EntryForRedeem, RedeemReason, Redeem, canRedeem, Row, heightBand, forecast, cell, planningCsv, entriesCsv, OPT_OUT, inviteDraft, earlyAccessLineOk, REDEEM_MESSAGES, allocationLeft, CampaignSettings, parseCampaignSettings, applySettings
   card.ts                            CardProduct, priceLabel, quickItem, optionSummary, toCard, SortKey, SORTS, sortCards
   checkout-branding.ts               CHECKOUT_BRAND, CheckoutBranding, publicHttpsUrl, checkoutBranding
   colours.ts                         colourHex
@@ -114,9 +121,7 @@ src/lib/
   interest.ts                        RAMADAN_INTERESTS
   intl-quote.ts                      bagWeightG, quotesForBag, quoteForBag
   intl-seed.ts                       REVIEWED_ON, SEED_RATES, SeedCountry, SEED_COUNTRIES, SEED_BLOCKED, EU_MEMBERS
-  intl-shipping.ts                   SERVICES, Service, SERVICE_LABEL, MAX_PARCEL_G, Band, RateTable, CountryStatus, CountryRule, RateSource, IntlConfig, defaultIntlConfig, zoneFor, parseIntlConfig, mergeIntl, offeredCountries, customerPence, QuoteError, Quote, packedWeightG, quoteInternational, quoteAll, ratesToText, textToRates, intlPolicySections, recommendedService, SERVICE_NOTE
-  legal.ts                           LegalSlug, LegalSection, LegalPage, REQUIRED_ENTITY, NEW_PAGES, fillEntity, unresolvedPlaceholders, missingEntity, legalPage, legalApproved, legalDraft
-  ... 42 more file(s) not listed (budget)
+  ... 44 more file(s) not listed (budget)
 src/lib/acquisition/
   affiliate.ts                       Terms, CreatorFacts, OrderFacts, canonicalEmail, goodsPence, commissionOf, Eligibility, eligibility, EntryState, reconcile, summarise, Fee, EconomicsInput, Economics, contribution, Verdict, projectAgreement, validDiscountCode, referralLink
   content.ts                         STAGES, Stage, STAGE_LABEL, PILLARS, Pillar, PILLAR_LABEL, DEFAULT_WEIGHTS, PublishState, Item, normaliseWeights, allocatePillars, Verdict, approvalBlockers, canMove, batchEligible, claimFlags, EDITABLE, ContentOp, cleanFields, parseContentOp, PLATFORM_LIMITS, PlatformVersion, platformVersions, exportManifest, eligibleForExport
@@ -135,6 +140,7 @@ src/lib/acquisition/
 src/lib/agents/
   acquisition-agents.ts              Report, composeSocial, composePartners, composeRamadan, Compose, runRulesReport, RULES_COMPOSERS
   approvals.ts                       canonical, hashAction, Proposal, propose, Decision, approve, reject, requestRevision, edit, approveBatch
+  commercial.ts                      Allocation, CalendarItem, CommercialInput, Commercial, daysUntil, buildCommercial
   content-pack.ts                    ContentStatus, CatalogueItem, SITE_ASSETS, contentStatusOf, CONTENT_PACK_SCHEMA, relaxed, CONTENT_PACK_SCHEMA_CHECK, CONTENT_PACK_SCHEMA_API, CONTENT_SYSTEM, catalogueLine, contentPackPrompt, Pack, checkEntry, Sanitised, MIN_ACCEPTED, sanitisePack
   controls.ts                        MAX_MONTHLY_PENCE, MAX_DAILY_PENCE, MAX_RUN_PENCE, AgentOp, parseAgentOp
   creative-brief.ts                  BRIEF_SCHEMA, BRIEF_SCHEMA_CHECK, BRIEF_SYSTEM, ConceptInput, briefPrompt, checkBrief
@@ -239,6 +245,7 @@ src/components/
   size-guide.tsx                     SizeGuide
   upcoming-panel.tsx                 UpcomingPanel
   waitlist-form.tsx                  WaitlistProduct, WaitlistGift, WaitlistForm
+  winter-drop-form.tsx               WinterDropForm
 src/components/admin/
   acquisition-carousel.tsx           CarouselStudio
   acquisition-creators.tsx           CreatorRow, ContactRow, Creators
@@ -272,6 +279,7 @@ src/components/admin/
   stock-count.tsx                    StockCount
   ui.tsx                             money, pounds, toPence, toInt, field, Field, Stat, Table, Td, Save
   vat.tsx                            VatScreen, VatApp
+  winter-drop.tsx                    WinterDropScreen, WinterDropApp
 src/components/reviews/
   rating-summary.tsx                 RatingSummary
   review-list.tsx                    ReviewList, ReviewListFromUrl
@@ -299,7 +307,9 @@ src/context/
   site-flags.tsx                     SiteFlags, SiteFlagsProvider, useSiteFlags
 
 ## Data and config (key names only)
+data/campaigns.json                note, campaigns, consent, privacy
 data/catalogue.json                _meta, collections, products, drafts, sizeGuides
+data/commercial.json               note, calendar, budget
 data/content.json                  _meta, media, config
 data/gifts.json                    _note, purchasingEnabled, messageMax, boxes, categories, tiers, presets
 data/legal.json                    _note, approved, entity, pages
@@ -338,6 +348,7 @@ data/site.json                     launch, social, brand, navigation, shipping, 
 026_gmail_and_landing_links.sql                  026: Gmail connection (sealed tokens), OAuth state, personalised landing links and captured leads (roadmap 1C.
 027_link_engagement.sql                          027: engagement events for personalised links, and database-level duplicate gift protection (roadmap 1B.2, 1B.
 028_shipping_cost_tracking.sql                   028: actual postage cost per order, to compare with the estimate recorded at checkout (orders.items->'intl'->>
+029_campaign_waitlists.sql                       029: campaign waitlists (Winter Drop first; the same tables serve a later gift-box waitlist).
 
 ## Tests
 tests/acquisition-agents.test.ts             performance intelligence
@@ -347,6 +358,7 @@ tests/admin-redirect.test.ts                 founder sign-in redirect
 tests/agents.test.ts                         schedules
 tests/ai.test.ts                             pricing
 tests/bag.test.ts                            bag reducer
+tests/campaign.test.ts                       campaign configuration
 tests/card.test.ts                           sortCards
 tests/carousel.test.ts                       carousel specification
 tests/catalogue-mode.test.ts                 catalogue-only mode
@@ -384,6 +396,7 @@ tests/e2e/seo.cjs
 tests/e2e/step17.cjs
 tests/e2e/stress.cjs
 tests/e2e/winter.cjs
+tests/e2e/winterdrop.cjs
 tests/env-check.test.ts                      environment audit
 tests/finance.test.ts                        expense ledger
 tests/gift-checkout.test.ts                  gift boxes at checkout (server authority)
@@ -414,6 +427,7 @@ tests/pg/ai-generate.test.ts
 tests/pg/ai-ops.test.ts
 tests/pg/ai-queue.test.ts                    approvals bound to the exact action
 tests/pg/ai-workflow.test.ts
+tests/pg/campaign-waitlist.test.ts
 tests/pg/concurrency.test.ts
 tests/pg/content-library.test.ts
 tests/pg/content-rights.test.ts
@@ -446,6 +460,7 @@ tests/supabase-adapter.test.ts               supabase row → Product mapping
 tests/value.test.ts                          value for money
 tests/vat-monitor.test.ts                    dates
 tests/waitlist-api.test.ts                   POST /api/waitlist
+tests/winter-drop-routes.test.ts             POST /api/winter-drop (public registration)
 tests/winter-gifts.test.ts                   availability states
 
 ## Scripts
@@ -479,11 +494,14 @@ PRODUCT.md                               Product
 PROGRESS.md                              PROGRESS.md: Yaqeen Collective (current state)
 README.md                                Yaqeen Collective — website
 docs/ACQUISITION_ENGINE.md               Customer acquisition engine (Part 2A, Steps 26 and 27)
+docs/AGENT_AUDIT_2026-12-26.md           Operating audit: agents, integrations and workstreams (26 Dec 2026)
 docs/AI_OPERATIONS.md                    AI-powered growth: foundations (Steps 24-25), 7 Dec 2026
 docs/AI_PROVIDERS.md                     AI model provider: recommendation, costs and how to connect (nothing is connected or paid for yet)
 docs/ATTRIBUTION.md                      Marketing attribution: rules and limits
+docs/BUDGET_300.md                       The founder's £300 product budget (revised 22 Dec 2026, founder allocation)
 docs/CINEMATIC_STORYBOARD.md             Cinematic storyboard, shot list and generation prompts
 docs/COMMERCIAL_PLAN_RAMADAN_2027.md     Commercial plan to Ramadan 2027 (20 Dec 2026)
+docs/CONTENT_CALENDAR_RAMADAN_2027.md    Ramadan 2027 content calendar, scripts and captions (26 Dec 2026)
 docs/CONTENT_LIBRARY.md                  Content library: your genuine footage, reused by the Content agent
 docs/CONTENT_PRODUCTION.md               Low-cost content production (evaluated 8 Dec 2026)
 docs/COSTS.md                            Running costs
@@ -498,6 +516,7 @@ docs/DESIGN_RECOVERY.md                  Design recovery (9 Dec 2026)
 docs/DEVICE_CHECKLIST.md                 Real-device verification checklist
 docs/DOMAIN_CUTOVER.md                   Domain migration readiness
 docs/EMAIL_SETUP.md                      Email setup: Resend sending domain, Supabase sign-in mail, Google Workspace kept intact (6 Dec 2026)
+docs/EXECUTIVE_REPORT_2026-W52.md        Executive report, week of 21 Dec 2026 (first edition; hand-assembled from live data)
 docs/FOUNDER_LAUNCH_CHECKLIST.md         Founder launch checklist, in the order to do it (rewritten 19 Dec 2026, second pass)
 docs/FOUNDER_QUESTIONNAIRE.md            Founder questionnaire: everything I need from you to open the shop
 docs/FOUNDER_SETUP.md                    Founder setup checklist (one list, in order)
@@ -520,6 +539,7 @@ docs/MASTER_PROMPTS.md                   Master prompts (copy, fill the brackets
 docs/MASTER_ROADMAP.md                   MASTER ROADMAP: permanent post-launch order, and the status of every requirement
 docs/MEDIA.md                            Media & content guide
 docs/MIGRATION_MANIFEST.md               Yaqeen Collective — Stage 1 Migration Audit & Manifest
+docs/ON_THE_GO_KIT.md                    The Yaqeen On-the-Go Kit (name confirmed by the founder, 22 Dec 2026)
 docs/OPERATIONS.md                       Operations: monitoring, recovery and the road to an AI business OS
 docs/OUTREACH_DRAFTS_2026-12.md          Outreach drafts for review (20 Dec 2026)
 docs/OWNER_CHECKLIST.md                  Owner checklist: the only things left that need you (7 Dec 2026)
@@ -530,13 +550,16 @@ docs/PART_2A_MIGRATIONS.md               Part 2A migrations 021, 022, 023: purpo
 docs/PERFORMANCE.md                      Performance (Part 2, Step 19)
 docs/PHOTOGRAPHY_BRIEF.md                Photography brief (for the next shoot)
 docs/PHOTO_AUDIT.md                      Photography audit, standard and approval workflow
+docs/PIPELINE_AND_PARTNERS.md            Qualified pipeline and partnership list (26 Dec 2026)
 docs/POLICIES_FOR_APPROVAL.md            Legal policies for your approval (draft, 7 Dec 2026)
 docs/POLICY_AUDIT.md                     Policy and legal-copy audit
 docs/PRODUCTION_ENV_PLAN.md              Production environment plan and read-only verification (16 Dec 2026)
 docs/PRODUCT_READINESS.md                Product readiness and purchasing safeguards
 docs/PRODUCT_REGISTER.md                 Product register: every product discussed, where it lives, and what is missing
+docs/PROFIT_AND_INVENTORY.md             Profitability, cash and inventory (26 Dec 2026)
 docs/RAILWAY_TRIAL.md                    Railway compatibility trial (isolated, no spend, no migration)
 docs/RECOVERY.md                         Recovery, monitoring and spending limits (18 Dec 2026)
+docs/RELEASE_CHECKLIST.md                Release and risk checklist (26 Dec 2026)
 docs/REPO_PRIVATE.md                     Making the repository private: assessment and exact steps (12 Dec 2026)
 docs/RESEARCH_HOSTS.md                   Research hosts: one consolidated request (12 Dec 2026)
 docs/REVIEWS.md                          Yaqeen unified reviews and customer trust system
@@ -552,9 +575,12 @@ docs/SHOPIFY_CANCELLATION.md             Shopify cancellation gate
 docs/SHOPIFY_EXIT.md                     Shopify exit plan
 docs/SKILL_BACKBONE_YAQEEN.md            Skill backbone for Yaqeen: DOMAIN, REPEATED TASK, DOCUMENTED SKILL, VERIFIED AUTOMATION
 docs/SOCIAL_INTEGRATIONS.md              Instagram, TikTok and video generation: what is known, what is not (11 Dec 2026)
+docs/SOURCING_COMPARISON.md              Sourcing comparison and research (26 Dec 2026)
+docs/STORYTELLING.md                     Yaqeen as a media-led Islamic lifestyle brand: storytelling system (founder brief, 22 Dec 2026)
 docs/STRIPE.md                           Stripe integration (Payments + Tax)
 docs/THIRD_PARTY_SKILLS.md               Third-party design skills — sources, licences, pins
 docs/VAT.md                              VAT: position, monitor and what to do next
 docs/VIDEO_WORKFLOW.md                   Video workflow (Part 2A): honest formats, Higgsfield decision, reusable storyboards
+docs/WINTER_DROP.md                      The Winter Collection waitlist (campaign key `winter-drop`), revised 26 Dec 2026
 docs/WINTER_GIFTING_PLAN.md              Winter collection and Build Your Own Gift Box: audit and plan (Dec 2026)
 docs/YAQEEN_OS_CONCEPT.md                Yaqeen OS: future concept (preserved, not started)

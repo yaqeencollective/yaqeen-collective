@@ -165,3 +165,24 @@ describe("agent operations (validation)", () => {
     for (const b of [{ op: "run", key: "Bad Key" }, { op: "run" }, { op: "schedule", key: "insights" }, { op: "schedule", key: "insights", enabled: true, when: "* * * * *" }, { op: "schedule", key: "insights", enabled: "yes" }]) expect(parseInsightOp(b).ok).toBe(false);
   });
 });
+
+describe("executive report: commercial section", () => {
+  const com = { asOf: "2026-12-25", orgs: { total: 12, byStatus: { identified: 8, researched: 4 } }, drafts: { pending: 1, blocked: 3 }, approvalsWaiting: 22, partners: { identified: 0 }, suppliers: { identified: 5, quoted: 0 }, budget: { totalPence: 30000, allocations: [{ key: "a", label: "Djellabas", pence: 14000 }], committedPence: 0 }, calendar: [{ date: "2027-01-30", title: "London Muslim Shopping Festival (ExCeL)" }, { date: "2027-02-08", title: "Ramadan begins (expected)", provisional: true }], uncountedVariants: 40, checkoutLive: false };
+  it("ranks at most five actions, deadline and approvals first, and shows budget and deadlines without inventing figures", () => {
+    const d = buildDigest({ ...base, asOf: "2026-12-25", commercial: com });
+    expect(d.top5.length).toBe(5);
+    expect(d.top5[0]).toMatch(/Shopping Festival stand \(36 days away\)/);
+    expect(d.top5[1]).toMatch(/22 approvals waiting/);
+    const text = d.lines.join("\n");
+    expect(text).toMatch(/five most valuable actions/);
+    expect(text).toMatch(/£300.00 total, £0.00 committed.*£300.00 remaining/);
+    expect(text).toMatch(/2027-02-08 \(45 days\) \[provisional\]/);
+    expect(text).not.toMatch(/—/);
+  });
+  it("reports a failed read as unavailable and omits the section when there is no commercial input", () => {
+    expect(buildDigest({ ...base, commercial: { ...com, unavailable: ["expenses"] } }).lines.join("\n")).toMatch(/Unavailable this week: expenses/);
+    const plain = buildDigest(base);
+    expect(plain.top5).toEqual([]);
+    expect(plain.lines.join("\n")).not.toMatch(/Commercial pipeline/);
+  });
+});

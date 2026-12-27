@@ -58,3 +58,7 @@ next-env.d.ts
 # Encrypted database backups: never commit (see docs/BACKUP.md)
 *.sql.gz.enc
 /yaqeen-backups/
+
+# video workspace
+studio/remotion/node_modules/
+studio/remotion/out/

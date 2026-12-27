@@ -52,16 +52,17 @@ export async function composeRamadan(db: AdminDb, now: Date): Promise<Report> {
 
 export type Compose = (db: AdminDb, now: Date) => Promise<Report>;
 /** Same guards as the Insights runner: the agent must be switched on, and every run and report is recorded for the founder to read. */
-export async function runRulesReport(db: AdminDb, key: string, trigger: "manual" | "schedule", compose: Compose, now = new Date()): Promise<{ ok: true; runId: string; summary: string } | { ok: false; error: string; status: number }> {
+export async function runRulesReport(db: AdminDb, key: string, trigger: "manual" | "schedule", compose: Compose, now = new Date(), extra = false): Promise<{ ok: true; runId: string; summary: string } | { ok: false; error: string; status: number }> {
   const { data: agent } = await db.from("ai_agents").select("key,status").eq("key", key).maybeSingle();
   if (!agent) return { ok: false, error: "Unknown agent.", status: 404 };
   if (agent.status !== "active") return { ok: false, error: "Switch the agent on first.", status: 409 };
-  if (ENGINES[key] !== "rules") return { ok: false, error: "This agent needs a model.", status: 409 };
+  if (!extra && ENGINES[key] !== "rules") return { ok: false, error: "This agent needs a model.", status: 409 };
   const { data: run, error } = await db.from("ai_runs").insert({ agent_key: key, trigger }).select("id").single();
   if (error || !run) return { ok: false, error: "Could not start the run.", status: 500 };
   try {
     const r = await compose(db, now);
-    const { error: aErr } = await db.from("ai_approvals").insert({ agent_key: key, run_id: run.id, kind: "report", title: r.title.slice(0, 160), payload: { summary: r.summary, actions: r.actions, facts: r.facts } });
+    // Daily extra workflows only ask for the founder's attention when there is something to act on; the run summary is always recorded.
+    const { error: aErr } = extra && !r.actions.length ? { error: null } : await db.from("ai_approvals").insert({ agent_key: key, run_id: run.id, kind: "report", title: r.title.slice(0, 160), payload: { summary: r.summary, actions: r.actions, facts: r.facts } });
     if (aErr) throw new Error("Could not save the report.");
     await db.from("ai_runs").update({ status: "succeeded", summary: r.summary.slice(0, 900), finished_at: new Date().toISOString() }).eq("id", run.id);
     return { ok: true, runId: run.id, summary: r.summary };

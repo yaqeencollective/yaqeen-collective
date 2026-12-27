@@ -1,0 +1,20 @@
+{
+  "note": "Single source for the commercial calendar and the founder's product budget, read by the weekly executive report. Dates marked provisional depend on moon sighting or the organiser; change them here when confirmed. Budget lines are the founder's allocations (22 Dec 2026), flexible against real supplier quotes; nothing is committed until an expense is recorded in the finance screen.",
+  "calendar": [
+    { "date": "2027-01-30", "title": "London Muslim Shopping Festival (ExCeL, 30 to 31 Jan): stand decision needed well before", "provisional": false, "source": "https://www.muslimshoppingfest.com/" },
+    { "date": "2027-02-08", "title": "Ramadan begins (expected)", "provisional": true, "source": "moon sighting; UK and Gulf sources agree on about 8 Feb" },
+    { "date": "2027-03-09", "title": "Eid al-Fitr (expected 9 or 10 March)", "provisional": true, "source": "moon sighting" },
+    { "date": "2027-05-22", "title": "Eid on the Square, Trafalgar Square (stall applications by email)", "provisional": false, "source": "https://www.london.gov.uk/events/eid" }
+  ],
+  "budget": {
+    "totalPence": 30000,
+    "allocations": [
+      { "key": "djellaba", "label": "Moroccan djellabas", "pence": 14000 },
+      { "key": "shemagh_kufi", "label": "Shemagh and premium Masri kufi restock", "pence": 9000 },
+      { "key": "gift_box", "label": "Gift-box components", "pence": 4000 },
+      { "key": "kit_samples", "label": "On-the-Go Kit samples", "pence": 2000 },
+      { "key": "contingency", "label": "Contingency", "pence": 1000 }
+    ],
+    "committedCategories": ["sourcing", "samples", "packaging"]
+  }
+}

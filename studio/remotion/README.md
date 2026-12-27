@@ -1,0 +1,2 @@
+# Yaqeen Studio (video rendering workspace)
+Separate from the website: its own `package.json`, never built or deployed by Vercel. Install here (`npm install`), then render with an existing Chromium, for example `CHROME=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome npm run render:proof`. Output stays in `out/` (ignored). `docs/CREATIVE_STUDIO.md` records what was verified and what was not. Remotion licensing for commercial use must be confirmed on remotion.dev before real content is published.

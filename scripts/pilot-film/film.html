@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Yaqeen On-the-Go Kit pilot (concept preview)</title>
+<style>
+  :root{--w:1080px;--h:1920px}
+  html,body{margin:0;background:#000;overflow:hidden}
+  #stage{position:relative;width:var(--w);height:var(--h);overflow:hidden;background:#000;font-family:"Inter","Inter Display",sans-serif;color:#fff}
+  canvas{position:absolute;inset:0;width:100%;height:100%}
+  #grain{position:absolute;inset:-50%;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>")}
+  #vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,transparent 40%,rgba(0,0,0,.62) 100%)}
+  #flash{position:absolute;inset:0;background:#fff;opacity:0}
+  #fade{position:absolute;inset:0;background:#000;opacity:0}
+  .t{position:absolute;left:60px;right:60px;text-align:center;font-weight:800;letter-spacing:-.045em;line-height:.92;opacity:0;will-change:transform,opacity;text-shadow:0 6px 40px rgba(0,0,0,.55)}
+  .big{font-size:208px}.mid{font-size:112px}.sub{font-size:64px;font-weight:600;letter-spacing:-.03em;line-height:1.08}
+  .small{font-size:34px;font-weight:500;letter-spacing:.02em;color:rgba(255,255,255,.72)}
+  .ch{display:inline-block}.nw{white-space:nowrap}
+</style></head><body>
+<div id="stage">
+  <canvas id="c" width="1080" height="1920"></canvas>
+  <div id="vig"></div><div id="grain"></div>
+  <div id="texts"></div>
+  <div id="flash"></div><div id="fade"></div>
+</div>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { Reflector } from "three/addons/objects/Reflector.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+const W = 1080, H = 1920, DUR = 28.5;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const sm = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
+const eo = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const eio = (x) => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const lerp = (a, b, k) => a + (b - a) * k;
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById("c"), antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H, false); renderer.setPixelRatio(1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x020202); scene.fog = new THREE.FogExp2(0x020202, 0.035);
+const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.12;
+const cam = new THREE.PerspectiveCamera(36, W / H, 0.05, 200);
+
+// ---------- materials
+const dark = new THREE.MeshStandardMaterial({ color: 0x0d0d0e, roughness: .36, metalness: .35 });
+const glow = (c = 0xffffff, i = 4) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i) });
+
+// ---------- Set A: corridor
+const A = new THREE.Group(); scene.add(A);
+const floorA = new Reflector(new THREE.PlaneGeometry(40, 140), { color: 0x2b2b2e, textureWidth: 540, textureHeight: 960, clipBias: .003 });
+floorA.rotation.x = -Math.PI / 2; floorA.position.set(0, 0, -50); A.add(floorA);
+const sheenA = new THREE.Mesh(new THREE.PlaneGeometry(40, 140), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .55 }));
+sheenA.rotation.x = -Math.PI / 2; sheenA.position.set(0, .004, -50); A.add(sheenA);
+const stripGeo = new THREE.BoxGeometry(.14, .05, 3.2);
+for (let i = 0; i < 26; i++) for (const x of [-2.2, 2.2]) { const s = new THREE.Mesh(stripGeo, glow(0xf2f4ff, 5)); s.position.set(x, 3.6, 6 - i * 4.2); A.add(s); }
+for (let i = 0; i < 26; i++) { const s = new THREE.Mesh(new THREE.BoxGeometry(.05, 2.8, .05), glow(0xffffff, 1.6)); s.position.set(-4.4, 1.5, 6 - i * 4.2); A.add(s); const s2 = s.clone(); s2.position.x = 4.4; A.add(s2); }
+const wallM = new THREE.MeshStandardMaterial({ color: 0x060607, roughness: .9, metalness: 0 });
+for (const x of [-4.6, 4.6]) { const w = new THREE.Mesh(new THREE.BoxGeometry(.2, 6, 140), wallM); w.position.set(x, 3, -50); A.add(w); }
+const endGlow = new THREE.Mesh(new THREE.PlaneGeometry(5, 5), glow(0xfff4e0, 2.2)); endGlow.position.set(0, 2.6, -88); A.add(endGlow);
+const keyA = new THREE.SpotLight(0xffffff, 60, 30, .5, .6, 1.4); keyA.position.set(0, 6, 4); A.add(keyA); A.add(keyA.target);
+const rimA = new THREE.DirectionalLight(0xe6eeff, 2.2); rimA.position.set(2, 3, -10); A.add(rimA); A.add(rimA.target);
+
+// ---------- Faceless figure (original character: dark mannequin)
+function makeFigure() {
+  const g = new THREE.Group();
+  const body = new THREE.MeshStandardMaterial({ color: 0x141416, roughness: .3, metalness: .25 });
+  const add = (geo, x, y, z, m = body) => { const me = new THREE.Mesh(geo, m); me.position.set(x, y, z); me.castShadow = true; g.add(me); return me; };
+  const torso = add(new THREE.CapsuleGeometry(.2, .6, 8, 24), 0, 1.38, 0); torso.scale.set(1, 1, .6);
+  add(new THREE.SphereGeometry(.125, 32, 24), 0, 1.98, 0);
+  add(new THREE.CylinderGeometry(.045, .055, .16, 16), 0, 1.82, 0);
+  const mkLimb = (x, y, len, r) => { const piv = new THREE.Group(); piv.position.set(x, y, 0); const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 6, 16), body); m.position.y = -len / 2 - r; m.castShadow = true; piv.add(m); g.add(piv); return piv; };
+  g.userData.armL = mkLimb(-.27, 1.66, .62, .05); g.userData.armR = mkLimb(.27, 1.66, .62, .05);
+  g.userData.legL = mkLimb(-.1, 1.08, .86, .075); g.userData.legR = mkLimb(.1, 1.08, .86, .075);
+  return g;
+}
+const figA = makeFigure(); A.add(figA);
+
+// ---------- Set B: kit stage
+const B = new THREE.Group(); B.position.set(300, 0, 0); scene.add(B);
+const floorB = new Reflector(new THREE.PlaneGeometry(30, 30), { color: 0x303033, textureWidth: 540, textureHeight: 960, clipBias: .003 });
+floorB.rotation.x = -Math.PI / 2; B.add(floorB);
+const sheenB = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .5 }));
+sheenB.rotation.x = -Math.PI / 2; sheenB.position.y = .003; B.add(sheenB);
+const table = new THREE.Mesh(new RoundedBoxGeometry(2.6, .08, 1.9, 4, .03), new THREE.MeshStandardMaterial({ color: 0x0a0a0b, roughness: .22, metalness: .6 })); table.position.y = -.04; table.receiveShadow = true; B.add(table);
+const keyB = new THREE.SpotLight(0xfff3e4, 120, 16, .62, .6, 1.1); keyB.position.set(-1.4, 3.2, 1.6); keyB.castShadow = true; keyB.shadow.mapSize.set(2048, 2048); keyB.shadow.bias = -.0004; keyB.target.position.set(0, .1, 0); B.add(keyB); B.add(keyB.target);
+const rimB = new THREE.SpotLight(0xe8eeff, 32, 14, .6, .8, 1.2); rimB.position.set(1.8, 1.6, -2.4); rimB.target.position.set(0, .15, 0); B.add(rimB); B.add(rimB.target);
+const fillB = new THREE.PointLight(0xffffff, 3, 8); fillB.position.set(1.2, 1, 2); B.add(fillB);
+
+function fabricTex(text) {
+  const c = document.createElement("canvas"); c.width = 1024; c.height = 700; const x = c.getContext("2d");
+  x.fillStyle = "#111112"; x.fillRect(0, 0, 1024, 700);
+  for (let i = 0; i < 70000; i++) { x.fillStyle = `rgba(255,255,255,${Math.random() * .045})`; x.fillRect(Math.random() * 1024, Math.random() * 700, 1.4, 1.4); }
+  if (text) { x.fillStyle = "rgba(255,255,255,.92)"; x.font = "600 74px Inter, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.letterSpacing = "26px"; x.fillText(text, 512 + 13, 350); x.fillRect(402, 410, 220, 3); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+const pouchMat = new THREE.MeshStandardMaterial({ map: fabricTex("YAQEEN"), roughness: .8, metalness: 0, color: 0xffffff });
+const pouchPlain = new THREE.MeshStandardMaterial({ map: fabricTex(""), roughness: .9 });
+const PW = .30, PH = .17, PD = .20;
+const pouch = new THREE.Group(); B.add(pouch); pouch.position.set(0, 0, -.55);
+const wallT = .008;
+const wallFront = new THREE.Mesh(new RoundedBoxGeometry(PW, PH, wallT, 5, .006), [pouchPlain, pouchPlain, pouchPlain, pouchPlain, pouchMat, pouchPlain]); wallFront.position.set(0, PH / 2, PD / 2); wallFront.castShadow = true; pouch.add(wallFront);
+const wallBack = new THREE.Mesh(new RoundedBoxGeometry(PW, PH, wallT, 5, .006), pouchPlain); wallBack.position.set(0, PH / 2, -PD / 2); wallBack.castShadow = true; pouch.add(wallBack);
+for (const sx of [-1, 1]) { const w = new THREE.Mesh(new RoundedBoxGeometry(wallT, PH, PD, 3, .004), pouchPlain); w.position.set(sx * PW / 2, PH / 2, 0); w.castShadow = true; pouch.add(w); }
+const bottomP = new THREE.Mesh(new THREE.BoxGeometry(PW, wallT, PD), pouchPlain); bottomP.position.y = wallT / 2; pouch.add(bottomP);
+const inside = new THREE.Mesh(new THREE.BoxGeometry(PW - .02, .002, PD - .02), new THREE.MeshBasicMaterial({ color: 0x000000 })); inside.position.y = PH - .02; pouch.add(inside);
+const flapPiv = new THREE.Group(); flapPiv.position.set(0, PH, -PD / 2); pouch.add(flapPiv);
+const flap = new THREE.Mesh(new RoundedBoxGeometry(PW + .004, .006, PD + .01, 3, .003), pouchPlain); flap.position.set(0, .003, PD / 2); flap.castShadow = true; flapPiv.add(flap);
+const zip = new THREE.Mesh(new RoundedBoxGeometry(.03, .01, .016, 2, .004), new THREE.MeshStandardMaterial({ color: 0xe8e6e0, roughness: .3, metalness: .9 })); zip.position.set(-PW / 2 + .02, PH + .008, PD / 2 - .012); pouch.add(zip);
+
+// mat: 6 length segments, pre-folded in width
+const MW = .70, SL = .18, ST = .007, NSEG = 6;
+const matTex = (() => { const c = document.createElement("canvas"); c.width = 1024; c.height = 1024; const x = c.getContext("2d"); x.fillStyle = "#0e0e0f"; x.fillRect(0, 0, 1024, 1024); for (let i = 0; i < 120000; i++) { x.fillStyle = `rgba(255,255,255,${Math.random() * .05})`; x.fillRect(Math.random() * 1024, Math.random() * 1024, 1.5, 1.5); } x.strokeStyle = "rgba(255,255,255,.7)"; x.lineWidth = 5; x.strokeRect(46, 22, 932, 980); x.strokeStyle = "rgba(255,255,255,.28)"; x.lineWidth = 2; x.strokeRect(70, 46, 884, 932); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; })();
+const matMat = new THREE.MeshStandardMaterial({ map: matTex, roughness: .93 });
+const matRoot = new THREE.Group(); B.add(matRoot);
+const matScaleG = new THREE.Group(); matRoot.add(matScaleG);
+const segPivots = [];
+let parent = matScaleG;
+for (let i = 0; i < NSEG; i++) {
+  const piv = new THREE.Group(); piv.position.z = i === 0 ? 0 : SL; parent.add(piv); segPivots.push(piv);
+  const m = new THREE.Mesh(new THREE.BoxGeometry(MW, ST, SL), matMat); m.position.z = SL / 2; m.castShadow = true; m.receiveShadow = true; piv.add(m);
+  parent = piv;
+}
+// bottle: bellows
+const bottle = new THREE.Group(); B.add(bottle);
+const glass = new THREE.MeshPhysicalMaterial({ color: 0xe9eef2, roughness: .12, transmission: .85, thickness: .02, ior: 1.35, transparent: true, opacity: .96 });
+const bellowsPts = []; for (let i = 0; i <= 40; i++) { const y = i / 40; bellowsPts.push(new THREE.Vector2(.036 + .006 * Math.sin(y * Math.PI * 10) + .004, y * .14)); }
+const bellows = new THREE.Mesh(new THREE.LatheGeometry(bellowsPts, 48), glass); bellows.castShadow = true; bottle.add(bellows);
+const capM = new THREE.MeshStandardMaterial({ color: 0xf4f4f2, roughness: .35, metalness: .1 });
+const cap = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, .028, 40), capM); cap.castShadow = true; bottle.add(cap);
+const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(.008, .014, .05, 24), capM); nozzle.castShadow = true; bottle.add(nozzle);
+const baseP = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, .012, 40), capM); baseP.position.y = .006; bottle.add(baseP);
+function setBottle(p, tilt) { const h = lerp(.045, 1, p); bellows.scale.y = h; bellows.position.y = .012; cap.position.y = .012 + .14 * h + .014; nozzle.position.y = cap.position.y + .039; bottle.rotation.z = tilt; }
+
+// ---------- timeline helpers
+const texts = document.getElementById("texts");
+const items = [];
+function T(cls, html, y, a, b, opts = {}) {
+  const el = document.createElement("div"); el.className = "t " + cls; el.style.top = y + "px"; el.innerHTML = html; texts.appendChild(el);
+  items.push({ el, a, b, ...opts });
+}
+const word = (s) => `<span class="nw">${s.split("").map((c) => `<span class="ch">${c === " " ? "&nbsp;" : c}</span>`).join("")}</span>`;
+function updateTexts(t) {
+  for (const it of items) {
+    const { el, a, b } = it; const vis = t >= a && t <= b;
+    if (!vis) { el.style.opacity = 0; continue; }
+    const inK = eo(seg(t, a, a + (it.inDur ?? .35))), outK = 1 - sm(seg(t, b - .22, b));
+    el.style.opacity = inK * outK;
+    const slam = it.slam ? lerp(1.35, 1, eo(seg(t, a, a + .22))) : 1;
+    el.style.transform = `translateY(${(1 - inK) * (it.rise ?? 40)}px) scale(${slam})`;
+    if (it.stagger) el.querySelectorAll(".ch").forEach((c, i) => { const k = eo(seg(t, a + i * .028, a + i * .028 + .3)); c.style.opacity = k; c.style.transform = `translateY(${(1 - k) * 60}px)`; });
+  }
+}
+// copy (no prices, no exclamation marks, no dashes)
+T("big", word("13:05."), 640, 0.0, 2.3, { stagger: true, slam: true, inDur: .2 });
+T("mid", word("No prayer room."), 900, 0.8, 2.6, { stagger: true });
+T("sub", "Meetings.", 1500, 2.7, 3.7); T("sub", "Trains.", 1500, 3.7, 4.7); T("sub", "Campus.", 1500, 4.7, 5.7); T("sub", "Airports.", 1500, 5.7, 6.7);
+T("mid", "So what do you carry?", 300, 7.0, 9.0, { rise: 30 });
+T("mid", "What if the prayer room fit in your coat pocket?", 260, 10.0, 12.6, { rise: 30 });
+T("sub", "A mat that folds down small.", 1560, 13.0, 15.0);
+T("sub", "A bottle that folds down too.", 1560, 15.0, 17.0);
+T("sub", "One pouch holds both.", 1560, 17.0, 19.2);
+T("mid", "Clean. Calm. Yours.", 1480, 23.3, 25.4);
+T("big", word("YAQEEN"), 700, 25.7, 29, { stagger: true, inDur: .2 });
+T("sub", "On-the-Go Kit", 1000, 26.4, 29);
+T("small", "Concept preview. Product in development.", 1700, 26.8, 29);
+T("small", "yaqeencollective.com", 1760, 27.0, 29);
+
+// ---------- camera paths
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+function path(t, keys) { // keys: [t, pos, look]
+  let i = 0; while (i < keys.length - 2 && t > keys[i + 1][0]) i++;
+  const [t0, p0, l0] = keys[i], [t1, p1, l1] = keys[i + 1]; const k = eio(seg(t, t0, t1));
+  return { p: p0.clone().lerp(p1, k), l: l0.clone().lerp(l1, k) };
+}
+const BO = (v) => v.clone().add(B.position);
+
+function frame(t) {
+  // visibility
+  const inA = t < 9.1 || (t >= 22.4 && t < 25.5), inB = !inA;
+  A.visible = inA; B.visible = inB && t < 25.5;
+  const black = t >= 25.5;
+  if (black) { A.visible = false; B.visible = false; }
+  let flash = 0, blur = 0;
+
+  if (A.visible) {
+    // figure walking away down the corridor, then stopping
+    const walkEnd = 8.0; const walkT = Math.min(t, walkEnd);
+    let fz = -walkT * 1.7 + 0; const stand = t >= 22.4;
+    if (stand) { fz = -3.2; }
+    figA.position.set(0, 0, fz);
+    const ph = walkT * 5.2; const moving = !stand && t < 8.0 + .01; const amp = moving ? .55 : 0;
+    figA.userData.legL.rotation.x = Math.sin(ph) * amp; figA.userData.legR.rotation.x = -Math.sin(ph) * amp;
+    figA.userData.armL.rotation.x = -Math.sin(ph) * amp * .7; figA.userData.armR.rotation.x = Math.sin(ph) * amp * .7;
+    figA.position.y = moving ? Math.abs(Math.sin(ph)) * .035 : 0;
+    keyA.position.set(0.5, 6, fz + 4); keyA.target.position.set(0, 1, fz); rimA.position.set(1.5, 3, fz - 6); rimA.target.position.set(0, 1.2, fz);
+    let c;
+    if (t < 2.4) c = path(t, [[0, V(.5, .5, fz + 6.4), V(0, 1.3, fz - 2)], [2.4, V(-.2, .85, fz + 5.2), V(0, 1.35, fz - 3)]]);
+    else if (t < 6.8) c = path(t, [[2.4, V(-.2, .85, fz + 5.2), V(0, 1.35, fz - 3)], [4.6, V(2.4, 1.4, fz + 3.4), V(0, 1.3, fz)], [6.8, V(-2.1, 1.1, fz + 3.0), V(0, 1.35, fz)]]);
+    else if (t < 9.1) { c = path(t, [[6.8, V(-2.1, 1.1, fz + 3.0), V(0, 1.35, fz)], [9.1, V(0, 1.4, fz + 4.4), V(0, 1.45, fz)]]); if (t > 8.4) blur = sm(seg(t, 8.5, 9.1)) * 22; }
+    else c = path(t, [[22.4, V(.4, 1.1, fz + 5.2), V(0, 1.1, fz)], [25.5, V(-.2, 1.7, fz + 9.8), V(0, 1.2, fz - 1)]]);
+    cam.position.copy(c.p); cam.lookAt(c.l);
+    // dark-to-light spotlight narrowing when he stops
+    keyA.intensity = t < 6 ? 60 : lerp(60, 140, sm(seg(t, 6.2, 8)));
+    if (stand) { // faint mat on the floor under the figure (flat, still)
+      figA.userData.mat ??= (() => { const m = new THREE.Mesh(new THREE.BoxGeometry(.7, .006, 1.1), matMat); m.position.set(0, .004, 0); figA.add(m); return m; })();
+      figA.userData.mat.visible = true; figA.rotation.y = Math.PI * .5;   // standing, turned in profile (calm, no posture shown)
+      const k = eo(seg(t, 22.4, 24)); figA.userData.mat.scale.setScalar(k);
+    } else { figA.rotation.y = Math.PI; if (figA.userData.mat) figA.userData.mat.visible = false; }
+  }
+
+  if (B.visible) {
+    const tb = t - 9.1; // 0..
+    // pouch lid
+    const lid = eio(seg(t, 11.4, 12.4)); flapPiv.rotation.x = -lid * 2.1;
+    // mat sequence
+    const rise = eio(seg(t, 12.2, 13.0)), fly = eio(seg(t, 13.0, 13.9)), uw = eio(seg(t, 13.9, 14.7)), ul = eio(seg(t, 14.5, 16.2));
+    matScaleG.scale.x = lerp(.25, 1, uw);
+    segPivots.forEach((piv, i) => { if (i === 0) return; const k = eio(clamp(ul * (NSEG - 1) - (i - 1)) ); piv.rotation.x = (i % 2 ? -1 : 1) * Math.PI * (1 - k) * -1 * -1; });
+    const startY = PH - .05 + rise * .2;
+    const flyK = fly;
+    matRoot.position.set(0, lerp(startY, .004, flyK), lerp(-.55, -.2, flyK));
+    matRoot.rotation.y = lerp(0, 0, flyK); matRoot.rotation.x = 0;
+    // fold stack orientation: stack sits in pouch with segments folded against first
+    matRoot.visible = t >= 11.9;
+    // bottle
+    const br = eio(seg(t, 14.8, 15.6)), bx = eio(seg(t, 15.6, 16.6)), bExt = eio(seg(t, 16.0, 17.2));
+    bottle.visible = t >= 14.6;
+    bottle.position.set(lerp(0.02, .56, bx), lerp(PH - .05 + .12 * br, .006, bx), lerp(-.55, .15, bx));
+    setBottle(bExt, lerp(0, -Math.PI / 2 + .12, bx) * 0 + lerp(0, .0, bx));
+    if (bx > 0) bottle.rotation.z = 0;
+    // lid closes a touch at 18
+    // camera
+    let c;
+    if (t < 12.2) c = path(t, [[9.1, V(1.0, .75, .9), V(0, .12, -.55)], [10.4, V(.6, .45, .35), V(0, .12, -.55)], [12.2, V(.4, .55, .15), V(0, .2, -.55)]]);
+    else if (t < 17.2) c = path(t, [[12.2, V(.4, .55, .15), V(0, .2, -.55)], [14.2, V(0, 1.35, 1.9), V(0, .0, .1)], [17.2, V(-.7, .95, 1.75), V(.15, .0, .1)]]);
+    else c = path(t, [[17.2, V(-.7, .95, 1.75), V(.15, .0, .1)], [19.4, V(.3, .45, 1.35), V(.15, .06, .0)], [22.4, V(1.2, .75, 1.7), V(.1, .06, .1)]]);
+    cam.position.copy(BO(c.p)); cam.lookAt(BO(c.l));
+    cam.fov = 36; cam.updateProjectionMatrix();
+    // whip in
+    if (t < 9.7) blur = (1 - sm(seg(t, 9.1, 9.7))) * 22;
+    keyB.intensity = 120 + 14 * Math.sin(t * .8);
+  }
+  if (inA && t >= 22.4 && t < 22.9) blur = (1 - sm(seg(t, 22.4, 22.9))) * 18;
+  if (t > 21.9 && t < 22.45) blur = Math.max(blur, sm(seg(t, 21.9, 22.4)) * 18);
+  // flashes at cuts
+  const f = (c, w = .12) => Math.max(0, 1 - Math.abs(t - c) / w);
+  flash = Math.max(f(.0, .001) * 0, f(9.12) * .85, f(22.42) * .6, f(2.4, .08) * .5);
+  document.getElementById("flash").style.opacity = flash;
+  const stageCanvas = document.getElementById("c"); stageCanvas.style.filter = blur > .3 ? `blur(${blur.toFixed(1)}px)` : "none";
+  const fadeEl = document.getElementById("fade");
+  fadeEl.style.opacity = t < .15 ? 1 - t / .15 : t > 24.9 && t < 25.5 ? sm(seg(t, 24.9, 25.5)) : 0;
+  renderer.render(scene, cam);
+  updateTexts(t);
+  // subtle push-in on the typography block + vignette breathe are CSS-free: nothing else needed
+}
+window.frame = frame; window.DUR = DUR; window.ready = true;
+frame(0);
+</script></body></html>

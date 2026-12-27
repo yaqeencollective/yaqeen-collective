@@ -150,17 +150,61 @@ Order: 1D.1, 1D.8 and 1D.4 (no paid generation), then 1D.5, 1D.7, 1D.6, then 1D.
 Order: 1E.1 first (no code, no spend), then 1E.2 to 1E.5 as one small build once data collection is lawful and checkout is live, then 1E.6 to 1E.9. Prize examples from the founder's idea (shemagh, Masri kufi, gift box, Saudi thobe) are candidates only; retail values and costs in that note are unverified and must come from catalogue data.
 
 ## PHASE 1F: Ramadan 2027 commercial range and revenue plan (founder, 22 Dec 2026; one roadmap, one founder list: `docs/FOUNDER_TODO.md`)
-**Calendar:** Ramadan about 8 Feb 2027, Eid about 9 to 10 Mar 2027 (provisional, moon sighting); London Muslim Shopping Festival 30 to 31 Jan 2027; Eid on the Square 22 May 2027. Detail and profitability ceilings: `docs/COMMERCIAL_PLAN_RAMADAN_2027.md`. Rules unchanged: no quote, date or availability before counted stock; no wholesale price published; nothing sent, bought or committed without the founder; spending caps and automatic-sending-off unchanged.
+**Calendar:** Ramadan about 8 Feb 2027, Eid about 9 to 10 Mar 2027 (provisional, moon sighting); London Muslim Shopping Festival 30 to 31 Jan 2027; Eid on the Square 22 May 2027. Detail and profitability ceilings: `docs/COMMERCIAL_PLAN_RAMADAN_2027.md`. **Product and development budget: £300 in total (`docs/BUDGET_300.md`); every order needs the founder's approval of that specific order.** Rules unchanged: no quote, date or availability before counted stock; no wholesale price published; nothing sent, bought or committed without the founder; spending caps and automatic-sending-off unchanged.
 | ID | Requirement | Status | Dependencies | Verification target | Founder actions |
 |---|---|---|---|---|---|
 | 1F.1 | **Premium Moroccan djellabas**: the product page exists but is hidden (not launched). Supplier shortlist and sample-first plan are in `docs/PRODUCT_READINESS.md` (WhatsApp and Birmingham candidates the founder named). Next: record quotes in `/admin/readiness`, landed cost, then decide a pilot of 5 to 10 pieces. Ceiling from live price (54.99 to 59.99): landed cost under about 21 to 23 pounds for a 60% retail margin | Not started (research and quotes) | supplier replies, sample | landed cost entered, margin shown | Approve any sample purchase (spend) |
 | 1F.2 | **Configurable Islamic gift boxes**: engine, builder and presets are built and tested but switched off (`gifts.purchasingEnabled` false; `/gifts` hidden). Needs counted stock for components, box packaging cost and weight, photography, then the founder's go-ahead | Built, OFF | stock count, packaging cost and weight | local browser (done), deployed test | Approve box contents, packaging and launch |
 | 1F.3 | **Shemagh and kufi restocking**: decide quantities from sell-through once live; supplier quotes for the existing lines; stock count first | Not started | stock count, supplier quotes | landed cost, purchase gate (`recommendPurchase`) | Approve each purchase |
-| 1F.4 | **The Yaqeen On-the-Go Kit** (new concept, not yet defined anywhere in the repo): a compact travel prayer set. Candidate contents from items already in the catalogue or pipeline: pocket prayer mat (private, held for gifts), wudu and istinja bottle (private draft), attar or fragrance (private draft), tasbih. Needs the founder's confirmation of contents, supplier costs, packaging and photography; it would be a gift-box preset or a single kit product | Concept | contents, landed costs, packaging | margin from the table in the commercial plan | Confirm contents and name |
+| 1F.4 | **The Yaqeen On-the-Go Kit** (name and contents confirmed 22 Dec 2026): compact foldable pocket prayer mat, portable foldable istinja and wudu bottle, reusable Yaqeen-branded pouch; tasbih, attar and accessories as optional upgrades. Spec, claims rules, cost ceilings and route in `docs/ON_THE_GO_KIT.md`. Needs samples, landed costs and photography | Specified; samples not ordered | contents, landed costs, packaging | margin from the table in the commercial plan | Confirm contents and name |
 | 1F.5 | **Wholesale and institutional gifting** (schools, masjids, Qur'an academies, events, corporate Eid gifting): evidence-bound CRM, three drafts awaiting address approval, festival and event stalls | In progress | address approvals, stock count for quotes | replies logged | Approve addresses, each send |
 | 1F.6 | **Scholar and creator partnerships and affiliates**: product-in-kind first, 10% on goods and a 30-day window proposed; disclosure required; no named person contacted without evidence | Proposed | founder confirms terms | CRM and ledger | Approve terms |
+| 1F.9 | **January photography** with product in hand, no paid photographer without approval (`docs/STORYTELLING.md`) | Planned | samples in hand | review | Do the shoot or approve a spend |
 | 1F.7 | **Monthly giveaway** (Phase 1E) | Not started | privacy/ICO, live checkout | see 1E | see 1E |
-| 1F.8 | **Original storytelling content** (short vertical films, carousels): original characters, scripts and visuals built on real product photos and verified Islamic sources, one business objective each, through the existing content approval flow. The founder's reference (a HollowsBar short on YouTube) cannot be watched from this environment and its style is not to be copied: the founder describes in a line what to emulate (pacing, tone, format) and each concept is original | Not started | 1D.1, 1D.8 | review | Approve a style and the first set |
+| 1F.8 | **Original storytelling content** (system, ten concepts and pilot plan in `docs/STORYTELLING.md`; media-led brand goal: engagement, recognition, traffic, sales) (short vertical films, carousels): original characters, scripts and visuals built on real product photos and verified Islamic sources, one business objective each, through the existing content approval flow. The founder's reference (a HollowsBar short on YouTube) cannot be watched from this environment and its style is not to be copied: the founder describes in a line what to emulate (pacing, tone, format) and each concept is original | Not started | 1D.1, 1D.8 | review | Approve a style and the first set |
+## PHASE 1G: The Winter Collection waitlist, launch engine and audience (founder, 26 Dec 2026; HIGH PRIORITY; implemented, NOT deployed)
+Detail and go-live order: `docs/WINTER_DROP.md`. Public copy carries no price, discount, date or stock figure.
+| ID | Requirement | Status class | Verification |
+|---|---|---|---|
+| 1G.1 | `/winter-drop` premium landing page, approved copy, 404 until public | Implemented, not deployed | browser 45 checks, axe 0, mobile and desktop |
+| 1G.2 | Short form (name, email, height cm or ft/in, size, colour, optional second colour), separate optional consent with wording, version, timestamp; UTM, referral, duplicates, validation, rate limit, honeypot | Implemented, not deployed | unit 24, route 15 |
+| 1G.3 | Migration 029 (reviewed: no destructive operation; RLS admin-only; erasure by UPDATE) | Implemented, not applied | real PostgreSQL 6 tests |
+| 1G.4 | Founder dashboard `/admin/winter-drop`: private launch settings, demand, forecast, conversion, revenue, history, exports, retention, erase and unsubscribe | Implemented, not deployed | typecheck, route auth tests |
+| 1G.5 | Unsubscribe link and page; deletion; configurable retention | Implemented, not deployed | route tests |
+| 1G.6 | Launch engine with four states, dates, private prices, allocation, per-customer limit, countdown only if confirmed, eligibility, attribution | Implemented, not deployed | unit tests for every rule |
+| 1G.7 | Early access redemption (single-use links, server price, allocation) | Implemented, OFF; **blocked** by verified supplier quantities, quality, sizing, delivery estimates, live Stripe, refund information and founder approval | unit and route tests |
+| 1G.8 | Early access invitation drafts through the outreach gate and approvals (no automatic sending) | Implemented, not deployed | gate and approval path reused |
+| 1G.9 | Audience: one customer database with 15 segments and permission counts | Implemented, not deployed | unit 3 |
+| 1G.10 | Gift-box waitlist (same system) | Designed, off, unpublished | API rejects it |
+| 1G.11 | Email provider decision and marketing automation | Researched (`docs/EMAIL_PROVIDERS.md`); recommendation Resend; no purchase; sending OFF | n/a |
+
+## PHASE 1H: Operating audit and Ramadan execution documents (founder directive, 26 Dec 2026)
+| ID | Deliverable | Status | Where |
+|---|---|---|---|
+| 1H.1 | Agent and workstream audit (15 agents, integrations, 11 functions, gaps) | Done | `docs/AGENT_AUDIT_2026-12-26.md` |
+| 1H.2 | Weekly executive report: top five actions, pipeline, budget, deadlines, reusing Weekly insights (rules, no model cost) | Built and tested; first edition hand-assembled; scheduling needs the founder's one click | `src/lib/agents/commercial.ts`, `data/commercial.json`, `docs/EXECUTIVE_REPORT_2026-W52.md` |
+| 1H.3 | Qualified B2B pipeline (target 20; 9 qualified, 11 identified) with a weekly process | In progress | `docs/PIPELINE_AND_PARTNERS.md` |
+| 1H.4 | Partnership programme: 15 identified partners, commission by contribution margin, referral and attribution | Designed; no partner contacted | same |
+| 1H.5 | Creative identity: pilot film preview, Ramadan calendar, 3 scripts, carousel briefs, captions, CTAs | Pilot built; calendar and scripts written | `docs/STORYTELLING.md`, `docs/CONTENT_CALENDAR_RAMADAN_2027.md` |
+| 1H.6 | Sourcing comparison across 8 categories with existing supplier discussions recorded accurately | Written; database records deferred (founder) | `docs/SOURCING_COMPARISON.md` |
+| 1H.7 | Profitability, budget, inventory rules, restock priorities and fulfilment checklist | Method and rules written; no data to report yet | `docs/PROFIT_AND_INVENTORY.md` |
+| 1H.8 | Weekly performance review across site, social, referrals, outreach and sales | Labels unavailable data; needs social connections | `docs/EXECUTIVE_REPORT_2026-W52.md` |
+| 1H.9 | Website audit desktop and mobile; Stripe, international, gift-box and djellaba pre-order preparation | Audit done (19 pages healthy); pre-orders deliberately NOT built (money before stock); Winter Drop waitlist is the safe route | `docs/AGENT_AUDIT_2026-12-26.md`, `docs/WINTER_DROP.md` |
+| 1H.10 | Giveaway, reviews, QR landing pages, retention, subscriptions | Safeguards documented; nothing collected | `docs/RELEASE_CHECKLIST.md`, Phase 1E |
+| 1H.11 | Security, privacy, backups, customs, promotion and disclosure review with a release checklist | Done; verified vs assumed separated | `docs/RELEASE_CHECKLIST.md` |
+
+## PHASE 1I: Creative Studio, scheduling and operating system (founder directive, 26 Dec 2026)
+| ID | Deliverable | Status class | Evidence |
+|---|---|---|---|
+| 1I.1 | Studio workspace for video (Remotion, three.js, FFmpeg), separate from the website | Implemented, not deployed (not part of the site); proof rendered in 33 s on CPU | `studio/remotion`, `docs/CREATIVE_STUDIO.md` |
+| 1I.2 | Runway, ElevenLabs integrations | Researched; NOT connected (paid); needs the capped-experiment approval | `docs/CREATIVE_STUDIO.md` |
+| 1I.3 | Blender hero assets | Not installed; feasible via apt; CPU-only limits | same |
+| 1I.4 | Weekly production line and video approval queue | Future (not built); pilot film exists | same |
+| 1I.5 | Reference Shorts analysis | Blocked: playback unavailable; titles verified only | same |
+| 1I.6 | Agent scheduling: hourly cron wake-up prepared; six existing workflows timetabled; nothing running | Implemented, not deployed; schedules not set | `docs/AGENT_SCHEDULE.md` |
+| 1I.7 | Missing agent workflows (daily review, supplier, pricing, website, finance, competitor, pipeline review) | Not implemented; documented honestly | audit and schedule docs |
+| 1I.8 | One consolidated approval centre | Existing approvals list reconciled (22 items, recommended answers); a single cross-section centre is a future build | audit |
+
 ## PHASE 2: Steps 24 to 25
 | ID | Orig step | Requirement | Status | Integration dependencies | Migrations | Verification level | Founder actions | Blockers | Activation | Checkpoint |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -302,3 +346,9 @@ Which segments to open first; the monthly partnership budget and per-partner and
 
 ## Product strategy (permanent)
 Portable prayer mats stay private for now (TikTok Shop, complimentary customer gifts, private prospecting gifts); no automatic gifting rule without approval. Future products stay private: no speculative dates, countdowns or commitments; a supplier-dependent product is published only after quality, cost, stock, photography and commercial readiness are approved (the readiness gate enforces it). Photography follows the DAOUD reference: realistic product, cinematic light, premium presentation, bold Inter campaign type; real photography stays the source of truth; nothing generated is presented as the product.
+
+### Update 26 Dec 2026
+- 1G Winter Collection: built and tested on branch; preview build fixed (Suspense); WhatsApp source and recommended order quantities done; BLOCKED on database backup (founder running, `docs/BACKUP_WINDOWS.md`) and privacy details (`docs/WINTER_PRIVACY.md`).
+- 1I agents: 6 rules-only workflows built and unit-tested (not live-run, nothing scheduled); activation schedule in `docs/AGENT_ACTIVATION_SCHEDULE.md`.
+- Remotion licence verified free for Yaqeen (`docs/REMOTION_LICENCE.md`). Migrations 022/023 investigated, not required for waiting list or checkout (`docs/MIGRATIONS_022_023.md`). Email templates (8 kinds) built as pure drafts with tests. Launch assets drafted.
+- Still open: B2B outreach research round 2, creator/sponsorship research, Creative Studio submission interface and weekly pack, Ramadan 2027 campaign pack, supplier quotes (record only real quotes; no supplier DB writes per founder).
