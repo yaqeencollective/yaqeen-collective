@@ -70,7 +70,11 @@ export async function fetchPublicPage(raw: string, fetchImpl: typeof fetch = fet
     const type = r.headers.get("content-type") ?? ""; if (!/text\/(html|plain)|application\/xhtml/i.test(type)) return { ok: false, url: raw, reason: "not a text page" };
     const final = new URL(r.url || u.toString()); if (final.protocol !== "https:" || PRIVATE_HOST.test(final.hostname) || NOT_FETCHED.test(final.hostname)) return { ok: false, url: raw, reason: "it redirected somewhere that is not read" };
     const html = (await r.text()).slice(0, MAX_BYTES);
-    return { ok: true, page: { url: u.toString(), text: htmlToText(html).slice(0, MAX_TEXT), links: extractLinks(html, final.toString()) } };
+    // Addresses published only as mailto: links, and whether the page carries an enquiry form, are real page content: state them in the text so they can be quoted and verified.
+    const mails = [...new Set([...html.matchAll(/href\s*=\s*["']mailto:([^"'?\s]+)/gi)].map((m) => { try { return decodeURIComponent(m[1]).trim().toLowerCase(); } catch { return ""; } }).filter((e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)))].slice(0, 5);
+    const hasForm = /<form[\s\S]{0,4000}?(<textarea|type\s*=\s*["']?email)/i.test(html);
+    const extra = [mails.length ? `Published email addresses: ${mails.join(", ")}` : "", hasForm ? "Enquiry form on this page: yes" : ""].filter(Boolean).join("\n");
+    return { ok: true, page: { url: u.toString(), text: (htmlToText(html).slice(0, MAX_TEXT) + (extra ? "\n" + extra : "")), links: extractLinks(html, final.toString()) } };
   } catch { return { ok: false, url: raw, reason: "the page could not be reached" }; }
 }
 

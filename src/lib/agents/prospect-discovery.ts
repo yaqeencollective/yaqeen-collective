@@ -21,18 +21,18 @@ const SIGNALS = ["audience", "gifting_occasion", "buys_apparel", "uk_based", "co
 const str = (min: number, max: number): Schema => ({ type: "string", minLength: min, maxLength: max });
 export const ORG_SCHEMA: Schema = { type: "object", required: ["organisations"], properties: { organisations: { type: "array", minItems: 0, maxItems: MAX_ORGS, items: { type: "object",
   required: ["name", "website", "segment", "facts", "opportunity", "suggested_products"],
-  properties: { name: str(2, 120), website: str(10, 300), segment: { type: "string", enum: [...SEGMENTS] }, contact_email: str(0, 120), contact_name: str(0, 80), opportunity: str(10, 300), suggested_products: str(3, 200),
+  properties: { name: str(2, 120), website: str(10, 300), segment: { type: "string", enum: [...SEGMENTS] }, contact_email: str(0, 120), contact_name: str(0, 80), contact_page_url: str(0, 300), opportunity: str(10, 300), suggested_products: str(3, 200),
     facts: { type: "array", minItems: 2, maxItems: 6, items: { type: "object", required: ["signal", "fact", "url", "quote"], properties: { signal: { type: "string", enum: [...SIGNALS] }, fact: str(8, 300), url: str(10, 300), quote: str(12, 200) } } } } } } } };
 export const PROSPECT_SYSTEM = [
   "You help a small British Muslim lifestyle brand (Yaqeen Collective: premium Islamic menswear, kufis, shemaghs, djellabas, prayer essentials and gifts) find organisations that could buy in bulk or partner: mosques, Islamic schools and hifdh academies, Islamic retailers, event organisers, nikah and wedding businesses, corporate Ramadan gifting. You only read text supplied to you.",
   "Use ONLY what is written in the supplied pages. Never use memory. If the pages do not show it, leave it out or empty.",
-  "Never invent an organisation, website, e-mail address, phone number, person, size, audience figure, event date or price. A contact e-mail may be given ONLY if it is printed on a supplied page. A fact is only valid with a short VERBATIM quote copied from a supplied page.",
+  "Never invent an organisation, website, e-mail address, phone number, person, size, audience figure, event date or price. A contact e-mail may be given ONLY if it is printed on a supplied page (a line starting 'Published email addresses:' counts). Give contact_page_url ONLY if it is the organisation's own contact or enquiries page, a link found on a supplied page; a line 'Enquiry form on this page: yes' shows a form exists. A fact is only valid with a short VERBATIM quote copied from a supplied page.",
   "Signals: uk_based (the page shows it operates in the UK), contact_published (a business contact is printed), audience (people it serves or reaches), gifting_occasion (events, Ramadan, Eid, nikah, graduations, fundraisers), buys_apparel (sells or distributes clothing or gifts), recent_activity.",
   "Write each fact as one plain sentence that starts with the organisation's name and could follow the words \"I saw that\", for example \"Masjid Noor holds an annual Ramadan fundraiser\".",
   "Write nothing to send. Describe the opportunity in neutral terms with no price, discount or commitment.",
 ].join("\n");
 
-type Dossier = { name: string; website: string; segment: Segment; contact_email?: string; contact_name?: string; opportunity: string; suggested_products: string; facts: { signal: (typeof SIGNALS)[number]; fact: string; url: string; quote: string }[] };
+type Dossier = { contact_page_url?: string; name: string; website: string; segment: Segment; contact_email?: string; contact_name?: string; opportunity: string; suggested_products: string; facts: { signal: (typeof SIGNALS)[number]; fact: string; url: string; quote: string }[] };
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const hostOf = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, "").toLowerCase(); } catch { return null; } };
 
@@ -45,7 +45,11 @@ export function verifyDossier(raw: unknown, pages: Fetched): { ok: true; value: 
   if (facts.length < 2 || !onOwnSite.length) return { ok: false, error: "fewer than two verified facts, or none from its own site" };
   let email = String(d.contact_email ?? "").trim().toLowerCase();
   if (email && !(EMAIL.test(email) && mine.some((p) => p.text.toLowerCase().includes(email)))) email = "";   // only an address printed on its own site
-  return { ok: true, value: { ...d, domain, facts, contact_email: email || undefined } };
+  let contactPage = String(d.contact_page_url ?? "").trim();
+  if (contactPage) { const k = pageKey(contactPage); const known = pages.has(k) || mine.some((p) => p.links.some((l) => pageKey(l) === k)); if (!(hostOf(contactPage) === domain && contactPage.startsWith("https://") && known)) contactPage = ""; }
+  const hasForm = Boolean(contactPage) && pages.has(pageKey(contactPage)) && /Enquiry form on this page: yes/.test(pages.get(pageKey(contactPage))!.text);
+  const extraFacts = contactPage ? [{ signal: "contact_published" as const, fact: `${d.name} has an official contact page${hasForm ? " with an enquiry form" : ""}`, url: contactPage, quote: "" }] : [];
+  return { ok: true, value: { ...d, domain, facts: [...facts, ...extraFacts], contact_email: email || undefined } };
 }
 
 type Deps = GenerateDeps & { pageFetch?: typeof fetch; now?: Date };
@@ -98,8 +102,8 @@ export async function runProspectDiscovery(db: AdminDb, job: Pick<Job, "id"> & P
   for (const c of fresh) {
     const home = await fetchPublicPage(c.profile_url, deps.pageFetch); if (!home.ok) { notes.dropped.push(`${c.name.slice(0, 40)}: own site not readable (${home.reason})`); continue; }
     own.set(pageKey(home.page.url), home.page); reading.push(c);
-    const more = home.page.links.find((l) => hostOf(l) === hostOf(c.profile_url) && /contact|about/i.test(l));
-    if (more) { const r = await fetchPublicPage(more, deps.pageFetch); if (r.ok) own.set(pageKey(r.page.url), r.page); }
+    const more = home.page.links.filter((l) => hostOf(l) === hostOf(c.profile_url) && /contact|enquir|get-in-touch|about/i.test(l)).sort((a, b) => Number(/contact|enquir|get-in-touch/i.test(b)) - Number(/contact|enquir|get-in-touch/i.test(a))).slice(0, 2);
+    for (const l of more) { const r = await fetchPublicPage(l, deps.pageFetch); if (r.ok) own.set(pageKey(r.page.url), r.page); }
   }
   let saved = 0, drafts = 0; const keep: Record<string, unknown>[] = [];
   if (reading.length) {

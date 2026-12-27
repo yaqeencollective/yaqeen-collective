@@ -11,12 +11,12 @@ const pages: Record<string, string> = {
   "https://directory.example/robots.txt": "User-agent: *\nAllow: /", "https://masjid-noor.example/robots.txt": "",
   [SEED]: `<html><body><p>Masjid Noor serves the community in Bradford with weekly classes.</p><a href="${SITE}">Masjid Noor</a></body></html>`,
   [SITE]: `<html><body><p>Masjid Noor, Bradford, United Kingdom. Weekly Quran classes for 200 children. We hold an annual Ramadan fundraiser and Eid gift drive.</p><a href="${ABOUT}">Contact</a></body></html>`,
-  [ABOUT]: "<html><body><p>Contact the office: office@masjid-noor.example for enquiries.</p></body></html>",
+  [ABOUT]: `<html><body><p>Get in touch with the office.</p><a href="mailto:office@masjid-noor.example">Email us</a><form><textarea name="m"></textarea></form></body></html>`,
 };
 const pageFetch = (async (u: string | URL | Request) => { const b = pages[String(u)]; return b === undefined ? new Response("", { status: 404 }) : new Response(b, { status: 200, headers: { "content-type": "text/html" } }); }) as typeof fetch;
 const cand = { name: "Masjid Noor", profile_url: SITE, seed_url: SEED, quote: "Masjid Noor serves the community in Bradford with weekly classes." };
-const dossier = (o: object = {}) => ({ name: "Masjid Noor", website: SITE, segment: "masjid", contact_email: "office@masjid-noor.example", contact_name: "", opportunity: "Eid gift drive and Ramadan fundraiser could use gifts in kind or bulk.", suggested_products: "kufis and gift sets",
-  facts: [{ signal: "uk_based", fact: "Masjid Noor is based in Bradford, United Kingdom", url: SITE, quote: "Masjid Noor, Bradford, United Kingdom." }, { signal: "contact_published", fact: "Office email is published", url: ABOUT, quote: "Contact the office: office@masjid-noor.example" },
+const dossier = (o: object = {}) => ({ name: "Masjid Noor", website: SITE, segment: "masjid", contact_email: "office@masjid-noor.example", contact_name: "", contact_page_url: ABOUT, opportunity: "Eid gift drive and Ramadan fundraiser could use gifts in kind or bulk.", suggested_products: "kufis and gift sets",
+  facts: [{ signal: "uk_based", fact: "Masjid Noor is based in Bradford, United Kingdom", url: SITE, quote: "Masjid Noor, Bradford, United Kingdom." }, { signal: "contact_published", fact: "Office email is published", url: ABOUT, quote: "Published email addresses: office@masjid-noor.example" },
     { signal: "audience", fact: "Runs weekly Quran classes for children", url: SITE, quote: "Weekly Quran classes for 200 children." }, { signal: "gifting_occasion", fact: "Masjid Noor holds an annual Ramadan fundraiser and Eid gift drive", url: SITE, quote: "We hold an annual Ramadan fundraiser and Eid gift drive." }], ...o });
 const provider = (orgs: unknown[], log: string[] = []): ProviderCall => async (r) => { log.push(r.user.slice(0, 20)); const text = /write a dossier/i.test(r.user) ? JSON.stringify({ organisations: orgs }) : JSON.stringify({ candidates: [cand] });
   return { ok: true, text, inputTokens: 3000, outputTokens: 900 }; };
@@ -38,7 +38,8 @@ describe.skipIf(!hasPg)("B2B prospect discovery (PostgreSQL, mocked provider and
     expect(r.saved).toBe(1); expect(log).toHaveLength(2);
     const o = await db.one<{ id: string; domain: string; status: string; segment: string; qualification_score: number }>("select id, domain, status, segment, qualification_score from crm_organisations");
     expect(o).toMatchObject({ domain: "masjid-noor.example", segment: "masjid" }); expect(o.qualification_score).toBeGreaterThan(0);
-    expect((await db.q("select 1 from crm_evidence where organisation_id=$1", [o.id])).length).toBe(4);
+    expect((await db.q("select 1 from crm_evidence where organisation_id=$1", [o.id])).length).toBe(5);   // four quoted facts plus the verified official contact page
+    expect((await db.one<{ fact: string }>("select fact from crm_evidence where fact like '%official contact page%'")).fact).toContain("enquiry form");
     expect(await db.one<{ email: string; address_status: string }>("select email, address_status from crm_contacts")).toMatchObject({ email: "office@masjid-noor.example", address_status: "verified" });
     expect(r.drafts).toBe(1); expect(await db.one<{ status: string; to_address: string }>("select status, to_address from crm_drafts")).toMatchObject({ status: "pending", to_address: "office@masjid-noor.example" });
     expect((await db.one<{ body: string }>("select body from crm_drafts")).body).toContain("I saw that Masjid Noor holds an annual Ramadan fundraiser");
