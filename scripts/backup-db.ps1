@@ -11,10 +11,10 @@ $ProjectRef = "pfeabqpmnkjlfrkwynpc"; $DbUser = "postgres.$ProjectRef"; $DbName 
 $PoolerHosts = @("aws-0-eu-west-2.pooler.supabase.com", "aws-1-eu-west-2.pooler.supabase.com")
 
 function Plain([System.Security.SecureString]$s) { $b = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($s); try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($b) } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($b) } }
-function Cleanup { Rm $raw; Rm $tmp; if (-not $done) { Rm $enc }; Remove-Item Env:PGPASSWORD -ErrorAction SilentlyContinue }
+function Cleanup { Remove-Quiet $raw; Remove-Quiet $tmp; if (-not $done) { Remove-Quiet $enc }; Remove-Item Env:PGPASSWORD -ErrorAction SilentlyContinue }
 function Pause-Exit($c) { Cleanup; Write-Host ""; Read-Host "Press Enter to close this window" | Out-Null; exit $c }
 function Fail($m) { Write-Host $m -ForegroundColor Red; Pause-Exit 1 }
-function Rm($p) { if ($p -and (Test-Path -LiteralPath $p)) { Remove-Item -LiteralPath $p -Force -ErrorAction SilentlyContinue } }
+function Remove-Quiet($p) { if ($p -and (Test-Path -LiteralPath $p)) { Remove-Item -LiteralPath $p -Force -ErrorAction SilentlyContinue } }
 function Sha256Of($p) { $h = [Security.Cryptography.SHA256]::Create(); $s = [IO.File]::OpenRead($p); try { [BitConverter]::ToString($h.ComputeHash($s)) } finally { $s.Close() } }
 function Write-Bytes($stream, [byte[]]$bytes) { $stream.Write($bytes, 0, $bytes.Length) }          # PowerShell 5.1 needs the 3-argument Write
 function Read-Exact($stream, [int]$n) { $buf = New-Object byte[] $n; $got = 0; while ($got -lt $n) { $r = $stream.Read($buf, $got, $n - $got); if ($r -le 0) { throw "The file ended early." }; $got += $r }; return ,$buf }
@@ -51,7 +51,7 @@ function Decrypt-To([string]$encFile, [string]$plainFile, [string]$pass) {
     $gz = New-Object IO.Compression.GZipStream($cs, [IO.Compression.CompressionMode]::Decompress)
     $out = [IO.File]::Create($plainFile)
     try { $gz.CopyTo($out) } finally { $out.Close() }
-  } catch { Rm $plainFile; throw "Could not open the backup (wrong password, or the file is damaged): " + $_.Exception.Message } finally { $in.Close() }
+  } catch { Remove-Quiet $plainFile; throw "Could not open the backup (wrong password, or the file is damaged): " + $_.Exception.Message } finally { $in.Close() }
 }
 function Inspect([string]$plainFile) {
   $text = [IO.File]::ReadAllText($plainFile)
@@ -68,7 +68,7 @@ function Find-PgTool([string]$name) {
 }
 
 # Remove leftovers from earlier failed runs (unencrypted dumps are the sensitive ones).
-Get-ChildItem $env:TEMP -Filter "yaqeen-*.sql" -ErrorAction SilentlyContinue | ForEach-Object { Rm $_.FullName }
+Get-ChildItem $env:TEMP -Filter "yaqeen-*.sql" -ErrorAction SilentlyContinue | ForEach-Object { Remove-Quiet $_.FullName }
 
 if ($SelfTest) {
   $d = Join-Path $env:TEMP "yaqeen-selftest.sql"; $e = Join-Path $env:TEMP "yaqeen-selftest.enc"; $r = Join-Path $env:TEMP "yaqeen-selftest-out.sql"
@@ -79,7 +79,7 @@ if ($SelfTest) {
     $bad = $false; try { Decrypt-To $e $r "wrong wrong wrong wrong 123" } catch { $bad = $true }
     if (-not $bad) { Fail "SELF TEST FAILED: a wrong password was accepted." }
     Write-Host "SELF TEST PASSED: encryption and decryption work on this computer." -ForegroundColor Green
-  } finally { Rm $d; Rm $e; Rm $r }
+  } finally { Remove-Quiet $d; Remove-Quiet $e; Remove-Quiet $r }
   Pause-Exit 0
 }
 
@@ -98,7 +98,7 @@ if ($Check -or $Restore) {
       & $psql $lu -v ON_ERROR_STOP=1 -q -f $tmp; if ($LASTEXITCODE -ne 0) { Fail "Restore failed." }
       Write-Host "Restored into your local scratch database." -ForegroundColor Green
     }
-  } finally { Rm $tmp }
+  } finally { Remove-Quiet $tmp }
   if ($ok) { Write-Host "BACKUP CHECK PASSED" -ForegroundColor Green; Pause-Exit 0 } else { Fail "BACKUP CHECK FAILED" }
 }
 
@@ -125,7 +125,7 @@ try {
   Write-Host "Encrypting..."; Encrypt-File $raw $enc $p1
   Write-Host "Checking the backup by decrypting it again..."
   Decrypt-To $enc $tmp $p1
-  if ((Sha256Of $tmp) -ne $rawHash) { Rm $enc; Fail "VERIFICATION FAILED: the decrypted backup does not match the original. The file was deleted. Nothing was changed in your database." }
+  if ((Sha256Of $tmp) -ne $rawHash) { Remove-Quiet $enc; Fail "VERIFICATION FAILED: the decrypted backup does not match the original. The file was deleted. Nothing was changed in your database." }
   Write-Host "  Decrypted copy is identical to the original dump: True"
   $ok = Inspect $tmp; $size = (Get-Item -LiteralPath $enc).Length
   if (-not $ok -or $size -lt 2048) { Fail "BACKUP LOOKS WRONG. Do not rely on it." }
@@ -133,7 +133,7 @@ try {
   Write-Host ""; Write-Host ("Backup file: " + $enc + "  (" + $size + " bytes)")
   Write-Host "BACKUP SUCCEEDED AND VERIFIED. Copy that file to a second place (USB stick or cloud drive). Tell Claude: backup done." -ForegroundColor Green
 } finally {
-  Rm $raw; Rm $tmp; if (-not $done) { Rm $enc }
+  Remove-Quiet $raw; Remove-Quiet $tmp; if (-not $done) { Remove-Quiet $enc }
   Remove-Item Env:PGPASSWORD, Env:PGUSER, Env:PGHOST -ErrorAction SilentlyContinue
 }
 Pause-Exit 0
