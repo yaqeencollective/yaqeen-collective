@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { getCollection, getProduct, getPublicCollectionHandles, formatMoney } from "@/lib/commerce";
@@ -417,7 +418,7 @@ export function SectionView({ section }: { section: Section }) {
     case "reviews": return <Reviews s={section} />;
     case "trust": return <Trust s={section} />;
     case "community": return <Community />;
-    case "winter": return <WinterFeature />;
+    case "winter": return <Suspense fallback={null}><WinterFeature /></Suspense>;   // reads the campaign settings (database), so it must stream
     case "closing": return <Closing s={section} />;
   }
 }
