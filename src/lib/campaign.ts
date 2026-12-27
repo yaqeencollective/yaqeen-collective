@@ -21,7 +21,7 @@ export type Campaign = {
   /** A countdown is shown only when the date is genuinely confirmed. */
   countdownAt: string | null; datesConfirmed: boolean;
   colours?: string[]; sizes?: string[];
-  retentionMonths: number; images: { src: string; alt: string; concept?: boolean }[];
+  retentionMonths: number; images: { src: string; alt: string; concept?: boolean; colour?: string; view?: string }[];
   /** Days a private early access link stays valid. */
   inviteValidDays: number;
 };

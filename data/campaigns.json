@@ -26,48 +26,87 @@
       "images": [
         {
           "src": "/media/winter-drop/black-placket.webp",
-          "alt": "Black Moroccan djellaba, embroidered front placket with knotted buttons (concept imagery)",
-          "concept": true
+          "alt": "Black Moroccan djellaba: front embroidery (concept imagery)",
+          "concept": true,
+          "colour": "Black",
+          "view": "front"
         },
         {
           "src": "/media/winter-drop/black-cuff.webp",
-          "alt": "Black Moroccan djellaba, sleeve cuff with braided trim (concept imagery)",
-          "concept": true
+          "alt": "Black Moroccan djellaba: sleeve and cuff (concept imagery)",
+          "concept": true,
+          "colour": "Black",
+          "view": "cuff"
         },
         {
           "src": "/media/winter-drop/black-hood.webp",
-          "alt": "Black Moroccan djellaba, hood and back seam (concept imagery)",
-          "concept": true
+          "alt": "Black Moroccan djellaba: hood from behind (concept imagery)",
+          "concept": true,
+          "colour": "Black",
+          "view": "hood"
+        },
+        {
+          "src": "/media/winter-drop/black-hem.webp",
+          "alt": "Black Moroccan djellaba: bottom hem and fabric (concept imagery)",
+          "concept": true,
+          "colour": "Black",
+          "view": "hem"
         },
         {
           "src": "/media/winter-drop/grey-placket.webp",
-          "alt": "Charcoal grey Moroccan djellaba, embroidered front placket with knotted buttons (concept imagery)",
-          "concept": true
+          "alt": "Charcoal grey Moroccan djellaba: front embroidery (concept imagery)",
+          "concept": true,
+          "colour": "Charcoal grey",
+          "view": "front"
         },
         {
           "src": "/media/winter-drop/grey-cuff.webp",
-          "alt": "Charcoal grey Moroccan djellaba, sleeve cuff with braided trim (concept imagery)",
-          "concept": true
+          "alt": "Charcoal grey Moroccan djellaba: sleeve and cuff (concept imagery)",
+          "concept": true,
+          "colour": "Charcoal grey",
+          "view": "cuff"
         },
         {
           "src": "/media/winter-drop/grey-hood.webp",
-          "alt": "Charcoal grey Moroccan djellaba, hood and back seam (concept imagery)",
-          "concept": true
+          "alt": "Charcoal grey Moroccan djellaba: hood from behind (concept imagery)",
+          "concept": true,
+          "colour": "Charcoal grey",
+          "view": "hood"
+        },
+        {
+          "src": "/media/winter-drop/grey-hem.webp",
+          "alt": "Charcoal grey Moroccan djellaba: bottom hem and fabric (concept imagery)",
+          "concept": true,
+          "colour": "Charcoal grey",
+          "view": "hem"
         },
         {
           "src": "/media/winter-drop/navy-placket.webp",
-          "alt": "Navy Moroccan djellaba, embroidered front placket with knotted buttons (concept imagery)",
-          "concept": true
+          "alt": "Navy Moroccan djellaba: front embroidery (concept imagery)",
+          "concept": true,
+          "colour": "Navy",
+          "view": "front"
         },
         {
           "src": "/media/winter-drop/navy-cuff.webp",
-          "alt": "Navy Moroccan djellaba, sleeve cuff with braided trim (concept imagery)",
-          "concept": true
+          "alt": "Navy Moroccan djellaba: sleeve and cuff (concept imagery)",
+          "concept": true,
+          "colour": "Navy",
+          "view": "cuff"
         },
         {
           "src": "/media/winter-drop/navy-hood.webp",
-          "alt": "Navy Moroccan djellaba, hood and back seam (concept imagery)",
-          "concept": true
+          "alt": "Navy Moroccan djellaba: hood from behind (concept imagery)",
+          "concept": true,
+          "colour": "Navy",
+          "view": "hood"
+        },
+        {
+          "src": "/media/winter-drop/navy-hem.webp",
+          "alt": "Navy Moroccan djellaba: bottom hem and fabric (concept imagery)",
+          "concept": true,
+          "colour": "Navy",
+          "view": "hem"
         }
       ],
       "state": "register_interest",

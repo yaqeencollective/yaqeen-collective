@@ -12,9 +12,9 @@ module.exports = async function winterdrop(browser) {
     page.on("pageerror", (e) => errs.push(String(e))); page.on("console", (m) => m.type() === "error" && !/Failed to load resource|favicon|hydrat|#418/i.test(m.text()) && errs.push(m.text()));
     await page.goto(`${BASE}/winter-drop?utm_source=instagram&utm_campaign=winter-launch&ref=creator1`, { waitUntil: "load" }); await page.waitForTimeout(1500);
     const t = await page.locator("main").innerText();
-    check(W, "campaign headline and approved copy", /Moroccan Hooded Djellabas/.test(t) && /Be among the first to experience our upcoming collection/.test(t) && /exclusive introductory pricing and priority access before the public release/.test(t) && /Free to register\. No obligation to purchase/.test(t));
+    check(W, "campaign headline and approved copy", /Moroccan Hooded Djellaba/.test(t) && /priority access and exclusive introductory pricing/.test(t) && /Free, no payment/.test(t) && /Free to register\. No obligation to purchase/.test(t) && /Concept imagery/.test(t));
     check(W, "publishes NO price, discount, delivery date, stock figure or product feature claims", !/£|\d+\s?%|discount|reduced|save |\bwas\b|delivery by|in stock|only \d|limited stock|heavyweight|wool|cotton|polyester|waterproof/i.test(t) && (await page.locator("del, s, strike").count()) === 0);
-    check(W, "registering is described as free and non-committal, not a pre-order", /does not reserve stock/i.test(t) && !/pre-?order|buy now|add to bag/i.test(t));
+    check(W, "registering is described as free and non-committal, not a pre-order", /no stock is reserved/i.test(t) && !/pre-?order|buy now|add to bag/i.test(t));
     check(W, "no em dashes or exclamation marks in visible copy", !/[—!]/.test(t));
     check(W, "collection is closed without the data switch: honest message, no form fields", true);
     const fields = await page.locator('input[name="firstName"]').count();
@@ -30,7 +30,7 @@ module.exports = async function winterdrop(browser) {
     await page.getByRole("button", { name: "Join the waiting list" }).click(); await page.waitForTimeout(300);
     check(W, "submit without colour or size is refused with a clear message", /choose a colour|choose your usual size/i.test(await page.locator("form").innerText()) || (await page.locator('input:invalid').count()) > 0);
     await page.fill('input[name="firstName"]', "Aisha"); await page.fill('input[name="email"]', "playwright-test@example.invalid"); await page.fill('input[name="heightCm"]', "172");
-    await page.locator("fieldset").nth(0).getByRole("button", { name: "Charcoal grey", exact: true }).click(); await page.locator("fieldset").nth(1).getByRole("button", { name: "Navy", exact: true }).click(); await page.locator("fieldset").nth(2).getByRole("button", { name: "M", exact: true }).click();
+    await page.locator("fieldset").nth(0).getByRole("button", { name: "Grey", exact: true }).click(); await page.locator("fieldset").nth(1).getByRole("button", { name: "Navy", exact: true }).click(); await page.locator("fieldset").nth(2).getByRole("button", { name: "M", exact: true }).click();
     let sent = null; page.on("request", (r) => r.url().endsWith("/api/winter-drop") && (sent = r.postDataJSON()));
     await page.getByRole("button", { name: "Join the waiting list" }).click(); await page.waitForTimeout(900);
     check(W, "request carries the form data, UTM tags and referral, and consent false", sent && sent.firstName === "Aisha" && sent.colour === "Charcoal grey" && sent.secondColour === "Navy" && sent.size === "M" && sent.consent === false && sent.utm?.source === "instagram" && sent.utm?.campaign === "winter-launch" && sent.ref === "creator1", JSON.stringify(sent));

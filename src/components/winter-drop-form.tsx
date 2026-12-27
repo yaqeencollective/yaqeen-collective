@@ -24,10 +24,10 @@ function useTags() {
  * Winter Drop registration. Free, non-binding, no payment, no stock reserved. The honeypot is `website`. Marketing consent is its own
  * optional, unticked box and is never required. The confirmation never claims an email was sent (none is).
  */
-export function WinterDropForm({ colours, sizes, consentText, open, intentPrice = null }: { colours: string[]; sizes: string[]; consentText: string; open: boolean; intentPrice?: string | null }) {
+export function WinterDropForm({ colours, sizes, consentText, open, intentPrice = null, colour: colourProp, onColour, hideColour = false }: { colours: string[]; sizes: string[]; consentText: string; open: boolean; intentPrice?: string | null; colour?: string; onColour?: (c: string) => void; hideColour?: boolean }) {
   const [token] = useState(() => Array.from(crypto.getRandomValues(new Uint8Array(16)), (x) => ("0" + x.toString(16)).slice(-2)).join(""));
   const [intent, setIntent] = useState<"" | "definite" | "maybe" | "wait" | "error">("");
-  const [colour, setColour] = useState(""); const [colour2, setColour2] = useState(""); const [size, setSize] = useState(""); const [unit, setUnit] = useState<"cm" | "ft">("cm");
+  const [colourOwn, setColourOwn] = useState(""); const colour = colourProp ?? colourOwn; const setColour = (c: string) => { setColourOwn(c); onColour?.(c); }; const [colour2, setColour2] = useState(""); const [size, setSize] = useState(""); const [unit, setUnit] = useState<"cm" | "ft">("cm");
   const [st, setSt] = useState<{ s: "idle" | "loading" | "done" | "error"; msg: string }>({ s: "idle", msg: "" });
   const tags = useTags();
 
@@ -80,10 +80,10 @@ export function WinterDropForm({ colours, sizes, consentText, open, intentPrice 
         <label className="grid gap-2 text-meta text-silver">First name<input name="firstName" required autoComplete="given-name" maxLength={40} className={input} /></label>
         <label className="grid gap-2 text-meta text-silver">Email address<input name="email" type="email" required autoComplete="email" maxLength={254} className={input} /></label>
       </div>
-      <fieldset>
+      {!hideColour && (<fieldset>
         <legend className="mb-3 flex w-full justify-between text-meta"><span className="font-medium text-white">Colour</span><span className="text-silver">{colour || "Choose one"}</span></legend>
         <div className="flex flex-wrap gap-2">{colours.map((c) => <button key={c} type="button" aria-pressed={colour === c} onClick={() => setColour(c)} className={`${pill} ${colour === c ? "border-white bg-white text-black" : "border-line-strong text-white [@media(hover:hover)]:hover:border-white"}`}>{c}</button>)}</div>
-      </fieldset>
+      </fieldset>)}
       <fieldset>
         <legend className="mb-3 flex w-full justify-between text-meta"><span className="font-medium text-white">Second colour (optional)</span><span className="text-silver">{colour2 || "None"}</span></legend>
         <div className="flex flex-wrap gap-2">{colours.filter((c) => c !== colour).map((c) => <button key={c} type="button" aria-pressed={colour2 === c} onClick={() => setColour2(colour2 === c ? "" : c)} className={`${pill} ${colour2 === c ? "border-white bg-white text-black" : "border-line-strong text-white [@media(hover:hover)]:hover:border-white"}`}>{c}</button>)}</div>
@@ -102,7 +102,7 @@ export function WinterDropForm({ colours, sizes, consentText, open, intentPrice 
       <label className="flex min-h-11 cursor-pointer items-start gap-3 text-meta leading-snug text-silver"><input type="checkbox" name="consent" className="mt-0.5 shrink-0" /><span>{consentText} <span className="text-ash">(optional)</span></span></label>
       <div>
         <button type="submit" disabled={st.s === "loading"} className={btn("primary", "lg", "w-full")}><BusyLabel busy={st.s === "loading"} idle="Join the waiting list" working="Saving…" /></button>
-        <p className="mt-3 text-meta text-ash">Free to register. No obligation to purchase. No payment is taken.</p>
+        <p className="mt-3 text-meta text-ash">Free to register. No obligation to purchase. No payment is taken and no stock is reserved.</p>
         <p role="alert" className={`mt-2 text-meta ${st.s === "error" ? "text-white" : "sr-only"}`}>{st.msg}</p>
       </div>
     </form>
