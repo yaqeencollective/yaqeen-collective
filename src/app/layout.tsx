@@ -167,7 +167,11 @@ async function Chrome() {
     available: catalogueOnly() || productAvailability(p).canPurchase,
     label: catalogueOnly() || productAvailability(p).canPurchase ? undefined : productAvailability(p).label,
   }));
-  return <Nav links={config.nav.links.filter((l) => open || !/^\/(gifts|winter|ramadan)/.test(l.href)).filter(hasPublic(publicCollections))} announcement={config.announcement} entries={entries} />;
+  // The Winter Collection link appears only once the founder has made the campaign public (never before).
+  const winter = await import("@/lib/campaign-config").then((m) => m.loadCampaign("winter-drop")).catch(() => null);
+  const baseLinks = config.nav.links.filter((l) => open || !/^\/(gifts|winter|ramadan)/.test(l.href)).filter(hasPublic(publicCollections));
+  const links = winter?.public && !baseLinks.some((l) => l.href === "/winter-drop") ? [...baseLinks, { label: "Winter", href: "/winter-drop" }] : baseLinks;
+  return <Nav links={links} announcement={config.announcement} entries={entries} />;
 }
 
 /** Footer sign-up + the quiet prompt both read the editable newsletter config. */
