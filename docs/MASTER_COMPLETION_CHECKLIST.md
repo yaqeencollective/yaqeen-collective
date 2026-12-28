@@ -39,12 +39,12 @@ Levels: **B**uilt (code exists) · **T**ested (automated, with the evidence leve
 | supplier | supplier watch, quote comparison | Y | Y | Y | Y | **Y** | 2 runs (no supplier quotes entered) |
 | wholesale (B2B) | CRM follow-ups, prospect discovery | Y | Y | Y | Y | **Y** | 3 runs; 2 prospects found; 0 drafts (no published emails) |
 | content | weekly content plan (model) | Y | Y | Y | Y | **Y** | 2 runs, about 3p; the packs are stale pre-Winter |
-| founder | daily briefing | Y | Y | Y | activating now | pending | Verify after next cron |
-| seo | technical SEO audit | Y (28 Dec) | Y (unit) | deploying | activating | pending | |
-| reviews | review summary | Y (28 Dec) | unit | deploying | activating | pending | |
-| retention | retention plan (aggregate) | Y (28 Dec) | unit | deploying | activating | pending | No customers yet |
-| affiliate | partner monitor | Y (28 Dec) | unit | deploying | activating | pending | Commission table needs migration 022 |
-| ramadan | readiness countdown | Y (28 Dec) | unit | deploying | activating | pending | |
+| founder | daily briefing | Y | Y | Y | Y (daily 07:00 UTC) | **Y** | First run 28 Dec: flagged 1 prospect reply owed |
+| seo | technical SEO audit | Y | Y | Y | Y (weekly) | **Y** | 6 of 6 public pages pass; no keyword data (Search Console not connected) |
+| reviews | review summary | Y | Y | Y | Y (weekly) | **Y** | 29 published, average 4.97, 2 waiting for moderation |
+| retention | retention plan (aggregate) | Y | Y | Y | Y (weekly) | Y (honest empty state) | 1 customer on record, 0 repeat |
+| affiliate | partner monitor | Y | Y | Y | Y (weekly) | Y (honest empty state) | No partners on file; commission table needs migration 022 |
+| ramadan | readiness countdown | Y | Y | Y | Y (weekly) | **Y** | Ramadan expected 8 Feb 2027 (42 days), prep steps due |
 | creators | creator shortlist (model) | Y | Y | Y | paused | - | Needs migration 022 (you approve) and the Anthropic key run |
 | social | publishing queue | Y | partly | Y | paused | - | Posts nothing by design |
 | support | draft replies (model) | Y | partly | Y | paused | - | No inbound messages yet |
@@ -66,12 +66,13 @@ Privacy approval (opens free registration) · Stripe reconnect + webhook bypass 
 ## Email design system and copy (added 28 Dec 2026)
 | Requirement | B | T | D | A | V |
 |---|---|---|---|---|---|
-| Shared premium design system (logo header, hero, headline, details panel, one CTA, footer with support, privacy and labelled unsubscribe, dark mode, plain-text alternative) | Y | unit + rendered in Chromium (mobile, desktop, dark) | deploying | Y | test email sent to founder |
+| Premium dark editorial design system v2 (soft-white transparent logo, photography pre-blended into black, A/B/C compositions, price block, colour previews, labelled unsubscribe, plain-text alternative) | Y | unit + rendered in Chromium (mobile, desktop) | Y | Y | test email (version B) sent to founder's test mailbox; not yet seen in Gmail or Apple Mail |
 | Winter registration confirmation redesigned (approved copy, preference summary, concept-imagery caption, no raw URL) | Y | unit | deploying | Y | pending founder's review |
 | Pre-order launch email (price tiers, delivery, sizes, colours only from verified offer; scarcity only from real capacity) | Y | unit | deploying | not sent: pre-orders closed | - |
 | Welcome, early access, restock, launch, Ramadan, retention, review request, reactivation restyled and rewritten | Y | unit | deploying | marketing sending OFF | - |
 | Order, pre-order, dispatch, refund, contact and wholesale mail wrapped in the branded frame (dark-mode safe) | Y | unit | deploying | Y | - |
 | Permanent voice standard saved (docs/EMAIL_STYLE_GUIDE.md) and appended to every model call | Y | unit | deploying | Y | - |
-| Admin: edit subject, preview text, headline, greeting, copy, hero, CTA, footer; desktop and mobile preview; test send to own address; reusable templates; draft campaigns | in progress | - | - | - | - |
+| Admin > Emails: edit subject, preview text, headline, greeting, copy, photograph, button, footer; mobile and desktop preview; test send to own address | Y | unit | Y | Y | not clicked through live (needs your sign-in) |
+| Reusable named templates and draft campaigns in admin | - | - | - | - | not built |
 | Payment failure, abandoned checkout, discount delivery, product announcement, delivery update templates | not yet (need events and consent rules) | - | - | - | - |
 | Cashmere | Not added to any copy: no supplier has confirmed it. Logged as a product-development and supplier-discovery request. | | | | |
