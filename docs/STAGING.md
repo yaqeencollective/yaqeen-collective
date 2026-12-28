@@ -1,0 +1,7 @@
+# Staging environment (isolated test database)
+
+- Supabase project `yaqeen-staging` (ref `ohtxcbejztsgdutvrtbp`, eu-west-2, free plan, no extra cost). Completely separate from production (`pfeabqpmnkjlfrkwynpc`): no real customer, order or inventory data.
+- Schema: migrations 001-032 applied (including 022/023 which are NOT applied to production). Synthetic data only: one djellaba product (Obsidian Black / Charcoal Grey / Navy Blue x S-XXL, 15 variants, preorder on, capacity 5 each and 2 for M) and `config.campaigns` set to `preorder_open` at 44.99 / 49.99 / 54.99.
+- Migrations are applied by the `bootstrap` edge function, which reads the migration files from the public repo: `GET /functions/v1/bootstrap?files=033_x.sql` with the anon key. Do not add anything to it that is not in the repo.
+- Not yet wired to the Vercel preview: the preview still points at production data. Pointing it needs the staging service-role key placed in Vercel as a branch-scoped sensitive variable (and removal of the branch override restores production data).
+- Stripe test mode needs a webhook endpoint that Stripe can reach; the protected preview URL cannot be reached by Stripe. Options: a Vercel protection-bypass for the webhook path, or registering the endpoint on a public non-production URL. Until then payment events are exercised with synthetic events on real PostgreSQL (`tests/pg/preorder-lifecycle.test.ts`).
