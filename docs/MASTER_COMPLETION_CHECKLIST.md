@@ -81,3 +81,20 @@ Privacy approval (opens free registration) · Stripe reconnect + webhook bypass 
 - Production redeployed (e4193c7) after the Supabase key was restored; verified: 18 products on /shop, checkout closed (503), Version D assets live.
 - Staging preview: isolated (1 synthetic product), registration journey verified on staging, Stripe sandbox checkout under test (sandbox key saved by founder; preview redeployed to pick it up).
 - Live payment activation: see docs/LIVE_PAYMENT_ACTIVATION.md.
+
+## Stripe sandbox test matrix (staging database, preview deployment, 28 Dec 2026)
+| Test | Result | Evidence |
+|---|---|---|
+| Hosted checkout starts, server price, delivery shown | Pass | £44.99 + £3.95 = £48.94, Stripe Sandbox page |
+| Successful card, redirect to "Test order only" | Pass (founder, phone) | Order #1001 paid |
+| Webhook delivery to the protected preview | Pass | evt processed once, no error |
+| Pre-order confirmation email | Pass | delivered via Resend, dark branded, pre-order wording, delivery estimate |
+| Declined card creates no order | Pass | only #1001 exists |
+| Capacity allocation, sold-out refusal, release on expiry | Pass | holds released by expired events |
+| Last unit, three simultaneous checkouts | Pass | 1 session, 2 refusals |
+| Partial refund £10, then full refund £38.94 | Pass | two charge.refunded events processed once each; order refunded 4894; allocation released |
+| Early-access link: £49.99, single use, in-progress lock, bad token | Pass after fix | hold line 4999; two bugs fixed (link blocked by pre-order gate; refused request kept the claim) |
+| Discount stacking | Verified in code (allow_promotion_codes off for early-access and pre-orders); not clickable in sandbox UI |
+| Duplicate webhook on the real endpoint | Pending: founder to use "Resend" on one event in Stripe |
+| Standard in-stock product purchase to payment | Pending: needs a phone payment (the checkout session starts correctly) |
+| Mobile checkout | Winter page and bag verified on mobile Chromium; Stripe page not testable here |
