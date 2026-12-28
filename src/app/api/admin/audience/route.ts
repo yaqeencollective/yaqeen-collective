@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { withAdmin, audit } from "@/lib/admin-route";
 import { LIVE_ORDERS_FILTER } from "@/lib/orders-filter";
+import { isTestEmail } from "@/lib/test-contact";
 import { SEGMENTS, addPerson, productSegments, tally, type Person, type SegmentKey } from "@/lib/segments";
 
 /** Segment counts over the single customer database. Counts only; no addresses leave this route. Admin only. */
@@ -20,7 +21,7 @@ export async function GET(req: Request) {
     const subscribed = new Set(((subs ?? []) as { email: string; status: string }[]).filter((s) => s.status === "subscribed").map((s) => s.email.toLowerCase()));
     const people = new Map<string, Person>();
     for (const e of (wl ?? []) as { email: string; campaign: string | null; product_handle: string | null; kind: string; consent: boolean; status: string }[]) {
-      if (e.status === "removed" || e.status === "unsubscribed") continue;
+      if (e.status === "removed" || e.status === "unsubscribed" || isTestEmail(e.email)) continue;
       const segs: SegmentKey[] = [];
       if (e.campaign === "winter-drop" || (e.product_handle ?? "").includes("djellaba")) segs.push("djellaba");
       if (e.kind === "gift_box" || e.campaign === "gift-box") segs.push("gift_box");

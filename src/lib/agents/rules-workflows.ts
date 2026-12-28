@@ -1,6 +1,7 @@
 import type { AdminDb } from "../admin-route";
 import { LIVE_ORDERS_FILTER } from "../orders-filter";
 import { compareQuotes, type Quote } from "../outreach/crm";
+import { withoutTest } from "../test-contact";
 import { forecast, getCampaign, supplierPlan, type Row } from "../campaign";
 import { runRulesReport, type Compose, type Report } from "./acquisition-agents";
 
@@ -52,7 +53,7 @@ export const composeQuoteComparison: Compose = async (db) => {
 
 /** insights:waitlist_demand (daily): demand by colour, size and source, and the recommended order quantities. */
 export const composeWaitlistDemand: Compose = async (db) => {
-  const rows = await soft<Row>(db.from("waitlist_entries").select("purchase_intent,colour,size,height_cm,source,utm,ref_code,consent,status,email").eq("campaign", "winter-drop").is("erased_at", null).limit(5000));
+  const rows = withoutTest(await soft<Row>(db.from("waitlist_entries").select("purchase_intent,colour,size,height_cm,source,utm,ref_code,consent,status,email").eq("campaign", "winter-drop").is("erased_at", null).limit(5000)));
   const c = getCampaign("winter-drop"); if (!c) throw new Error("Campaign not found.");
   if (!rows.length) return { title: "Waiting list: no registrations yet", summary: "No Winter Collection registrations are recorded yet (the form is closed on Production until the privacy notice is approved).", facts: { registrations: 0 }, actions: ["Approve the privacy notice and business details so registration can open."] };
   const f = forecast(rows, c); const p = supplierPlan(f, { conversionPct: 30, bufferPct: 10 });
@@ -117,9 +118,77 @@ export const composeFounderBriefing: Compose = async (db, now) => {
   return { title: `Founder briefing: ${actions.length} thing${actions.length === 1 ? "" : "s"} for you`, summary: `Last 7 days: ${orders7.length} paid orders, net ${gbp(rev)}. ${actions.length ? `Top priority: ${actions[0]}.` : "Nothing needs a decision this week."}`, facts: { orders7: orders7.length, netPence7: rev, toShip: ship.length, drafts: drafts.length, approvals: approvals.length, followUpsDue: fu.due.length, lowStock: lowN }, actions: actions.length ? actions : ["Nothing needs a decision this week."] };
 };
 
+/** seo:seo_opportunities (weekly): a technical check of our own public pages (title, description, headings, canonical, structured data, sitemap, robots). No model, no cost. */
+export const composeSeoAudit: Compose = async () => {
+  const base = (process.env.NEXT_PUBLIC_SITE_URL || "https://yaqeencollective.com").replace(/\/$/, "");
+  const pages = ["/", "/shop", "/winter-drop", "/community", "/pages/shipping", "/pages/faq"];
+  const issues: string[] = []; let ok = 0;
+  const get = async (p: string) => { try { const r = await fetch(base + p, { redirect: "follow", signal: AbortSignal.timeout(8000) }); return { status: r.status, html: r.ok ? await r.text() : "" }; } catch { return { status: 0, html: "" }; } };
+  for (const p of pages) {
+    const { status, html } = await get(p);
+    if (status !== 200) { issues.push(`${p}: answered ${status || "no response"}`); continue; }
+    const title = /<title>([^<]*)<\/title>/i.exec(html)?.[1]?.trim() ?? ""; const desc = /<meta[^>]+name="description"[^>]+content="([^"]*)"/i.exec(html)?.[1] ?? "";
+    const h1 = (html.match(/<h1[\s>]/gi) ?? []).length; const canon = /<link[^>]+rel="canonical"/i.test(html);
+    const before = issues.length;
+    if (!title) issues.push(`${p}: no page title`); else if (title.length > 65) issues.push(`${p}: title is ${title.length} characters (aim for 60 or fewer)`);
+    if (!desc) issues.push(`${p}: no meta description`); else if (desc.length > 165) issues.push(`${p}: description is ${desc.length} characters (aim for 160 or fewer)`);
+    if (h1 !== 1) issues.push(`${p}: ${h1} main headings (should be exactly 1)`);
+    if (!canon) issues.push(`${p}: no canonical link`);
+    if (issues.length === before) ok++;
+  }
+  const sm = await get("/sitemap.xml"); const rb = await get("/robots.txt");
+  if (sm.status !== 200) issues.push(`/sitemap.xml answered ${sm.status || "no response"}`); if (rb.status !== 200) issues.push(`/robots.txt answered ${rb.status || "no response"}`);
+  const hasProductLd = /application\/ld\+json/.test((await get("/shop")).html);
+  if (!hasProductLd) issues.push("The shop page has no structured data (JSON-LD); product pages should carry Product schema for search results");
+  return { title: issues.length ? `SEO: ${issues.length} thing${issues.length === 1 ? "" : "s"} to fix` : "SEO: technical checks all pass", summary: `${ok} of ${pages.length} public pages pass every on-page check. This is a technical check of our own site only; keyword and ranking data need Search Console, which is not connected.`, facts: { pages: pages.length, passing: ok, issues: issues.length }, actions: issues.slice(0, 12) };
+};
+
+/** reviews:review_summary (weekly): what the imported and collected reviews say, and what needs an owner reply. */
+export const composeReviewSummary: Compose = async (db) => {
+  const rv = await soft<{ rating: number; status: string; owner_reply: string | null; product_handle: string | null }>(db.from("reviews").select("rating,status,owner_reply,product_handle").limit(2000));
+  const pub = rv.filter((r) => r.status === "published" || r.status === "approved"); const avg = pub.length ? pub.reduce((a, r) => a + r.rating, 0) / pub.length : 0;
+  const low = pub.filter((r) => r.rating <= 3 && !r.owner_reply); const pending = rv.filter((r) => r.status === "pending");
+  const by = new Map<string, number>(); for (const r of pub) by.set(r.product_handle ?? "store", (by.get(r.product_handle ?? "store") ?? 0) + 1);
+  const top = [...by].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([h, n]) => `${h} (${n})`).join(", ") || "none";
+  return { title: `Reviews: ${pub.length} published, ${low.length} low rating without a reply`, summary: `${pub.length} published reviews, average ${avg ? avg.toFixed(2) : "n/a"}. Most reviewed: ${top}. ${pending.length} waiting for moderation. Nothing is posted or changed.`, facts: { published: pub.length, average: Number(avg.toFixed(2)), pending: pending.length, lowUnanswered: low.length }, actions: [...(pending.length ? [`Moderate ${pending.length} pending review${pending.length === 1 ? "" : "s"} (Admin > Reviews)`] : []), ...(low.length ? [`Reply to ${low.length} review${low.length === 1 ? "" : "s"} rated 3 or lower`] : [])] };
+};
+
+/** retention:retention_plan (weekly): aggregate repeat-purchase opportunities from our own orders and restock requests. Names no one; never contacts anyone. */
+export const composeRetentionPlan: Compose = async (db, now) => {
+  const cu = await soft<{ orders_count: number; last_order_at: string | null }>(db.from("customers").select("orders_count,last_order_at").limit(5000));
+  const interest = await soft<{ campaign: string | null }>(db.from("product_interest").select("campaign").limit(5000));
+  const subs = await soft<{ status: string }>(db.from("subscribers").select("status").limit(5000));
+  const once = cu.filter((c) => c.orders_count === 1 && c.last_order_at && c.last_order_at < daysAgo(30, now) && c.last_order_at > daysAgo(120, now));
+  const repeat = cu.filter((c) => c.orders_count >= 2); const confirmed = subs.filter((s) => s.status === "confirmed" || s.status === "subscribed");
+  const actions = [...(once.length ? [`${once.length} customer${once.length === 1 ? "" : "s"} bought once 30 to 120 days ago: a gentle follow-up is due (approval needed to send)`] : []), ...(interest.length ? [`${interest.length} restock or interest request${interest.length === 1 ? "" : "s"} are waiting for a product to return`] : [])];
+  return { title: `Retention: ${cu.length} customers, ${repeat.length} repeat, ${once.length} due a follow-up`, summary: cu.length ? `${cu.length} customers on record, ${repeat.length} have ordered more than once, ${confirmed.length} agreed to marketing email. No message has been sent.` : "There are no customers on record yet, so there is nothing to retain. This fills in after the first real orders.", facts: { customers: cu.length, repeat: repeat.length, dueFollowUp: once.length, restockRequests: interest.length, marketingConsent: confirmed.length }, actions };
+};
+
+/** affiliate:partner_monitor (weekly): creators, commission owed and anything unprofitable. Calculations only. */
+export const composePartnerMonitor: Compose = async (db) => {
+  const cr = await soft<{ status: string; commission_bps: number | null }>(db.from("creators").select("status,commission_bps").limit(1000));
+  const ce = await soft<{ status: string; amount_pence: number }>(db.from("commission_entries").select("status,amount_pence").limit(5000));
+  const owed = ce.filter((c) => c.status === "pending" || c.status === "approved").reduce((a, c) => a + (c.amount_pence || 0), 0);
+  const active = cr.filter((c) => c.status === "active");
+  return { title: `Partners: ${active.length} active, ${gbp(owed)} commission owed`, summary: cr.length ? `${cr.length} partners on file, ${active.length} active. Commission owed or pending: ${gbp(owed)}. No payment is made by this workflow.` : "No creator or affiliate partner is on file yet. Add partners in Admin > Growth, or approve outreach drafts to start the pipeline.", facts: { partners: cr.length, active: active.length, commissionOwedPence: owed }, actions: owed ? [`Review ${gbp(owed)} of commission before paying anyone (you approve every payment)`] : [] };
+};
+
+/** ramadan:readiness (weekly): honest countdown to Ramadan and Eid 2027 with the preparation steps that fall due. Dates are astronomical estimates; the start depends on moon sighting. */
+export const composeRamadanReadiness: Compose = async (db, now) => {
+  const dates = [["Ramadan 1448 begins (expected)", "2027-02-08"], ["Eid al-Fitr (expected)", "2027-03-10"], ["Eid al-Adha (expected)", "2027-05-17"]] as const;
+  const days = (d: string) => Math.ceil((Date.parse(d + "T00:00:00Z") - now.getTime()) / 86_400_000);
+  const ramadan = days(dates[0][1]);
+  const prods = await soft<{ handle: string; title: string; lifecycle: string; purchasable: boolean }>(db.from("products").select("handle,title,lifecycle,purchasable").eq("status", "active").limit(300));
+  const buyable = prods.filter((p) => p.purchasable && p.lifecycle === "live");
+  const steps: [number, string][] = [[75, "Decide Ramadan and Eid gift lines and confirm supplier lead times (a new supplier order must land before the dates below)"], [45, "Place any approved supplier orders so stock arrives before Ramadan"], [30, "Photograph and publish Ramadan and gifting pages; prepare partner and masjid outreach drafts"], [14, "Start the Ramadan content series; last chance to order for delivery before Ramadan"], [0, "Ramadan begins: confirm delivery cut-off dates are shown"]];
+  const due = steps.filter(([t]) => ramadan <= t).map(([, s]) => s);
+  return { title: `Ramadan 2027: ${ramadan > 0 ? `${ramadan} days to go` : "now"}`, summary: `${dates.map(([n, d]) => `${n}: ${d} (${days(d)} days)`).join("; ")}. Dates are estimates and depend on moon sighting. ${buyable.length} products are live and purchasable today.`, facts: { daysToRamadan: ramadan, liveProducts: buyable.length }, actions: due.slice(0, 6) };
+};
+
 export const RULES_WORKFLOWS: Record<string, Compose> = {
   "wholesale:crm_followups": composeFollowups, "supplier:supplier_watch": composeSupplierWatch, "insights:waitlist_demand": composeWaitlistDemand,
   "operations:site_health": composeSiteHealth, "finance:profit_snapshot": composeProfitSnapshot, "operations:purchasing_plan": composePurchasingPlan, "founder:founder_briefing": composeFounderBriefing, "supplier:quote_comparison": composeQuoteComparison,
+  "seo:seo_opportunities": composeSeoAudit, "reviews:review_summary": composeReviewSummary, "retention:retention_plan": composeRetentionPlan, "affiliate:partner_monitor": composePartnerMonitor, "ramadan:readiness": composeRamadanReadiness,
 };
 export type { Report };
 export const runRulesWorkflow = (db: AdminDb, agent: string, workflow: string, trigger: "manual" | "schedule", now = new Date()) => runRulesReport(db, agent, trigger, RULES_WORKFLOWS[`${agent}:${workflow}`], now, true);
