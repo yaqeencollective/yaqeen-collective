@@ -33,7 +33,9 @@ describe("uncounted stock is not purchasable", () => {
     expect(availabilityOf({ ...base, inventory: 0, flag: false, uncounted: false }).state).toBe("sold_out");
   });
   it("pre-order stays available when the owner switched it on", () => {
-    expect(availabilityOf({ ...base, preorderEnabled: true, inventory: null, flag: false, uncounted: true }).state).toBe("preorder");
+    expect(availabilityOf({ ...base, preorderEnabled: true, inventory: null, flag: true, uncounted: true }).state).toBe("preorder");
+    expect(availabilityOf({ ...base, preorderEnabled: true, inventory: null, flag: true, uncounted: true }).canPurchase).toBe(true);
+    expect(availabilityOf({ ...base, preorderEnabled: true, inventory: null, flag: false, uncounted: true }).canPurchase).toBe(false);   // switched off for this variant
   });
   it("is derived from the variant flag", () => {
     const product = { ...base, availableForSale: false, variants: [] } as never;

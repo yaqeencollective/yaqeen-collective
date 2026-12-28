@@ -48,7 +48,8 @@ export function mapSupabaseProduct(row: Row, sizeGuides: Record<string, { height
           ? money(v.compare_at_price, v.price_currency ?? "GBP")
           : null,
       // Uncounted stock is not sellable: a variant must be counted by the founder before anyone can buy it.
-      availableForSale: v.available !== false && tracked && v.inventory_quantity > 0,
+      // A pre-order product is sold against its per-variant capacity (preorder_capacity), not against counted stock, so it needs no inventory count.
+      availableForSale: v.available !== false && (row.preorder_enabled === true || (tracked && v.inventory_quantity > 0)),
       uncounted: !tracked,
       selectedOptions: (v.options ?? {}) as Record<string, string>,
       inventory: tracked ? (v.inventory_quantity as number) : null,
