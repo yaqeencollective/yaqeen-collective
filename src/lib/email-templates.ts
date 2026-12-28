@@ -36,6 +36,8 @@ const plain = (lines: string[]) => lines.join("\n");
 
 export type OrderLine = { title: string; detail?: string; quantity: number; unitPence?: number | null; contents?: string[]; message?: string };
 export type OrderMailData = {
+  /** Set for paid pre-orders: the confirmation then says the garment is not dispatched yet. */
+  preorderNote?: string;
   orderNumber: number; name?: string | null; lines: OrderLine[]; subtotalPence: number; shippingPence: number; discountPence: number; totalPence: number;
   address?: { name?: string; line1?: string; line2?: string; city?: string; postal_code?: string; country?: string } | null;
 };
@@ -47,13 +49,13 @@ export function orderConfirmation(o: OrderMailData): Mail {
   const rows = o.lines.map((l) => `<tr><td style="padding:10px 0;border-bottom:1px solid #eeeeee;vertical-align:top;"><strong>${esc(l.title)}</strong>${l.detail ? `<br><span style="color:#555555;">${esc(l.detail)}</span>` : ""}${l.contents?.length ? `<br><span style="color:#555555;">Includes: ${l.contents.map(esc).join(", ")}</span>` : ""}${l.message ? `<br><span style="color:#555555;">Your message: &ldquo;${esc(l.message)}&rdquo;</span>` : ""}<br><span style="color:#555555;">Quantity ${l.quantity}</span></td><td align="right" style="padding:10px 0 10px 12px;border-bottom:1px solid #eeeeee;vertical-align:top;white-space:nowrap;">${l.unitPence != null ? gbpPence(l.unitPence * l.quantity) : ""}</td></tr>`).join("");
   const tot = (label: string, v: string, strong = false) => `<tr><td style="padding:4px 0;${strong ? "font-weight:650;" : "color:#555555;"}">${label}</td><td align="right" style="padding:4px 0;${strong ? "font-weight:650;" : ""}">${v}</td></tr>`;
   const addr = addressLines(o.address);
-  const body = h1(`Order #${o.orderNumber} confirmed`) + p(esc(hello) + " We have received your payment and your order is confirmed.") +
+  const body = h1(o.preorderNote ? `Pre-order #${o.orderNumber} confirmed` : `Order #${o.orderNumber} confirmed`) + p(esc(hello) + (o.preorderNote ? " We have received your payment and your pre-order is confirmed. Your garment has not been made or dispatched yet." : " We have received your payment and your order is confirmed.")) + (o.preorderNote ? p(esc(o.preorderNote)) : "") +
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table>` +
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:12px;">${tot("Subtotal", gbpPence(o.subtotalPence))}${o.discountPence ? tot("Discount", `&minus;${gbpPence(o.discountPence)}`) : ""}${tot("Delivery", o.shippingPence ? gbpPence(o.shippingPence) : "Free")}${tot("Total paid", gbpPence(o.totalPence), true)}</table>` +
     (addr.length ? `<h2 style="margin:28px 0 8px;font-size:16px;">Delivering to</h2><p style="margin:0 0 16px;">${addr.map(esc).join("<br>")}</p>` : "") +
-    p("We will email you again when your order has been sent.") + small(`Questions about your order? Reply to this email or write to <a href="mailto:${SUPPORT}" style="color:#111111;">${SUPPORT}</a> and quote order #${o.orderNumber}.`);
+    p(o.preorderNote ? "We will email you when your order is ready to be sent." : "We will email you again when your order has been sent.") + small(`Questions about your order? Reply to this email or write to <a href="mailto:${SUPPORT}" style="color:#111111;">${SUPPORT}</a> and quote order #${o.orderNumber}.`);
   const text = plain([
-    `Order #${o.orderNumber} confirmed`, "", `${hello} We have received your payment and your order is confirmed.`, "",
+    o.preorderNote ? `Pre-order #${o.orderNumber} confirmed` : `Order #${o.orderNumber} confirmed`, "", o.preorderNote ? `${hello} We have received your payment and your pre-order is confirmed. Your garment has not been made or dispatched yet.` : `${hello} We have received your payment and your order is confirmed.`, ...(o.preorderNote ? [o.preorderNote, ""] : []), "",
     ...o.lines.flatMap((l) => [`- ${l.title}${l.detail ? ` (${l.detail})` : ""} x ${l.quantity}${l.unitPence != null ? `  ${gbpPence(l.unitPence * l.quantity)}` : ""}`, ...(l.contents?.length ? [`    Includes: ${l.contents.join(", ")}`] : []), ...(l.message ? [`    Your message: "${l.message}"`] : [])]),
     "", `Subtotal: ${gbpPence(o.subtotalPence)}`, ...(o.discountPence ? [`Discount: -${gbpPence(o.discountPence)}`] : []), `Delivery: ${o.shippingPence ? gbpPence(o.shippingPence) : "Free"}`, `Total paid: ${gbpPence(o.totalPence)}`,
     ...(addr.length ? ["", "Delivering to:", ...addr] : []), "", "We will email you again when your order has been sent.", "", `Questions? Reply to this email or write to ${SUPPORT} and quote order #${o.orderNumber}.`, "", "Yaqeen Collective",

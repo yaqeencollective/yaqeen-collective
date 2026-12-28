@@ -93,7 +93,7 @@ export function WinterDropExperience({ colours, sizes, images, consentText, open
             <button type="button" aria-pressed={size === "Not sure"} onClick={() => pickSize("Not sure")} className={`${chip} ${size === "Not sure" ? "border-white bg-white text-black" : "border-line-strong text-silver"}`}>Not sure yet</button>
           </div>
           <p className="mt-3 min-h-5 text-meta text-silver" aria-live="polite">
-            {row?.confirmed && row.lengthCm !== null ? `Garment length ${row.lengthCm} cm. Reference customer height ${formatFtIn(row.refHeightCm)} (${row.refHeightCm} cm).` : size && size !== "Not sure" ? "Garment measurements are being confirmed with our supplier." : size === "Not sure" ? "You can register your interest and we will help you choose once measurements are confirmed." : ""}
+            {row && row.lengthCm !== null ? `${row.confirmed ? "" : "Provisional: "}garment length ${row.lengthCm} cm. Reference customer height ${formatFtIn(row.refHeightCm)} (${row.refHeightCm} cm).${row.confirmed ? "" : " Being confirmed with our supplier."}` : size && size !== "Not sure" ? "Garment measurements are being confirmed with our supplier." : size === "Not sure" ? "You can register your interest and we will help you choose once measurements are confirmed." : ""}
           </p>
         </fieldset>
         <SizeTools guide={guide} onUse={pickSize} />
@@ -146,16 +146,17 @@ export function WinterDropExperience({ colours, sizes, images, consentText, open
 /** Size guide table and the "Find my size" tool. Runs entirely in the browser: height and measurements are never sent or stored. A suggestion, never a guarantee of fit. */
 function SizeTools({ guide, onUse }: { guide: SizeGuide; onUse: (s: string) => void }) {
   const [unit, setUnit] = useState<"ft" | "cm">("ft"); const [ft, setFt] = useState(""); const [inch, setInch] = useState(""); const [cm, setCm] = useState(""); const [own, setOwn] = useState("");
-  const confirmed = guide.rows.filter((r) => r.confirmed);
+  const confirmed = guide.rows.filter((r) => r.lengthCm !== null && r.refHeightCm !== null); const provisional = confirmed.some((r) => !r.confirmed);
   const h = unit === "cm" ? Number(cm) : ft ? ftInToCm(Number(ft), Number(inch || 0)) : NaN;
   const ok = Number.isFinite(h) && h >= 120 && h <= 230;
-  const sug = ok ? suggestSize(h, guide) : null;
+  const sug = ok ? suggestSize(h, guide, true) : null;
   const ownN = Number(own); const sugRow = sug ? guide.rows.find((r) => r.size === sug.size) : null;
   return (
     <div className="mt-4 grid gap-2">
       <details className="border-t border-line pt-3"><summary className="cursor-pointer text-meta font-medium text-white">Size guide</summary>
         <div className="mt-3 text-meta text-silver">
           <p>{guide.fitNote}</p>
+          {provisional && <p className="mt-2 text-white">Provisional measurements. Lengths are our working draft and are being confirmed with the supplier; they may change before production.</p>}
           {confirmed.length ? (
             <div className="mt-3 overflow-x-auto"><table className="w-full text-meta"><thead><tr className="text-left text-silver"><th className="py-1 pr-3">Size</th><th className="pr-3">Reference height</th><th className="pr-3">Garment length</th>{confirmed.some((r) => r.chestCm) && <th className="pr-3">Chest</th>}{confirmed.some((r) => r.shoulderCm) && <th className="pr-3">Shoulder</th>}</tr></thead>
               <tbody>{confirmed.map((r) => <tr key={r.size} className="border-t border-line"><td className="py-1 pr-3 text-white">{r.size}</td><td className="pr-3">{formatFtIn(r.refHeightCm)} ({r.refHeightCm} cm)</td><td className="pr-3">{r.lengthCm} cm ({Math.round((r.lengthCm as number) / 2.54)} in)</td>{confirmed.some((x) => x.chestCm) && <td className="pr-3">{r.chestCm ? `${r.chestCm} cm` : ""}</td>}{confirmed.some((x) => x.shoulderCm) && <td className="pr-3">{r.shoulderCm ? `${r.shoulderCm} cm` : ""}</td>}</tr>)}</tbody></table></div>
@@ -170,10 +171,10 @@ function SizeTools({ guide, onUse }: { guide: SizeGuide; onUse: (s: string) => v
             : <input inputMode="numeric" aria-label="Height in centimetres" placeholder="Height in cm, e.g. 178" value={cm} onChange={(e) => setCm(e.target.value.replace(/\D/g, "").slice(0, 3))} className={input} />}
           <label className="grid gap-1">Optional: length of a thobe or djellaba you already like, in cm<input inputMode="numeric" aria-label="Existing garment length in centimetres" placeholder="e.g. 140" value={own} onChange={(e) => setOwn(e.target.value.replace(/\D/g, "").slice(0, 3))} className={input} /></label>
           <p className="text-fine text-ash">To measure it: lay the garment flat and measure from the highest point of the shoulder beside the collar straight down to the hem.</p>
-          {ok && !sug && <p role="status">Our measurements are being confirmed, so we cannot suggest a size yet. Register your usual size and we will help you choose once they are confirmed.</p>}
+          {ok && !sug && <p role="status">We cannot suggest a size for that height yet. Register your usual size and we will help you choose once they are confirmed.</p>}
           {sug && sugRow && <div role="status" className="border-t border-line pt-3"><p className="text-white">Suggested size: {sug.size} ({sugRow.lengthCm} cm long). {sug.note}</p>
             {Number.isFinite(ownN) && ownN >= 60 && sugRow.lengthCm !== null && <p className="mt-1">This is {lengthComparison(sugRow.lengthCm, ownN)}.</p>}
-            <p className="mt-1 text-fine text-ash">Based on length only. It is a suggestion, not a guarantee of fit; chest and shoulder widths matter too. Nothing you enter here is saved.</p>
+            <p className="mt-1 text-fine text-ash">{sug.provisional ? "Based on provisional measurements. " : ""}Based on length only. It is a suggestion, not a guarantee of fit; chest and shoulder widths matter too. Nothing you enter here is saved.</p>
             <button type="button" onClick={() => onUse(sug.size)} className={`${chip} mt-2 border-line-strong text-white`}>Use {sug.size}</button></div>}
         </div>
       </details>

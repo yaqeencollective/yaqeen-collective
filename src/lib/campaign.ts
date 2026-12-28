@@ -238,3 +238,21 @@ export function applySettings(base: Campaign, s: CampaignSettings | undefined): 
   if (m.redemptionEnabled && m.state !== "exclusive_preorder" && m.state !== "preorder_open") m.redemptionEnabled = false;
   return m;
 }
+
+/** Early-access discount reporting for the founder: links issued, outstanding, expired, redeemed, and the exact saving versus the standard price. */
+export function discountStats(
+  rows: { invite_issued: boolean; redeem_expires_at: string | null; redeemed_at: string | null }[],
+  c: { earlyAccessPence?: number | null; standardPence?: number | null },
+  now: Date = new Date(),
+) {
+  let issued = 0, redeemed = 0, expired = 0, outstanding = 0;
+  for (const r of rows) {
+    if (!r.invite_issued) continue;
+    issued++;
+    if (r.redeemed_at) redeemed++;
+    else if (r.redeem_expires_at && Date.parse(r.redeem_expires_at) < now.getTime()) expired++;
+    else outstanding++;
+  }
+  const unitSaving = c.earlyAccessPence != null && c.standardPence != null ? Math.max(0, c.standardPence - c.earlyAccessPence) : null;
+  return { issued, redeemed, expired, outstanding, unitSavingPence: unitSaving, totalSavingPence: unitSaving === null ? null : unitSaving * redeemed, stacking: "never" as const };
+}

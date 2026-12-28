@@ -61,7 +61,8 @@ export function orderMailData(o: { order_number: number; customer_name?: string 
     else lines.push({ title: `Gift box: ${boxTitle(b.boxId)}`, quantity: b.copies, unitPence: b.unitPence, contents, message: b.message || undefined });
   }
   const subtotal = lines.reduce((s, l) => s + (l.unitPence ?? 0) * l.quantity, 0);
-  return { orderNumber: o.order_number, name: o.customer_name, lines, subtotalPence: subtotal, shippingPence: o.shipping_pence, discountPence: o.discount_pence, totalPence: o.total_pence, address: o.shipping_address };
+  const pre = (o.items as unknown as { preorder?: { note?: string } }).preorder;
+  return { ...(pre && { preorderNote: pre.note || "Pre-order" }), orderNumber: o.order_number, name: o.customer_name, lines, subtotalPence: subtotal, shippingPence: o.shipping_pence, discountPence: o.discount_pence, totalPence: o.total_pence, address: o.shipping_address };
 }
 
 export type Deps = { db: StripeDb; mail?: Mailer; adminEmail?: string; siteUrl?: string };
@@ -113,6 +114,17 @@ export async function handleStripeEvent(event: StripeEventLike, deps: Deps): Pro
     // charge.refunded: `amount_refunded` is cumulative, so a repeated event is harmless.
     const pi = str(o.payment_intent);
     if (pi) await db.rpc("record_refund", { p_payment_intent: pi, p_refunded_pence: num(o.amount_refunded) });
+    // A FULL refund of a paid pre-order cancels it: the garment is no longer owed, so its capacity returns (idempotent; partial refunds keep it).
+    if (pi && num(o.amount) > 0 && num(o.amount_refunded) >= num(o.amount)) {
+      try {
+        const { data: ord } = await db.from("orders").select("stripe_session_id").eq("stripe_payment_intent", pi).maybeSingle();
+        const sid = ord?.stripe_session_id as string | undefined;
+        if (sid) {
+          const { data: hold } = await db.from("checkout_holds").select("ref").eq("stripe_session_id", sid).maybeSingle();
+          if (hold?.ref) { await db.rpc("preorder_release", { p_ref: hold.ref }); logEvent("info", "preorder.capacity_released", { reason: "full_refund" }); }
+        }
+      } catch { /* the refund itself is recorded; capacity can be released by hand from Winter Drop admin */ }
+    }
     await finish(true);
     return { handled: true, action: "refunded" };
   } catch (e) {
