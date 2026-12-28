@@ -17,3 +17,6 @@
 ## High-priority commercial reading
 - "Purchasing: 48 variants at 2 or fewer" is expected: no stocktake has been entered, so every variant counts as unavailable. Entering real stock (Admin > Stock count) clears it.
 - 0 Winter registrations and 0 paid orders: registration is closed until the privacy and legal approval.
+
+## Decision record (28 Dec 2026)
+On the founder's written instruction, 19 of the 35 proposed items were set to `rejected` (rows kept, nothing deleted): 10 older duplicate content concepts, the superseded reports (weekly x3, waiting list, profit snapshot, purchasing, supplier watch, CRM follow-ups) and the false "Site health: 2 pages failing" alarm. 16 remain `proposed`: the newer content set (8, still stale pre-Winter), the 28 Dec reports, and the Darussalam UK supplier draft (kept for your review).
