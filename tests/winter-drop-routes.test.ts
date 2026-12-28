@@ -56,17 +56,17 @@ describe("POST /api/winter-drop (public registration)", () => {
     expect(r.status).toBe(200); expect(await r.json()).toEqual({ ok: true });
     const up = calls.find((c) => c.table === "waitlist_entries" && c.op === "upsert")!;
     expect(up.opts).toMatchObject({ onConflict: "email,dedupe_key", ignoreDuplicates: true });
-    expect(up.row).toMatchObject({ campaign: "winter-drop", email: "aisha@example.invalid", first_name: "Aisha", height_cm: null, size: "M", colour: "Black", second_colour: null, consent: false, consent_at: null, consent_version: null, consent_text: null, privacy_version: "draft-1", dedupe_key: "campaign:winter-drop" });
+    expect(up.row).toMatchObject({ campaign: "winter-drop", email: "aisha@example.invalid", first_name: "Aisha", height_cm: null, size: "M", colour: "Black", second_colour: null, consent: false, consent_at: null, consent_version: null, consent_text: null, privacy_version: "2026-12-28.1", dedupe_key: "campaign:winter-drop" });
     expect(Object.keys(up.row as object)).not.toContain("phone"); expect(Object.keys(up.row as object)).not.toContain("chest_cm");
     expect(calls.some((c) => c.table === "subscribers")).toBe(false);          // no subscription without the separate tick
     expect(calls.find((c) => c.table === "waitlist_events")).toBeTruthy();
     expect(deliver).toHaveBeenCalledTimes(1);
-    const mail = deliver.mock.calls[0][2] as { text: string; to: string }; expect(mail.to).toBe("aisha@example.invalid"); expect(mail.text).not.toMatch(/£|\d+\.\d\d/);
+    const mail = deliver.mock.calls[0][2] as { text: string; to: string }; expect(mail.to).toBe("aisha@example.invalid"); expect(mail.text).not.toMatch(/£|\d+\.\d\d/); expect(mail.text).toMatch(/https:\/\/[^\s]+\/winter-drop\/unsubscribe\/[A-Za-z0-9_-]{43}/); expect(mail.text).toMatch(/early access to it and the introductory offer/);
   });
   it("records marketing consent only when ticked, with its history", async () => {
     await register(req("http://x/api/winter-drop", { ...good, consent: true, secondColour: "Navy" }));
     const row = calls.find((c) => c.table === "waitlist_entries" && c.op === "upsert")!.row as Record<string, unknown>;
-    expect(row).toMatchObject({ consent: true, consent_version: "2026-12-26.1", consent_text: "Keep me updated on exclusive offers, new collections, giveaways and early access from Yaqeen.", second_colour: "Navy" }); expect(row.consent_at).toBeTruthy();
+    expect(row).toMatchObject({ consent: true, consent_version: "2026-12-28.1", consent_text: "Also send me general marketing emails about other new collections, offers and giveaways from Yaqeen. This is separate from Winter Collection updates, which you are already asking for above.", second_colour: "Navy" }); expect(row.consent_at).toBeTruthy();
     const events = calls.filter((c) => c.table === "waitlist_events").flatMap((c) => c.row as { kind: string }[]);
     expect(events.map((e) => e.kind)).toEqual(["registered", "consent_given"]);
     expect(calls.some((c) => c.table === "consent_events")).toBe(true);

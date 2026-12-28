@@ -130,11 +130,11 @@
     }
   },
   "consent": {
-    "version": "2026-12-26.1",
-    "text": "Keep me updated on exclusive offers, new collections, giveaways and early access from Yaqeen."
+    "version": "2026-12-28.1",
+    "text": "Also send me general marketing emails about other new collections, offers and giveaways from Yaqeen. This is separate from Winter Collection updates, which you are already asking for above."
   },
   "privacy": {
-    "version": "draft-1",
-    "approved": false
+    "version": "2026-12-28.1",
+    "approved": true
   }
 }

@@ -6,10 +6,11 @@ const full = { legalName: "Test Ltd", address: "1 Test Street, London", dataCont
 const asApproved = (entity: Record<string, string>) => ({ approved: true, entity, pages: legal.pages as never });
 
 describe("legal pages: draft until approved", () => {
-  it("ships as an unapproved draft with every required field blank, so nothing is public", () => {
-    expect(legal.approved).toBe(false);
-    expect(legalApproved()).toBe(false);
-    for (const s of ["privacy", "terms", "cookies", "returns", "shipping"]) expect(legalPage(s)).toBeNull();
+  it("privacy and cookies are approved and public; terms, returns and shipping stay hidden until a correspondence address exists", () => {
+    expect(legal.approved).toBe(true);
+    expect(legalApproved()).toBe(true);
+    for (const s of ["privacy", "cookies"]) expect(legalPage(s)).not.toBeNull();
+    for (const s of ["terms", "returns", "shipping"]) expect(legalPage(s)).toBeNull();
   });
   it("stays hidden when approved but details are missing", () => {
     expect(legalPage("privacy", asApproved({ ...full, dataContact: "" }))).toBeNull();
@@ -55,6 +56,6 @@ describe("privacy notice without a postal address", () => {
     expect(missingEntity(data.entity, REQUIRED_FOR_PRIVACY)).toEqual([]);
     const text = JSON.stringify(data.pages.privacy);
     expect(text).not.toMatch(/\[\[address\]\]/); expect(text).not.toMatch(/registered sole trader|company number|limited company\b(?!\))/i);
-    expect(data.entity.legalName).toMatch(/individual/); expect(text).toMatch(/not a registered company/);
+    expect(data.entity.legalName).toBe("Valerio Morucci, trading as Yaqeen Collective"); expect(text).not.toMatch(/not a registered company/); expect(text).toMatch(/Cookies and storage/); expect(text).toMatch(/5 years after the 31 January/);
   });
 });
