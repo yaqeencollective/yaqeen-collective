@@ -76,3 +76,8 @@ Privacy approval (opens free registration) · Stripe reconnect + webhook bypass 
 | Reusable named templates and draft campaigns in admin | - | - | - | - | not built |
 | Payment failure, abandoned checkout, discount delivery, product announcement, delivery update templates | not yet (need events and consent rules) | - | - | - | - |
 | Cashmere | Not added to any copy: no supplier has confirmed it. Logged as a product-development and supplier-discovery request. | | | | |
+
+## Status 28 Dec 2026, evening
+- Production redeployed (e4193c7) after the Supabase key was restored; verified: 18 products on /shop, checkout closed (503), Version D assets live.
+- Staging preview: isolated (1 synthetic product), registration journey verified on staging, Stripe sandbox checkout under test (sandbox key saved by founder; preview redeployed to pick it up).
+- Live payment activation: see docs/LIVE_PAYMENT_ACTIVATION.md.
