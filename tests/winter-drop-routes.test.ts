@@ -61,7 +61,7 @@ describe("POST /api/winter-drop (public registration)", () => {
     expect(calls.some((c) => c.table === "subscribers")).toBe(false);          // no subscription without the separate tick
     expect(calls.find((c) => c.table === "waitlist_events")).toBeTruthy();
     expect(deliver).toHaveBeenCalledTimes(1);
-    const mail = deliver.mock.calls[0][2] as { text: string; to: string }; expect(mail.to).toBe("aisha@example.invalid"); expect(mail.text).not.toMatch(/£|\d+\.\d\d/); expect(mail.text).toMatch(/https:\/\/[^\s]+\/winter-drop\/unsubscribe\/[A-Za-z0-9_-]{43}/); expect(mail.text).toMatch(/free and does not reserve stock/);
+    const mail = deliver.mock.calls[0][2] as { text: string; to: string }; expect(mail.to).toBe("aisha@example.invalid"); expect(mail.text).not.toMatch(/£|\d+\.\d\d/); expect(mail.text).toMatch(/https:\/\/[^\s]+\/winter-drop\/unsubscribe\/[A-Za-z0-9_-]{43}/); expect(mail.text).toMatch(/free and does not reserve a garment/);
   });
   it("records marketing consent only when ticked, with its history", async () => {
     await register(req("http://x/api/winter-drop", { ...good, consent: true, secondColour: "Navy" }));

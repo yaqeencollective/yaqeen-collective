@@ -10,19 +10,21 @@ export const SUPPORT_EMAIL = "support@yaqeencollective.com";
 export const esc = (s: unknown) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 export const FONT = "Inter,'Helvetica Neue',Helvetica,Arial,sans-serif";
 export const absolute = (path: string) => (/^https?:\/\//.test(path) ? path : `${SITE}${path.startsWith("/") ? "" : "/"}${path}`);
-const C = { bg: "#000000", alt: "#0A0A0A", charcoal: "#141414", text: "#F7F7F7", soft: "#B5B5B5", muted: "#969696", line: "#262626" };
+const C = { bg: "#000000", alt: "#0A0A0A", charcoal: "#141414", text: "#F5F5F5", soft: "#B5B5B5", muted: "#A9A9A9", line: "#303030", gold: "#C9AE78" };
 
 export type Kind = "transactional" | "service" | "marketing";
 export type Row = { label: string; value: string };
 export type Cta = { label: string; href: string };
-/** A minimal editorial strip, B immersive cinematic hero, C product-focused with colour previews. */
-export type Variant = "A" | "B" | "C";
+/** B immersive cinematic baseline, C gold headline and logo, D editorial with gold accents and a detail photograph. */
+export type Variant = "B" | "C" | "D";
 export type Design = {
   kind: Kind; title: string;
   /** Preview text shown beside the subject in the inbox. Must not repeat the subject. */
   preheader: string;
   variant?: Variant;
   hero?: { src: string; alt: string; caption?: string } | null;
+  /** D: a second, quieter detail photograph below the selection. */
+  detail?: { src: string; alt: string } | null;
   /** Small uppercase editorial label above the headline, for example "THE WINTER COLLECTION". */
   label?: string;
   headline: string;
@@ -48,16 +50,16 @@ img{-ms-interpolation-mode:bicubic}
 const HEAD = (title: string) => `<!doctype html>
 <html lang="en-GB" xmlns="http://www.w3.org/1999/xhtml"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><meta name="supported-color-schemes" content="dark light"><title>${esc(title)}</title><style>${CSS}</style></head>`;
 const PRE = (t: string) => `<div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:#000000;">${esc(t)}${"&nbsp;&zwnj;".repeat(40)}</div>`;
-const logo = (top: number) => `<tr><td align="center" class="keep" bgcolor="${C.bg}" style="background:${C.bg};padding:${top}px 0 22px;"><a href="${esc(SITE)}" style="text-decoration:none;"><img src="${SITE}/brand/mark-email-white.png" width="58" alt="Yaqeen Collective" style="display:block;border:0;height:auto;width:58px;"></a></td></tr>`;
-const label = (t: string) => `<div style="font-family:${FONT};font-size:11px;line-height:1.4;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:${C.muted};margin:0 0 16px;">${esc(t)}</div>`;
+const logo = (top: number) => `<tr><td align="center" class="keep" bgcolor="${C.bg}" style="background:${C.bg};padding:${top}px 0 22px;"><a href="${esc(SITE)}" style="text-decoration:none;"><img src="${SITE}/brand/mark-email-gold.png" width="62" alt="Yaqeen Collective" style="display:block;border:0;height:auto;width:62px;color:${C.gold};font-family:${FONT};font-size:13px;"></a></td></tr>`;
+const label = (t: string, gold: boolean) => `<div style="font-family:${FONT};font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:${gold ? C.gold : C.muted};margin:0 0 14px;">${esc(t)}</div>`;
 
 function button(c: Cta): string {
   return `<table role="presentation" cellpadding="0" cellspacing="0" class="btn" style="margin:30px 0 6px;"><tr><td bgcolor="${C.text}" style="border-radius:999px;background:${C.text};"><a href="${esc(c.href)}" style="display:inline-block;padding:17px 38px;font-family:${FONT};font-size:15px;font-weight:600;line-height:1;letter-spacing:.01em;color:#000000;text-decoration:none;border-radius:999px;background:${C.text};">${esc(c.label)}</a></td></tr></table>`;
 }
 const hr = `<div style="height:1px;line-height:1px;background:${C.line};font-size:1px;">&nbsp;</div>`;
-function details(d: NonNullable<Design["details"]>): string {
+function details(d: NonNullable<Design["details"]>, tone: string = C.text): string {
   const rows = d.rows.filter((r) => r.value && r.value.trim()); if (!rows.length) return "";
-  if (rows.every((r) => !r.label)) return `<div style="margin:30px 0 4px;">${hr}${d.heading ? `<div style="padding:18px 0 6px;font-family:${FONT};font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:${C.muted};">${esc(d.heading)}</div>` : '<div style="height:14px;line-height:14px;font-size:1px;">&nbsp;</div>'}${rows.map((r) => `<div style="padding:0 0 16px;font-family:${FONT};font-size:20px;line-height:1.35;font-weight:500;letter-spacing:-.005em;color:${C.text};">${esc(r.value)}</div>`).join("")}${hr}</div>`;
+  if (rows.every((r) => !r.label)) return `<div style="margin:30px 0 4px;">${hr}${d.heading ? `<div style="padding:18px 0 6px;font-family:${FONT};font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:${C.muted};">${esc(d.heading)}</div>` : '<div style="height:14px;line-height:14px;font-size:1px;">&nbsp;</div>'}${rows.map((r) => `<div style="padding:0 0 16px;font-family:${FONT};font-size:20px;line-height:1.35;font-weight:500;letter-spacing:-.005em;color:${tone};">${esc(r.value)}</div>`).join("")}${hr}</div>`;
   return `<div style="margin:30px 0 4px;">${hr}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0;">${d.heading ? `<tr><td colspan="2" style="padding:18px 0 4px;font-family:${FONT};font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:${C.muted};">${esc(d.heading)}</td></tr>` : ""}${rows.map((r, i) => `<tr><td style="padding:${i === 0 && !d.heading ? 18 : 8}px 14px 8px 0;font-family:${FONT};font-size:14px;color:${C.soft};width:44%;vertical-align:top;">${esc(r.label)}</td><td style="padding:${i === 0 && !d.heading ? 18 : 8}px 0 8px;font-family:${FONT};font-size:16px;font-weight:500;color:${C.text};vertical-align:top;">${esc(r.value)}</td></tr>`).join("")}</table><div style="height:10px;line-height:10px;font-size:1px;">&nbsp;</div>${hr}</div>`;
 }
 const priceBlock = (p: NonNullable<Design["price"]>) => `<div style="margin:26px 0 4px;"><div style="font-family:${FONT};font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:${C.muted};">${esc(p.label)}</div><div class="p-big" style="font-family:${FONT};font-size:52px;line-height:1.05;font-weight:600;letter-spacing:-.025em;color:${C.text};margin-top:8px;">${esc(p.value)}</div>${p.was ? `<div style="font-family:${FONT};font-size:14px;color:${C.soft};margin-top:8px;">${esc(p.was)}</div>` : ""}</div>`;
@@ -76,18 +78,18 @@ ${rows}
 
 export function renderDesign(d: Design): { html: string; text: string } {
   const v = d.variant ?? "B";
-  const heroImg = d.hero ? `<tr><td class="keep" bgcolor="${C.bg}" style="padding:0;line-height:0;font-size:0;background:${C.bg};"><img class="hero" src="${esc(absolute(d.hero.src))}" width="600" alt="${esc(d.hero.alt)}" style="display:block;width:100%;max-width:600px;height:auto;border:0;color:${C.soft};font-family:${FONT};font-size:14px;"></td></tr>${d.hero.caption ? `<tr><td class="pad keep" bgcolor="${C.bg}" style="padding:${v === "B" ? 4 : 10}px 44px 22px;background:${C.bg};font-family:${FONT};font-size:11px;line-height:1.5;color:${C.muted};">${esc(d.hero.caption)}</td></tr>` : ""}` : "";
+  const heroImg = d.hero ? `<tr><td class="keep" bgcolor="${C.bg}" style="padding:0;line-height:0;font-size:0;background:${C.bg};"><img class="hero" src="${esc(absolute(d.hero.src))}" width="600" alt="${esc(d.hero.alt)}" style="display:block;width:100%;max-width:600px;height:auto;border:0;color:${C.soft};font-family:${FONT};font-size:14px;"></td></tr>${d.hero.caption ? `<tr><td class="pad keep" bgcolor="${C.bg}" style="padding:6px 44px 18px;background:${C.bg};font-family:${FONT};font-size:11px;line-height:1.5;color:${C.muted};">${esc(d.hero.caption)}</td></tr>` : ""}` : "";
   const sw = d.swatches?.length ? swatchRow(d.swatches) : "";
   const body = `<tr><td class="pad keep" bgcolor="${C.bg}" style="padding:${d.hero ? 4 : 30}px 44px 8px;background:${C.bg};font-family:${FONT};color:${C.text};">
-${d.label ? label(d.label) : ""}
-<h1 class="h1" style="margin:0 0 22px;font-family:${FONT};font-size:38px;line-height:1.1;font-weight:600;letter-spacing:-.025em;color:${C.text};">${esc(d.headline)}</h1>
+${d.label ? label(d.label, v === "D") : ""}${v === "D" ? `<div style="width:34px;height:1px;background:${C.gold};line-height:1px;font-size:1px;margin:0 0 18px;">&nbsp;</div>` : ""}
+<h1 class="h1" style="margin:0 0 18px;font-family:${FONT};font-size:34px;line-height:1.12;font-weight:600;letter-spacing:-.02em;color:${v === "C" ? C.gold : C.text};">${esc(d.headline)}</h1>
 ${d.greeting ? `<p style="margin:0 0 14px;font-family:${FONT};font-size:16px;line-height:1.6;color:${C.text};">${esc(d.greeting)}</p>` : ""}
 ${d.paragraphs.map((p, i) => `<p style="margin:0 0 14px;font-family:${FONT};font-size:16px;line-height:1.6;color:${i === 0 ? C.text : C.soft};">${esc(p)}</p>`).join("\n")}
-${d.price ? priceBlock(d.price) : ""}${d.details ? details(d.details) : ""}${sw}
+${d.price ? priceBlock(d.price) : ""}${d.details ? details(d.details, v === "D" ? C.gold : C.text) : ""}${d.detail ? "</td></tr>" + `<tr><td class="keep" bgcolor="${C.bg}" style="padding:8px 0 0;line-height:0;font-size:0;background:${C.bg};"><img class="hero" src="${esc(absolute(d.detail.src))}" width="600" alt="${esc(d.detail.alt)}" style="display:block;width:100%;max-width:600px;height:auto;border:0;color:${C.soft};font-family:${FONT};font-size:14px;"></td></tr><tr><td class="pad keep" bgcolor="${C.bg}" style="padding:0 44px 8px;background:${C.bg};font-family:${FONT};color:${C.text};">` : ""}${sw}
 ${d.cta ? button(d.cta) : ""}${d.secondary ? `<p style="margin:12px 0 0;font-family:${FONT};font-size:14px;"><a href="${esc(d.secondary.href)}" style="color:${C.soft};text-decoration:underline;">${esc(d.secondary.label)}</a></p>` : ""}
-${d.signoff?.length ? `<p style="margin:34px 0 0;font-family:${FONT};font-size:16px;line-height:1.6;color:${C.text};">${d.signoff.map(esc).join("<br>")}</p>` : ""}
+${d.signoff?.length ? `<p style="margin:34px 0 0;font-family:${FONT};font-size:16px;line-height:1.6;color:${C.text};">${v === "D" && d.signoff.length > 1 ? `${esc(d.signoff[0])}<br><span style="color:${C.gold};">${d.signoff.slice(1).map(esc).join("<br>")}</span>` : d.signoff.map(esc).join("<br>")}</p>` : ""}
 </td></tr>`;
-  const html = wrapDoc(d.title, d.preheader, `${logo(v === "A" ? 40 : 34)}${v === "A" && d.hero ? "" : ""}${heroImg}${body}${foot(d)}`);
+  const html = wrapDoc(d.title, d.preheader, `${logo(34)}${heroImg}${body}${foot(d)}`);
   const rows = (d.details?.rows ?? []).filter((r) => r.value && r.value.trim());
   const text = [
     ...(d.label ? [d.label.toUpperCase()] : []), d.headline, "",

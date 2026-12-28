@@ -43,7 +43,7 @@ export const dedupeKeyFor = (key: string) => `campaign:${key}`;
 /** Whether the public page may be seen: only when the founder made the campaign public. Non-production previews can see it for testing. */
 export const campaignVisible = (c: Campaign | null, env: Record<string, string | undefined> = process.env) => Boolean(c && (c.public || env.VERCEL_ENV !== "production"));
 /** Can the registration form take entries in this state? (The customer-data switch is checked separately.) */
-export const acceptsRegistration = (c: Campaign) => c.registrationOpen && c.state === "register_interest";
+export const acceptsRegistration = (c: Campaign) => c.registrationOpen && (c.state === "register_interest" || c.state === "preorder_open");   // free registration stays open beside paid pre-orders: the secondary option for people not ready to commit
 /** Early access purchases need the state AND the founder's separate switch AND a link (plus live Stripe and counted stock, checked at checkout). */
 export const redemptionOpen = (c: Campaign) => c.redemptionEnabled && c.state === "exclusive_preorder";
 export const countdownFor = (c: Campaign) => (c.datesConfirmed && c.countdownAt ? c.countdownAt : null);

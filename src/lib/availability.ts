@@ -64,6 +64,8 @@ export function availabilityOf(i: Input): Availability {
   const tracked = typeof i.inventory === "number";
   // Not counted yet: not for sale, and not "sold out" either (it never sold). Pre-order stays available when the owner switched it on.
   if (i.uncounted === true && !tracked && i.preorderEnabled !== true) return make("launching_soon", { label: UNAVAILABLE_LABEL });
+  // Pre-order products are sold against per-variant pre-order capacity (enforced in the database at checkout), not counted stock.
+  if (i.preorderEnabled === true && !tracked) return i.flag ? make("preorder") : make("sold_out");
   const units = tracked ? Math.max(0, i.inventory as number) : null;
   const inStock = tracked ? (units as number) > 0 : i.flag;
   if (!inStock) return i.preorderEnabled === true ? make("preorder") : make("sold_out");

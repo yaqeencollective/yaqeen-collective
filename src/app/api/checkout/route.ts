@@ -1,3 +1,4 @@
+import { logEvent } from "@/lib/log";
 import { NextRequest, NextResponse } from "next/server";
 import { stripeTestKeyOnProduction, collectingCustomerData, DATA_CLOSED_MESSAGE } from "@/lib/launch-flags";
 import { getProducts } from "@/lib/commerce";
@@ -160,7 +161,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "We couldn't start checkout. Please try again in a moment." }, { status: 502 });
     }
     return NextResponse.json({ url: session.url });
-  } catch {
+  } catch (e) {
+    // Record WHY Stripe refused (type, code and a redacted message; never a key) so a failed start is diagnosable from the runtime logs.
+    const se = e as { type?: string; code?: string; message?: string };
+    logEvent("error", "checkout.session_failed", { type: se.type ?? "unknown", code: se.code ?? null, message: String(se.message ?? "").replace(/\b(sk|rk|pk|whsec)_[A-Za-z0-9_*]+/g, "[redacted]").slice(0, 240) });
     await releaseHold(held.ref); await releaseEa();
     return NextResponse.json({ error: "We couldn't start checkout. Please try again in a moment." }, { status: 502 });
   }
