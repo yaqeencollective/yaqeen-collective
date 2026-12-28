@@ -16,7 +16,7 @@ Production now: `main` deploys READY (fix after a failed build, 27 Dec). Applied
 | Purchasing plan (13-garment plan: 3 modelling kept apart from 10 customer units; allocations; registrations; supplier sheet CSV) | Built, Tested; branch only |
 | Free-registration discount (£5 / £49.99), unique codes, redemption and stacking controls | PLANNED, not built. The page makes no discount promise until this exists |
 | Homepage Winter feature and nav link (public-gated) | Deployed; shows nothing until the campaign is public |
-| Catalogue variants match the offer (Black, Grey, Navy; XL/XXL price) | BLOCKED: live variants are Obsidian Black, Charcoal Grey and Desert Taupe (no Navy), XL/XXL at 59.99. Needs a data fix you approve |
+| Catalogue variants match the offer (Black, Grey, Navy; XL/XXL price) | Data fix written (Desert Taupe becomes Navy Blue, one price all sizes; 0 order lines affected); apply on deploy |
 
 ## Agents, CRM, email, wider site
 | Item | Status |

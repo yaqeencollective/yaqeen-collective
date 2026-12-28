@@ -27,7 +27,7 @@ module.exports = async function winter(browser) {
     // landing page
     await go(page, "/winter", 700);
     const w = await page.locator("main").innerText();
-    check(S, "/winter: Coming soon, three colour concepts, no price commitment", /Coming soon/.test(w) && /Obsidian Black/.test(w) && /Charcoal Grey/.test(w) && /Desert Taupe/.test(w) && /provisional/.test(w));
+    check(S, "/winter: Coming soon, three colour concepts, no price commitment", /Coming soon/.test(w) && /Obsidian Black/.test(w) && /Charcoal Grey/.test(w) && /Navy Blue/.test(w) && /provisional/.test(w));
     check(S, "/winter: no empty photograph boxes while no concept photography exists", (await page.locator("main img").count()) === 0);
 
     // shop, search, listing: coming-soon labels, no quick add

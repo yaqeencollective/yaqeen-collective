@@ -11,16 +11,16 @@ export type SizeRow = {
 };
 export type SizeGuide = { rows: SizeRow[]; fitNote: string; ankleGapCm: [number, number] };
 
-/** DRAFT starting values from the founder's message of 28 Dec (supplier is 166 cm tall and wears 132 cm). Nothing is confirmed until the supplier confirms it. */
+/** DRAFT starting values (founder, 28 Dec: supplier is 166 cm tall and wears a 132 cm garment; the other sizes add 6 cm of length per 6 cm of height). Nothing is confirmed until the supplier confirms it. Nothing is confirmed until the supplier confirms it. */
 export const DEFAULT_GUIDE: SizeGuide = {
   fitNote: "A relaxed Moroccan cut, made to be worn over other clothing and to finish about 2 to 5 cm above the ankle.",
   ankleGapCm: [2, 5],
   rows: [
     { size: "S", refHeightCm: 166, minHeightCm: 160, maxHeightCm: 169, lengthCm: 132, chestCm: null, shoulderCm: null, sleeveCm: null, fit: "", available: true, confirmed: false },
-    { size: "M", refHeightCm: 173, minHeightCm: 170, maxHeightCm: 176, lengthCm: 139, chestCm: null, shoulderCm: null, sleeveCm: null, fit: "", available: true, confirmed: false },
-    { size: "L", refHeightCm: 180, minHeightCm: 177, maxHeightCm: 183, lengthCm: 146, chestCm: null, shoulderCm: null, sleeveCm: null, fit: "", available: true, confirmed: false },
-    { size: "XL", refHeightCm: 187, minHeightCm: 184, maxHeightCm: 190, lengthCm: 153, chestCm: null, shoulderCm: null, sleeveCm: null, fit: "", available: true, confirmed: false },
-    { size: "XXL", refHeightCm: 194, minHeightCm: 191, maxHeightCm: 200, lengthCm: 160, chestCm: null, shoulderCm: null, sleeveCm: null, fit: "", available: true, confirmed: false },
+    { size: "M", refHeightCm: 172, minHeightCm: 170, maxHeightCm: 175, lengthCm: 138, chestCm: null, shoulderCm: null, sleeveCm: null, fit: "", available: true, confirmed: false },
+    { size: "L", refHeightCm: 178, minHeightCm: 176, maxHeightCm: 181, lengthCm: 144, chestCm: null, shoulderCm: null, sleeveCm: null, fit: "", available: true, confirmed: false },
+    { size: "XL", refHeightCm: 184, minHeightCm: 182, maxHeightCm: 187, lengthCm: 150, chestCm: null, shoulderCm: null, sleeveCm: null, fit: "", available: true, confirmed: false },
+    { size: "XXL", refHeightCm: 190, minHeightCm: 188, maxHeightCm: 200, lengthCm: 156, chestCm: null, shoulderCm: null, sleeveCm: null, fit: "", available: true, confirmed: false },
   ],
 };
 

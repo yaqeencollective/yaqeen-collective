@@ -174,8 +174,8 @@ describe("waiting list validation", async () => {
   const dj = "heavyweight-moroccan-djellaba";
 
   it("accepts a product registration with colour and size, canonicalised from the catalogue", () => {
-    const r = validateWaitlist({ email: " Ayesha@Example.invalid ", productHandle: dj, colour: "desert taupe", size: "xl", consent: true, source: "winter" }, products, config);
-    expect(r.ok && r.record).toMatchObject({ email: "ayesha@example.invalid", colour: "Desert Taupe", size: "XL", consent: true, kind: "product", productTitle: "Heavyweight Moroccan Djellaba" });
+    const r = validateWaitlist({ email: " Ayesha@Example.invalid ", productHandle: dj, colour: "navy blue", size: "xl", consent: true, source: "winter" }, products, config);
+    expect(r.ok && r.record).toMatchObject({ email: "ayesha@example.invalid", colour: "Navy Blue", size: "XL", consent: true, kind: "product", productTitle: "Heavyweight Moroccan Djellaba" });
   });
   it("rejects bad email, unknown product, unplanned colour or size, and live products", () => {
     expect(validateWaitlist({ email: "nope", productHandle: dj }, products, config).ok).toBe(false);
