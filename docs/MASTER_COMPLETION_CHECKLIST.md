@@ -1,35 +1,64 @@
-# Master completion checklist (28 Dec 2026). Status words: Planned, In development, Built, Tested, Deployed, Activated, Verified in production, Blocked.
-Production now: `main` deploys READY (fix after a failed build, 27 Dec). Applied migrations: through 031. NOT applied: 022, 023, 032. Public data collection, checkout and all agent sending: OFF.
+# Master completion checklist (28 Dec 2026, rebuilt from all 100 founder messages)
+Levels: **B**uilt (code exists) · **T**ested (automated, with the evidence level) · **D**eployed to production · **A**ctivated (switched on) · **V**erified operational (observed doing useful work). A dash means not reached. "Operational" is claimed only where V is shown.
 
-## Winter Collection (priority)
-| Item | Status |
-|---|---|
-| /winter-drop route, gallery (12 concept photos, swatches, swipe, zoom), concept label | Built, Tested (browser), Deployed (hidden on Production until made public) |
-| Size buttons S to XXL, garment length per size, expandable size guide, Find my size (ft/in and cm, existing-garment comparison, runs in browser, nothing stored) | Built, Tested; ON THE BRANCH, not deployed |
-| Size guide editable in Admin > Winter Drop (cm, auto ft/in, draft vs confirmed, availability) | Built, Tested; branch only. Seeded as DRAFT: customers see no lengths until you confirm |
-| Quantity control, "Secure your pre-order" CTA, sticky mobile bar, terms block | Built, Tested; branch only. CTA disabled until pre-orders are opened |
-| Free registration (email, colour, size required; name optional; separate marketing consent; intent question) | Built, Tested, Deployed; registration CLOSED (privacy gate) |
-| Pre-order checkout: dashboard price, delivery estimate, per-variant capacity, release on expiry | Built, Tested (mocks and real database); needs migration 032 applied. Not deployed |
-| Refund releases pre-order capacity automatically | Planned |
-| Pre-order confirmation email wording | Planned (templates exist, pre-order text to add) |
-| Duplicate-payment protection, idempotent webhook, expiry release | Verified in existing tests; late-payment-after-expiry re-check exists in commit_reservation |
-| Purchasing plan (13-garment plan: 3 modelling kept apart from 10 customer units; allocations; registrations; supplier sheet CSV) | Built, Tested; branch only |
-| Free-registration discount (£5 / £49.99), unique codes, redemption and stacking controls | PLANNED, not built. The page makes no discount promise until this exists |
-| Homepage Winter feature and nav link (public-gated) | Deployed; shows nothing until the campaign is public |
-| Catalogue variants match the offer (Black, Grey, Navy; XL/XXL price) | Data fix written (Desert Taupe becomes Navy Blue, one price all sizes; 0 order lines affected); apply on deploy |
+## Winter Collection
+| Requirement | B | T | D | A | V | Notes |
+|---|---|---|---|---|---|---|
+| Public /winter-drop, 12 concept photos, Black/Grey/Navy swatches, 4 photos per colour, swipe, zoom, concept label | Y | browser | Y | Y | **Y** | Desktop and mobile Chromium on the live site, 28 Dec |
+| Size buttons, size guide, Find my size (provisional lengths labelled) | Y | browser | Y | Y | **Y** | Live; chest/shoulder hidden until supplied |
+| Size guide + purchasing plan editable in admin | Y | unit | Y | Y | - | Admin screens not clicked through live |
+| Free registration (email, colour, size; optional name; separate marketing consent; intent question) | Y | unit, browser (local), real DB | Y | **closed** | - | Waiting for your privacy approval |
+| Registration confirmation email | Y | unit (mock mailer) | Y | closed | - | Sends on first real registration |
+| Early-access £49.99 discount: single-use links, expiry, no stacking, admin stats | Y | unit | Y | closed | - | Public page promises nothing yet; add copy at registration opening |
+| Pre-order checkout (£44.99, per-variant capacity, delivery note) | Y | unit + real PostgreSQL + synthetic events | Y | closed | - | No Stripe-hosted payment run yet (blocked, see below) |
+| Pre-order confirmation email, refund releases capacity, expiry releases | Y | real PostgreSQL | Y | closed | - | |
+| Catalogue corrected (Navy Blue, one price) | Y | real data check | Y | Y | Y | Variant ids preserved |
+| Post-registration upgrade prompt to paid pre-order | - | - | - | - | - | Not built: only meaningful once pre-orders open |
+| Stripe test purchase / failed card / refund end to end | - | - | - | - | - | **Blocked** on your Stripe reconnect, webhook bypass and staging keys (docs/STAGING_SETUP_STEPS.md) |
+| Staging database (isolated, free) | Y | schema applied | n/a | Y | partly | Preview not yet pointed at it |
 
-## Agents, CRM, email, wider site
-| Item | Status |
-|---|---|
-| 6 rules workflows + weekly report scheduled | Activated, Verified in production (8 of 8 first runs OK) |
-| B2B prospecting + contact discovery | Deployed; run once live (2 prospects, no drafts yet); improved contact discovery Deployed but not yet re-run |
-| Founder briefing, quote comparison | Deployed, Activated (rules) |
-| Creator, Shaykh, supplier discovery, SEO, competitor, retention workflows | Planned (creators needs migration 022) |
-| CRM record unification, subscriber benefits, unsubscribe preferences centre | Planned |
-| Email templates (8 kinds) | Built, Tested; the other ~10 workflows Planned; sending OFF |
-| Yaqeen List redesign (home, footer, community, cart, prompt) | Deployed, Verified in production |
-| Notify-me for unavailable products | Deployed (form closed until interest collection opens) |
-| Hydration error #418 on mobile home | Open |
-| Analytics events for winter colour, size, pre-order start | Built, branch only |
-| Today dashboard (approvals, outreach, winter demand/intent, restock, runs) | Deployed |
-| Revenue, profit and delivery panels requested for Today | Planned |
+## Website and operations
+| Requirement | B | T | D | A | V |
+|---|---|---|---|---|---|
+| Storefront, bag, search, collections, pages, reviews page, community (Yaqeen List), notify-me | Y | unit/browser | Y | Y | partly (home, shop, community, cart 200) |
+| Checkout and bag (guest, Stripe) | Y | unit, real PG | Y | **closed** (test key on Production by design) | - |
+| Shipping UK + international, returns text | Y | unit | Y | Y | - |
+| Order emails (confirmation, shipping), webhook idempotency | Y | real PG | Y | closed | - |
+| Gift boxes, gifting | Y | unit | Y | closed | - |
+| Hydration error #418 on mobile home | - | - | - | - | **Open** (could not reproduce from logs; needs a device trace) |
+| Real product photography | n/a | | | | **Founder** |
+| Giveaway (Phase 1E) | - | - | - | - | Not started; needs privacy and promotion-law review |
+| Uptime monitor, private repo | - | - | - | - | Optional, not built |
+
+## Agents (15). Only "V" means it has run and produced a usable output
+| Agent | Workflow | B | T | D | A | V | Output |
+|---|---|---|---|---|---|---|---|
+| insights | weekly report, waiting-list demand | Y | unit/PG | Y | Y | **Y** | 6 runs |
+| operations | site health, purchasing plan | Y | Y | Y | Y | **Y** | 4 runs; site-health check fixed 28 Dec |
+| finance | profit snapshot | Y | Y | Y | Y | **Y** | 2 runs (0 orders so nothing to analyse) |
+| supplier | supplier watch, quote comparison | Y | Y | Y | Y | **Y** | 2 runs (no supplier quotes entered) |
+| wholesale (B2B) | CRM follow-ups, prospect discovery | Y | Y | Y | Y | **Y** | 3 runs; 2 prospects found; 0 drafts (no published emails) |
+| content | weekly content plan (model) | Y | Y | Y | Y | **Y** | 2 runs, about 3p; the packs are stale pre-Winter |
+| founder | daily briefing | Y | Y | Y | activating now | pending | Verify after next cron |
+| seo | technical SEO audit | Y (28 Dec) | Y (unit) | deploying | activating | pending | |
+| reviews | review summary | Y (28 Dec) | unit | deploying | activating | pending | |
+| retention | retention plan (aggregate) | Y (28 Dec) | unit | deploying | activating | pending | No customers yet |
+| affiliate | partner monitor | Y (28 Dec) | unit | deploying | activating | pending | Commission table needs migration 022 |
+| ramadan | readiness countdown | Y (28 Dec) | unit | deploying | activating | pending | |
+| creators | creator shortlist (model) | Y | Y | Y | paused | - | Needs migration 022 (you approve) and the Anthropic key run |
+| social | publishing queue | Y | partly | Y | paused | - | Posts nothing by design |
+| support | draft replies (model) | Y | partly | Y | paused | - | No inbound messages yet |
+
+## CRM, email, dashboard
+| Requirement | B | T | D | A | V |
+|---|---|---|---|---|---|
+| Unified people view by email, segments, TEST contact exclusion | Y | unit | deploying | Y | - |
+| Outreach CRM, drafts, approvals, Gmail read+draft only, landing links | Y | PG | Y | Y | partly (Gmail connected earlier; no live send by design) |
+| Email workflows beyond transactional (welcome, discount delivery, launch, closing reminder, payment failure, back-in-stock, retention) | templates only | unit | Y | **sending OFF** | - |
+| Today dashboard: approvals, outreach, Winter demand, restock, runs | Y | unit | Y | Y | - |
+| Today sales panels: today / 7 days / pre-orders / average order / recurring costs / top sellers | Y | typecheck | deploying | Y | - |
+| Profit per order | - | - | - | - | **Needs product costs entered** |
+| Approval backlog reviewed, 19 stale rejected, record kept | Y | n/a | n/a | Y | Y |
+
+## Genuine remaining dependencies (you)
+Privacy approval (opens free registration) · Stripe reconnect + webhook bypass + staging keys · correspondence address (terms/Stripe) · supplier sizes, cost, delivery window, refund wording · stock counts and product weights · real photos · migration 022 approval for creator discovery. Earlier messages I cannot access verbatim: only the 100 recorded in this session transcript; earlier sessions are covered by their summaries.

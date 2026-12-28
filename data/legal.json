@@ -2,7 +2,7 @@
   "_note": "DRAFT FOR OWNER APPROVAL. Nothing here is public until approved is true. Placeholders in [[double brackets]] come from entity; approval requires every required one to be filled. Not legal advice: have it checked by a qualified person.",
   "approved": false,
   "entity": {
-    "legalName": "Valerio Morucci, an individual trading as Yaqeen Collective (an unregistered business, not a limited company)",
+    "legalName": "Valerio Morucci, an individual trading as Yaqeen Collective",
     "address": "",
     "dataContact": "support@yaqeencollective.com",
     "orderRetention": "6 years",
@@ -58,7 +58,8 @@
           "p": [
             "Order and payment records: [[orderRetention]], because tax law requires it.",
             "Messages and enquiries: [[messageRetention]].",
-            "Marketing and waiting-list details: until you ask us to stop, then we keep only enough to remember not to contact you."
+            "Collection registrations (such as the Winter Collection): 12 months from the day you register, after which we erase your personal details. If you unsubscribe or ask us to delete your details sooner, we do so and keep only enough to remember not to contact you.",
+            "Marketing email subscribers: until you unsubscribe or ask us to stop."
           ]
         },
         {

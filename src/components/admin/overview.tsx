@@ -5,6 +5,7 @@ import { AdminScreen, Async, Empty, dateShort, useAdminGet } from "./admin-frame
 import { Stat, Table, Td, money } from "./ui";
 
 type Overview = {
+  sales?: { today: { orders: number; netPence: number }; week: { orders: number; netPence: number }; month: { orders: number; netPence: number }; preorders: number; aovPence: number | null; topProducts: [string, number][]; topVariants: [string, number][]; recurringCostsPence: number };
   window: string; orders: { paid: number; grossPence: number; refundedPence: number; netPence: number };
   needsReview: { count: number; orders: { order_number: number; review_reason: string }[] };
   toFulfil: { count: number; orders: { order_number: number; created_at: string; customer_name: string | null }[] };
@@ -84,6 +85,16 @@ export function OverviewScreen({ token }: { token: string }) {
               <Stat label="Refunded" value={money(d.orders.refundedPence)} />
               <Stat label="Net" value={money(d.orders.netPence)} sub="Before costs and card fees" />
             </div>
+            {d.sales && (
+              <div className="mt-8 grid grid-cols-2 gap-x-8 gap-y-6 md:grid-cols-4">
+                <Stat label="Sales today" value={money(d.sales.today.netPence)} sub={`${d.sales.today.orders} order${d.sales.today.orders === 1 ? "" : "s"}`} />
+                <Stat label="Last 7 days" value={money(d.sales.week.netPence)} sub={`${d.sales.week.orders} order${d.sales.week.orders === 1 ? "" : "s"}, net of refunds`} />
+                <Stat label="Paid pre-orders" value={d.sales.preorders} sub="Winter Collection, last 30 days" />
+                <Stat label="Average order" value={d.sales.aovPence === null ? "None yet" : money(d.sales.aovPence)} />
+                <Stat label="Recurring costs" value={money(d.sales.recurringCostsPence)} sub="Active expenses on file; profit needs product costs" />
+                <div className="col-span-2"><p className="text-meta text-silver">Selling most (30 days)</p><p className="mt-1 text-ui text-white">{d.sales.topVariants.length ? d.sales.topVariants.map(([k, n]) => `${k} (${n})`).join(", ") : d.sales.topProducts.length ? d.sales.topProducts.map(([k, n]) => `${k} (${n})`).join(", ") : "No sales yet"}</p></div>
+              </div>
+            )}
           </section>
 
           <section aria-labelledby="ov-todo">

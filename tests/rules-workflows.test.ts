@@ -23,7 +23,7 @@ describe("rules workflows (no model, nothing sent)", () => {
   });
   it("waiting-list demand reports honestly when the list is empty, and plans units when it is not", async () => {
     expect((await composeWaitlistDemand(fake({ waitlist_entries: [] }), now)).title).toContain("no registrations");
-    const rows = Array.from({ length: 10 }, (_, i) => ({ colour: "Black", size: "M", height_cm: 180, source: i < 6 ? "whatsapp" : "instagram", utm: null, ref_code: null, consent: i % 2 === 0, status: "active", email: `p${i}@x.invalid` }));
+    const rows = Array.from({ length: 10 }, (_, i) => ({ colour: "Black", size: "M", height_cm: 180, source: i < 6 ? "whatsapp" : "instagram", utm: null, ref_code: null, consent: i % 2 === 0, status: "active", email: `p${i}@customers.co.uk` }));
     const r = await composeWaitlistDemand(fake({ waitlist_entries: rows }), now);
     expect(r.facts).toMatchObject({ unique: 10, plan: { units: 4 } }); expect(r.summary).toContain("not a forecast"); expect(r.summary).toContain("whatsapp (6)");
   });

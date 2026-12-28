@@ -55,6 +55,6 @@ describe("privacy notice without a postal address", () => {
     expect(missingEntity(data.entity, REQUIRED_FOR_PRIVACY)).toEqual([]);
     const text = JSON.stringify(data.pages.privacy);
     expect(text).not.toMatch(/\[\[address\]\]/); expect(text).not.toMatch(/registered sole trader|company number|limited company\b(?!\))/i);
-    expect(data.entity.legalName).toMatch(/unregistered/);
+    expect(data.entity.legalName).toMatch(/individual/); expect(text).toMatch(/not a registered company/);
   });
 });
