@@ -5,6 +5,7 @@
  * and never promises a delivery time. The plain-text part is a complete alternative, not a stub.
  */
 import site from "../../data/site.json";
+import { renderFrame } from "./email-design";
 
 export type Mail = { subject: string; html: string; text: string };
 
@@ -14,19 +15,9 @@ export const gbpPence = (p: number) => `£${(p / 100).toFixed(2)}`;
 const SUPPORT = site.brand.supportEmail;
 
 function shell(o: { title: string; preheader: string; body: string }): string {
-  return `<!doctype html>
-<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${esc(o.title)}</title></head>
-<body style="margin:0;padding:0;background:#f4f4f4;">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;">${esc(o.preheader)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f4;"><tr><td align="center" style="padding:24px 12px;">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;">
-<tr><td style="background:#000000;padding:24px;text-align:center;"><img src="${SITE}/brand/mark.png" width="56" alt="Yaqeen Collective" style="display:inline-block;border:0;height:auto;"></td></tr>
-<tr><td style="padding:32px 28px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#111111;">${o.body}</td></tr>
-<tr><td style="padding:20px 28px;border-top:1px solid #e5e5e5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;line-height:1.6;color:#555555;">
-Yaqeen Collective &middot; <a href="mailto:${SUPPORT}" style="color:#111111;">${SUPPORT}</a><br>You are receiving this because of something you did on ${esc(SITE.replace("https://", ""))}. It is not a marketing email.</td></tr>
-</table></td></tr></table></body></html>`;
+  return renderFrame({ title: o.title, preheader: o.preheader, bodyHtml: o.body, note: "You are receiving this because of something you did on yaqeencollective.com. It is not a marketing email." });
 }
-const h1 = (t: string) => `<h1 style="margin:0 0 16px;font-size:24px;line-height:1.25;font-weight:650;color:#000000;">${esc(t)}</h1>`;
+const h1 = (t: string) => `<h1 style="margin:0 0 18px;font-size:28px;line-height:1.2;font-weight:600;letter-spacing:-.01em;color:#000000;">${esc(t)}</h1>`;
 const p = (t: string) => `<p style="margin:0 0 16px;">${t}</p>`;
 const btn = (href: string, label: string) => `<p style="margin:24px 0;"><a href="${esc(href)}" style="display:inline-block;background:#000000;color:#ffffff;text-decoration:none;font-weight:600;padding:14px 28px;border-radius:999px;">${esc(label)}</a></p>`;
 const small = (t: string) => `<p style="margin:0 0 12px;font-size:14px;color:#555555;">${t}</p>`;

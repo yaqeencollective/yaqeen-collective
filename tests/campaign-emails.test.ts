@@ -1,15 +1,40 @@
 import { describe, expect, it } from "vitest";
-import { MARKETING, renderEmail, type TemplateKind } from "../src/lib/campaign-emails";
-const kinds: TemplateKind[] = ["waitlist_confirmation", "early_access_invitation", "launch", "back_in_stock", "ramadan", "retention", "review_request", "reactivation"];
+import { MARKETING, SERVICE_LIST, renderEmail, type TemplateKind } from "../src/lib/campaign-emails";
+const kinds: TemplateKind[] = ["waitlist_confirmation", "welcome", "early_access_invitation", "preorder_launch", "launch", "back_in_stock", "ramadan", "retention", "review_request", "reactivation"];
+const ctx = { firstName: "Amina", unsubscribeUrl: "https://x.test/u/abc", consent: true, link: "https://x.test/l", colour: "Charcoal grey", size: "M" };
 describe("campaign emails", () => {
-  it("every template renders, carries the opt-out line and never contains a price", () => {
-    for (const k of kinds) { const r = renderEmail(k, { firstName: "Amina", unsubscribeUrl: "https://x.test/u/abc", consent: true, link: "https://x.test/l" }); expect(r.ok, k).toBe(true); if (r.ok) { expect(r.text).toContain("reply STOP"); expect(r.text).toContain("https://x.test/u/abc"); expect(r.text + r.subject).not.toMatch(/£\s?\d/); } }
+  it("every template renders with a subject, distinct preview text, branded html and a full plain-text alternative", () => {
+    for (const k of kinds) {
+      const r = renderEmail(k, ctx); expect(r.ok, k).toBe(true); if (!r.ok) continue;
+      expect(r.subject.length).toBeGreaterThan(5); expect(r.preheader.toLowerCase()).not.toBe(r.subject.toLowerCase());
+      expect(r.html).toContain("Yaqeen Collective"); expect(r.html).toContain("brand/mark-email.png"); expect(r.html).toContain('lang="en-GB"'); expect(r.html).toContain("prefers-color-scheme:dark");
+      expect(r.text).toContain("support@yaqeencollective.com"); expect(r.text).toContain("Privacy notice");
+      expect(r.text + r.html, k).not.toMatch(/reply STOP/i);                                   // reply-based unsubscribe does not exist, so it is never offered
+      expect(r.html, k).not.toMatch(/Assalamu alaykum there|dear customer/i);
+    }
   });
-  it("marketing mail refuses to render without consent or without an unsubscribe link", () => {
+  it("shows no price, discount or date unless a verified offer is passed in", () => {
+    for (const k of kinds) { const r = renderEmail(k, ctx); if (r.ok) expect(r.text + r.html, k).not.toMatch(/£\d/); }
+    const o = renderEmail("preorder_launch", { ...ctx, offer: { preorderPence: 4499, earlyAccessPence: 4999, standardPence: 5499, delivery: "Estimated delivery from 1 March 2027", sizes: ["S", "M"], colours: ["Black", "Grey", "Navy Blue"] } });
+    expect(o.ok && o.text).toMatch(/£44\.99/); expect(o.ok && o.text).toMatch(/£49\.99/); expect(o.ok && o.text).toMatch(/£54\.99/); expect(o.ok && o.text).toMatch(/1 March 2027/);
+  });
+  it("never invents scarcity: a remaining count appears only when real and small", () => {
+    expect(renderEmail("preorder_launch", { ...ctx, offer: { preorderPence: 4499 } }).ok && (renderEmail("preorder_launch", { ...ctx, offer: { preorderPence: 4499 } }) as { text: string }).text).not.toMatch(/Only \d+ remain/);
+    expect((renderEmail("preorder_launch", { ...ctx, offer: { preorderPence: 4499, remaining: 4 } }) as { text: string }).text).toMatch(/Only 4 remain/);
+    expect((renderEmail("preorder_launch", { ...ctx, offer: { preorderPence: 4499, remaining: 400 } }) as { text: string }).text).not.toMatch(/remain/);
+  });
+  it("marketing needs consent and an unsubscribe link; list service mail needs the link; the visible html never shows a raw url", () => {
     for (const k of MARKETING) { expect(renderEmail(k, { firstName: "A", unsubscribeUrl: "https://x/u", consent: false }).ok).toBe(false); expect(renderEmail(k, { firstName: "A", unsubscribeUrl: null, consent: true }).ok).toBe(false); }
+    for (const k of SERVICE_LIST) expect(renderEmail(k, { firstName: "A", unsubscribeUrl: null }).ok).toBe(false);
+    const r = renderEmail("waitlist_confirmation", { ...ctx, unsubscribeUrl: "https://yaqeencollective.com/winter-drop/unsubscribe/abcdef" }); expect(r.ok).toBe(true);
+    if (r.ok) { const visible = r.html.replace(/<[^>]+>/g, " "); expect(visible).not.toContain("https://"); expect(visible).toContain("Unsubscribe from Winter Collection updates"); }
   });
-  it("service mail to someone who joined needs no marketing consent, and html is escaped", () => {
-    expect(renderEmail("waitlist_confirmation", { firstName: "A", unsubscribeUrl: null }).ok).toBe(true);
-    const r = renderEmail("waitlist_confirmation", { firstName: "<b>x</b>", unsubscribeUrl: null }); expect(r.ok && r.html).not.toContain("<b>x</b>");
+  it("registration confirmation follows the approved copy and handles a missing name", () => {
+    const r = renderEmail("waitlist_confirmation", { ...ctx, firstName: null }); expect(r.ok).toBe(true);
+    if (r.ok) { expect(r.subject).toBe("You're on the Winter Collection list"); expect(r.text).toMatch(/^You're on the list\./); expect(r.text).toMatch(/Assalamu alaykum,\n/); expect(r.text).toMatch(/Colour: Grey/); expect(r.text).toMatch(/Size: M/); expect(r.text).toMatch(/free and does not reserve stock/); expect(r.text).toMatch(/JazakAllahu khayran/); }
+  });
+  it("html is escaped and an empty override changes nothing", () => {
+    const r = renderEmail("waitlist_confirmation", { ...ctx, firstName: "<b>x</b>" }); expect(r.ok && r.html).not.toContain("<b>x</b>");
+    const base = renderEmail("welcome", ctx); const o = renderEmail("welcome", { ...ctx, override: {} }); expect(base.ok && o.ok && base.html === o.html).toBe(true);
   });
 });
