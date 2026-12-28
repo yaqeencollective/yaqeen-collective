@@ -24,17 +24,17 @@ function useTags() {
  * Winter Drop registration. Free, non-binding, no payment, no stock reserved. The honeypot is `website`. Marketing consent is its own
  * optional, unticked box and is never required. The confirmation never claims an email was sent (none is).
  */
-export function WinterDropForm({ colours, sizes, consentText, open, intentPrice = null, colour: colourProp, onColour, colourConfirmed = true, hideColour = false }: { colourConfirmed?: boolean; colours: string[]; sizes: string[]; consentText: string; open: boolean; intentPrice?: string | null; colour?: string; onColour?: (c: string) => void; hideColour?: boolean }) {
+export function WinterDropForm({ colours, sizes, consentText, open, intentPrice = null, colour: colourProp, onColour, colourConfirmed = true, hideColour = false, size: sizeProp, hideSize = false }: { size?: string; hideSize?: boolean; colourConfirmed?: boolean; colours: string[]; sizes: string[]; consentText: string; open: boolean; intentPrice?: string | null; colour?: string; onColour?: (c: string) => void; hideColour?: boolean }) {
   const [token] = useState(() => Array.from(crypto.getRandomValues(new Uint8Array(16)), (x) => ("0" + x.toString(16)).slice(-2)).join(""));
   const [intent, setIntent] = useState<"" | "definite" | "maybe" | "wait" | "error">("");
-  const [colourOwn, setColourOwn] = useState(""); const colour = colourProp ?? colourOwn; const setColour = (c: string) => { setColourOwn(c); onColour?.(c); }; const [colour2, setColour2] = useState(""); const [size, setSize] = useState("");
+  const [colourOwn, setColourOwn] = useState(""); const colour = colourProp ?? colourOwn; const setColour = (c: string) => { setColourOwn(c); onColour?.(c); }; const [colour2, setColour2] = useState(""); const [sizeOwn, setSizeOwn] = useState(""); const size = sizeProp ?? sizeOwn; const setSize = setSizeOwn;
   const [st, setSt] = useState<{ s: "idle" | "loading" | "done" | "error"; msg: string }>({ s: "idle", msg: "" });
   const tags = useTags();
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!colour || !colourConfirmed) { setSt({ s: "error", msg: "Please tap a colour above to choose it." }); return; }
-    if (!size) { setSt({ s: "error", msg: "Please choose your usual size." }); return; }
+    if (!size) { setSt({ s: "error", msg: hideSize ? "Please choose your size above." : "Please choose your usual size." }); return; }
     const f = new FormData(e.currentTarget); setSt({ s: "loading", msg: "" });
     try {
       const res = await fetch("/api/winter-drop", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
@@ -87,10 +87,10 @@ export function WinterDropForm({ colours, sizes, consentText, open, intentPrice 
         <legend className="mb-3 flex w-full justify-between text-meta"><span className="font-medium text-white">Second colour (optional)</span><span className="text-silver">{colour2 || "None"}</span></legend>
         <div className="flex flex-wrap gap-2">{colours.filter((c) => c !== colour).map((c) => <button key={c} type="button" aria-pressed={colour2 === c} onClick={() => setColour2(colour2 === c ? "" : c)} className={`${pill} ${colour2 === c ? "border-white bg-white text-black" : "border-line-strong text-white [@media(hover:hover)]:hover:border-white"}`}>{c}</button>)}</div>
       </fieldset>
-      <fieldset>
+      {!hideSize && (<fieldset>
         <legend className="mb-3 flex w-full justify-between text-meta"><span className="font-medium text-white">Your usual size</span><span className="text-silver">{size || "Choose one"}</span></legend>
         <div className="flex flex-wrap gap-2">{sizes.map((s) => <button key={s} type="button" aria-pressed={size === s} onClick={() => setSize(s)} className={`${pill} ${size === s ? "border-white bg-white text-black" : "border-line-strong text-white [@media(hover:hover)]:hover:border-white"}`}>{s}</button>)}</div>
-      </fieldset>
+      </fieldset>)}
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] h-0 w-0 opacity-0" />
       <label className="flex min-h-11 cursor-pointer items-start gap-3 text-meta leading-snug text-silver"><input type="checkbox" name="consent" className="mt-0.5 shrink-0" /><span>{consentText} <span className="text-ash">(optional)</span></span></label>
       <div>

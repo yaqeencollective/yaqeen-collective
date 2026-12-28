@@ -19,12 +19,23 @@ export const metadata: Metadata = {
  * (prices and dates are private founder settings). It answers 404 on Production until the founder makes it public, shows only approved imagery
  * (campaigns.json `images`), and the form takes entries only in the "Register interest" state with the customer-data switch on.
  */
+import { loadSizeGuide } from "@/lib/winter-config";
+import { publicGuide } from "@/lib/size-guide";
+import { planColour, variantSize } from "@/lib/winter-inventory";
+import { getProducts } from "@/lib/commerce";
+
 async function WinterDropContent({ searchParams }: { searchParams: Promise<{ colour?: string }> }) {
   const { colour: wanted } = await searchParams;
   const c = await loadCampaign("winter-drop");
   if (!c || !campaignVisible(c)) notFound();
   const open = acceptsRegistration(c) && collectingWinterWaitlist() && legalApproved();
   const countdown = countdownFor(c);
+  const [guide, products] = await Promise.all([loadSizeGuide(), getProducts().catch(() => [])]);
+  const product = products.find((p) => p.handle === c.productHandle);
+  const variants = (product?.variants ?? []).flatMap((v) => { const col = planColour(v.title); return col ? [{ id: v.id, colour: col, size: variantSize(v.title), title: v.title }] : []; });
+  const preorderOpen = c.state === "preorder_open" && c.redemptionEnabled && Boolean(c.preorderPence) && c.datesConfirmed && Boolean(c.countdownAt);
+  const offer = { showPrices: c.showPrices === true, preorderPence: c.preorderPence ?? null, earlyPence: c.earlyAccessPence ?? null, standardPence: c.standardPence ?? null, preorderOpen, limit: c.perCustomerLimit, productHandle: c.productHandle ?? "", productTitle: product?.title ?? "Moroccan Hooded Djellaba", variants,
+    delivery: preorderOpen && c.countdownAt ? `Estimated delivery from ${new Date(c.countdownAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}` : null };
   const privacy = (
     <p className="t-small">We use your details only for this collection, keep them privately and delete them after {c.retentionMonths} months. {legalApproved() ? <>Read our <a className="underline underline-offset-4" href="/pages/privacy">privacy notice</a>. </> : "Our privacy notice will be published before registration opens. "}You can unsubscribe or ask us to delete your details at any time: support@yaqeencollective.com.</p>
   );
@@ -33,7 +44,7 @@ async function WinterDropContent({ searchParams }: { searchParams: Promise<{ col
       <section className="wrap pb-24 pt-[calc(var(--bar-h)+var(--ann-h)+1rem)] md:pt-[calc(var(--bar-h)+var(--ann-h)+2.5rem)]">
         {countdown && <p className="mx-auto mb-4 max-w-6xl text-meta text-silver">Opens <time dateTime={countdown}>{new Date(countdown).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</time></p>}
         {c.images.length ? (
-          <WinterDropExperience colours={c.colours ?? []} sizes={c.sizes ?? []} images={c.images} consentText={CONSENT.text} open={open} intentPrice={c.preorderPence ? `£${(c.preorderPence / 100).toFixed(2)}` : null} privacy={privacy} initialColour={(c.colours ?? []).find((x) => x === wanted)} />
+          <WinterDropExperience colours={c.colours ?? []} sizes={c.sizes ?? []} images={c.images} consentText={CONSENT.text} open={open} intentPrice={c.preorderPence ? `£${(c.preorderPence / 100).toFixed(2)}` : null} privacy={privacy} guide={publicGuide(guide)} offer={offer} initialColour={(c.colours ?? []).find((x) => x === wanted)} />
         ) : (
           <div className="mx-auto max-w-xl">
             <h1 className="t-sub">Moroccan Hooded Djellaba</h1>

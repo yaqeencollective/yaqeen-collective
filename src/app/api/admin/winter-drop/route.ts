@@ -3,6 +3,9 @@ import { revalidateTag } from "next/cache";
 import { audit, bad, withAdmin } from "@/lib/admin-route";
 import { LIVE_ORDERS_FILTER } from "@/lib/orders-filter";
 import { entriesCsv, forecast, inviteDraft, newToken, OPT_OUT, planningCsv, redemptionOpen, STATE_LABEL, parseCampaignSettings, type Campaign, type Row } from "@/lib/campaign";
+import { parseSizeGuide } from "@/lib/size-guide";
+import { parsePlan, planColour, purchasingPlan, supplierSheetCsv } from "@/lib/winter-inventory";
+import { loadInventoryPlan, loadSizeGuide } from "@/lib/winter-config";
 import { loadCampaign } from "@/lib/campaign-config";
 import { submitDraft } from "@/lib/outreach/propose";
 import type { Ctx } from "@/lib/outreach/gate";
@@ -47,9 +50,20 @@ export async function GET(req: Request) {
       }
       boughtLater = buyers.size;
     }
+    // Size guide (full draft view for the founder) and the purchasing plan. Allocations come from migration 032's ledger when it exists; before that they are zero.
+    const sizeGuide = await loadSizeGuide(); const plan = await loadInventoryPlan();
+    const { data: caps } = await db.from("preorder_capacity").select("allocated,capacity,product_variants(title)").limit(500);
+    const allocByColour: Record<string, number> = {}; const bySize: Record<string, Record<string, number>> = {};
+    for (const x of ((caps ?? []) as unknown as { allocated: number; product_variants: { title: string } | { title: string }[] | null }[])) {
+      const t = (Array.isArray(x.product_variants) ? x.product_variants[0]?.title : x.product_variants?.title) ?? ""; const col = planColour(t); const size = t.split("/").pop()?.trim() ?? "";
+      if (col) { allocByColour[col] = (allocByColour[col] ?? 0) + x.allocated; (bySize[col] ??= {})[size] = x.allocated; }
+    }
+    const strongByColour: Record<string, number> = {}; for (const [col, m] of Object.entries(f.strongGrid)) strongByColour[col] = Object.values(m).reduce((a, n) => a + n, 0);
+    const planRows = purchasingPlan(plan, allocByColour, f.byColour, strongByColour);
+    const extra = { sizeGuide, plan: { config: plan, rows: planRows, supplierCsv: supplierSheetCsv(planRows, bySize) } };
     const due = rows.filter((r) => !r.erased_at && r.retention_until && String(r.retention_until) <= new Date().toISOString().slice(0, 10) && r.status !== "converted").length;
-    return NextResponse.json({ campaign: { key: c.key, title: c.title, public: c.public, registrationOpen: c.registrationOpen, redemptionEnabled: c.redemptionEnabled, redemptionOpen: redemptionOpen(c), state: c.state, stateLabel: STATE_LABEL[c.state], preorderPence: c.preorderPence ?? null, earlyAccessPence: c.earlyAccessPence ?? null, standardPence: c.standardPence ?? null, startsAt: c.startsAt, endsAt: c.endsAt, earlyAccessDays: c.earlyAccessDays, allocationUnits: c.allocationUnits, perCustomerLimit: c.perCustomerLimit, countdownAt: c.countdownAt, datesConfirmed: c.datesConfirmed, retentionMonths: c.retentionMonths },
-      forecast: f, conversion: { registrations: rows.length, boughtLater, ratePct: rows.length ? Math.round((boughtLater / rows.length) * 1000) / 10 : null, redeemedOrders, redeemedRevenuePence: revenuePence, matchedRevenuePence }, retentionDue: due,
+    return NextResponse.json({ campaign: { key: c.key, title: c.title, public: c.public, registrationOpen: c.registrationOpen, redemptionEnabled: c.redemptionEnabled, redemptionOpen: redemptionOpen(c), state: c.state, stateLabel: STATE_LABEL[c.state], showPrices: c.showPrices === true, preorderPence: c.preorderPence ?? null, earlyAccessPence: c.earlyAccessPence ?? null, standardPence: c.standardPence ?? null, startsAt: c.startsAt, endsAt: c.endsAt, earlyAccessDays: c.earlyAccessDays, allocationUnits: c.allocationUnits, perCustomerLimit: c.perCustomerLimit, countdownAt: c.countdownAt, datesConfirmed: c.datesConfirmed, retentionMonths: c.retentionMonths },
+      forecast: f, ...extra, conversion: { registrations: rows.length, boughtLater, ratePct: rows.length ? Math.round((boughtLater / rows.length) * 1000) / 10 : null, redeemedOrders, redeemedRevenuePence: revenuePence, matchedRevenuePence }, retentionDue: due,
       entries: rows.filter((r) => !r.erased_at).slice(0, 500).map((r) => ({ id: r.id, created_at: r.created_at, first_name: r.first_name, email: r.email, height_cm: r.height_cm, size: r.size, colour: r.colour, second_colour: r.second_colour, consent: r.consent, consent_version: r.consent_version, status: r.status, source: r.source, ref_code: r.ref_code, retention_until: r.retention_until })) });
   });
 }
@@ -115,6 +129,17 @@ export async function POST(req: Request) {
 export async function PUT(req: Request) {
   return withAdmin(req, async ({ db, userId }) => {
     const b = (await req.json().catch(() => null)) as { campaign?: unknown; settings?: unknown } | null;
+    const bb = b as { sizeGuide?: unknown; inventoryPlan?: unknown } | null;
+    if (bb?.sizeGuide !== undefined || bb?.inventoryPlan !== undefined) {
+      const isGuide = bb.sizeGuide !== undefined; const parsed = isGuide ? parseSizeGuide(bb.sizeGuide) : parsePlan(bb.inventoryPlan);
+      if (!parsed.ok) return bad(parsed.error);
+      const key = isGuide ? "config.size_guide" : "config.winter_inventory";
+      const { error } = await db.from("site_content").upsert({ key, value: parsed.value, updated_at: new Date().toISOString() }, { onConflict: "key" });
+      if (error) return bad("Could not save.", 500);
+      await audit(db, userId, isGuide ? "winter.size_guide" : "winter.inventory_plan", "winter-drop", {});
+      revalidateTag("settings", "max");
+      return NextResponse.json({ ok: true });
+    }
     const c = await loadCampaign(b?.campaign ?? "winter-drop"); if (!c || !b || typeof b.settings !== "object" || !b.settings) return bad("Invalid request.");
     const { data: cur } = await db.from("site_content").select("value").eq("key", "config.campaigns").maybeSingle();
     const stored = (cur?.value && typeof cur.value === "object" && !Array.isArray(cur.value) ? cur.value : {}) as Record<string, Record<string, unknown>>;
