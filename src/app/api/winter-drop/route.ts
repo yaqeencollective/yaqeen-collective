@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { renderEmail } from "@/lib/campaign-emails";
 import { deliver } from "@/lib/email";
+import { loadOverride } from "@/lib/email-overrides-load";
 import site from "../../../../data/site.json";
 import { collectingWinterWaitlist, DATA_CLOSED_MESSAGE } from "@/lib/launch-flags";
 import { legalApproved } from "@/lib/legal";
@@ -59,7 +60,7 @@ export async function POST(req: NextRequest) {
     // and best-effort: deliver() never throws and a failed email never fails the registration. States no price, discount or date (private founder settings).
     if (id) {
       try {
-        const em = renderEmail("waitlist_confirmation", { firstName: r.firstName?.trim() || "there", collection: c.title, unsubscribeUrl: `${(process.env.NEXT_PUBLIC_SITE_URL || "https://yaqeencollective.com").replace(/\/$/, "")}/winter-drop/unsubscribe/${unsub.token}` });
+        const em = renderEmail("waitlist_confirmation", { firstName: r.firstName?.trim() || null, collection: c.title, colour: r.colour, size: r.size, override: await loadOverride("waitlist_confirmation"), unsubscribeUrl: `${(process.env.NEXT_PUBLIC_SITE_URL || "https://yaqeencollective.com").replace(/\/$/, "")}/winter-drop/unsubscribe/${unsub.token}` });
         if (em.ok) await deliver(db as never, "waitlist_confirmation", { to: r.email, subject: em.subject, text: em.text, html: em.html, replyTo: site.brand.supportEmail }, { dedupeKey: `winter_registration:${id}` });
       } catch { /* never block the registration */ }
     }

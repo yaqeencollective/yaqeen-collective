@@ -18,6 +18,7 @@ Read this file in full before writing any code. It captures every architectural 
 | Content calendar, creators, affiliates, commission, gifting economics, carousel/video tools (Part 2A) | `docs/ACQUISITION_ENGINE.md`, `docs/SOCIAL_INTEGRATIONS.md`, `docs/CREATOR_RESEARCH.md`, `docs/PART_2A_MIGRATIONS.md`, `docs/PART_2A_FOUNDER_CHECKLIST.md`, `docs/VIDEO_WORKFLOW.md`, `docs/HIFDH_PARTNERSHIP.md`, `docs/REPO_PRIVATE.md` | `PROGRESS.md` |
 | Commercial launch, readiness gate, photography standard, contingency mode | `docs/FOUNDER_LAUNCH_CHECKLIST.md`, `docs/LAUNCH_AUDIT.md`, `docs/PRODUCT_READINESS.md`, `docs/PHOTO_AUDIT.md` | `PROGRESS.md` |
 | **Permanent post-launch order, every requirement's status (Steps 24-33, 15 agents, phases 1-6)** | `docs/MASTER_ROADMAP.md` (read before choosing what to build next; update statuses there) | `PROGRESS.md`, `docs/MASTER_ROADMAP.md` |
+| **Any email, template, campaign, CRM message or AI-generated copy** | `docs/EMAIL_STYLE_GUIDE.md` (permanent voice and quality checklist), `src/lib/email-design.ts` | `docs/MASTER_COMPLETION_CHECKLIST.md` |
 | Finding code in this repo | `grep -n "<name>" docs/INDEX.md` (generated; `npm run index` after adding files; skill `codebase-map`), then read only the lines needed | `docs/INDEX.md` |
 
 ## Standing guardrails (digest; the detail files are authoritative)
