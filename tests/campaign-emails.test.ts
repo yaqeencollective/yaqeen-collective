@@ -7,7 +7,7 @@ describe("campaign emails", () => {
     for (const k of kinds) {
       const r = renderEmail(k, ctx); expect(r.ok, k).toBe(true); if (!r.ok) continue;
       expect(r.subject.length).toBeGreaterThan(5); expect(r.preheader.toLowerCase()).not.toBe(r.subject.toLowerCase());
-      expect(r.html).toContain("Yaqeen Collective"); expect(r.html).toContain("brand/mark-email.png"); expect(r.html).toContain('lang="en-GB"'); expect(r.html).toContain("prefers-color-scheme:dark");
+      expect(r.html).toContain("Yaqeen Collective"); expect(r.html).toContain("brand/mark-email-white.png"); expect(r.html).toContain('lang="en-GB"'); expect(r.html).toContain("color-scheme"); expect(r.html).toContain("#000000");
       expect(r.text).toContain("support@yaqeencollective.com"); expect(r.text).toContain("Privacy notice");
       expect(r.text + r.html, k).not.toMatch(/reply STOP/i);                                   // reply-based unsubscribe does not exist, so it is never offered
       expect(r.html, k).not.toMatch(/Assalamu alaykum there|dear customer/i);
@@ -31,7 +31,7 @@ describe("campaign emails", () => {
   });
   it("registration confirmation follows the approved copy and handles a missing name", () => {
     const r = renderEmail("waitlist_confirmation", { ...ctx, firstName: null }); expect(r.ok).toBe(true);
-    if (r.ok) { expect(r.subject).toBe("You're on the Winter Collection list"); expect(r.text).toMatch(/^You're on the list\./); expect(r.text).toMatch(/Assalamu alaykum,\n/); expect(r.text).toMatch(/Colour: Grey/); expect(r.text).toMatch(/Size: M/); expect(r.text).toMatch(/free and does not reserve stock/); expect(r.text).toMatch(/JazakAllahu khayran/); }
+    if (r.ok) { expect(r.subject).toBe("You're on the Winter Collection list"); expect(r.text).toMatch(/^THE WINTER COLLECTION\nYou're on the list\./); expect(r.text).toMatch(/Assalamu alaykum,\n/); expect(r.text).toMatch(/Your selection\nGrey \/ M/); expect(r.text).not.toMatch(/introductory offer/); expect(r.text).toMatch(/free and does not reserve stock/); expect(r.text).toMatch(/JazakAllahu khayran/); }
   });
   it("html is escaped and an empty override changes nothing", () => {
     const r = renderEmail("waitlist_confirmation", { ...ctx, firstName: "<b>x</b>" }); expect(r.ok && r.html).not.toContain("<b>x</b>");

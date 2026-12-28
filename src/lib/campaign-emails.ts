@@ -8,7 +8,7 @@
  *  - A missing first name gives "Assalamu alaykum," with no filler word.
  * Sending is a separate, approval-gated step (Resend for approved/test/owner mail only; Gmail drafts for personal outreach).
  */
-import { absolute, renderDesign, SUPPORT_EMAIL, type Cta, type Design, type Row } from "./email-design";
+import { absolute, renderDesign, SUPPORT_EMAIL, type Cta, type Design, type Row, type Variant } from "./email-design";
 
 export type TemplateKind = "waitlist_confirmation" | "welcome" | "early_access_invitation" | "preorder_launch" | "launch" | "back_in_stock" | "ramadan" | "retention" | "review_request" | "reactivation";
 export const MARKETING: TemplateKind[] = ["welcome", "launch", "ramadan", "retention", "reactivation"];
@@ -26,6 +26,10 @@ export type Offer = {
 export type Ctx = {
   firstName?: string | null; collection?: string; product?: string; link?: string | null; unsubscribeUrl: string | null; consent?: boolean;
   colour?: string | null; size?: string | null; offer?: Offer | null; orderUrl?: string | null;
+  /** Visual composition: A minimal editorial, B immersive cinematic, C product-focused with colour previews. Default B. */
+  variant?: Variant;
+  /** True only once the introductory offer's eligibility and redemption are verified and switched on; until then the email makes no promise about it. */
+  offerVerified?: boolean;
   /** Dashboard overrides (admin > Emails). Missing fields fall back to the defaults below. */
   override?: Partial<{ subject: string; preheader: string; headline: string; greeting: string; body: string; ctaLabel: string; ctaHref: string; footerNote: string; heroSrc: string }>;
 };
@@ -34,7 +38,11 @@ const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://yaqeencollective.com"
 const gbp = (p: number) => `£${(p / 100).toFixed(2)}`;
 const WINTER = "Winter Collection";
 const shownColour = (c?: string | null) => (c === "Charcoal grey" || c === "Grey" ? "Grey" : c === "Navy" || c === "Navy Blue" ? "Navy Blue" : c ?? "");
-const heroFor = (c?: string | null) => { const k = shownColour(c); const f = k === "Grey" ? "grey" : k === "Navy Blue" ? "navy" : "black"; return { src: `/media/email/winter-${f}-placket.jpg`, alt: `${k && k !== "" ? k : "Black"} Moroccan hooded djellaba, front embroidery detail (concept imagery)`, caption: "Concept imagery. Final product photography to follow." }; };
+const COLOUR_KEY = (c?: string | null) => { const k = shownColour(c); return k === "Grey" ? "grey" : k === "Navy Blue" ? "navy" : "black"; };
+const CONCEPT = "Concept imagery. Final product photography to follow.";
+const heroFor = (c?: string | null, v: Variant = "B") => { const k = shownColour(c) || "Black"; const detail = v === "B" ? "hood" : "embroidery detail"; return { src: `/media/email/v2/${v.toLowerCase()}-${COLOUR_KEY(c)}.jpg`, alt: `${k} Moroccan hooded djellaba, ${detail} (concept imagery)`, caption: CONCEPT }; };
+const SWATCHES = [["Black", "#0b0b0c", "black"], ["Grey", "#8b9096", "grey"], ["Navy Blue", "#1d3a70", "navy"]] as const;
+const swatchesFor = (c?: string | null) => SWATCHES.map(([name, hex]) => ({ name, hex, selected: name === (shownColour(c) || "Black"), href: `${SITE}/winter-drop?colour=${encodeURIComponent(name)}` }));
 const greeting = (n?: string | null) => (n && n.trim() && n.trim().toLowerCase() !== "there" ? `Assalamu alaykum ${n.trim()},` : "Assalamu alaykum,");
 const link = (c: Ctx, fallback: string) => c.link || fallback;
 const unsub = (c: Ctx, label: string) => (c.unsubscribeUrl ? { href: c.unsubscribeUrl, label } : null);
@@ -55,25 +63,30 @@ function priceRows(o: Offer): Row[] {
 }
 
 const BUILD: Record<TemplateKind, (c: Ctx) => Built> = {
-  waitlist_confirmation: (c) => ({ subject: "You're on the Winter Collection list", design: {
-    preheader: "Your preferences are confirmed. We'll keep you updated on the launch.", hero: heroFor(c.colour), headline: "You're on the list.", greeting: greeting(c.firstName),
-    paragraphs: ["Your interest in our Moroccan Hooded Djellabas has been registered.", "We'll be in touch with launch details and your early-access information."],
-    details: { heading: "Your preferences", rows: [{ label: "Colour", value: shownColour(c.colour) }, { label: "Size", value: c.size ?? "" }] }, signoff: SIGN,
-    note: "Registration is free and does not reserve stock.", unsubscribeLabel: "Unsubscribe from Winter Collection updates" } }),
+  waitlist_confirmation: (c) => { const v = c.variant ?? "B"; const sel = [shownColour(c.colour), c.size].filter(Boolean).join(" / ");
+    return { subject: "You're on the Winter Collection list", design: {
+      preheader: "Your preferences are confirmed. We'll be in touch when early access opens.", variant: v, hero: heroFor(c.colour, v), label: "The Winter Collection", headline: "You're on the list.", greeting: greeting(c.firstName),
+      paragraphs: ["Thank you for registering your interest in our Moroccan Hooded Djellabas.", c.offerVerified ? "We'll be in touch when early access opens, with your introductory offer and everything you need to know about the release." : "We'll be in touch when early access opens, with everything you need to know about the release."],
+      details: sel ? { heading: "Your selection", rows: [{ label: "", value: sel }] } : null, swatches: v === "C" ? swatchesFor(c.colour) : null,
+      cta: { label: "View the collection", href: `${SITE}/winter-drop${c.colour ? `?colour=${encodeURIComponent(shownColour(c.colour))}` : ""}` }, signoff: SIGN,
+      note: "Registration is free and does not reserve stock.", unsubscribeLabel: "Unsubscribe from Winter Collection updates" } }; },
   welcome: (c) => ({ subject: "Welcome to the Yaqeen List", design: {
     preheader: "First access to new collections, restocks and early offers.", headline: "Welcome to the Yaqeen List.", greeting: greeting(c.firstName),
     paragraphs: ["You'll hear from us when there is something genuinely worth sharing: new collections, restocks and early access.", "We write sparingly, and you can change your mind at any time."],
     cta: { label: "Explore the collection", href: link(c, `${SITE}/shop`) }, signoff: SIGN, unsubscribeLabel: "Unsubscribe from the Yaqeen List" } }),
   early_access_invitation: (c) => { const o = c.offer; return { subject: `Your early access to the ${WINTER}`, design: {
-    preheader: "Your private early-access link is ready.", hero: heroFor(c.colour), headline: "Your early access is ready.", greeting: greeting(c.firstName),
+    preheader: "Your private early-access link is ready.", variant: c.variant ?? "B", hero: heroFor(c.colour, c.variant ?? "B"), label: "The Winter Collection", headline: "Your early access is ready.", greeting: greeting(c.firstName),
     paragraphs: [c.link ? "As someone on the Winter Collection list, you can secure a djellaba before general release, using your private link below." : "You asked to hear first, and we will write again as soon as your early-access link is ready.", ...(o?.earlyAccessPence ? [`Your registered early-access price is ${gbp(o.earlyAccessPence)}.`] : [])],
     details: o && priceRows(o).length ? { heading: "Your offer", rows: priceRows(o) } : { heading: "Your preferences", rows: [{ label: "Colour", value: shownColour(c.colour) }, { label: "Size", value: c.size ?? "" }] },
     cta: c.link ? { label: "Get early access", href: c.link } : null, signoff: SIGN, note: o?.deadline ? `Your link is valid until ${o.deadline}.` : "Your link is private to you and can be used once.", unsubscribeLabel: "Unsubscribe from Winter Collection updates" } }; },
-  preorder_launch: (c) => { const o = c.offer ?? {}; const rem = typeof o.remaining === "number" && o.remaining > 0 && o.remaining <= 10 ? `Only ${o.remaining} remain across all sizes and colours.` : null; return { subject: `The ${WINTER} is now open`, design: {
-    preheader: "Pre-orders for our Moroccan Hooded Djellabas have started.", hero: heroFor(c.colour), headline: "Your winter collection starts here.", greeting: greeting(c.firstName),
-    paragraphs: ["Pre-orders for our Moroccan Hooded Djellabas are now open, as you asked to hear first.", "A pre-order secures your colour and size now. The djellaba is made after you order and is not dispatched until it is ready.", ...(rem ? [rem] : [])],
-    details: priceRows(o).length ? { heading: "The collection", rows: priceRows(o) } : null, cta: { label: "Secure your djellaba", href: link(c, `${SITE}/winter-drop${c.colour ? `?colour=${encodeURIComponent(shownColour(c.colour))}` : ""}`) },
-    secondary: { label: "Find your size", href: `${SITE}/winter-drop#size` }, signoff: SIGN, note: "You are receiving this because you registered for Winter Collection updates.", unsubscribeLabel: "Unsubscribe from Winter Collection updates" } }; },
+  preorder_launch: (c) => { const o = c.offer ?? {}; const v = c.variant ?? "C"; const rem = typeof o.remaining === "number" && o.remaining > 0 && o.remaining <= 10 ? `Only ${o.remaining} remain across all sizes and colours.` : null;
+    const rows = priceRows({ ...o, preorderPence: null, standardPence: null }); return { subject: `The ${WINTER} is now open`, design: {
+      preheader: "Pre-orders for our Moroccan Hooded Djellabas have started.", variant: v, hero: heroFor(c.colour, v), label: "The Winter Collection", headline: "Your winter collection starts here.", greeting: greeting(c.firstName),
+      paragraphs: ["Moroccan Hooded Djellabas, now open for pre-order. Secure your preferred colour and size.", "A pre-order is made for you after you order and is not dispatched until it is ready.", ...(rem ? [rem] : [])],
+      price: o.preorderPence ? { label: "Early pre-order price", value: gbp(o.preorderPence), was: o.standardPence ? `Planned general release price ${gbp(o.standardPence)}` : undefined } : null,
+      details: rows.length ? { heading: "At a glance", rows } : null, swatches: v === "C" ? swatchesFor(c.colour) : null,
+      cta: { label: "Secure yours", href: link(c, `${SITE}/winter-drop${c.colour ? `?colour=${encodeURIComponent(shownColour(c.colour))}` : ""}`) },
+      secondary: { label: "Find your size", href: `${SITE}/winter-drop#size` }, signoff: SIGN, note: "You are receiving this because you registered for Winter Collection updates.", unsubscribeLabel: "Unsubscribe from Winter Collection updates" } }; },
   launch: (c) => ({ subject: `${c.collection ?? "The new collection"} is now available`, design: {
     preheader: "Available now at yaqeencollective.com.", headline: `${c.collection ?? "The new collection"} is here.`, greeting: greeting(c.firstName),
     paragraphs: [`${c.collection ?? "The new collection"} is now available at yaqeencollective.com.`], cta: { label: "Shop the collection", href: link(c, `${SITE}/shop`) }, signoff: SIGN, unsubscribeLabel: "Unsubscribe from marketing emails" } }),
@@ -100,7 +113,7 @@ export function renderEmail(kind: TemplateKind, ctx: Ctx): { ok: true; subject: 
   if ((MARKETING.includes(kind) || SERVICE_LIST.includes(kind)) && !ctx.unsubscribeUrl) return { ok: false, error: "This email needs an unsubscribe link." };
   const b = BUILD[kind](ctx); const o = ctx.override ?? {};
   const d: Design = {
-    ...b.design, kind: MARKETING.includes(kind) ? "marketing" : "service", title: o.subject || b.subject, preheader: o.preheader || b.design.preheader,
+    ...b.design, variant: b.design.variant, kind: MARKETING.includes(kind) ? "marketing" : "service", title: o.subject || b.subject, preheader: o.preheader || b.design.preheader,
     headline: o.headline || b.design.headline, greeting: o.greeting ?? b.design.greeting, paragraphs: o.body ? o.body.split(/\n{1,}/).map((s) => s.trim()).filter(Boolean) : b.design.paragraphs,
     cta: o.ctaLabel || o.ctaHref ? { label: o.ctaLabel || b.design.cta?.label || "Explore the collection", href: o.ctaHref || b.design.cta?.href || SITE } : b.design.cta,
     note: o.footerNote ?? b.design.note, hero: o.heroSrc ? { src: o.heroSrc, alt: b.design.hero?.alt ?? "Yaqeen Collective" } : b.design.hero,

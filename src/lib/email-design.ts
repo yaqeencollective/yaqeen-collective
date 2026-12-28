@@ -1,118 +1,115 @@
 /**
- * Yaqeen email design system. One layout for every email (transactional, service and marketing), email-safe HTML (tables, inline styles, system fonts,
- * real text and real buttons), light and dark mode, a complete plain-text alternative, no raw URLs in the visible HTML. Pure functions.
+ * Yaqeen email design system v2: one dark editorial layout for every email. Pure black ground, soft-white type, one white pill button, no cards or boxes.
+ * Photography is pre-blended into the black ground inside the image files themselves (bottom and top fades baked in, edge pixels exactly #000000), so it
+ * never depends on CSS masks or background removal in the client. The logo is a transparent PNG (soft white). All text, prices and buttons are real HTML.
+ * Email-safe: tables, inline styles, system-font fallbacks, 600px responsive, plain-text alternative, no raw URLs in visible HTML.
  * Voice and rules: docs/EMAIL_STYLE_GUIDE.md. Transactional mail never carries promotions; marketing mail always carries a working unsubscribe link.
  */
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://yaqeencollective.com").replace(/\/$/, "");
 export const SUPPORT_EMAIL = "support@yaqeencollective.com";
 export const esc = (s: unknown) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+export const FONT = "Inter,'Helvetica Neue',Helvetica,Arial,sans-serif";
 export const absolute = (path: string) => (/^https?:\/\//.test(path) ? path : `${SITE}${path.startsWith("/") ? "" : "/"}${path}`);
+const C = { bg: "#000000", alt: "#0A0A0A", charcoal: "#141414", text: "#F7F7F7", soft: "#B5B5B5", muted: "#969696", line: "#262626" };
 
 export type Kind = "transactional" | "service" | "marketing";
 export type Row = { label: string; value: string };
 export type Cta = { label: string; href: string };
+/** A minimal editorial strip, B immersive cinematic hero, C product-focused with colour previews. */
+export type Variant = "A" | "B" | "C";
 export type Design = {
-  kind: Kind;
-  /** Browser title and accessibility name. */
-  title: string;
+  kind: Kind; title: string;
   /** Preview text shown beside the subject in the inbox. Must not repeat the subject. */
   preheader: string;
+  variant?: Variant;
   hero?: { src: string; alt: string; caption?: string } | null;
+  /** Small uppercase editorial label above the headline, for example "THE WINTER COLLECTION". */
+  label?: string;
   headline: string;
-  /** Greeting line, already personalised with a sensible fallback ("Assalamu alaykum," when no name). */
   greeting?: string;
-  /** Paragraphs of plain text (escaped here). */
   paragraphs: string[];
-  /** A labelled summary, for example the customer's preferences or order details. */
+  /** A quiet labelled summary (no box): the customer's selection or the product facts. */
   details?: { heading?: string; rows: Row[] } | null;
-  cta?: Cta | null;
-  secondary?: Cta | null;
-  /** Closing line(s) above the sign-off, for example "JazakAllahu khayran,". */
-  signoff?: string[];
-  /** Short factual note above the footer links (for example "Registration is free and does not reserve stock."). */
-  note?: string;
-  /** Required for marketing; offered for service mail to someone on a list. Label is shown, the URL is not. */
+  /** One large figure, for example the pre-order price. */
+  price?: { label: string; value: string; was?: string } | null;
+  /** Colour previews for variant C: real colour names with a swatch; `selected` is ringed. */
+  swatches?: { name: string; hex: string; selected?: boolean; href?: string }[] | null;
+  cta?: Cta | null; secondary?: Cta | null;
+  signoff?: string[]; note?: string;
   unsubscribe?: { href: string; label: string } | null;
 };
 
 const CSS = `
-body,table,td{-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%}
-a{color:inherit}
-@media (max-width:620px){.wrap{width:100%!important}.pad{padding-left:22px!important;padding-right:22px!important}.h1{font-size:28px!important;line-height:1.2!important}.btn a{display:block!important}}
-@media (prefers-color-scheme:dark){
- .bg{background:#0b0b0b!important}.card{background:#141414!important}.tx{color:#f3f1ec!important}.mu{color:#b4b1aa!important}.hr{border-color:#2a2a2a!important}
- .dt{background:#1b1b1b!important}.btn a{background:#f3f1ec!important;color:#0b0b0b!important}.sec a{color:#f3f1ec!important}}
-[data-ogsc] .tx{color:#f3f1ec!important}[data-ogsc] .bg{background:#0b0b0b!important}[data-ogsc] .card{background:#141414!important}
+body,table,td,a{-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%}
+img{-ms-interpolation-mode:bicubic}
+@media (max-width:620px){.wrap{width:100%!important}.pad{padding-left:28px!important;padding-right:28px!important}.h1{font-size:29px!important;line-height:1.14!important}.p-big{font-size:44px!important}.btn a{display:block!important;text-align:center!important}.hero{width:100%!important;height:auto!important}}
+@media (prefers-color-scheme:light){.keep{background:#000000!important}}
 `;
+const HEAD = (title: string) => `<!doctype html>
+<html lang="en-GB" xmlns="http://www.w3.org/1999/xhtml"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><meta name="supported-color-schemes" content="dark light"><title>${esc(title)}</title><style>${CSS}</style></head>`;
+const PRE = (t: string) => `<div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:#000000;">${esc(t)}${"&nbsp;&zwnj;".repeat(40)}</div>`;
+const logo = (top: number) => `<tr><td align="center" class="keep" bgcolor="${C.bg}" style="background:${C.bg};padding:${top}px 0 22px;"><a href="${esc(SITE)}" style="text-decoration:none;"><img src="${SITE}/brand/mark-email-white.png" width="58" alt="Yaqeen Collective" style="display:block;border:0;height:auto;width:58px;"></a></td></tr>`;
+const label = (t: string) => `<div style="font-family:${FONT};font-size:11px;line-height:1.4;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:${C.muted};margin:0 0 16px;">${esc(t)}</div>`;
 
 function button(c: Cta): string {
-  return `<table role="presentation" cellpadding="0" cellspacing="0" class="btn" style="margin:28px 0 8px;"><tr><td style="border-radius:999px;background:#0b0b0b;"><a href="${esc(c.href)}" style="display:inline-block;padding:15px 34px;font-family:${FONT};font-size:16px;font-weight:600;line-height:1;color:#ffffff;text-decoration:none;border-radius:999px;background:#0b0b0b;border:1px solid #0b0b0b;">${esc(c.label)}</a></td></tr></table>`;
+  return `<table role="presentation" cellpadding="0" cellspacing="0" class="btn" style="margin:30px 0 6px;"><tr><td bgcolor="${C.text}" style="border-radius:999px;background:${C.text};"><a href="${esc(c.href)}" style="display:inline-block;padding:17px 38px;font-family:${FONT};font-size:15px;font-weight:600;line-height:1;letter-spacing:.01em;color:#000000;text-decoration:none;border-radius:999px;background:${C.text};">${esc(c.label)}</a></td></tr></table>`;
 }
-function detailsTable(d: NonNullable<Design["details"]>): string {
-  const rows = d.rows.filter((r) => r.value && r.value.trim()).map((r) => `<tr><td style="padding:9px 14px 9px 0;font-size:14px;color:#6b6862;width:44%;vertical-align:top;" class="mu">${esc(r.label)}</td><td style="padding:9px 0;font-size:15px;font-weight:600;color:#111111;vertical-align:top;" class="tx">${esc(r.value)}</td></tr>`).join("");
-  if (!rows) return "";
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="dt" style="margin:24px 0 8px;background:#f3f1ec;border-radius:12px;"><tr><td style="padding:18px 22px;">${d.heading ? `<div class="mu" style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#6b6862;margin-bottom:6px;">${esc(d.heading)}</div>` : ""}<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table></td></tr></table>`;
+const hr = `<div style="height:1px;line-height:1px;background:${C.line};font-size:1px;">&nbsp;</div>`;
+function details(d: NonNullable<Design["details"]>): string {
+  const rows = d.rows.filter((r) => r.value && r.value.trim()); if (!rows.length) return "";
+  if (rows.every((r) => !r.label)) return `<div style="margin:30px 0 4px;">${hr}${d.heading ? `<div style="padding:18px 0 6px;font-family:${FONT};font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:${C.muted};">${esc(d.heading)}</div>` : '<div style="height:14px;line-height:14px;font-size:1px;">&nbsp;</div>'}${rows.map((r) => `<div style="padding:0 0 16px;font-family:${FONT};font-size:20px;line-height:1.35;font-weight:500;letter-spacing:-.005em;color:${C.text};">${esc(r.value)}</div>`).join("")}${hr}</div>`;
+  return `<div style="margin:30px 0 4px;">${hr}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0;">${d.heading ? `<tr><td colspan="2" style="padding:18px 0 4px;font-family:${FONT};font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:${C.muted};">${esc(d.heading)}</td></tr>` : ""}${rows.map((r, i) => `<tr><td style="padding:${i === 0 && !d.heading ? 18 : 8}px 14px 8px 0;font-family:${FONT};font-size:14px;color:${C.soft};width:44%;vertical-align:top;">${esc(r.label)}</td><td style="padding:${i === 0 && !d.heading ? 18 : 8}px 0 8px;font-family:${FONT};font-size:16px;font-weight:500;color:${C.text};vertical-align:top;">${esc(r.value)}</td></tr>`).join("")}</table><div style="height:10px;line-height:10px;font-size:1px;">&nbsp;</div>${hr}</div>`;
 }
+const priceBlock = (p: NonNullable<Design["price"]>) => `<div style="margin:26px 0 4px;"><div style="font-family:${FONT};font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:${C.muted};">${esc(p.label)}</div><div class="p-big" style="font-family:${FONT};font-size:52px;line-height:1.05;font-weight:600;letter-spacing:-.025em;color:${C.text};margin-top:8px;">${esc(p.value)}</div>${p.was ? `<div style="font-family:${FONT};font-size:14px;color:${C.soft};margin-top:8px;">${esc(p.was)}</div>` : ""}</div>`;
+const swatchRow = (s: NonNullable<Design["swatches"]>) => `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 2px;"><tr>${s.map((x) => `<td style="padding:0 18px 0 0;vertical-align:top;"><a href="${esc(x.href ?? SITE)}" style="text-decoration:none;display:block;"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td width="30" height="30" bgcolor="${x.hex}" style="width:30px;height:30px;border-radius:15px;background:${x.hex};border:${x.selected ? "2px solid " + C.text : "1px solid #3a3a3a"};font-size:1px;line-height:1px;">&nbsp;</td></tr></table><div style="font-family:${FONT};font-size:12px;color:${x.selected ? C.text : C.soft};margin-top:8px;">${esc(x.name)}</div></a></td>`).join("")}</tr></table>`;
+
+function foot(d: { note?: string; unsubscribe?: { href: string; label: string } | null }): string {
+  const u = d.unsubscribe ? ` &middot; <a href="${esc(d.unsubscribe.href)}" style="color:${C.muted};text-decoration:underline;">${esc(d.unsubscribe.label)}</a>` : "";
+  return `<tr><td class="pad keep" bgcolor="${C.bg}" style="background:${C.bg};padding:34px 44px 44px;"><div style="height:1px;line-height:1px;background:${C.line};font-size:1px;margin-bottom:20px;">&nbsp;</div><div style="font-family:${FONT};font-size:12px;line-height:1.75;color:${C.muted};">${d.note ? `${esc(d.note)}<br>` : ""}Yaqeen Collective &middot; <a href="mailto:${SUPPORT_EMAIL}" style="color:${C.muted};text-decoration:underline;">${SUPPORT_EMAIL}</a> &middot; <a href="${SITE}/pages/privacy" style="color:${C.muted};text-decoration:underline;">Privacy notice</a>${u}</div></td></tr>`;
+}
+const wrapDoc = (title: string, pre: string, rows: string) => `${HEAD(title)}
+<body class="keep" bgcolor="${C.bg}" style="margin:0;padding:0;background:${C.bg};">${PRE(pre)}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="keep" bgcolor="${C.bg}" style="background:${C.bg};"><tr><td align="center">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" class="wrap keep" bgcolor="${C.bg}" style="width:600px;max-width:600px;background:${C.bg};">
+${rows}
+</table></td></tr></table></body></html>`;
 
 export function renderDesign(d: Design): { html: string; text: string } {
-  const tx = `font-family:${FONT};color:#111111;`;
-  const hero = d.hero ? `<tr><td style="padding:0;line-height:0;"><img src="${esc(absolute(d.hero.src))}" width="600" alt="${esc(d.hero.alt)}" style="display:block;width:100%;max-width:600px;height:auto;border:0;"></td></tr>${d.hero.caption ? `<tr><td class="pad mu" style="padding:10px 44px 0;font-family:${FONT};font-size:12px;color:#6b6862;">${esc(d.hero.caption)}</td></tr>` : ""}` : "";
-  const unsub = d.unsubscribe ? `<a href="${esc(d.unsubscribe.href)}" style="color:#6b6862;text-decoration:underline;">${esc(d.unsubscribe.label)}</a>` : "";
-  const html = `<!doctype html>
-<html lang="en-GB" xmlns="http://www.w3.org/1999/xhtml"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><title>${esc(d.title)}</title><style>${CSS}</style></head>
-<body class="bg" style="margin:0;padding:0;background:#ebe8e2;">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:#ebe8e2;">${esc(d.preheader)}${"&nbsp;&zwnj;".repeat(40)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="bg" style="background:#ebe8e2;"><tr><td align="center" style="padding:20px 10px;">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" class="wrap card" style="width:600px;max-width:600px;background:#fbfaf7;border-radius:4px;overflow:hidden;">
-<tr><td align="center" style="background:#000000;padding:26px 0 24px;"><a href="${esc(SITE)}" style="text-decoration:none;"><img src="${SITE}/brand/mark-email.png" width="46" alt="Yaqeen Collective" style="display:inline-block;border:0;height:auto;"></a></td></tr>
-${hero}
-<tr><td class="pad tx" style="padding:38px 44px 8px;${tx}">
-<h1 class="h1 tx" style="margin:0 0 20px;font-size:30px;line-height:1.18;font-weight:600;letter-spacing:-.01em;${tx}">${esc(d.headline)}</h1>
-${d.greeting ? `<p class="tx" style="margin:0 0 14px;font-size:16px;line-height:1.65;${tx}">${esc(d.greeting)}</p>` : ""}
-${d.paragraphs.map((p) => `<p class="tx" style="margin:0 0 14px;font-size:16px;line-height:1.65;${tx}">${esc(p)}</p>`).join("\n")}
-${d.details ? detailsTable(d.details) : ""}
-${d.cta ? button(d.cta) : ""}
-${d.secondary ? `<p class="sec" style="margin:10px 0 0;font-size:15px;"><a href="${esc(d.secondary.href)}" style="color:#111111;text-decoration:underline;">${esc(d.secondary.label)}</a></p>` : ""}
-${d.signoff?.length ? `<p class="tx" style="margin:28px 0 0;font-size:16px;line-height:1.65;${tx}">${d.signoff.map(esc).join("<br>")}</p>` : ""}
-</td></tr>
-<tr><td class="pad" style="padding:30px 44px 34px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td class="hr" style="border-top:1px solid #e3dfd6;padding-top:20px;font-family:${FONT};font-size:13px;line-height:1.7;color:#6b6862;">
-${d.note ? `<span class="mu">${esc(d.note)}</span><br>` : ""}
-<span class="mu">Yaqeen Collective &middot; <a href="mailto:${SUPPORT_EMAIL}" style="color:#6b6862;">${SUPPORT_EMAIL}</a> &middot; <a href="${SITE}/pages/privacy" style="color:#6b6862;">Privacy notice</a>${unsub ? ` &middot; ${unsub}` : ""}</span>
-</td></tr></table></td></tr>
-</table></td></tr></table></body></html>`;
+  const v = d.variant ?? "B";
+  const heroImg = d.hero ? `<tr><td class="keep" bgcolor="${C.bg}" style="padding:0;line-height:0;font-size:0;background:${C.bg};"><img class="hero" src="${esc(absolute(d.hero.src))}" width="600" alt="${esc(d.hero.alt)}" style="display:block;width:100%;max-width:600px;height:auto;border:0;color:${C.soft};font-family:${FONT};font-size:14px;"></td></tr>${d.hero.caption ? `<tr><td class="pad keep" bgcolor="${C.bg}" style="padding:${v === "B" ? 4 : 10}px 44px 22px;background:${C.bg};font-family:${FONT};font-size:11px;line-height:1.5;color:${C.muted};">${esc(d.hero.caption)}</td></tr>` : ""}` : "";
+  const sw = d.swatches?.length ? swatchRow(d.swatches) : "";
+  const body = `<tr><td class="pad keep" bgcolor="${C.bg}" style="padding:${d.hero ? 4 : 30}px 44px 8px;background:${C.bg};font-family:${FONT};color:${C.text};">
+${d.label ? label(d.label) : ""}
+<h1 class="h1" style="margin:0 0 22px;font-family:${FONT};font-size:38px;line-height:1.1;font-weight:600;letter-spacing:-.025em;color:${C.text};">${esc(d.headline)}</h1>
+${d.greeting ? `<p style="margin:0 0 14px;font-family:${FONT};font-size:16px;line-height:1.6;color:${C.text};">${esc(d.greeting)}</p>` : ""}
+${d.paragraphs.map((p, i) => `<p style="margin:0 0 14px;font-family:${FONT};font-size:16px;line-height:1.6;color:${i === 0 ? C.text : C.soft};">${esc(p)}</p>`).join("\n")}
+${d.price ? priceBlock(d.price) : ""}${d.details ? details(d.details) : ""}${sw}
+${d.cta ? button(d.cta) : ""}${d.secondary ? `<p style="margin:12px 0 0;font-family:${FONT};font-size:14px;"><a href="${esc(d.secondary.href)}" style="color:${C.soft};text-decoration:underline;">${esc(d.secondary.label)}</a></p>` : ""}
+${d.signoff?.length ? `<p style="margin:34px 0 0;font-family:${FONT};font-size:16px;line-height:1.6;color:${C.text};">${d.signoff.map(esc).join("<br>")}</p>` : ""}
+</td></tr>`;
+  const html = wrapDoc(d.title, d.preheader, `${logo(v === "A" ? 40 : 34)}${v === "A" && d.hero ? "" : ""}${heroImg}${body}${foot(d)}`);
   const rows = (d.details?.rows ?? []).filter((r) => r.value && r.value.trim());
   const text = [
-    d.headline, "",
-    ...(d.greeting ? [d.greeting, ""] : []),
-    ...d.paragraphs.flatMap((p) => [p, ""]),
-    ...(rows.length ? [...(d.details?.heading ? [d.details.heading] : []), ...rows.map((r) => `${r.label}: ${r.value}`), ""] : []),
-    ...(d.cta ? [`${d.cta.label}: ${d.cta.href}`, ""] : []),
-    ...(d.secondary ? [`${d.secondary.label}: ${d.secondary.href}`, ""] : []),
-    ...(d.signoff?.length ? [...d.signoff, ""] : []),
-    "--",
-    ...(d.note ? [d.note] : []),
-    `Yaqeen Collective, ${SUPPORT_EMAIL}`, `Privacy notice: ${SITE}/pages/privacy`,
-    ...(d.unsubscribe ? [`${d.unsubscribe.label}: ${d.unsubscribe.href}`] : []),
+    ...(d.label ? [d.label.toUpperCase()] : []), d.headline, "",
+    ...(d.greeting ? [d.greeting, ""] : []), ...d.paragraphs.flatMap((p) => [p, ""]),
+    ...(d.price ? [`${d.price.label}: ${d.price.value}`, ...(d.price.was ? [d.price.was] : []), ""] : []),
+    ...(rows.length ? [...(d.details?.heading ? [d.details.heading] : []), ...rows.map((r) => (r.label ? `${r.label}: ${r.value}` : r.value)), ""] : []),
+    ...(d.cta ? [`${d.cta.label}: ${d.cta.href}`, ""] : []), ...(d.secondary ? [`${d.secondary.label}: ${d.secondary.href}`, ""] : []),
+    ...(d.signoff?.length ? [...d.signoff, ""] : []), "--", ...(d.note ? [d.note] : []),
+    `Yaqeen Collective, ${SUPPORT_EMAIL}`, `Privacy notice: ${SITE}/pages/privacy`, ...(d.unsubscribe ? [`${d.unsubscribe.label}: ${d.unsubscribe.href}`] : []),
   ].join("\n");
   return { html, text };
 }
 
-/**
- * The same branded frame around ready-made body HTML (used by the transactional order emails, whose bodies carry order tables and addresses).
- * Dark mode recolours the body text and buttons through the `.tb` class.
- */
+/** Recolours ready-made light order-email body HTML into the dark palette (order tables, addresses, buttons) so receipts match the brand. */
+function darken(h: string): string {
+  return h.replace(/background:#000000;color:#ffffff/g, "@@BTN@@")
+    .replace(/color:#111111/g, `color:${C.text}`).replace(/color:#000000/g, `color:${C.text}`).replace(/color:#555555/g, `color:${C.soft}`)
+    .replace(/#eeeeee/g, C.line).replace(/background:#f7f7f7/g, `background:${C.charcoal}`).replace(/border-left:3px solid #000000/g, `border-left:3px solid ${C.soft}`)
+    .replace(/@@BTN@@/g, "background:#F7F7F7;color:#000000");
+}
+/** The branded dark frame around ready-made body HTML (order, pre-order, dispatch, refund, contact and wholesale mail). */
 export function renderFrame(o: { title: string; preheader: string; bodyHtml: string; note?: string }): string {
-  const dark = `@media (prefers-color-scheme:dark){.tb,.tb p,.tb td,.tb th,.tb h1,.tb h2,.tb strong,.tb span,.tb li{color:#f3f1ec!important}.tb a{color:#f3f1ec!important}.tb a[style*="background:#000000"]{background:#f3f1ec!important;color:#0b0b0b!important}.tb td[style*="border-bottom"]{border-color:#2a2a2a!important}.tb blockquote{background:#1b1b1b!important}}`;
-  return `<!doctype html>
-<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><title>${esc(o.title)}</title><style>${CSS}${dark}</style></head>
-<body class="bg" style="margin:0;padding:0;background:#ebe8e2;">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:#ebe8e2;">${esc(o.preheader)}${"&nbsp;&zwnj;".repeat(40)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="bg" style="background:#ebe8e2;"><tr><td align="center" style="padding:20px 10px;">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" class="wrap card" style="width:600px;max-width:600px;background:#fbfaf7;border-radius:4px;overflow:hidden;">
-<tr><td align="center" style="background:#000000;padding:26px 0 24px;"><a href="${esc(SITE)}" style="text-decoration:none;"><img src="${SITE}/brand/mark-email.png" width="46" alt="Yaqeen Collective" style="display:inline-block;border:0;height:auto;"></a></td></tr>
-<tr><td class="pad tb" style="padding:38px 44px 14px;font-family:${FONT};font-size:16px;line-height:1.65;color:#111111;">${o.bodyHtml}</td></tr>
-<tr><td class="pad" style="padding:22px 44px 34px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td class="hr" style="border-top:1px solid #e3dfd6;padding-top:20px;font-family:${FONT};font-size:13px;line-height:1.7;color:#6b6862;">
-${o.note ? `<span class="mu">${esc(o.note)}</span><br>` : ""}<span class="mu">Yaqeen Collective &middot; <a href="mailto:${SUPPORT_EMAIL}" style="color:#6b6862;">${SUPPORT_EMAIL}</a> &middot; <a href="${SITE}/pages/privacy" style="color:#6b6862;">Privacy notice</a></span>
-</td></tr></table></td></tr></table></td></tr></table></body></html>`;
+  const body = `<tr><td class="pad keep" bgcolor="${C.bg}" style="padding:20px 44px 14px;background:${C.bg};font-family:${FONT};font-size:16px;line-height:1.6;color:${C.text};">${darken(o.bodyHtml)}</td></tr>`;
+  return wrapDoc(o.title, o.preheader, `${logo(40)}${body}${foot({ note: o.note })}`);
 }
