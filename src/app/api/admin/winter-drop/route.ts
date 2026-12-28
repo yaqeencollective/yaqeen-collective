@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
 import { audit, bad, withAdmin } from "@/lib/admin-route";
 import { LIVE_ORDERS_FILTER } from "@/lib/orders-filter";
-import { entriesCsv, forecast, inviteDraft, newToken, OPT_OUT, planningCsv, redemptionOpen, STATE_LABEL, parseCampaignSettings, type Campaign, type Row } from "@/lib/campaign";
+import { discountStats, entriesCsv, forecast, inviteDraft, newToken, OPT_OUT, planningCsv, redemptionOpen, STATE_LABEL, parseCampaignSettings, type Campaign, type Row } from "@/lib/campaign";
 import { parseSizeGuide } from "@/lib/size-guide";
 import { parsePlan, planColour, purchasingPlan, supplierSheetCsv } from "@/lib/winter-inventory";
 import { loadInventoryPlan, loadSizeGuide } from "@/lib/winter-config";
@@ -60,7 +60,9 @@ export async function GET(req: Request) {
     }
     const strongByColour: Record<string, number> = {}; for (const [col, m] of Object.entries(f.strongGrid)) strongByColour[col] = Object.values(m).reduce((a, n) => a + n, 0);
     const planRows = purchasingPlan(plan, allocByColour, f.byColour, strongByColour);
-    const extra = { sizeGuide, plan: { config: plan, rows: planRows, supplierCsv: supplierSheetCsv(planRows, bySize) } };
+    const { data: inv } = await db.from("waitlist_entries").select("invite_token_hash,redeem_expires_at,redeemed_at").eq("campaign", c.key).limit(PAGE);
+    const discount = discountStats(((inv ?? []) as { invite_token_hash: string | null; redeem_expires_at: string | null; redeemed_at: string | null }[]).map((r) => ({ invite_issued: !!r.invite_token_hash, redeem_expires_at: r.redeem_expires_at, redeemed_at: r.redeemed_at })), c);
+    const extra = { discount, sizeGuide, plan: { config: plan, rows: planRows, supplierCsv: supplierSheetCsv(planRows, bySize) } };
     const due = rows.filter((r) => !r.erased_at && r.retention_until && String(r.retention_until) <= new Date().toISOString().slice(0, 10) && r.status !== "converted").length;
     return NextResponse.json({ campaign: { key: c.key, title: c.title, public: c.public, registrationOpen: c.registrationOpen, redemptionEnabled: c.redemptionEnabled, redemptionOpen: redemptionOpen(c), state: c.state, stateLabel: STATE_LABEL[c.state], showPrices: c.showPrices === true, preorderPence: c.preorderPence ?? null, earlyAccessPence: c.earlyAccessPence ?? null, standardPence: c.standardPence ?? null, startsAt: c.startsAt, endsAt: c.endsAt, earlyAccessDays: c.earlyAccessDays, allocationUnits: c.allocationUnits, perCustomerLimit: c.perCustomerLimit, countdownAt: c.countdownAt, datesConfirmed: c.datesConfirmed, retentionMonths: c.retentionMonths },
       forecast: f, ...extra, conversion: { registrations: rows.length, boughtLater, ratePct: rows.length ? Math.round((boughtLater / rows.length) * 1000) / 10 : null, redeemedOrders, redeemedRevenuePence: revenuePence, matchedRevenuePence }, retentionDue: due,

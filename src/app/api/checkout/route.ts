@@ -115,7 +115,7 @@ export async function POST(req: NextRequest) {
   }
 
   // Stock is held (all-or-nothing, shared across single items and gift boxes) before the customer pays.
-  const held = await holdStock(result, subtotal, eaEntry ? { ...ship.expected, earlyAccess: { entry: eaEntry } } : ship.expected, undefined, { preorder: isPreorder });
+  const held = await holdStock(result, subtotal, { ...ship.expected, ...(eaEntry && { earlyAccess: { entry: eaEntry } }), ...(isPreorder && preorderNote && { preorder: { note: preorderNote } }) }, undefined, { preorder: isPreorder });
   if (!held.ok) { await releaseEa(); return NextResponse.json({ error: held.error }, { status: held.status }); }
 
   const creatorCode = parseRefCode(body?.ref);
@@ -130,7 +130,8 @@ export async function POST(req: NextRequest) {
       locale: "en",
       // Stripe defaults Adaptive Pricing ON, which can show buyers a converted currency. Prices here are server-computed GBP and the webhook checks the paid GBP total.
       adaptive_pricing: { enabled: false },
-      allow_promotion_codes: true, // welcome codes are single-use + first-order-only, enforced by Stripe; the 10% incentive stays off until approved
+      // Welcome codes are single-use + first-order-only (Stripe); the 10% incentive stays off until approved. Campaign prices (early access, pre-order) are final and never stack with a code.
+      allow_promotion_codes: !eaEntry && !isPreorder,
       phone_number_collection: { enabled: true },
       client_reference_id: held.ref,
       ...(preorderNote && { custom_text: { submit: { message: preorderNote } } }),

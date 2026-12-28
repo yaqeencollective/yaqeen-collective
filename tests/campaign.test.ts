@@ -185,3 +185,17 @@ describe("invitation draft", () => {
     expect(d.body).not.toMatch(/£|\d+% off|44\.99|54\.99/); expect(d.body).toContain("unsubscribe/xyz");
   });
 });
+
+import { discountStats } from "@/lib/campaign";
+describe("discountStats", () => {
+  it("counts links and the exact saving", () => {
+    const past = "2020-01-01T00:00:00Z", future = "2999-01-01T00:00:00Z";
+    const s = discountStats([
+      { invite_issued: false, redeem_expires_at: null, redeemed_at: null },
+      { invite_issued: true, redeem_expires_at: future, redeemed_at: null },
+      { invite_issued: true, redeem_expires_at: past, redeemed_at: null },
+      { invite_issued: true, redeem_expires_at: future, redeemed_at: "2026-12-01" },
+    ], { earlyAccessPence: 4999, standardPence: 5499 });
+    expect(s).toMatchObject({ issued: 3, outstanding: 1, expired: 1, redeemed: 1, unitSavingPence: 500, totalSavingPence: 500 });
+  });
+});

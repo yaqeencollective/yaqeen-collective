@@ -5,10 +5,9 @@ describe("size guide", () => {
   it("converts between centimetres and feet and inches", () => {
     expect(formatFtIn(166)).toBe(`5'5"`); expect(formatFtIn(172)).toBe(`5'8"`); expect(formatFtIn(178)).toBe(`5'10"`); expect(formatFtIn(184)).toBe(`6'0"`); expect(formatFtIn(190)).toBe(`6'3"`); expect(cmToFtIn(180)).toEqual({ ft: 5, inch: 11 }); expect(ftInToCm(5, 10)).toBe(178);
   });
-  it("starts as DRAFT: the public sees no lengths or heights until a row is confirmed", () => {
-    const p = publicGuide(DEFAULT_GUIDE); expect(p.rows.every((r) => r.lengthCm === null && r.refHeightCm === null)).toBe(true);
-    const c = { ...DEFAULT_GUIDE, rows: DEFAULT_GUIDE.rows.map((r) => (r.size === "M" ? { ...r, confirmed: true } : r)) };
-    expect(publicGuide(c).rows.find((r) => r.size === "M")?.lengthCm).toBe(138); expect(publicGuide(c).rows.find((r) => r.size === "S")?.lengthCm).toBeNull();
+  it("shows provisional lengths publicly but flags them unconfirmed and hides chest, shoulder and sleeve", () => {
+    const p = publicGuide(DEFAULT_GUIDE); expect(p.rows.every((r) => r.lengthCm !== null && !r.confirmed && r.chestCm === null)).toBe(true);
+    expect(suggestSize(172, p, true)?.provisional).toBe(true); expect(suggestSize(172, p)).toBeNull();
   });
   it("validates admin edits: sensible ranges, unique sizes, a confirmed size needs a length and reference height", () => {
     expect(parseSizeGuide(DEFAULT_GUIDE).ok).toBe(true);

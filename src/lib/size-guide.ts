@@ -51,18 +51,19 @@ export function parseSizeGuide(raw: unknown): { ok: true; value: SizeGuide } | {
 
 /** What the public may see: lengths and reference heights only for confirmed rows. Draft numbers never leave the dashboard. */
 export function publicGuide(g: SizeGuide): SizeGuide {
-  return { ...g, rows: g.rows.map((r) => r.confirmed ? r : { ...r, refHeightCm: null, minHeightCm: null, maxHeightCm: null, lengthCm: null, chestCm: null, shoulderCm: null, sleeveCm: null }) };
+  // Provisional rows stay visible (founder decision, 28 Dec 2026) but keep confirmed:false so the page labels them provisional. Chest/shoulder/sleeve stay hidden until confirmed.
+  return { ...g, rows: g.rows.map((r) => r.confirmed ? r : { ...r, chestCm: null, shoulderCm: null, sleeveCm: null }) };
 }
 
 /** Closest confirmed size for a height, as a SUGGESTION. Returns null when nothing is confirmed. Never a guarantee of fit. */
-export function suggestSize(heightCm: number, g: SizeGuide): { size: string; note: string } | null {
-  const rows = g.rows.filter((r) => r.confirmed && r.refHeightCm !== null);
+export function suggestSize(heightCm: number, g: SizeGuide, includeProvisional = false): { size: string; note: string; provisional: boolean } | null {
+  const rows = g.rows.filter((r) => (includeProvisional || r.confirmed) && r.refHeightCm !== null);
   if (!rows.length || !Number.isFinite(heightCm)) return null;
   const inRange = rows.find((r) => r.minHeightCm !== null && r.maxHeightCm !== null && heightCm >= r.minHeightCm && heightCm <= r.maxHeightCm);
   const best = inRange ?? [...rows].sort((a, b) => Math.abs((a.refHeightCm as number) - heightCm) - Math.abs((b.refHeightCm as number) - heightCm))[0];
   const off = heightCm - (best.refHeightCm as number);
   const note = Math.abs(off) <= 3 ? "Close to this size's reference height." : off > 0 ? "Taller than the reference height: the hem will sit higher above the ankle." : "Shorter than the reference height: the hem will sit lower.";
-  return { size: best.size, note };
+  return { size: best.size, note, provisional: !best.confirmed };
 }
 /** Where the hem would fall for a wearer: roughly how many cm above the floor, from height and garment length, as an illustration only. */
 export const lengthComparison = (garmentCm: number, existingCm: number) => { const d = Math.round(garmentCm - existingCm); return d === 0 ? "the same length as your garment" : d > 0 ? `${d} cm longer than your garment` : `${-d} cm shorter than your garment`; };
