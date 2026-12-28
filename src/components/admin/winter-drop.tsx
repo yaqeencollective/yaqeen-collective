@@ -5,14 +5,18 @@ import { supplierPlan } from "@/lib/campaign";
 import { btn } from "../ui/button";
 import { AdminScreen, Async, Empty, useAdminGet } from "./admin-frame";
 import { adminFetch } from "./api";
+import { PurchasingPlanPanel, SizeGuideEditor } from "./winter-guide-admin";
+import type { SizeGuide } from "@/lib/size-guide";
+import type { InventoryPlan, PlanRow } from "@/lib/winter-inventory";
 
 type Counts = Record<string, number>;
 type Entry = { id: string; created_at: string; first_name: string | null; email: string; height_cm: number | null; size: string | null; colour: string | null; second_colour: string | null; consent: boolean; consent_version: string | null; status: string; source: string | null; ref_code: string | null; retention_until: string | null };
 type Data = {
-  campaign: { key: string; title: string; public: boolean; registrationOpen: boolean; redemptionEnabled: boolean; redemptionOpen: boolean; state: string; stateLabel: string; preorderPence: number | null; earlyAccessPence: number | null; standardPence: number | null; startsAt: string | null; endsAt: string | null; earlyAccessDays: number; allocationUnits: number | null; perCustomerLimit: number; countdownAt: string | null; datesConfirmed: boolean; retentionMonths: number };
+  campaign: { key: string; title: string; public: boolean; registrationOpen: boolean; redemptionEnabled: boolean; redemptionOpen: boolean; state: string; stateLabel: string; showPrices?: boolean; preorderPence: number | null; earlyAccessPence: number | null; standardPence: number | null; startsAt: string | null; endsAt: string | null; earlyAccessDays: number; allocationUnits: number | null; perCustomerLimit: number; countdownAt: string | null; datesConfirmed: boolean; retentionMonths: number };
   forecast: { intent?: { definite: number; maybe: number; wait: number; unanswered: number }; strongGrid?: Record<string, Counts>; registrations: number; unique: number; withMarketingConsent: number; byColour: Counts; bySize: Counts; byHeight: Counts; bySource: Counts; byUtmCampaign: Counts; byReferral: Counts; grid: Record<string, Counts>; scenarios: { pct: number; total: number; units: Record<string, Counts> }[] };
   conversion: { registrations: number; boughtLater: number; ratePct: number | null; redeemedOrders: number; redeemedRevenuePence: number; matchedRevenuePence: number };
   retentionDue: number; entries: Entry[];
+  sizeGuide?: SizeGuide; plan?: { config: InventoryPlan; rows: PlanRow[]; supplierCsv: string };
 };
 const gbp = (p: number) => `£${(p / 100).toFixed(2)}`;
 const Tally = ({ title, c }: { title: string; c: Counts }) => (
@@ -57,6 +61,8 @@ export function WinterDropScreen({ token }: { token: string }) {
           </section>
 
           <LaunchSettings c={data.campaign} token={token} onSaved={reload} setMsg={setMsg} />
+          {data.sizeGuide && <SizeGuideEditor guide={data.sizeGuide} token={token} onSaved={reload} />}
+          {data.plan && <PurchasingPlanPanel plan={data.plan} token={token} onSaved={reload} />}
 
           <section aria-label="Totals" className="grid gap-6 sm:grid-cols-4">
             {[["Registrations", data.forecast.registrations], ["Unique people", data.forecast.unique], ["Marketing consent", data.forecast.withMarketingConsent], ["Retention due", data.retentionDue]].map(([k, v]) => <div key={String(k)}><p className="text-meta text-silver">{k}</p><p className="t-sub tabular text-white">{v}</p></div>)}
@@ -134,12 +140,12 @@ const STATES: [string, string][] = [["coming_soon", "Coming soon"], ["register_i
 const inp = "h-11 w-full rounded-full border border-line-strong bg-transparent px-4 text-[16px] text-white focus:border-white";
 function LaunchSettings({ c, token, onSaved, setMsg }: { c: Data["campaign"]; token: string; onSaved: () => void; setMsg: (m: string) => void }) {
   const pounds = (p: number | null) => (p === null ? "" : (p / 100).toFixed(2));
-  const [f, setF] = useState({ state: c.state, public: c.public, registrationOpen: c.registrationOpen, redemptionEnabled: c.redemptionEnabled, pre: pounds(c.preorderPence), early: pounds(c.earlyAccessPence), standard: pounds(c.standardPence), startsAt: c.startsAt?.slice(0, 10) ?? "", endsAt: c.endsAt?.slice(0, 10) ?? "", days: String(c.earlyAccessDays), alloc: c.allocationUnits === null ? "" : String(c.allocationUnits), limit: String(c.perCustomerLimit), countdownAt: c.countdownAt?.slice(0, 10) ?? "", datesConfirmed: c.datesConfirmed });
+  const [f, setF] = useState({ state: c.state, public: c.public, showPrices: c.showPrices === true, registrationOpen: c.registrationOpen, redemptionEnabled: c.redemptionEnabled, pre: pounds(c.preorderPence), early: pounds(c.earlyAccessPence), standard: pounds(c.standardPence), startsAt: c.startsAt?.slice(0, 10) ?? "", endsAt: c.endsAt?.slice(0, 10) ?? "", days: String(c.earlyAccessDays), alloc: c.allocationUnits === null ? "" : String(c.allocationUnits), limit: String(c.perCustomerLimit), countdownAt: c.countdownAt?.slice(0, 10) ?? "", datesConfirmed: c.datesConfirmed });
   async function save(e: React.FormEvent) {
     e.preventDefault();
     const toP = (v: string) => (v.trim() === "" ? null : Math.round(Number(v) * 100));
     setMsg("Saving…");
-    const r = await adminFetch(token, "/api/admin/winter-drop", { method: "PUT", body: { campaign: c.key, settings: { state: f.state, public: f.public, registrationOpen: f.registrationOpen, redemptionEnabled: f.redemptionEnabled, preorderPence: toP(f.pre), earlyAccessPence: toP(f.early), standardPence: toP(f.standard), startsAt: f.startsAt || null, endsAt: f.endsAt || null, earlyAccessDays: Number(f.days), allocationUnits: f.alloc === "" ? null : Number(f.alloc), perCustomerLimit: Number(f.limit), countdownAt: f.countdownAt || null, datesConfirmed: f.datesConfirmed } } });
+    const r = await adminFetch(token, "/api/admin/winter-drop", { method: "PUT", body: { campaign: c.key, settings: { state: f.state, public: f.public, showPrices: f.showPrices, registrationOpen: f.registrationOpen, redemptionEnabled: f.redemptionEnabled, preorderPence: toP(f.pre), earlyAccessPence: toP(f.early), standardPence: toP(f.standard), startsAt: f.startsAt || null, endsAt: f.endsAt || null, earlyAccessDays: Number(f.days), allocationUnits: f.alloc === "" ? null : Number(f.alloc), perCustomerLimit: Number(f.limit), countdownAt: f.countdownAt || null, datesConfirmed: f.datesConfirmed } } });
     setMsg(r.ok ? "Launch settings saved. They apply immediately; nothing was sent." : r.data.error ?? "Could not save."); if (r.ok) onSaved();
   }
   return (
@@ -147,6 +153,7 @@ function LaunchSettings({ c, token, onSaved, setMsg }: { c: Data["campaign"]; to
       <h2 className="t-sub">Launch settings (private)</h2>
       <label className="grid gap-2 text-meta text-silver">Launch state<select value={f.state} onChange={(e) => setF({ ...f, state: e.target.value })} className={inp}>{STATES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
       <div className="grid gap-4 sm:grid-cols-2">
+        <label className="flex min-h-11 items-center gap-2 text-meta text-silver"><input type="checkbox" checked={f.showPrices} onChange={(e) => setF({ ...f, showPrices: e.target.checked })} />Show the three prices on the public page (only when you are ready to publish them)</label>
         <label className="grid gap-2 text-meta text-silver">Pre-order price, £ (pay upfront; private and provisional; shown only in the optional question after registering)<input inputMode="decimal" value={f.pre} onChange={(e) => setF({ ...f, pre: e.target.value })} className={inp} placeholder="e.g. 44.99" /></label>
         <label className="grid gap-2 text-meta text-silver">Waiting-list early access price, £ (private; not final until you approve it)<input inputMode="decimal" value={f.early} onChange={(e) => setF({ ...f, early: e.target.value })} className={inp} placeholder="e.g. 49.99" /></label>
         <label className="grid gap-2 text-meta text-silver">Standard retail price, £ (private)<input inputMode="decimal" value={f.standard} onChange={(e) => setF({ ...f, standard: e.target.value })} className={inp} placeholder="e.g. 54.99" /></label>

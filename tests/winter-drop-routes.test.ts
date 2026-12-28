@@ -145,6 +145,34 @@ describe("early access redemption through /api/checkout", () => {
   const valid = () => ({ id: "e1", email: "a@x.invalid", status: "active", campaign: "winter-drop", redeem_expires_at: new Date(Date.now() + 86_400_000).toISOString(), redeemed_at: null, redeem_started_at: null });
   const body = (o: Record<string, unknown> = {}) => ({ items: [{ variantId: "v1", quantity: 1 }], earlyAccess: tok.token, ...o });
 
+  describe("paid pre-orders (test mode)", () => {
+    const open = { state: "preorder_open", redemptionEnabled: true, preorderPence: 4499, datesConfirmed: true, countdownAt: "2027-02-10", perCustomerLimit: 2 };
+    const basket = (q = 1) => req("http://x/api/checkout", { items: [{ variantId: "v1", quantity: q }] });
+    const on = () => { (product as Record<string, unknown>).preorderEnabled = true; };
+    const off = () => { delete (product as Record<string, unknown>).preorderEnabled; };
+    it("is refused until the founder has opened pre-orders with a price and a confirmed delivery date", async () => {
+      on(); try {
+        settings = { state: "register_interest" }; expect((await checkout(basket())).status).toBe(409);
+        settings = { ...open, datesConfirmed: false } as never; expect((await checkout(basket())).status).toBe(409);
+        expect(stripeCreate).not.toHaveBeenCalled(); expect(holdCalls.length).toBe(0);
+      } finally { off(); }
+    });
+    it("when open: charges the dashboard price whatever the browser sends, carries the delivery estimate, asks stock-hold to allocate, and respects the per-order limit", async () => {
+      on(); try {
+        settings = open as never;
+        const r = await checkout(new Request("http://x/api/checkout", { method: "POST", body: JSON.stringify({ items: [{ variantId: "v1", quantity: 1 }], unitAmountPence: 1, price: 1 }) }) as never);
+        expect(r.status).toBe(200);
+        const p = stripeCreate.mock.calls[0][0] as { line_items: { price_data: { unit_amount: number } }[]; custom_text: { submit: { message: string } }; metadata: Record<string, string> };
+        expect(p.line_items[0].price_data.unit_amount).toBe(4499); expect(p.custom_text.submit.message).toContain("10 February 2027"); expect(p.metadata.preorder).toBe("1");
+        expect((holdCalls[0] as unknown[])[4]).toEqual({ preorder: true });
+        expect((await checkout(basket(3))).status).toBe(400);
+      } finally { off(); }
+    });
+    it("an ordinary product is unaffected and never asks for pre-order allocation", async () => {
+      settings = open as never; const r = await checkout(req("http://x/api/checkout", { items: [{ variantId: "v9", quantity: 1 }] }));
+      expect(r.status).toBe(200); expect((holdCalls[0] as unknown[])[4]).toEqual({ preorder: false });
+    });
+  });
   it("a Stripe test key on the real site never takes a payment, so a test can never look like a purchase", async () => {
     vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_abc"); vi.stubEnv("VERCEL_ENV", "production");
     const r = await checkout(req("http://x/api/checkout", body())); expect(r.status).toBe(503);

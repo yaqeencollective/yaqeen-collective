@@ -1056,7 +1056,7 @@
         {
           "shopifyId": 9200000004,
           "title": "Obsidian Black / XL",
-          "price": "59.99",
+          "price": "54.99",
           "compareAtPrice": null,
           "availableForSale": false,
           "options": {
@@ -1067,7 +1067,7 @@
         {
           "shopifyId": 9200000005,
           "title": "Obsidian Black / XXL",
-          "price": "59.99",
+          "price": "54.99",
           "compareAtPrice": null,
           "availableForSale": false,
           "options": {
@@ -1111,7 +1111,7 @@
         {
           "shopifyId": 9200000009,
           "title": "Charcoal Grey / XL",
-          "price": "59.99",
+          "price": "54.99",
           "compareAtPrice": null,
           "availableForSale": false,
           "options": {
@@ -1122,7 +1122,7 @@
         {
           "shopifyId": 9200000010,
           "title": "Charcoal Grey / XXL",
-          "price": "59.99",
+          "price": "54.99",
           "compareAtPrice": null,
           "availableForSale": false,
           "options": {
@@ -1132,56 +1132,56 @@
         },
         {
           "shopifyId": 9200000011,
-          "title": "Desert Taupe / S",
+          "title": "Navy Blue / S",
           "price": "54.99",
           "compareAtPrice": null,
           "availableForSale": false,
           "options": {
-            "Colour": "Desert Taupe",
+            "Colour": "Navy Blue",
             "Size": "S"
           }
         },
         {
           "shopifyId": 9200000012,
-          "title": "Desert Taupe / M",
+          "title": "Navy Blue / M",
           "price": "54.99",
           "compareAtPrice": null,
           "availableForSale": false,
           "options": {
-            "Colour": "Desert Taupe",
+            "Colour": "Navy Blue",
             "Size": "M"
           }
         },
         {
           "shopifyId": 9200000013,
-          "title": "Desert Taupe / L",
+          "title": "Navy Blue / L",
           "price": "54.99",
           "compareAtPrice": null,
           "availableForSale": false,
           "options": {
-            "Colour": "Desert Taupe",
+            "Colour": "Navy Blue",
             "Size": "L"
           }
         },
         {
           "shopifyId": 9200000014,
-          "title": "Desert Taupe / XL",
-          "price": "59.99",
+          "title": "Navy Blue / XL",
+          "price": "54.99",
           "compareAtPrice": null,
           "availableForSale": false,
           "options": {
-            "Colour": "Desert Taupe",
+            "Colour": "Navy Blue",
             "Size": "XL"
           }
         },
         {
           "shopifyId": 9200000015,
-          "title": "Desert Taupe / XXL",
-          "price": "59.99",
+          "title": "Navy Blue / XXL",
+          "price": "54.99",
           "compareAtPrice": null,
           "availableForSale": false,
           "options": {
-            "Colour": "Desert Taupe",
+            "Colour": "Navy Blue",
             "Size": "XXL"
           }
         }

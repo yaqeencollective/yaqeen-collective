@@ -5,7 +5,7 @@
  * Events carry a random first-party id — no fingerprinting, no third-party scripts, no email.
  * Purchases are recorded server-side from the Stripe webhook (planned), never trusted from the browser.
  */
-export const EVENT_NAMES = ["page_view", "product_view", "collection_view", "add_to_bag", "checkout_start", "signup", "enquiry", "gift_claim", "waitlist_join"] as const;
+export const EVENT_NAMES = ["page_view", "product_view", "collection_view", "add_to_bag", "checkout_start", "signup", "enquiry", "gift_claim", "waitlist_join", "winter_colour", "winter_size", "winter_preorder_start"] as const;
 /** Deliberately NOT an accepted browser event: purchases and refunds are read from Stripe-written orders only, so a purchase can never be double-counted or forged. */
 export type EventName = (typeof EVENT_NAMES)[number];
 

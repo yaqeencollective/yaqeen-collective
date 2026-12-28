@@ -141,7 +141,7 @@ describe("Stripe events", () => {
   it("an expired session releases the hold; a session without a hold is ignored", async () => {
     const d = db();
     expect(await handleStripeEvent(ev("checkout.session.expired", session), { db: d as never })).toMatchObject({ action: "released" });
-    expect(names(d.calls)).toEqual(["claim_webhook_event", "release_reservation", "update", "finish_webhook_event"]);
+    expect(names(d.calls)).toEqual(["claim_webhook_event", "release_reservation", "preorder_release", "update", "finish_webhook_event"]);
     const d2 = db();
     expect(await handleStripeEvent(ev("checkout.session.completed", { id: "cs_2", metadata: {} }), { db: d2 as never })).toMatchObject({ action: "ignored" });
     expect(d2.calls).toHaveLength(0);
