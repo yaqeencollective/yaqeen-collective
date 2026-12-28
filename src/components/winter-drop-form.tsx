@@ -95,7 +95,8 @@ export function WinterDropForm({ colours, sizes, consentText, open, intentPrice 
       <label className="flex min-h-11 cursor-pointer items-start gap-3 text-meta leading-snug text-silver"><input type="checkbox" name="consent" className="mt-0.5 shrink-0" /><span>{consentText} <span className="text-ash">(optional)</span></span></label>
       <div>
         <button type="submit" disabled={st.s === "loading"} className={btn("primary", "lg", "w-full")}><BusyLabel busy={st.s === "loading"} idle="Join the waiting list" working="Saving…" /></button>
-        <p className="mt-3 text-meta text-ash">Free to register. No obligation to purchase. No payment is taken and no stock is reserved.</p>
+        <p className="mt-3 text-meta text-white">By joining, you are asking us to email you about the Winter Collection, early access to it and the introductory offer. You can unsubscribe from every email.</p>
+        <p className="mt-2 text-meta text-ash">Free to register. No obligation to purchase. No payment is taken and no stock is reserved.</p>
         <p role="alert" className={`mt-2 text-meta ${st.s === "error" ? "text-white" : "sr-only"}`}>{st.msg}</p>
       </div>
     </form>

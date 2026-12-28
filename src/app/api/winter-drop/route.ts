@@ -6,7 +6,7 @@ import { collectingWinterWaitlist, DATA_CLOSED_MESSAGE } from "@/lib/launch-flag
 import { legalApproved } from "@/lib/legal";
 import { dbReady } from "@/lib/db-ready";
 import { allowRequest } from "@/lib/rate-limit";
-import { PRIVACY, acceptsRegistration, hashToken, validateRegistration } from "@/lib/campaign";
+import { PRIVACY, acceptsRegistration, hashToken, newToken, validateRegistration } from "@/lib/campaign";
 import { loadCampaign } from "@/lib/campaign-config";
 
 const MAX_BODY = 6_000;
@@ -38,9 +38,11 @@ export async function POST(req: NextRequest) {
     const { createServerClient } = await import("@/lib/supabase/server");
     const db = createServerClient();
     const now = new Date().toISOString();
+    const unsub = newToken();
     const { data: inserted, error } = await db.from("waitlist_entries").upsert({
       kind: "product", campaign: r.campaign, email: r.email, first_name: r.firstName, height_cm: r.heightCm, size: r.size, colour: r.colour, second_colour: r.secondColour,
       product_handle: c.productHandle, product_title: c.title, consent: r.consent, consent_text: r.consentText, consent_version: r.consentVersion, consent_at: r.consent ? now : null, privacy_version: PRIVACY.version,
+      unsubscribe_token_hash: unsub.hash,
       ...(typeof b.intentToken === "string" && /^[a-f0-9]{32}$/.test(b.intentToken) ? { intent_token_hash: hashToken(b.intentToken) } : {}),
       source: r.source, utm: Object.keys(r.utm).length ? r.utm : null, ref_code: r.refCode, dedupe_key: r.dedupeKey, retention_until: r.retentionUntil,
     }, { onConflict: "email,dedupe_key", ignoreDuplicates: true }).select("id");
@@ -57,7 +59,7 @@ export async function POST(req: NextRequest) {
     // and best-effort: deliver() never throws and a failed email never fails the registration. States no price, discount or date (private founder settings).
     if (id) {
       try {
-        const em = renderEmail("waitlist_confirmation", { firstName: r.firstName?.trim() || "there", collection: c.title, unsubscribeUrl: null });
+        const em = renderEmail("waitlist_confirmation", { firstName: r.firstName?.trim() || "there", collection: c.title, unsubscribeUrl: `${(process.env.NEXT_PUBLIC_SITE_URL || "https://yaqeencollective.com").replace(/\/$/, "")}/winter-drop/unsubscribe/${unsub.token}` });
         if (em.ok) await deliver(db as never, "waitlist_confirmation", { to: r.email, subject: em.subject, text: em.text, html: em.html, replyTo: site.brand.supportEmail }, { dedupeKey: `winter_registration:${id}` });
       } catch { /* never block the registration */ }
     }

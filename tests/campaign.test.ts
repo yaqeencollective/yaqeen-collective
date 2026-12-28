@@ -77,7 +77,7 @@ describe("registration validation", () => {
     expect(r.ok && r.record).toMatchObject({ email: "aisha@example.invalid", firstName: "Aisha", heightCm: null, size: "M", colour: "Charcoal grey", secondColour: null, consent: false, consentVersion: null, consentText: null, dedupeKey: "campaign:winter-drop", retentionUntil: "2027-12-26", refCode: "creator-1" });
     expect(r.ok && r.record.utm).toEqual({ source: "instagram", campaign: "winter-launch" });
     expect(validateRegistration({ ...good, consent: true }, c, "2026-12-26")).toMatchObject({ ok: true, record: { consent: true, consentVersion: CONSENT.version, consentText: CONSENT.text } });
-    expect(CONSENT.text).toBe("Keep me updated on exclusive offers, new collections, giveaways and early access from Yaqeen.");
+    expect(CONSENT.text).toBe("Also send me general marketing emails about other new collections, offers and giveaways from Yaqeen. This is separate from Winter Collection updates, which you are already asking for above.");
     expect(validateRegistration({ ...good, consent: "yes" }, c, "2026-12-26")).toMatchObject({ ok: true, record: { consent: false } });
   });
   it("needs only an email, a colour and a usual size: name is optional and height is not collected", () => {

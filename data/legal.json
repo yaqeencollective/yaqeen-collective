@@ -1,8 +1,8 @@
 {
-  "_note": "DRAFT FOR OWNER APPROVAL. Nothing here is public until approved is true. Placeholders in [[double brackets]] come from entity; approval requires every required one to be filled. Not legal advice: have it checked by a qualified person.",
-  "approved": false,
+  "_note": "Approved by the owner on 28 December 2026 (privacy notice, after the listed corrections). Terms of sale and shipping pages stay hidden until a correspondence address is added.",
+  "approved": true,
   "entity": {
-    "legalName": "Valerio Morucci, an individual trading as Yaqeen Collective",
+    "legalName": "Valerio Morucci, trading as Yaqeen Collective",
     "address": "",
     "dataContact": "support@yaqeencollective.com",
     "orderRetention": "6 years",
@@ -19,8 +19,8 @@
         {
           "h": "Who we are",
           "p": [
-            "This policy explains how Yaqeen Collective ([[legalName]], \"we\", \"us\") uses your personal information when you visit yaqeencollective.com, register for a collection, buy from us or contact us. We are the controller of that information.",
-            "Yaqeen Collective is not a registered company. You can contact us about your data at [[dataContact]]."
+            "This policy explains how Yaqeen Collective (Valerio Morucci, trading as Yaqeen Collective, \"we\", \"us\") uses your personal information when you visit yaqeencollective.com, register for a collection, buy from us or contact us. We are the controller of that information.",
+            "You can contact us about your data at [[dataContact]]."
           ]
         },
         {
@@ -28,10 +28,10 @@
           "p": [
             "Orders: your name, email address, delivery address, phone number if you give one, and what you bought. We use this to take payment, send your order, send order emails and keep the records the law requires. Legal basis: performing our contract with you, and our legal obligations.",
             "Messages you send us: your name, email address, your message and an order reference if you give one. We use it to reply. Legal basis: our legitimate interest in answering you.",
-            "Collection registrations (for example the Winter Collection): your email address, your preferred colour and size, your first name if you choose to give it, and the page you came from. We use them to tell you about that collection, give you early access and the introductory price you registered for, and plan how many of each size and colour to make. Registering is free and reserves nothing. Legal basis: our legitimate interest in answering your request to hear from us. Other waiting lists, interest forms and partnership enquiries: your email address and what you asked for, used only for that purpose.",
-            "Marketing emails: only if you tick the separate box that says you would like them (consent). We will send you a confirmation email when you register, and emails about the collection you registered for. You can unsubscribe or withdraw consent at any time and we will stop. Registering does not subscribe you to marketing.",
+            "Collection updates you ask for (for example the Winter Collection): when you register, you are asking us to email you about that collection, early access to it and the introductory offer you registered for. We collect your email address, your preferred colour and size, your first name if you choose to give it, and the page you came from. We use them to send you those collection emails and to plan how many of each size and colour to make. Registering is free and reserves nothing. These emails are sent because you asked for them (our legitimate interest in answering your request), they are not general marketing, and every one has an unsubscribe link. Other waiting lists, interest forms and partnership enquiries: your email address and what you asked for, used only for that purpose.",
+            "General marketing emails (optional): only if you tick the separate box that says you would also like emails about other collections, offers and giveaways (consent). Registering for a collection does not subscribe you to this. You can withdraw consent or unsubscribe at any time and we will stop. We also send you one confirmation email when you register.",
             "Gifts: if someone sends you a gift from us, we use the delivery details you give to send it. Gift messages are deleted after a short period.",
-            "Website use: the site stores your bag in your own browser. Analytics are off unless you agree to them (see Cookies and storage)."
+            "Website use: see \"Cookies and storage\" below."
           ]
         },
         {
@@ -44,22 +44,33 @@
         {
           "h": "Who we share it with",
           "p": [
-            "Stripe, to take payment.",
-            "Supabase, which holds our database in the United Kingdom.",
-            "Vercel, which hosts the website.",
-            "Resend, which sends our emails.",
+            "Stripe, to take payment (it acts as an independent payment provider for card data).",
+            "Supabase, which holds our database in London, United Kingdom.",
+            "Vercel, which hosts the website. Our website servers run in London; Vercel is a United States company and delivers pages through its network around the world.",
+            "Resend, which sends our emails. It is a United States company and sends from its Ireland (EU) region.",
             "Delivery couriers, who need your name, address and phone number to deliver your order.",
             "Our accountant or the authorities, only where we must by law.",
-            "These companies act on our instructions. Some of them process information outside the United Kingdom; where they do, they rely on approved safeguards such as the UK International Data Transfer Agreement or adequacy rules."
+            "Stripe, Vercel and Resend are United States companies, so some of your information can be handled in the United States. They rely on approved UK transfer safeguards, such as the UK International Data Transfer Agreement or Addendum, or the UK-US data bridge. Ask us at [[dataContact]] for details."
           ]
         },
         {
           "h": "How long we keep it",
           "p": [
-            "Order and payment records: [[orderRetention]], because tax law requires it.",
+            "Order and payment records: for the period HMRC requires. As a sole trader we keep business records for at least 5 years after the 31 January submission deadline of the tax year they relate to, which in practice means about 6 to 7 years from the sale.",
             "Messages and enquiries: [[messageRetention]].",
             "Collection registrations (such as the Winter Collection): 12 months from the day you register, after which we erase your personal details. If you unsubscribe or ask us to delete your details sooner, we do so and keep only enough to remember not to contact you.",
             "Marketing email subscribers: until you unsubscribe or ask us to stop."
+          ]
+        },
+        {
+          "h": "Cookies and storage",
+          "p": [
+            "We do not set advertising or tracking cookies. The site stores a few things in your own browser, and nothing is sent to us from them unless stated.",
+            "Essential: your shopping bag (so it is still there when you come back), and a note that we have already shown you our mailing-list prompt, so we do not keep asking.",
+            "If you arrive through a creator's link: the creator's code, kept in your browser for 30 days so they can be credited if you buy. It is not linked to your identity.",
+            "Analytics: currently switched off. If we turn it on we will ask first with an equal Accept and Decline choice, and we will remember your answer in your browser.",
+            "When you pay, Stripe's secure payment page sets its own cookies under Stripe's cookie policy.",
+            "You can clear all of this at any time in your browser settings; your bag will be emptied if you do."
           ]
         },
         {
