@@ -14,3 +14,10 @@ describe("pre-order confirmation email", () => {
     expect(m.text).toMatch(/your order is confirmed/); expect(m.text).not.toMatch(/pre-order/i);
   });
 });
+
+describe("pre-order subject", () => {
+  it("says pre-order in the subject", () => {
+    const m = orderConfirmation(orderMailData({ order_number: 9, customer_name: "A", total_pence: 4499, shipping_pence: 0, discount_pence: 0, items: { lines: [{ name: "X", quantity: 1, unitPence: 4499 }], preorder: { note: "n" } } as never }));
+    expect(m.subject).toMatch(/pre-order #9/);
+  });
+});

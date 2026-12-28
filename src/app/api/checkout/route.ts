@@ -85,10 +85,13 @@ export async function POST(req: NextRequest) {
   if (isPreorder) {
     const camp = await loadCampaign("winter-drop");
     const preHandles = new Set(products.filter((p) => p.preorderEnabled).map((p) => p.handle));
-    if (!camp || camp.state !== "preorder_open" || !camp.redemptionEnabled || !camp.preorderPence || !camp.datesConfirmed || !camp.countdownAt || !camp.productHandle || !preHandles.has(camp.productHandle)) return NextResponse.json({ error: "Pre-orders are not open yet." }, { status: 409 });
-    if (result.lines.some((l) => l.variantId && preVariants.has(l.variantId) && l.quantity > camp.perCustomerLimit)) return NextResponse.json({ error: "That is more than one order can include." }, { status: 400 });
+    // An early-access link (already validated above: state exclusive_preorder, switch on, link valid) buys the same garment at the early-access price, so it
+    // passes this gate in the exclusive state. Every other pre-order needs the open state and the dashboard price. Any refusal frees the link claim.
+    const stateOk = eaEntry ? camp?.state === "exclusive_preorder" : camp?.state === "preorder_open";
+    if (!camp || !stateOk || !camp.redemptionEnabled || (!eaEntry && !camp.preorderPence) || !camp.datesConfirmed || !camp.countdownAt || !camp.productHandle || !preHandles.has(camp.productHandle)) { await releaseEa(); return NextResponse.json({ error: "Pre-orders are not open yet." }, { status: 409 }); }
+    if (result.lines.some((l) => l.variantId && preVariants.has(l.variantId) && l.quantity > camp.perCustomerLimit)) { await releaseEa(); return NextResponse.json({ error: "That is more than one order can include." }, { status: 400 }); }
     const campVariants = new Set(products.find((p) => p.handle === camp.productHandle)!.variants.map((v) => v.id));
-    for (const l of result.lines) if (l.variantId && campVariants.has(l.variantId)) l.unitAmountPence = camp.preorderPence;
+    if (!eaEntry) for (const l of result.lines) if (l.variantId && campVariants.has(l.variantId)) l.unitAmountPence = camp.preorderPence as number;
     preorderNote = `Pre-order. Estimated delivery from ${new Date(camp.countdownAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}. Refundable under our returns policy.`;
   }
 

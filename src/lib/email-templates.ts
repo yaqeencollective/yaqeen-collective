@@ -51,7 +51,7 @@ export function orderConfirmation(o: OrderMailData): Mail {
     "", `Subtotal: ${gbpPence(o.subtotalPence)}`, ...(o.discountPence ? [`Discount: -${gbpPence(o.discountPence)}`] : []), `Delivery: ${o.shippingPence ? gbpPence(o.shippingPence) : "Free"}`, `Total paid: ${gbpPence(o.totalPence)}`,
     ...(addr.length ? ["", "Delivering to:", ...addr] : []), "", "We will email you again when your order has been sent.", "", `Questions? Reply to this email or write to ${SUPPORT} and quote order #${o.orderNumber}.`, "", "Yaqeen Collective",
   ]);
-  return { subject: `Your Yaqeen Collective order #${o.orderNumber}`, html: shell({ title: `Order #${o.orderNumber}`, preheader: `Order #${o.orderNumber} is confirmed. Total ${gbpPence(o.totalPence)}.`, body }), text };
+  return { subject: o.preorderNote ? `Your Yaqeen Collective pre-order #${o.orderNumber}` : `Your Yaqeen Collective order #${o.orderNumber}`, html: shell({ title: `Order #${o.orderNumber}`, preheader: `Order #${o.orderNumber} is confirmed. Total ${gbpPence(o.totalPence)}.`, body }), text };
 }
 
 export function shippingUpdate(o: { orderNumber: number; name?: string | null; carrier?: string | null; trackingNumber?: string | null; trackingUrl?: string | null }): Mail {
