@@ -31,7 +31,7 @@ revoke all on public.preorder_capacity, public.preorder_allocations from anon, a
 
 -- p_items: [{"variant_id": "...", "quantity": n}]. Returns {"ok": true} or {"ok": false, "reason": "no_capacity_set"|"no_room"|"bad_input", "variant_id": "..."}.
 -- Only variants of products with preorder_enabled are limited; any other variant in the basket is ignored here (the normal stock hold covers it).
-create or replace function public.preorder_allocate(p_ref text, p_items jsonb) returns jsonb
+create function public.preorder_allocate(p_ref text, p_items jsonb) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare want record; cap record; n integer;
 begin
@@ -57,7 +57,7 @@ exception when sqlstate 'P0001' then
 end $$;
 
 -- Returns the units for a checkout (expired checkout, refund, cancellation). Safe to call twice.
-create or replace function public.preorder_release(p_ref text) returns integer
+create function public.preorder_release(p_ref text) returns integer
 language plpgsql security definer set search_path = public as $$
 declare a record; n integer := 0;
 begin
