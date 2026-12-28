@@ -14,7 +14,7 @@ const when = (iso: string) => new Date(iso).toLocaleString("en-GB", { day: "nume
 
 function Editor({ token, t, colours, sizes, mailbox, reload }: { token: string; t: T; colours: string[]; sizes: string[]; mailbox: string; reload: () => void }) {
   const [v, setV] = useState<Ov>(t.draft ?? t.published); const [msg, setMsg] = useState(""); const [mobile, setMobile] = useState(true); const [pv, setPv] = useState<Preview | null>(null);
-  const [colour, setColour] = useState("Charcoal grey"); const [size, setSize] = useState("M"); const [named, setNamed] = useState(true); const [variant, setVariant] = useState("C");
+  const [colour, setColour] = useState("Charcoal grey"); const [size, setSize] = useState("M"); const [named, setNamed] = useState(true); const [variant, setVariant] = useState("D");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const ctx = { colour, size, variant, ...(named ? {} : { name: "none" }) };
   useEffect(() => {
@@ -48,7 +48,7 @@ function Editor({ token, t, colours, sizes, mailbox, reload }: { token: string; 
           <button type="button" aria-pressed={mobile} onClick={() => setMobile(true)} className={btn(mobile ? "primary" : "outline", "sm")}>Mobile</button><button type="button" aria-pressed={!mobile} onClick={() => setMobile(false)} className={btn(!mobile ? "primary" : "outline", "sm")}>Desktop</button>
           <select aria-label="Colour" value={colour} onChange={(e) => setColour(e.target.value)} className={sel}>{colours.map((c) => <option key={c} value={c}>{c}</option>)}</select>
           <select aria-label="Size" value={size} onChange={(e) => setSize(e.target.value)} className={sel}>{sizes.map((c) => <option key={c}>{c}</option>)}</select>
-          <select aria-label="Layout" value={variant} onChange={(e) => setVariant(e.target.value)} className={sel}><option value="B">Layout B</option><option value="C">Layout C (gold headline)</option><option value="D">Layout D (editorial)</option></select>
+          <select aria-label="Layout" value={variant} onChange={(e) => setVariant(e.target.value)} className={sel}><option value="D">Approved layout (D)</option><option value="C">Gold headline (C)</option><option value="B">Baseline (B)</option></select>
           <label className="flex items-center gap-2 text-meta text-silver"><input type="checkbox" checked={!named} onChange={(e) => setNamed(!e.target.checked)} />No first name</label>
         </div>
         {pv?.ok ? <><p className="mt-4 text-row text-white">{pv.subject}</p><p className="text-meta text-silver">{pv.preheader}</p>

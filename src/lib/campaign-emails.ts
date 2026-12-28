@@ -26,7 +26,7 @@ export type Offer = {
 export type Ctx = {
   firstName?: string | null; collection?: string; product?: string; link?: string | null; unsubscribeUrl: string | null; consent?: boolean;
   colour?: string | null; size?: string | null; offer?: Offer | null; orderUrl?: string | null;
-  /** Visual composition: B baseline, C gold headline and logo, D editorial with a detail photograph and gold accents. Default C. */
+  /** Visual composition: B baseline, C gold headline and logo, D editorial with a detail photograph and gold accents. Default D (approved Yaqeen direction, 28 Dec 2026). */
   variant?: Variant;
   /** True only once the introductory offer's eligibility and redemption are verified and switched on; until then the email makes no promise about it. */
   offerVerified?: boolean;
@@ -40,7 +40,7 @@ const WINTER = "Winter Collection";
 const shownColour = (c?: string | null) => (c === "Charcoal grey" || c === "Grey" ? "Grey" : c === "Navy" || c === "Navy Blue" ? "Navy Blue" : c ?? "");
 const COLOUR_KEY = (c?: string | null) => { const k = shownColour(c); return k === "Grey" ? "grey" : k === "Navy Blue" ? "navy" : "black"; };
 const CONCEPT = "Concept imagery. Final product photography to follow.";
-const heroFor = (c?: string | null, v: Variant = "C") => { const k = shownColour(c) || "Black"; const detail = "hood"; return { src: `/media/email/v2/${v === "B" ? "b" : "h"}-${COLOUR_KEY(c)}.jpg`, alt: `${k} Moroccan hooded djellaba, ${detail} (concept imagery)`, caption: CONCEPT }; };
+const heroFor = (c?: string | null, v: Variant = "D") => { const k = shownColour(c) || "Black"; const detail = "hood"; return { src: `/media/email/v2/${v === "B" ? "b" : "h"}-${COLOUR_KEY(c)}.jpg`, alt: `${k} Moroccan hooded djellaba, ${detail} (concept imagery)`, caption: CONCEPT }; };
 const detailFor = (c?: string | null, v?: Variant) => (v === "D" ? { src: `/media/email/v2/d-${COLOUR_KEY(c)}.jpg`, alt: `${shownColour(c) || "Black"} Moroccan hooded djellaba, sleeve and cuff detail (concept imagery)` } : null);
 const SWATCHES = [["Black", "#0b0b0c", "black"], ["Grey", "#8b9096", "grey"], ["Navy Blue", "#1d3a70", "navy"]] as const;
 const swatchesFor = (c?: string | null) => SWATCHES.map(([name, hex]) => ({ name, hex, selected: name === (shownColour(c) || "Black"), href: `${SITE}/winter-drop?colour=${encodeURIComponent(name)}` }));
@@ -64,11 +64,11 @@ function priceRows(o: Offer): Row[] {
 }
 
 const BUILD: Record<TemplateKind, (c: Ctx) => Built> = {
-  waitlist_confirmation: (c) => { const v = c.variant ?? "C"; const sel = [shownColour(c.colour), c.size].filter(Boolean).join(" / ");
+  waitlist_confirmation: (c) => { const v = c.variant ?? "D"; const sel = [shownColour(c.colour), c.size].filter(Boolean).join(" / ");
     return { subject: "You're on the list | The Winter Collection", design: {
       preheader: "Your place on our Winter Collection early-access list is confirmed.", variant: v, hero: heroFor(c.colour, v), label: "The Winter Collection", headline: "You're on the list.", greeting: greeting(c.firstName),
-      paragraphs: ["Thank you for joining us ahead of the release of our Moroccan Hooded Djellabas.", c.offerVerified ? "You'll be among the first to know when early access opens, with confirmed sizing, release details and your introductory offer." : "You'll be among the first to know when early access opens, with confirmed sizing and release details."],
-      details: sel ? { heading: "Your selection", rows: [{ label: "", value: sel }] } : null, detail: detailFor(c.colour, v), swatches: null,
+      paragraphs: ["Thank you for joining us ahead of the release of our Moroccan Hooded Djellabas.", c.offerVerified && c.offer?.earlyAccessPence ? "We'll write to you first when early access opens, with confirmed sizing, release details and your registered early-access price." : "We'll write to you first when early access opens, with confirmed sizing and release details."],
+      details: sel ? { heading: "Your selection", rows: [{ label: "", value: sel }, ...(c.offerVerified && c.offer?.earlyAccessPence ? [{ label: "Registered early-access price", value: gbp(c.offer.earlyAccessPence) }] : [])] } : null, detail: detailFor(c.colour, v), swatches: null,
       cta: { label: "Explore the collection", href: `${SITE}/winter-drop${c.colour ? `?colour=${encodeURIComponent(shownColour(c.colour))}` : ""}` }, signoff: SIGN,
       note: "Registration is free and does not reserve a garment.", unsubscribeLabel: "Unsubscribe from Winter Collection updates" } }; },
   welcome: (c) => ({ subject: "Welcome to the Yaqeen List", design: {
@@ -76,7 +76,7 @@ const BUILD: Record<TemplateKind, (c: Ctx) => Built> = {
     paragraphs: ["You'll hear from us when there is something genuinely worth sharing: new collections, restocks and early access.", "We write sparingly, and you can change your mind at any time."],
     cta: { label: "Explore the collection", href: link(c, `${SITE}/shop`) }, signoff: SIGN, unsubscribeLabel: "Unsubscribe from the Yaqeen List" } }),
   early_access_invitation: (c) => { const o = c.offer; return { subject: `Your early access to the ${WINTER}`, design: {
-    preheader: "Your private early-access link is ready.", variant: c.variant ?? "C", hero: heroFor(c.colour, c.variant ?? "C"), label: "The Winter Collection", headline: "Your early access is ready.", greeting: greeting(c.firstName),
+    preheader: "Your private early-access link is ready.", variant: c.variant ?? "D", hero: heroFor(c.colour, c.variant ?? "D"), detail: detailFor(c.colour, c.variant ?? "D"), label: "The Winter Collection", headline: "Your early access is ready.", greeting: greeting(c.firstName),
     paragraphs: [c.link ? "As someone on the Winter Collection list, you can secure a djellaba before general release, using your private link below." : "You asked to hear first, and we will write again as soon as your early-access link is ready.", ...(o?.earlyAccessPence ? [`Your registered early-access price is ${gbp(o.earlyAccessPence)}.`] : [])],
     details: o && priceRows(o).length ? { heading: "Your offer", rows: priceRows(o) } : { heading: "Your preferences", rows: [{ label: "Colour", value: shownColour(c.colour) }, { label: "Size", value: c.size ?? "" }] },
     cta: c.link ? { label: "Get early access", href: c.link } : null, signoff: SIGN, note: o?.deadline ? `Your link is valid until ${o.deadline}.` : "Your link is private to you and can be used once.", unsubscribeLabel: "Unsubscribe from Winter Collection updates" } }; },

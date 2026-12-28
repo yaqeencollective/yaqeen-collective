@@ -38,3 +38,12 @@ describe("campaign emails", () => {
     const base = renderEmail("welcome", ctx); const o = renderEmail("welcome", { ...ctx, override: {} }); expect(base.ok && o.ok && base.html === o.html).toBe(true);
   });
 });
+
+describe("registration email and the genuine offer", () => {
+  it("states the early-access price only when a verified offer is passed in", () => {
+    const base = { firstName: "A", colour: "Grey", size: "M", unsubscribeUrl: "https://x/u" };
+    const none = renderEmail("waitlist_confirmation", base); const some = renderEmail("waitlist_confirmation", { ...base, offerVerified: true, offer: { earlyAccessPence: 4999 } });
+    expect(none.ok && none.text).not.toMatch(/£/); expect(some.ok && some.text).toMatch(/Registered early-access price: £49\.99/);
+    expect(some.ok && some.html).toContain("h-grey.jpg");             // personalised hero follows the colour
+  });
+});
