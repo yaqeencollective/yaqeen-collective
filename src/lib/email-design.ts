@@ -18,7 +18,7 @@ export type Design = {
   title: string;
   /** Preview text shown beside the subject in the inbox. Must not repeat the subject. */
   preheader: string;
-  hero?: { src: string; alt: string } | null;
+  hero?: { src: string; alt: string; caption?: string } | null;
   headline: string;
   /** Greeting line, already personalised with a sensible fallback ("Assalamu alaykum," when no name). */
   greeting?: string;
@@ -50,14 +50,14 @@ function button(c: Cta): string {
   return `<table role="presentation" cellpadding="0" cellspacing="0" class="btn" style="margin:28px 0 8px;"><tr><td style="border-radius:999px;background:#0b0b0b;"><a href="${esc(c.href)}" style="display:inline-block;padding:15px 34px;font-family:${FONT};font-size:16px;font-weight:600;line-height:1;color:#ffffff;text-decoration:none;border-radius:999px;background:#0b0b0b;border:1px solid #0b0b0b;">${esc(c.label)}</a></td></tr></table>`;
 }
 function detailsTable(d: NonNullable<Design["details"]>): string {
-  const rows = d.rows.filter((r) => r.value && r.value.trim()).map((r) => `<tr><td style="padding:9px 0;font-size:14px;color:#6b6862;width:38%;vertical-align:top;" class="mu">${esc(r.label)}</td><td style="padding:9px 0;font-size:15px;font-weight:600;color:#111111;vertical-align:top;" class="tx">${esc(r.value)}</td></tr>`).join("");
+  const rows = d.rows.filter((r) => r.value && r.value.trim()).map((r) => `<tr><td style="padding:9px 14px 9px 0;font-size:14px;color:#6b6862;width:44%;vertical-align:top;" class="mu">${esc(r.label)}</td><td style="padding:9px 0;font-size:15px;font-weight:600;color:#111111;vertical-align:top;" class="tx">${esc(r.value)}</td></tr>`).join("");
   if (!rows) return "";
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="dt" style="margin:24px 0 8px;background:#f3f1ec;border-radius:12px;"><tr><td style="padding:18px 22px;">${d.heading ? `<div class="mu" style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#6b6862;margin-bottom:6px;">${esc(d.heading)}</div>` : ""}<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table></td></tr></table>`;
 }
 
 export function renderDesign(d: Design): { html: string; text: string } {
   const tx = `font-family:${FONT};color:#111111;`;
-  const hero = d.hero ? `<tr><td style="padding:0;line-height:0;"><img src="${esc(absolute(d.hero.src))}" width="600" alt="${esc(d.hero.alt)}" style="display:block;width:100%;max-width:600px;height:auto;border:0;"></td></tr>` : "";
+  const hero = d.hero ? `<tr><td style="padding:0;line-height:0;"><img src="${esc(absolute(d.hero.src))}" width="600" alt="${esc(d.hero.alt)}" style="display:block;width:100%;max-width:600px;height:auto;border:0;"></td></tr>${d.hero.caption ? `<tr><td class="pad mu" style="padding:10px 44px 0;font-family:${FONT};font-size:12px;color:#6b6862;">${esc(d.hero.caption)}</td></tr>` : ""}` : "";
   const unsub = d.unsubscribe ? `<a href="${esc(d.unsubscribe.href)}" style="color:#6b6862;text-decoration:underline;">${esc(d.unsubscribe.label)}</a>` : "";
   const html = `<!doctype html>
 <html lang="en-GB" xmlns="http://www.w3.org/1999/xhtml"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><title>${esc(d.title)}</title><style>${CSS}</style></head>

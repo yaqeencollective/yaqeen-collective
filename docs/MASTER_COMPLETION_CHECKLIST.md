@@ -62,3 +62,16 @@ Levels: **B**uilt (code exists) · **T**ested (automated, with the evidence leve
 
 ## Genuine remaining dependencies (you)
 Privacy approval (opens free registration) · Stripe reconnect + webhook bypass + staging keys · correspondence address (terms/Stripe) · supplier sizes, cost, delivery window, refund wording · stock counts and product weights · real photos · migration 022 approval for creator discovery. Earlier messages I cannot access verbatim: only the 100 recorded in this session transcript; earlier sessions are covered by their summaries.
+
+## Email design system and copy (added 28 Dec 2026)
+| Requirement | B | T | D | A | V |
+|---|---|---|---|---|---|
+| Shared premium design system (logo header, hero, headline, details panel, one CTA, footer with support, privacy and labelled unsubscribe, dark mode, plain-text alternative) | Y | unit + rendered in Chromium (mobile, desktop, dark) | deploying | Y | test email sent to founder |
+| Winter registration confirmation redesigned (approved copy, preference summary, concept-imagery caption, no raw URL) | Y | unit | deploying | Y | pending founder's review |
+| Pre-order launch email (price tiers, delivery, sizes, colours only from verified offer; scarcity only from real capacity) | Y | unit | deploying | not sent: pre-orders closed | - |
+| Welcome, early access, restock, launch, Ramadan, retention, review request, reactivation restyled and rewritten | Y | unit | deploying | marketing sending OFF | - |
+| Order, pre-order, dispatch, refund, contact and wholesale mail wrapped in the branded frame (dark-mode safe) | Y | unit | deploying | Y | - |
+| Permanent voice standard saved (docs/EMAIL_STYLE_GUIDE.md) and appended to every model call | Y | unit | deploying | Y | - |
+| Admin: edit subject, preview text, headline, greeting, copy, hero, CTA, footer; desktop and mobile preview; test send to own address; reusable templates; draft campaigns | in progress | - | - | - | - |
+| Payment failure, abandoned checkout, discount delivery, product announcement, delivery update templates | not yet (need events and consent rules) | - | - | - | - |
+| Cashmere | Not added to any copy: no supplier has confirmed it. Logged as a product-development and supplier-discovery request. | | | | |

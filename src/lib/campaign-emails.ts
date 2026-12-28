@@ -34,7 +34,7 @@ const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://yaqeencollective.com"
 const gbp = (p: number) => `£${(p / 100).toFixed(2)}`;
 const WINTER = "Winter Collection";
 const shownColour = (c?: string | null) => (c === "Charcoal grey" || c === "Grey" ? "Grey" : c === "Navy" || c === "Navy Blue" ? "Navy Blue" : c ?? "");
-const heroFor = (c?: string | null) => { const k = shownColour(c); const f = k === "Grey" ? "grey" : k === "Navy Blue" ? "navy" : "black"; return { src: `/media/email/winter-${f}-placket.jpg`, alt: `${k && k !== "" ? k : "Black"} Moroccan hooded djellaba, front embroidery detail (concept imagery)` }; };
+const heroFor = (c?: string | null) => { const k = shownColour(c); const f = k === "Grey" ? "grey" : k === "Navy Blue" ? "navy" : "black"; return { src: `/media/email/winter-${f}-placket.jpg`, alt: `${k && k !== "" ? k : "Black"} Moroccan hooded djellaba, front embroidery detail (concept imagery)`, caption: "Concept imagery. Final product photography to follow." }; };
 const greeting = (n?: string | null) => (n && n.trim() && n.trim().toLowerCase() !== "there" ? `Assalamu alaykum ${n.trim()},` : "Assalamu alaykum,");
 const link = (c: Ctx, fallback: string) => c.link || fallback;
 const unsub = (c: Ctx, label: string) => (c.unsubscribeUrl ? { href: c.unsubscribeUrl, label } : null);
@@ -48,7 +48,7 @@ function priceRows(o: Offer): Row[] {
   if (o.preorderPence) rows.push({ label: "Pre-order price", value: gbp(o.preorderPence) });
   if (o.earlyAccessPence) rows.push({ label: "Registered early access", value: gbp(o.earlyAccessPence) });
   if (o.standardPence) rows.push({ label: "Planned general price", value: gbp(o.standardPence) });
-  if (o.delivery) rows.push({ label: "Delivery", value: o.delivery.replace(/^Estimated delivery:?\s*/i, "") });
+  if (o.delivery) rows.push({ label: "Estimated delivery", value: o.delivery.replace(/^Estimated delivery:?\s*/i, "").replace(/^from/i, "From") });
   if (o.colours?.length) rows.push({ label: "Colours", value: o.colours.join(", ") });
   if (o.sizes?.length) rows.push({ label: "Sizes", value: o.sizes.join(", ") });
   return rows;

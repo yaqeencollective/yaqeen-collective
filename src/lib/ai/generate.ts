@@ -1,3 +1,4 @@
+import { BRAND_VOICE } from "../brand-voice";
 import type { AdminDb } from "../admin-route";
 import { agentDef, AGENTS } from "../agents/registry";
 import { costPence, defaultModelForTier, priceOf, reserveFor } from "./pricing";
@@ -142,7 +143,7 @@ export async function providerStatus(db: AdminDb, env: Record<string, string | u
 }
 
 export function buildPrompts(req: Pick<GenerateRequest, "system" | "user" | "untrusted" | "schema" | "promptSchema">) {
-  const parts = [req.system.trim()];
+  const parts = [req.system.trim(), BRAND_VOICE];
   if (req.untrusted?.length) parts.push(UNTRUSTED_PREAMBLE);
   if (req.schema) parts.push("Reply with ONE JSON object only, no prose and no code fence, that matches this JSON schema:\n" + JSON.stringify(req.promptSchema ?? req.schema));
   const user = [req.user.trim(), ...(req.untrusted ?? []).map((u) => wrapUntrusted(u.label, u.text))].join("\n\n");
