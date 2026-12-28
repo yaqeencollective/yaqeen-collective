@@ -25,7 +25,7 @@ vi.mock("@/lib/legal", async (orig) => ({ ...(await orig<typeof import("@/lib/le
 vi.mock("@/lib/db-ready", () => ({ dbReady: () => true }));
 vi.mock("@/lib/rate-limit", () => ({ allowRequest: async () => allow }));
 vi.mock("@/lib/content", () => ({ getConfig: async () => ({ newsletter: { consentText: "Email me about new Yaqeen products." } }) }));
-const deliver = vi.fn(); vi.mock("@/lib/email", () => ({ deliver, waitlistConfirmation: vi.fn() }));
+const { deliver } = vi.hoisted(() => ({ deliver: vi.fn() })); vi.mock("@/lib/email", () => ({ deliver, waitlistConfirmation: vi.fn() }));
 let allow = true;
 // checkout dependencies
 const product = { id: "p", handle: "heavyweight-moroccan-djellaba", title: "Djellaba", subtitle: "", images: [], tags: [], options: [], variants: [{ id: "v1", title: "Black / M", availableForSale: true, quantityAvailable: 5, price: { amount: "59.99", currencyCode: "GBP" }, selectedOptions: { Colour: "Black", Size: "M" } }] };
@@ -51,7 +51,7 @@ const good = { campaign: "winter-drop", firstName: "Aisha", email: "Aisha@Exampl
 beforeEach(() => { legalOk = true; calls.length = 0; holdCalls.length = 0; allow = true; entry = null; claimed = true; redemptionOn = false; settings = {}; deliver.mockClear(); stripeCreate = vi.fn(async () => ({ url: "https://checkout.stripe.test/s", payment_method_types: ["card", "link", "revolut_pay"], id: "cs_test_1" })); vi.unstubAllEnvs(); });
 
 describe("POST /api/winter-drop (public registration)", () => {
-  it("stores one registration, with consent unticked, and sends NO email", async () => {
+  it("stores one registration, with consent unticked, and sends one service confirmation (no price, no marketing)", async () => {
     const r = await register(req("http://x/api/winter-drop", good));
     expect(r.status).toBe(200); expect(await r.json()).toEqual({ ok: true });
     const up = calls.find((c) => c.table === "waitlist_entries" && c.op === "upsert")!;
@@ -60,7 +60,8 @@ describe("POST /api/winter-drop (public registration)", () => {
     expect(Object.keys(up.row as object)).not.toContain("phone"); expect(Object.keys(up.row as object)).not.toContain("chest_cm");
     expect(calls.some((c) => c.table === "subscribers")).toBe(false);          // no subscription without the separate tick
     expect(calls.find((c) => c.table === "waitlist_events")).toBeTruthy();
-    expect(deliver).not.toHaveBeenCalled();
+    expect(deliver).toHaveBeenCalledTimes(1);
+    const mail = deliver.mock.calls[0][2] as { text: string; to: string }; expect(mail.to).toBe("aisha@example.invalid"); expect(mail.text).not.toMatch(/£|\d+\.\d\d/);
   });
   it("records marketing consent only when ticked, with its history", async () => {
     await register(req("http://x/api/winter-drop", { ...good, consent: true, secondColour: "Navy" }));

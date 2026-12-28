@@ -1,4 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
+import { renderEmail } from "@/lib/campaign-emails";
+import { deliver } from "@/lib/email";
+import site from "../../../../data/site.json";
 import { collectingWinterWaitlist, DATA_CLOSED_MESSAGE } from "@/lib/launch-flags";
 import { legalApproved } from "@/lib/legal";
 import { dbReady } from "@/lib/db-ready";
@@ -10,7 +13,7 @@ const MAX_BODY = 6_000;
 const SAME = { ok: true } as const;
 
 /**
- * Winter Drop registration (and any later product waitlist). Free, non-binding, no payment, no stock reserved, NO email sent.
+ * Winter Drop registration (and any later product waitlist). Free, non-binding, no payment, no stock reserved, one service confirmation email on a NEW entry (never marketing).
  * - Closed until the existing customer-data switch is on (privacy and legal launch requirements); answers 503 with the support address.
  * - Server-side validation of every field, honeypot, per-IP rate limit, one row per email per campaign (database unique key).
  * - The answer is identical for a new and a repeated registration, so the form cannot reveal who is registered.
@@ -49,6 +52,14 @@ export async function POST(req: NextRequest) {
         const { data } = await db.from("subscribers").upsert({ email: r.email, status: "pending", source: `campaign-${r.campaign}`, consent_text: r.consentText, consent_at: now }, { onConflict: "email", ignoreDuplicates: true }).select("id").maybeSingle();
         if (data) await db.from("consent_events").insert({ subscriber_id: data.id, action: "opt_in", text_shown: r.consentText, source: `campaign-${r.campaign}` });
       }
+    }
+    // Confirmation of the registration the visitor just made (a service email, not marketing). Only for a NEW entry, keyed so it can never double-send,
+    // and best-effort: deliver() never throws and a failed email never fails the registration. States no price, discount or date (private founder settings).
+    if (id) {
+      try {
+        const em = renderEmail("waitlist_confirmation", { firstName: r.firstName?.trim() || "there", collection: c.title, unsubscribeUrl: null });
+        if (em.ok) await deliver(db as never, "waitlist_confirmation", { to: r.email, subject: em.subject, text: em.text, html: em.html, replyTo: site.brand.supportEmail }, { dedupeKey: `winter_registration:${id}` });
+      } catch { /* never block the registration */ }
     }
     return NextResponse.json(SAME);
   } catch {
