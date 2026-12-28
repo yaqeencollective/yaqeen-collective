@@ -8,7 +8,9 @@ import { CollectionView } from "@/components/collection-view";
 import { breadcrumbJsonLd, collectionDescription, collectionJsonLd, jsonLd } from "@/lib/seo";
 
 export async function generateStaticParams() {
-  return (await getCollections()).map((c) => ({ handle: c.handle }));
+  // Cache Components needs at least one param; an empty catalogue (a fresh staging database) falls back to a handle that renders the normal not-found page.
+  const all = (await getCollections()).map((c) => ({ handle: c.handle }));
+  return all.length ? all : [{ handle: "all" }];
 }
 
 export async function generateMetadata({ params }: PageProps<"/collections/[handle]">): Promise<Metadata> {

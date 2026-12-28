@@ -29,7 +29,8 @@ import { futureFeaturesPublic } from "@/lib/launch-flags";
 import { checkoutIsLive } from "@/lib/launch-flags";
 
 export async function generateStaticParams() {
-  return (await getProducts()).map((p) => ({ handle: p.handle }));
+  const all = (await getProducts()).map((p) => ({ handle: p.handle }));
+  return all.length ? all : [{ handle: "none" }];
 }
 
 export async function generateMetadata({ params }: PageProps<"/products/[handle]">): Promise<Metadata> {
