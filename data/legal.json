@@ -2,12 +2,13 @@
   "_note": "DRAFT FOR OWNER APPROVAL. Nothing here is public until approved is true. Placeholders in [[double brackets]] come from entity; approval requires every required one to be filled. Not legal advice: have it checked by a qualified person.",
   "approved": false,
   "entity": {
-    "legalName": "Valerio Morucci, trading as Yaqeen Collective",
+    "legalName": "Valerio Morucci, an individual trading as Yaqeen Collective (an unregistered business, not a limited company)",
     "address": "",
     "dataContact": "support@yaqeencollective.com",
     "orderRetention": "6 years",
     "messageRetention": "12 months after we last reply",
-    "lastUpdated": "20 December 2026"
+    "lastUpdated": "28 December 2026",
+    "icoFeeStatus": "Exempt: ICO data protection fee self-assessment completed by the owner on 28 December 2026"
   },
   "pages": {
     "privacy": {
@@ -18,8 +19,8 @@
         {
           "h": "Who we are",
           "p": [
-            "This policy explains how Yaqeen Collective ([[legalName]], \"we\", \"us\") uses your personal information when you visit yaqeencollective.com, buy from us or contact us.",
-            "Our address is [[address]]. You can contact us about your data at [[dataContact]]."
+            "This policy explains how Yaqeen Collective ([[legalName]], \"we\", \"us\") uses your personal information when you visit yaqeencollective.com, register for a collection, buy from us or contact us. We are the controller of that information.",
+            "Yaqeen Collective is not a registered company. You can contact us about your data at [[dataContact]]."
           ]
         },
         {
@@ -27,8 +28,8 @@
           "p": [
             "Orders: your name, email address, delivery address, phone number if you give one, and what you bought. We use this to take payment, send your order, send order emails and keep the records the law requires. Legal basis: performing our contract with you, and our legal obligations.",
             "Messages you send us: your name, email address, your message and an order reference if you give one. We use it to reply. Legal basis: our legitimate interest in answering you.",
-            "Waiting lists, interest forms and partnership enquiries: your email address and what you asked for. We use it only to tell you about the thing you signed up for. Legal basis: your consent or our legitimate interest in answering your enquiry.",
-            "Marketing emails: only if you tick the separate box that says you would like them. You can withdraw at any time and we will stop. Signing up for anything else does not subscribe you to marketing.",
+            "Collection registrations (for example the Winter Collection): your email address, your preferred colour and size, your first name if you choose to give it, and the page you came from. We use them to tell you about that collection, give you early access and the introductory price you registered for, and plan how many of each size and colour to make. Registering is free and reserves nothing. Legal basis: our legitimate interest in answering your request to hear from us. Other waiting lists, interest forms and partnership enquiries: your email address and what you asked for, used only for that purpose.",
+            "Marketing emails: only if you tick the separate box that says you would like them (consent). We will send you a confirmation email when you register, and emails about the collection you registered for. You can unsubscribe or withdraw consent at any time and we will stop. Registering does not subscribe you to marketing.",
             "Gifts: if someone sends you a gift from us, we use the delivery details you give to send it. Gift messages are deleted after a short period.",
             "Website use: the site stores your bag in your own browser. Analytics are off unless you agree to them (see Cookies and storage)."
           ]

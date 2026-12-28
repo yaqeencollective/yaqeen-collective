@@ -12,7 +12,8 @@ describe("legal pages: draft until approved", () => {
     for (const s of ["privacy", "terms", "cookies", "returns", "shipping"]) expect(legalPage(s)).toBeNull();
   });
   it("stays hidden when approved but details are missing", () => {
-    expect(legalPage("privacy", asApproved({ ...full, address: "" }))).toBeNull();
+    expect(legalPage("privacy", asApproved({ ...full, dataContact: "" }))).toBeNull();
+    expect(legalPage("terms", asApproved({ ...full, address: "" }))).toBeNull();      // terms of sale still need a geographical address
     expect(missingEntity({ ...full, legalName: " " })).toEqual(["legalName"]);
   });
   it("renders with no unresolved placeholder once approved and complete", () => {
@@ -44,5 +45,16 @@ describe("legal text content rules", () => {
   it("shipping and terms keep the 30-day delivery wording and the UK-only scope", () => {
     expect(JSON.stringify(legal.pages.shipping)).toMatch(/30 days/);
     expect(JSON.stringify(legal.pages.terms)).toMatch(/United Kingdom/);
+  });
+});
+
+import { REQUIRED_FOR_PRIVACY } from "../src/lib/legal";
+describe("privacy notice without a postal address", () => {
+  it("is not blocked by a missing address, but the privacy page never shows an unresolved placeholder", async () => {
+    const data = (await import("../data/legal.json")).default as unknown as { entity: Record<string, string>; pages: { privacy: { sections: { p: string[] }[] } } };
+    expect(missingEntity(data.entity, REQUIRED_FOR_PRIVACY)).toEqual([]);
+    const text = JSON.stringify(data.pages.privacy);
+    expect(text).not.toMatch(/\[\[address\]\]/); expect(text).not.toMatch(/registered sole trader|company number|limited company\b(?!\))/i);
+    expect(data.entity.legalName).toMatch(/unregistered/);
   });
 });

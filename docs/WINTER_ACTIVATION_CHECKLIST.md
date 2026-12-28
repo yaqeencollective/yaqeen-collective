@@ -32,3 +32,9 @@ Sizing, supplier delivery dates and Stripe live are NOT required for this.
 5. Live Stripe keys and webhook (a test key can never open checkout on Production, by design), after I have run the test-mode journey on a preview.
 
 **After launch (optional):** real product photography to replace concept images; measurements for chest and shoulder; Reviews import; Google Reviews.
+
+### Update 28 Dec 2026 (founder answers)
+- ICO fee: **exempt** (self-assessment done). Recorded in `data/legal.json` `entity.icoFeeStatus`.
+- Entity: an individual trading as Yaqeen Collective, **not registered**. No company or registration number is used anywhere.
+- Free registration no longer needs a postal address. Only your approval of `docs/PRIVACY_NOTICE_FOR_REVIEW.md` remains.
+- Terms of sale and paid orders still need a correspondence address (distance-selling rules and Stripe verification).
