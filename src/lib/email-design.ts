@@ -77,7 +77,7 @@ ${rows}
 </table></td></tr></table></body></html>`;
 
 export function renderDesign(d: Design): { html: string; text: string } {
-  const v = d.variant ?? "B";
+  const v = d.variant ?? "D";
   const heroImg = d.hero ? `<tr><td class="keep" bgcolor="${C.bg}" style="padding:0;line-height:0;font-size:0;background:${C.bg};"><img class="hero" src="${esc(absolute(d.hero.src))}" width="600" alt="${esc(d.hero.alt)}" style="display:block;width:100%;max-width:600px;height:auto;border:0;color:${C.soft};font-family:${FONT};font-size:14px;"></td></tr>${d.hero.caption ? `<tr><td class="pad keep" bgcolor="${C.bg}" style="padding:6px 44px 18px;background:${C.bg};font-family:${FONT};font-size:11px;line-height:1.5;color:${C.muted};">${esc(d.hero.caption)}</td></tr>` : ""}` : "";
   const sw = d.swatches?.length ? swatchRow(d.swatches) : "";
   const body = `<tr><td class="pad keep" bgcolor="${C.bg}" style="padding:${d.hero ? 4 : 30}px 44px 8px;background:${C.bg};font-family:${FONT};color:${C.text};">
