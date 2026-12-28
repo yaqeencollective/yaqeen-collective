@@ -1,14 +1,14 @@
 # Privacy notice for your review (28 Dec 2026)
 
-Based on your confirmed circumstances: an individual trading as Yaqeen Collective, unregistered, ICO fee self-assessment result **exempt**, contact support@yaqeencollective.com. Not legal advice. Reply "privacy approved" and I set `approved: true`, switch free registration on in Vercel and verify it.
+Individual trading as Yaqeen Collective, unregistered, ICO fee exempt, contact support@yaqeencollective.com. Not legal advice. Reply "privacy approved" and I set `approved: true`, switch free registration on and verify it.
 
-**Outstanding:** no postal address is needed for this notice or for free registration. A correspondence address is needed later for the terms of sale (paid orders) and for Stripe account verification; a PO box or mail-forwarding address is fine if you prefer not to publish your home address.
+No postal address is needed for this notice or free registration (needed later for terms of sale and Stripe).
 
 ---
 
 ## Who we are
 
-This policy explains how Yaqeen Collective (Valerio Morucci, an individual trading as Yaqeen Collective (an unregistered business, not a limited company), "we", "us") uses your personal information when you visit yaqeencollective.com, register for a collection, buy from us or contact us. We are the controller of that information.
+This policy explains how Yaqeen Collective (Valerio Morucci, an individual trading as Yaqeen Collective, "we", "us") uses your personal information when you visit yaqeencollective.com, register for a collection, buy from us or contact us. We are the controller of that information.
 
 Yaqeen Collective is not a registered company. You can contact us about your data at support@yaqeencollective.com.
 
@@ -54,7 +54,9 @@ Order and payment records: 6 years, because tax law requires it.
 
 Messages and enquiries: 12 months after we last reply.
 
-Marketing and waiting-list details: until you ask us to stop, then we keep only enough to remember not to contact you.
+Collection registrations (such as the Winter Collection): 12 months from the day you register, after which we erase your personal details. If you unsubscribe or ask us to delete your details sooner, we do so and keep only enough to remember not to contact you.
+
+Marketing email subscribers: until you unsubscribe or ask us to stop.
 
 ## Your rights
 
