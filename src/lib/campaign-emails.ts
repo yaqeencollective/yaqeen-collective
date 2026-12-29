@@ -10,7 +10,7 @@
  */
 import { absolute, renderDesign, SUPPORT_EMAIL, type Cta, type Design, type Row, type Variant } from "./email-design";
 
-export type TemplateKind = "waitlist_confirmation" | "welcome" | "early_access_invitation" | "preorder_launch" | "launch" | "back_in_stock" | "ramadan" | "retention" | "review_request" | "reactivation";
+export type TemplateKind = "community_confirmation" | "waitlist_confirmation" | "welcome" | "early_access_invitation" | "preorder_launch" | "launch" | "back_in_stock" | "ramadan" | "retention" | "review_request" | "reactivation";
 export const MARKETING: TemplateKind[] = ["welcome", "launch", "ramadan", "retention", "reactivation"];
 /** Service mail to a list: requested by the person, but it still needs a working unsubscribe link. */
 export const SERVICE_LIST: TemplateKind[] = ["early_access_invitation", "preorder_launch", "back_in_stock"];
@@ -31,6 +31,8 @@ export type Ctx = {
   /** True only once the introductory offer's eligibility and redemption are verified and switched on; until then the email makes no promise about it. */
   offerVerified?: boolean;
   /** A new registrant's personal single-use code (standard price only). Only passed on the registration confirmation. */
+  /** Community confirmation: the personal confirm link is `link`; these two add the preference centre and, only when the founder has set it, the official WhatsApp Channel. */
+  preferencesUrl?: string | null; whatsappUrl?: string | null;
   discount?: { code: string; pence: number; standardPence?: number | null } | null;
   /** Dashboard overrides (admin > Emails). Missing fields fall back to the defaults below. */
   override?: Partial<{ subject: string; preheader: string; headline: string; greeting: string; body: string; ctaLabel: string; ctaHref: string; footerNote: string; heroSrc: string }>;
@@ -73,6 +75,11 @@ const BUILD: Record<TemplateKind, (c: Ctx) => Built> = {
       details: c.discount ? { heading: "Your code", rows: [{ label: "Code", value: c.discount.code }, { label: "Saving", value: `${gbp(c.discount.pence)} off${c.discount.standardPence ? `, so ${gbp(c.discount.standardPence)} becomes ${gbp(Math.max(0, c.discount.standardPence - c.discount.pence))}` : ""}` }, ...(sel ? [{ label: "Your selection", value: sel }] : [])] } : sel ? { heading: "Your selection", rows: [{ label: "", value: sel }, ...(c.offerVerified && c.offer?.earlyAccessPence ? [{ label: "Registered early-access price", value: gbp(c.offer.earlyAccessPence) }] : [])] } : null, detail: detailFor(c.colour, v), swatches: null,
       cta: { label: "Explore the collection", href: `${SITE}/winter-drop${c.colour ? `?colour=${encodeURIComponent(shownColour(c.colour))}` : ""}` }, signoff: SIGN,
       note: "Registration is free. It does not reserve stock or require any payment.", unsubscribeLabel: "Unsubscribe from Winter Collection updates" } }; },
+  community_confirmation: (c) => ({ subject: "Confirm your place in the Yaqeen community", design: {
+    preheader: "One tap to confirm, then you are on the list.", headline: "One tap to confirm.", greeting: greeting(c.firstName),
+    paragraphs: ["Thank you for asking to join the Yaqeen community. Please confirm your email address so we know it is really you.", "Once confirmed, you will hear from us first about new collections, early access and offers. We write sparingly, and you choose what you receive.", ...(c.whatsappUrl ? ["You can also follow the official Yaqeen Collective WhatsApp Channel for announcements."] : [])],
+    cta: c.link ? { label: "Confirm my place", href: c.link } : null, signoff: SIGN,
+    note: c.preferencesUrl ? "If this was not you, ignore this email and nothing will happen. You can change what you hear about at any time in your preferences." : "If this was not you, ignore this email and nothing will happen.", unsubscribeLabel: "Unsubscribe" } }),
   welcome: (c) => ({ subject: "Welcome to the Yaqeen List", design: {
     preheader: "First access to new collections, restocks and early offers.", headline: "Welcome to the Yaqeen List.", greeting: greeting(c.firstName),
     paragraphs: ["You'll hear from us when there is something genuinely worth sharing: new collections, restocks and early access.", "We write sparingly, and you can change your mind at any time."],
