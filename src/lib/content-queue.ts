@@ -1,0 +1,59 @@
+import plan from "../../data/whatsapp-plan.json";
+import winter from "../../data/content-winter.json";
+
+/**
+ * The content delivery queue: every scheduled post with its finished asset(s), caption, hook, hashtags, call to action, UK time, sources, link and status.
+ * Prepared content is NOT published content: `published` is only ever set by the founder in the dashboard (with the post's URL where there is one).
+ */
+export type Platform = "whatsapp" | "instagram" | "tiktok" | "youtube";
+export type Status = "draft" | "ready" | "published" | "skipped";
+export type Item = {
+  id: string; platform: Platform; kind: string; date: string; time: string; title: string; hook: string | null; caption: string; hashtags: string[]; cta: string | null;
+  assets: { src: string; label: string }[]; refs: { ref: string; arabic?: string; verified: boolean; grade?: string; urls: string[] }[]; link: string | null; objective: string | null;
+  defaultStatus: Status; needsReligiousCheck: boolean;
+};
+const PLATFORM_LABEL: Record<Platform, string> = { whatsapp: "WhatsApp", instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube Shorts" };
+export const platformLabel = (p: Platform) => PLATFORM_LABEL[p];
+const WINTER_DIR = "/media/community/winter-ig";
+
+type PlanPost = { date: string; type: string; title: string; message: string; cta?: string; asset?: string; source?: { ref?: string; arabic?: string; grade?: string; urls?: string[] } | null; sourceVerified?: boolean; status?: string };
+export function buildManifest(): Item[] {
+  const wa: Item[] = (plan.posts as PlanPost[]).map((p, i) => ({
+    id: `wa-${p.date}-${i}`, platform: "whatsapp", kind: p.type, date: p.date, time: "08:00", title: p.title, hook: p.message.split("\n").find((l) => l.trim())?.slice(0, 120) ?? null,
+    caption: p.message, hashtags: [], cta: p.cta || null, assets: p.asset ? [{ src: p.asset, label: "Card" }] : [], link: null, objective: p.type,
+    refs: p.source?.ref ? [{ ref: p.source.ref, arabic: p.source.arabic, verified: p.sourceVerified === true, grade: p.source.grade, urls: p.source.urls ?? [] }] : [],
+    defaultStatus: "draft", needsReligiousCheck: Boolean(p.source?.ref),
+  }));
+  const ig: Item[] = (winter.items as { id: string; date: string; time: string; platform: Platform; kind: string; title: string; hook: string; objective: string; caption: string; cta: string; assets: string[] }[]).map((w) => ({
+    id: w.id, platform: w.platform, kind: w.kind, date: w.date, time: w.time, title: w.title, hook: w.hook, caption: /^Add a Link sticker/.test(w.caption) ? w.caption : `${w.caption}\n\n${winter.disclosure}`,
+    hashtags: /^Add a Link sticker/.test(w.caption) ? [] : winter.tags, cta: w.cta, assets: w.assets.map((a) => ({ src: `${WINTER_DIR}/${a}.png`, label: a.replace(/^(feed|story)-\d-?/, "$1 ").replace(/-/g, " ") })),
+    refs: [], link: winter.link, objective: w.objective, defaultStatus: "ready", needsReligiousCheck: false,
+  }));
+  return [...wa, ...ig].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+}
+
+export type StatusRow = { item_id: string; status: Status; published_url: string | null };
+export type View = Item & { status: Status; publishedUrl: string | null; overdue: boolean; today: boolean; blocked: string | null };
+export const ukDate = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London" }).format(d);
+export const ukHour = (d: Date) => Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "2-digit", hour12: false }).format(d));
+
+export function withStatus(items: Item[], rows: StatusRow[], now: Date): View[] {
+  const by = new Map(rows.map((r) => [r.item_id, r])); const today = ukDate(now);
+  return items.map((i) => {
+    const s = by.get(i.id); const status = s?.status ?? i.defaultStatus;
+    // The religious gate: an item with a religious reference cannot be "ready" unless its source is recorded as verified.
+    const gate = i.needsReligiousCheck && i.refs.some((r) => !r.verified) ? "Source not verified" : null;
+    return { ...i, status, publishedUrl: s?.published_url ?? null, today: i.date === today, overdue: i.date < today && (status === "draft" || status === "ready"), blocked: status === "ready" && gate ? gate : gate };
+  });
+}
+
+/** What to tell the founder this morning. Null when there is nothing to post or approve (no email is sent). */
+export function dailyBriefing(views: View[], pendingApprovals: number) {
+  const post = views.filter((v) => v.today && v.status === "ready" && !v.blocked);
+  const toApprove = views.filter((v) => (v.today || v.overdue) && v.status === "draft");
+  if (!post.length && !toApprove.length && !pendingApprovals) return null;
+  const platforms = [...new Set(post.map((p) => p.platform))];
+  const names = platforms.map(platformLabel);
+  const subject = post.length ? `Post these today — ${names.length > 2 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names.join(" + ")}` : "Yaqeen — Approval required";
+  return { subject, post, toApprove, pendingApprovals, platforms };
+}

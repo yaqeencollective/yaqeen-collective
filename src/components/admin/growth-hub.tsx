@@ -7,6 +7,7 @@ import { AdminScreen, Async, Empty, useAdminGet } from "./admin-frame";
 import { adminFetch } from "./api";
 import { Field, Stat, Table, Td, field, money } from "./ui";
 import { GrowthScreen } from "./growth";
+import { ContentQueue } from "./content-queue";
 import { DEFAULT_REFERRAL } from "@/lib/customer-referral";
 
 type Approval = { id: string; agent: string; title: string; type: string; hash: string; reason: string | null; benefit: string | null; risk: string; createdAt: string; view: { headline: string; fields: { label: string; value: string }[] } };
@@ -16,7 +17,7 @@ type Product = { handle: string; title: string; pricePence: number; costKnown: b
 type Hub = { approvals: Approval[]; referrals: { config: typeof DEFAULT_REFERRAL; codes: number; rewards: Reward[] }; journeys: Record<string, string | number>; partners: Partner[]; products: Product[]; missingTables: string[] };
 type Commercial = { community: { subscribed: number; pending: number; newLast30: number; bySource: Record<string, number> }; whatsappClicks30d: Record<string, number>; giveawayEntries30d: number; sales30d: { orders: number; netPence: number }; referrals: { live: boolean }; notTracked: string[] };
 
-const TABS = [["overview", "Overview"], ["approvals", "Approvals"], ["promotions", "Promotions"], ["referrals", "Referrals"], ["emails", "Emails and journeys"], ["partners", "Partners"], ["content", "Content calendar"]] as const;
+const TABS = [["content", "Content"], ["overview", "Overview"], ["approvals", "Approvals"], ["promotions", "Promotions"], ["referrals", "Referrals"], ["emails", "Emails and journeys"], ["partners", "Partners"], ["calendar", "Creators and calendar"]] as const;
 type Tab = (typeof TABS)[number][0];
 const gbp = (p: number) => `£${(p / 100).toFixed(2)}`;
 
@@ -25,7 +26,7 @@ export function GrowthHubApp({ configured }: { configured: boolean }) {
 }
 
 function Hub({ token }: { token: string }) {
-  const [tab, setTab] = useState<Tab>("overview");
+  const [tab, setTab] = useState<Tab>("content");
   useEffect(() => { const h = window.location.hash.slice(1) as Tab; if (TABS.some(([k]) => k === h)) setTab(h); }, []);
   const pick = (t: Tab) => { setTab(t); history.replaceState(null, "", `#${t}`); };
   const hub = useAdminGet<Hub>(token, "/api/admin/growth-hub");
@@ -36,6 +37,7 @@ function Hub({ token }: { token: string }) {
       <nav aria-label="Growth sections" className="-mx-1 flex gap-1 overflow-x-auto pb-1">
         {TABS.map(([k, label]) => <button key={k} onClick={() => pick(k)} aria-current={tab === k ? "page" : undefined} className={`press inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 text-meta font-medium ${tab === k ? "bg-white text-black" : "text-silver hover:text-white"}`}>{label}{k === "approvals" && pending > 0 && <span className="rounded-full bg-gold px-2 text-fine text-black">{pending}</span>}</button>)}
       </nav>
+      {tab === "content" && <ContentQueue token={token} initialShare={typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("url") ?? new URLSearchParams(window.location.search).get("text") ?? undefined : undefined} />}
       <Async loading={hub.loading} error={hub.error} retry={hub.reload}>
         {hub.data && tab === "overview" && <Overview hub={hub.data} com={com.data} pick={pick} />}
         {hub.data && tab === "approvals" && <Approvals token={token} rows={hub.data.approvals} reload={hub.reload} />}
@@ -43,7 +45,7 @@ function Hub({ token }: { token: string }) {
         {hub.data && tab === "referrals" && <Referrals token={token} data={hub.data.referrals} reload={hub.reload} />}
         {hub.data && tab === "emails" && <Journeys token={token} cfg={hub.data.journeys} reload={hub.reload} />}
         {hub.data && tab === "partners" && <Partners token={token} rows={hub.data.partners} reload={hub.reload} />}
-        {tab === "content" && <GrowthScreen token={token} />}
+        {tab === "calendar" && <GrowthScreen token={token} />}
       </Async>
     </div>
   );
@@ -167,7 +169,7 @@ function Partners({ token, rows, reload }: { token: string; rows: Partner[]; rel
   const post = async (body: unknown, ok: string) => { setMsg("Working…"); const r = await adminFetch(token, "/api/admin/growth-hub", { method: "POST", body }); setMsg(r.ok ? ok : r.data.error ?? "Could not save."); if (r.ok) reload(); };
   return (
     <div className="grid gap-8">
-      <p className="text-meta text-silver">Commission is calculated from real orders after refunds, only once an order is past its refund window, never where a product cost is unknown, and never so high that Yaqeen keeps less than £5 on an order. Add partners and set status on the <button className="underline" onClick={() => { history.replaceState(null, "", "#content"); location.reload(); }}>Content calendar and creators</button> tab. <span role="status">{msg}</span></p>
+      <p className="text-meta text-silver">Commission is calculated from real orders after refunds, only once an order is past its refund window, never where a product cost is unknown, and never so high that Yaqeen keeps less than £5 on an order. Add partners and set status on the <button className="underline" onClick={() => { history.replaceState(null, "", "#calendar"); location.reload(); }}>Content calendar and creators</button> tab. <span role="status">{msg}</span></p>
       {rows.length ? <Table head={["Partner", "Terms", "Orders", "Net sales", "Payable", "Waiting", "Paid", "Owed now", ""]}>{rows.map((p) => (
         <tr key={p.code}><Td><span className="text-white">{p.name}</span><span className="block text-fine text-ash">{p.code} · {p.status}{p.discount_code ? ` · ${p.discount_code}` : ""}</span></Td>
           <Td>{p.terms.model === "fixed" ? `${gbp(p.terms.fixedPence)} per order` : p.terms.model === "percent" ? `${p.terms.percentBps / 100}% of net sales` : `${p.terms.shareOfContributionBps / 100}% of contribution`}</Td>
