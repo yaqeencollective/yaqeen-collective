@@ -4,7 +4,7 @@
 2. Approve deploying the branch (sizing, pre-order UI, purchasing plan). I then set the campaign public and `COLLECT_WINTER_WAITLIST=on` only on your word.
 3. Decide whether the public page may show prices (tick "Show prices" in Winter Drop settings).
 ## B. To open PAID pre-orders (test mode first)
-4. Supplier written confirmation: garment lengths per size (the dashboard holds your latest proposal as DRAFT: S132/166cm, M138/172, L144/178, XL150/184, XXL156/190; tick Confirmed per size once the supplier agrees), fabric composition, lead time, production capacity.
+4. Supplier written confirmation: garment lengths per size (the dashboard holds your latest proposal as DRAFT: S134/166cm, M140/172, L146/178, XL152/184, XXL158/190 (29 Dec: +2 cm so the hem sits 6 cm above the ankle, was 8 cm); tick Confirmed per size once the supplier agrees), fabric composition, lead time, production capacity.
 5. Apply migration 032 (reviewed above). Set per-variant pre-order limits in the dashboard.
 6. Catalogue data fix (approve): rename Desert Taupe to Navy Blue, align variant titles to Black / Grey / Navy Blue, price XL and XXL like the others, set the product to live + purchasable + pre-order enabled ONLY at opening.
 7. Final prices (introductory pre-order £49.99, planned general £59.99; the £44.99 tier is retired), confirmed delivery window, delivery charge, cancellation and refund wording approved and linked (returns page).
