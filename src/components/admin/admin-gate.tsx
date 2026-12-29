@@ -16,6 +16,7 @@ export function AdminGate({ configured, children }: { configured: boolean; child
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [err, setErr] = useState("");
+  const [code, setCode] = useState("");
 
   useEffect(() => {
     if (!configured) return;
@@ -44,8 +45,20 @@ export function AdminGate({ configured, children }: { configured: boolean; child
       }}>
         <h2 className="t-sub">Sign in</h2>
         <label className="grid gap-1.5 text-meta text-silver">Email<input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={field} /></label>
-        <button type="submit" className={btn("primary", "md")}>Email me a sign-in link</button>
-        <p role="status" className="text-meta text-silver">{sent ? "Check your inbox for the link." : err}</p>
+        <button type="submit" className={btn("primary", "md")}>{sent ? "Send a new code" : "Email me a sign-in code"}</button>
+        <p role="status" className="text-meta text-silver">{sent ? "Check your inbox. Type the code here (best in the installed app), or tap the link." : err}</p>
+        {sent && (
+          <div className="grid gap-3 border-t border-line pt-4">
+            <label className="grid gap-1.5 text-meta text-silver">Code from the email<input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]*" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 10))} className={field} /></label>
+            <button type="button" disabled={code.length < 6} className={btn("primary", "md")} onClick={async () => {
+              setErr("");
+              const { createClient } = await import("@/lib/supabase/client");
+              const { error } = await createClient().auth.verifyOtp({ email, token: code, type: "email" });
+              if (error) setErr("That code did not work. Request a new one and try again.");
+            }}>Sign in with code</button>
+            {err && <p role="alert" className="text-meta text-gold">{err}</p>}
+          </div>
+        )}
       </form>
     );
   }
