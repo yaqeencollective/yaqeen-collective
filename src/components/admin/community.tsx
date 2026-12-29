@@ -6,6 +6,7 @@ import { AdminScreen, Async, useAdminGet } from "./admin-frame";
 import { adminFetch } from "./api";
 import { Field, Stat, Table, Td, field, money } from "./ui";
 import { TERMS_TEMPLATE } from "@/lib/giveaway-template";
+import plan from "../../../data/whatsapp-plan.json";
 import { LINK_SOURCES, LINK_TARGETS, trackedUrl } from "@/lib/tracked-links";
 
 type Counts = Record<string, number>;
@@ -16,7 +17,7 @@ type Data = {
   email: { total: number; subscribed: number; pending: number; unsubscribed: number; bounced: number; new7: number; new30: number; bySource: Counts; interests: Counts };
   whatsapp: { channel: { total: number; last7: number; last30: number; bySource: Counts }; group: { total: number; last7: number; last30: number; bySource: Counts } };
   winter: { registrants: number; withMarketingConsent: number; codesIssued: number; codesRedeemed: number };
-  giveaways: Giveaway[]; entries?: Entry[];
+  giveaways: Giveaway[]; entries?: Entry[]; queue?: Record<string, string>;
   sends: { last30: number; delivered: number; failed: number; byTemplate: Counts };
   attributed: { bySource: Record<string, { orders: number; netPence: number }>; note: string };
   limitations: string[];
@@ -63,6 +64,7 @@ function Screen({ token }: { token: string }) {
               {Object.keys(data.attributed.bySource).length ? <Table head={["Source / campaign", "Orders", "Revenue after refunds"]}>{Object.entries(data.attributed.bySource).map(([k, v]) => <tr key={k}><Td>{k}</Td><Td>{v.orders}</Td><Td>{money(v.netPence)}</Td></tr>)}</Table> : <p className="mt-2 text-meta text-silver">None yet.</p>}
               <p className="mt-2 text-fine text-ash">{data.attributed.note}</p></div>
           </section>
+          <WhatsAppQueue queue={data.queue ?? {}} send={send} />
           <LinkBuilder token={token} whatsappSet={Boolean(data.config.whatsappChannelUrl)} />
           <GiveawaySection data={data} sel={sel} setSel={setSel} send={send} />
           <section aria-label="What these numbers can and cannot tell you"><h2 className="t-sub">Limits of the data</h2><ul className="mt-3 grid max-w-2xl gap-2 text-meta text-silver">{data.limitations.map((l) => <li key={l}>{l}</li>)}</ul></section>
@@ -118,6 +120,7 @@ function GiveawaySection({ data, sel, setSel, send }: { data: Data; sel: string 
               <button type="button" className={btn("outline", "sm")} onClick={() => setDraft(g)}>Edit draft</button>
               <button type="button" className={btn("primary", "sm")} onClick={() => window.confirm("Approve and publish this giveaway page with these terms and dates?") && send("POST", { action: "giveaway_approve", id: g.id }, "Approved. The page is live when it opens.")}>Approve and publish</button></>}
             {g.status === "approved" && <button type="button" className={btn("outline", "sm")} onClick={() => send("POST", { action: "giveaway_close", id: g.id }, "Closed.")}>Close entries now</button>}
+            {(g.status === "drawn" || g.status === "closed") && <button type="button" className={btn("outline", "sm")} onClick={() => window.confirm("Erase the personal details of every entrant? Only possible 90 days after closing.") && send("POST", { action: "giveaway_purge", id: g.id }, "Entrant details erased.")}>Erase entrant details (after 90 days)</button>}
             {(g.status === "approved" || g.status === "closed") && <button type="button" className={btn("primary", "sm")} onClick={() => window.confirm("Draw the winner now? This is recorded and cannot be redone.") && send("POST", { action: "draw", id: g.id }, "Winner drawn and recorded.")}>Draw the winner</button>}
           </div>
           {g.status !== "draft" && <form className="flex max-w-md items-end gap-3" onSubmit={async (e) => { e.preventDefault(); if (await send("POST", { action: "ig_entry", id: g.id, handle: ig }, "Instagram entry recorded.")) setIg(""); }}><Field label="Record an Instagram DM entry (username)"><input className={field} value={ig} onChange={(e) => setIg(e.target.value)} placeholder="username" /></Field><button type="submit" className={btn("outline", "sm")}>Add</button></form>}
@@ -153,6 +156,32 @@ function LinkBuilder({ token, whatsappSet }: { token: string; whatsappSet: boole
       {url && <div className="mt-5 grid max-w-3xl gap-3"><input readOnly className={field} value={url} onFocus={(e) => e.currentTarget.select()} aria-label="Tracked link" />
         <div className="flex flex-wrap gap-3"><button type="button" className={btn("outline", "sm")} onClick={() => navigator.clipboard.writeText(url).then(() => setNote("Link copied."))}>Copy link</button><button type="button" className={btn("outline", "sm")} onClick={() => qr("png")}>Download QR (PNG)</button><button type="button" className={btn("outline", "sm")} onClick={() => qr("svg")}>Download QR (SVG, for print)</button></div></div>}
       <p role="status" className="mt-2 min-h-5 text-meta text-white">{note}</p>
+    </section>
+  );
+}
+
+type PlanPost = { date: string; type: string; title: string; message: string; cta: string; asset: string; source: { ref: string; text: string; translation: string } | null; founderToConfirm?: string };
+function WhatsAppQueue({ queue, send }: { queue: Record<string, string>; send: (m: "PUT" | "POST", b: unknown, ok: string) => Promise<boolean> }) {
+  const posts = (plan as unknown as { posts: PlanPost[] }).posts; const [open, setOpen] = useState<string | null>(null); const [copied, setCopied] = useState("");
+  const today = new Date().toISOString().slice(0, 10); const upcoming = posts.filter((p) => p.date >= today).slice(0, 6);
+  const day = (d: string) => new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+  return (
+    <section aria-label="WhatsApp content queue"><h2 className="t-sub">WhatsApp content queue</h2>
+      <p className="mt-2 max-w-2xl text-meta text-silver">The next posts, with the finished image, the copy-ready message and the source. WhatsApp offers no official way to post to a Channel automatically, so you copy the message, save the image, post it in the app, then mark it posted. Check every religious reference before approving.</p>
+      <ul className="mt-5 grid max-w-3xl gap-4">{(upcoming.length ? upcoming : posts.slice(-3)).map((p) => (
+        <li key={p.date} className="border border-line p-4">
+          <button type="button" className="flex w-full items-center justify-between gap-4 text-left" onClick={() => setOpen(open === p.date ? null : p.date)}><span className="text-ui text-white">{day(p.date)}: {p.title}</span><span className="text-meta text-silver">{queue[p.date] ?? "draft"}</span></button>
+          {open === p.date && (
+            <div className="mt-4 grid gap-4 sm:grid-cols-[160px_1fr]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={p.asset} alt={`${p.title} image`} className="w-40 border border-line" />
+              <div className="grid gap-3"><pre className="whitespace-pre-wrap font-sans text-meta text-silver">{p.message}</pre>
+                {p.source && <p className="text-fine text-ash">Source: {p.source.ref}. {p.source.translation}</p>}
+                {p.founderToConfirm && <p className="text-fine text-gold">Confirm before posting: {p.founderToConfirm}</p>}
+                <div className="flex flex-wrap gap-3"><button type="button" className={btn("outline", "sm")} onClick={() => navigator.clipboard.writeText(p.message).then(() => setCopied(p.date))}>{copied === p.date ? "Copied" : "Copy message"}</button><a className={btn("outline", "sm")} href={p.asset} download>Save image</a>
+                  {["approved", "posted", "skipped"].map((st) => <button key={st} type="button" className={btn(queue[p.date] === st ? "primary" : "outline", "sm")} onClick={() => send("POST", { action: "queue_status", key: p.date, status: st }, `Marked ${st}.`)}>{st}</button>)}</div></div>
+            </div>)}
+        </li>))}</ul>
     </section>
   );
 }
