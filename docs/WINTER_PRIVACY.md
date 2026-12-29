@@ -23,7 +23,7 @@ Emails to people who only joined the list are limited to this collection (servic
 
 ## Exactly which business details are missing
 1. **Registered or correspondence address** (`entity.address` is empty). The privacy notice must give a way to contact the controller; a PO box or registered-office service is acceptable if you prefer not to publish your home address.
-2. **Confirmation of trading status**: you are named as "Valerio Morucci, trading as Yaqeen Collective" (sole trader). Confirm that is correct, or give the company name and number if incorporated.
+2. **Confirmation of trading status**: the business is named "Yaqeen Collective" (sole trader; the owner's personal name is deliberately not published). Confirm that is correct, or give the company name and number if incorporated.
 3. **ICO data-protection fee**: confirm whether you have paid/are exempt (most organisations processing customer data for business purposes must pay; sole traders usually £40 per year or less by direct debit). I cannot check this register for you; it is your decision and payment.
 4. **Retention periods**: confirm 12 months for waiting-list data (this is a proposal) and 6 years for order records.
 5. **Approval**: set `approved` to true in `data/legal.json` after the above, and have the notice read by a qualified person.

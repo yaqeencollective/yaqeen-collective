@@ -141,7 +141,7 @@ describe("transactional email", () => {
   });
   it("sender is never a personal address and no template promises a delivery time", () => {
     const all = [orderConfirmation(data), shippingUpdate({ orderNumber: 1, carrier: "Royal Mail", trackingNumber: "AB123", trackingUrl: "https://t.example/AB123" }), contactAcknowledgement({ message: "hello there" }), wholesaleAcknowledgement({ name: "A" }), waitlistMail("You are on the list.", "Waiting list"), adminAlert({ subject: "Order 1001 needs attention", lines: ["The stock was sold elsewhere."] })];
-    for (const m of all) { expect(`${m.html}${m.text}`).not.toMatch(/gmail\.com|vmorucci/i); expect(`${m.html}${m.text}`).not.toMatch(/within \d+ (working )?days|next[- ]day|guaranteed/i); expect(m.html).toMatch(/<html/i); expect(m.text.length).toBeGreaterThan(10); }
+    for (const m of all) { expect(`${m.html}${m.text}`).not.toMatch(/gmail\.com/i); expect(`${m.html}${m.text}`).not.toMatch(/within \d+ (working )?days|next[- ]day|guaranteed/i); expect(m.html).toMatch(/<html/i); expect(m.text.length).toBeGreaterThan(10); }
   });
 });
 

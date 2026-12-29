@@ -56,6 +56,6 @@ describe("privacy notice without a postal address", () => {
     expect(missingEntity(data.entity, REQUIRED_FOR_PRIVACY)).toEqual([]);
     const text = JSON.stringify(data.pages.privacy);
     expect(text).not.toMatch(/\[\[address\]\]/); expect(text).not.toMatch(/registered sole trader|company number|limited company\b(?!\))/i);
-    expect(data.entity.legalName).toBe("Valerio Morucci, trading as Yaqeen Collective"); expect(text).not.toMatch(/not a registered company/); expect(text).toMatch(/Cookies and storage/); expect(text).toMatch(/5 years after the 31 January/);
+    expect(data.entity.legalName).toBe("Yaqeen Collective"); expect(text).not.toMatch(/not a registered company/); expect(text).toMatch(/Cookies and storage/); expect(text).toMatch(/5 years after the 31 January/);
   });
 });
