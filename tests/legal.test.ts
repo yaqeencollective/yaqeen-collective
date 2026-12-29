@@ -6,11 +6,11 @@ const full = { legalName: "Test Ltd", address: "1 Test Street, London", dataCont
 const asApproved = (entity: Record<string, string>) => ({ approved: true, entity, pages: legal.pages as never });
 
 describe("legal pages: draft until approved", () => {
-  it("all five pages are public once a correspondence address exists (the terms, returns and shipping pages need one)", () => {
+  it("privacy and cookies are approved and public; terms, returns and shipping stay hidden until a correspondence address exists", () => {
     expect(legal.approved).toBe(true);
     expect(legalApproved()).toBe(true);
     for (const s of ["privacy", "cookies"]) expect(legalPage(s)).not.toBeNull();
-    for (const s of ["terms", "returns", "shipping"]) expect(legalPage(s)).not.toBeNull();
+    for (const s of ["terms", "returns", "shipping"]) expect(legalPage(s)).toBeNull();
   });
   it("stays hidden when approved but details are missing", () => {
     expect(legalPage("privacy", asApproved({ ...full, dataContact: "" }))).toBeNull();
