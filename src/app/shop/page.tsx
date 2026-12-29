@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   title: "Shop",
   description: "Shemaghs, Saudi thobes and Masri kufis from Yaqeen Collective, a British Muslim lifestyle brand.",
   alternates: { canonical: "/shop" },
+  openGraph: { images: [{ url: "/og/shop.png", width: 1200, height: 630, alt: "Shemaghs, thobes and kufis from Yaqeen Collective" }] }, twitter: { card: "summary_large_image", images: ["/og/shop.png"] },
 };
 
 const GROUPS: { id: string; label: string; types: string[] }[] = [

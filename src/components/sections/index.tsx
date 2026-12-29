@@ -356,22 +356,24 @@ function Trust({ s }: { s: TrustSection }) {
   const checkoutLive = checkoutIsLive();
   const items = s.items.filter((i) => i.needs !== "checkout" || checkoutLive);
   return (
-    <section className="wrap section-y">
-      <ul className="border-t border-line sm:grid sm:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] sm:gap-x-8 sm:pt-8">
-        {items.map((v) => {
-          const inner = (
-            <>
-              <h3 className="text-ui font-medium text-white">{v.title}</h3>
-              <p className="mt-1 text-meta leading-snug text-silver">{v.text}</p>
-            </>
-          );
-          return (
-            <li key={v.title} className="border-b border-line py-5 last:border-b-0 sm:border-0 sm:py-0">
-              {v.href ? <Link href={v.href} className="block transition-opacity hover:opacity-80">{inner}</Link> : inner}
-            </li>
-          );
-        })}
-      </ul>
+    <section className="bg-heritage-ivory text-heritage-obsidian">
+      <div className="wrap py-14 md:py-20">
+        <ul className="border-t border-heritage-obsidian/20 sm:grid sm:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] sm:gap-x-8 sm:pt-8">
+          {items.map((v) => {
+            const inner = (
+              <>
+                <h3 className="text-ui font-medium">{v.title}</h3>
+                <p className="mt-1 text-meta leading-snug text-heritage-stone">{v.text}</p>
+              </>
+            );
+            return (
+              <li key={v.title} className="border-b border-heritage-obsidian/20 py-5 last:border-b-0 sm:border-0 sm:py-0">
+                {v.href ? <Link href={v.href} className="block transition-opacity hover:opacity-70">{inner}</Link> : inner}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </section>
   );
 }

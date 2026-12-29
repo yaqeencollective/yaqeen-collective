@@ -58,8 +58,8 @@ export const metadata: Metadata = {
   },
   description:
     "Deen-driven British Muslim lifestyle brand. Premium shemaghs, Saudi thobes, Masri kufis and everyday salah essentials, chosen for quality, modesty and purpose.",
-  openGraph: { siteName: "Yaqeen Collective", locale: "en_GB", type: "website" },
-  twitter: { card: "summary_large_image" },
+  openGraph: { siteName: "Yaqeen Collective", locale: "en_GB", type: "website", images: [{ url: "/og/home.png", width: 1200, height: 630, alt: "Yaqeen Collective" }] },
+  twitter: { card: "summary_large_image", images: ["/og/home.png"] },
   // Only the production deployment is indexable; previews and staging are noindex (also enforced by the X-Robots-Tag header and robots.txt).
   ...(isIndexable() ? {} : { robots: { index: false, follow: false } }),
 };
