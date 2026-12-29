@@ -124,6 +124,15 @@
           ]
         },
         {
+          "h": "Pre-orders",
+          "p": [
+            "A pre-order is an order for an item that has not yet been made or received. You pay in full when you order, and we say clearly on the product page and in your confirmation that it is a pre-order.",
+            "We show an estimated delivery date. It is an estimate, not a guarantee. If it moves, we will email you before the date passes, and if the delay is more than 14 days beyond the estimate you can cancel for a full refund.",
+            "You can cancel a pre-order for a full refund at any time before we dispatch it. Email [[dataContact]] with your order number. Once it has been delivered, our normal 14-day cancellation and returns rights apply.",
+            "Pre-orders are made against limited quantities that we confirm with our supplier. If we cannot supply your size or colour, we will tell you and refund you in full."
+          ]
+        },
+        {
           "h": "Your right to cancel",
           "p": [
             "You can cancel an order for any reason within 14 days after you receive it. Tell us clearly by email to [[dataContact]]. You then have 14 more days to send the goods back to us.",
