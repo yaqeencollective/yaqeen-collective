@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { PreferencesForm } from "@/components/preferences-form";
 import { DEFAULT_TOPICS } from "@/lib/community";
 
-export const metadata: Metadata = { title: "Your preferences | Yaqeen Collective", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Your preferences", robots: { index: false, follow: false } };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function Prefs({ params }: { params: Promise<{ token: string }> }) {

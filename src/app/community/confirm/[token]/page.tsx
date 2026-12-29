@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { loadCommunityConfig } from "@/lib/community-config";
 
-export const metadata: Metadata = { title: "Confirm your place | Yaqeen Collective", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Confirm your place", robots: { index: false, follow: false } };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function Confirm({ params }: { params: Promise<{ token: string }> }) {
