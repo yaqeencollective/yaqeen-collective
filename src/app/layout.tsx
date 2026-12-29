@@ -262,7 +262,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 
           <footer className="border-t border-line">
             <div className="wrap pb-8 pt-12 md:pt-[var(--space-section)]">
-              <FooterCommunity />
+              <Suspense><FooterCommunity /></Suspense>
               <Suspense><FooterSignup /></Suspense>
               <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1.2fr] lg:gap-12">
                 <div className="col-span-2 lg:col-span-1">
