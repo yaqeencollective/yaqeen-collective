@@ -17,7 +17,7 @@ async function Body({ searchParams }: { searchParams: Promise<Record<string, str
   return (
     <section className="border-t border-line"><div className="wrap max-w-2xl py-[var(--space-section)]">
       <p className="t-label mb-4">Yaqeen Collective</p>
-      <h1 className="text-[clamp(2.9rem,11vw,5.5rem)] font-semibold leading-[1.02] tracking-[-0.045em] text-white">The Yaqeen Channel.</h1>
+      <h1 className="text-[clamp(2.9rem,11vw,5.5rem)] font-medium leading-[1.02] tracking-[-0.045em] text-white">The Yaqeen Channel.</h1>
       <p className="t-lead mt-5">Your direct connection to Yaqeen. Early access to collections, exclusive offers, giveaways and a first look at what&apos;s coming next.</p>
       <ul className="mt-8 grid gap-3 text-ui text-silver">{WHAT.map(([t, d]) => <li key={t} className="border-t border-line pt-3"><span className="text-white">{t}.</span> {d}</li>)}</ul>
       <div className="mt-10 flex flex-wrap gap-3">

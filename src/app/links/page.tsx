@@ -20,7 +20,7 @@ async function Links({ searchParams }: { searchParams: Promise<Record<string, st
   ];
   return (
     <main className="mx-auto flex min-h-[70svh] max-w-md flex-col items-center px-5 pb-24 pt-20">
-      <h1 className="mt-10 text-center text-[2rem] font-semibold tracking-[-0.035em] text-white">Yaqeen Collective</h1>
+      <h1 className="mt-10 text-center text-[2rem] font-medium tracking-[-0.035em] text-white">Yaqeen Collective</h1>
       <p className="mt-2 text-center text-meta text-silver">Islamic lifestyle, clothing and gifting.</p>
       <nav className="mt-10 grid w-full gap-3" aria-label="Links">{items.map(([label, href, tag]) => <a key={label} href={href} className={row}><span>{label}</span><span className="text-silver">{tag}</span></a>)}</nav>
     </main>

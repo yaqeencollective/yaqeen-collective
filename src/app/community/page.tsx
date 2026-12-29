@@ -18,7 +18,7 @@ async function Body() {
       <div className="wrap grid gap-12 py-[var(--space-section)] md:grid-cols-2 md:items-start md:gap-16">
         <div>
           <p className="t-label mb-4">Yaqeen Collective</p>
-          <h1 className="max-w-[12ch] text-[clamp(2.9rem,11vw,5.5rem)] font-semibold leading-[1.02] tracking-[-0.045em] text-white">You&apos;re invited.</h1>
+          <h1 className="max-w-[12ch] text-[clamp(2.9rem,11vw,5.5rem)] font-medium leading-[1.02] tracking-[-0.045em] text-white">You&apos;re invited.</h1>
           <p className="t-lead mt-5 max-w-lg">Join the Yaqeen community for early access to new collections, exclusive offers, giveaways and a first look at what&apos;s coming next.</p>
           <ul className="mt-8 grid max-w-lg gap-3 text-ui text-silver">{BENEFITS.map((b) => <li key={b} className="border-t border-line pt-3">{b}</li>)}</ul>
         </div>
