@@ -20,7 +20,7 @@ Say the purpose immediately. Short paragraphs, clear hierarchy. Only genuinely u
 - Transactional (confirmations, pre-order, registration, refunds, dispatch): inform and reassure; customer details, products, quantities, costs, delivery, next steps; no promotions.
 - Product launches: lead with the product; verified characteristics, colours, sizing, relevant price, good photography.
 - Promotions: simple offer; genuine price, discount, eligibility, timeframe, next step. Urgency only from real deadlines or real capacity. Never invent shortages or savings.
-- Founder communications: written from Valerio only where genuine, about real updates; never impersonate or invent experiences.
+- Founder communications: written from the founder only where genuine, about real updates; never impersonate or invent experiences.
 - Retention: relevant to previous purchases or expressed interest.
 - Subject lines: clear, accurate, concise. Preview text complements and never repeats the subject. No shouting, clickbait or exclamation marks.
 - Calls to action (choose by journey): Explore the collection, Secure your pre-order, Discover the range, Shop the collection, Find your size, View your order, Track your delivery, Get early access, View available colours, Discover what's new. Every link must work.

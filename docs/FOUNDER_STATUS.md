@@ -10,7 +10,7 @@
 7. **Photography:** Winter product marketing stays on hold until authentic photography exists.
 
 ## Completed (verified level in brackets)
-- Refined Heritage design language and tokens (`docs/BRAND_HERITAGE.md`): community, WhatsApp, link-in-bio, ivory trust band on the homepage [production, rendered 390/820/1440].
+- Refined Heritage design language and tokens (`docs/BRAND_HERITAGE.md`): community, WhatsApp, link-in-bio,  [production, rendered 390/820/1440].
 - Giveaway and reminder artwork, five directions; defects fixed [local render].
 - Eleven distinct share-preview images wired in (home, shop, community, WhatsApp, links, giveaway, Winter, Ramadan, Partnerships; Eid and gifting ready) [local render; platform caches cannot be inspected].
 - Ivory email theme for heroless marketing mail; dark kept for photographic and transactional mail [unit + local render].

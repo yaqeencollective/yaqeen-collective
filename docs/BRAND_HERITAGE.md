@@ -22,3 +22,6 @@ Black and white stay the core. Warm tones add depth. Never every page black; nev
 
 ## Applied so far
 Community, WhatsApp, link-in-bio, giveaway and reminder artwork (`scripts/render-community-assets.cjs`). Next: homepage and collections, Ramadan/Eid, emails (`src/lib/email-design.ts`), OG images (`scripts/render-og.cjs`), partnerships.
+
+## Founder correction (30 Dec 2026)
+The main storefront (homepage, shop, collections, products, cart) stays black with white type. Ivory and stone are for community, WhatsApp, share previews, emails, giveaway and social artwork, and special campaign pages only. The ivory band on the homepage was removed at the founder's request.

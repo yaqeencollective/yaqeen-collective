@@ -8,7 +8,7 @@ No postal address is needed for this notice or free registration (needed later f
 
 ## Who we are
 
-This policy explains how Yaqeen Collective (Valerio Morucci, an individual trading as Yaqeen Collective, "we", "us") uses your personal information when you visit yaqeencollective.com, register for a collection, buy from us or contact us. We are the controller of that information.
+This policy explains how Yaqeen Collective ("we", "us") uses your personal information when you visit yaqeencollective.com, register for a collection, buy from us or contact us. We are the controller of that information.
 
 Yaqeen Collective is not a registered company. You can contact us about your data at support@yaqeencollective.com.
 
