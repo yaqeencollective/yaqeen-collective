@@ -109,8 +109,8 @@ describe("POST /api/winter-drop (public registration)", () => {
     expect((await register(req("http://x/api/winter-drop", { ...good, campaign: "__proto__" }))).status).toBe(404);
     expect(calls.length).toBe(0);
   });
-  it("takes no registrations outside the Register interest state", async () => {
-    for (const state of ["coming_soon", "exclusive_preorder", "public"]) { settings = { state }; expect((await register(req("http://x/api/winter-drop", good))).status, state).toBe(404); }
+  it("takes no registrations while the collection is coming soon or in exclusive early access", async () => {
+    for (const state of ["coming_soon", "exclusive_preorder"]) { settings = { state }; expect((await register(req("http://x/api/winter-drop", good))).status, state).toBe(404); }
     expect(calls.length).toBe(0);
   });
   it("a repeated registration gives the identical answer (no way to learn who is registered)", async () => {

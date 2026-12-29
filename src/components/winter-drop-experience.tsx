@@ -15,6 +15,7 @@ const SWATCH: Record<string, string> = { Black: "#0b0b0c", "Charcoal grey": "#8b
 const swatchLabel = (c: string) => (c === "Charcoal grey" ? "Grey" : c === "Navy" ? "Navy Blue" : c);
 
 const money = (p: number | null) => (p === null ? "" : `£${(p / 100).toFixed(2)}`);
+const moneyShort = (p: number) => (p % 100 === 0 ? `£${p / 100}` : money(p));
 const input = "h-12 w-full min-w-0 rounded-full border border-line-strong bg-transparent px-5 text-[16px] text-white focus:border-white";
 const chip = "press inline-flex min-h-11 min-w-[3.25rem] items-center justify-center rounded-full border px-4 text-meta font-medium transition-colors duration-[var(--dur-ui)]";
 
@@ -102,7 +103,7 @@ export function WinterDropExperience({ colours, sizes, images, consentText, open
           <section aria-label="Ways to get yours" className="mt-8 border-t border-line pt-7">
             <dl className="grid gap-5">
               {offer.preorderOpen && <div><dt className="flex items-baseline justify-between gap-4 text-ui font-medium text-white"><span>Pre-order</span><span className="tabular">{money(offer.preorderPence)}</span></dt><dd className="mt-1 text-meta text-silver">Secure yours early. Save {money(offer.standardPence - offer.preorderPence)}.</dd></div>}
-              {offer.registerPence ? <div><dt className="flex items-baseline justify-between gap-4 text-ui font-medium text-white"><span>Register interest</span><span>Free</span></dt><dd className="mt-1 text-meta text-silver">Not ready to order? Register today and unlock {money(offer.registerPence)} off when the collection launches.</dd></div> : null}
+              {offer.registerPence ? <div><dt className="flex items-baseline justify-between gap-4 text-ui font-medium text-white"><span>Register interest</span><span>Free</span></dt><dd className="mt-1 text-meta text-silver">Not ready to order? Register today and unlock {moneyShort(offer.registerPence)} off when the collection launches.</dd></div> : null}
               <div><dt className="flex items-baseline justify-between gap-4 text-ui font-medium text-white"><span>Standard price</span><span className="tabular">{money(offer.standardPence)}</span></dt></div>
             </dl>
             <p className="mt-4 text-meta text-ash">Registration does not reserve stock or require payment.</p>
@@ -129,7 +130,7 @@ export function WinterDropExperience({ colours, sizes, images, consentText, open
 
         <div className="mt-8 border-t border-line pt-7" id="join">
           <h2 className="text-ui font-medium text-white">{offer.preorderOpen ? "Not ready to order?" : "Get early access"}</h2>
-          <p className="mt-2 text-meta text-silver">{offer.registerPence ? `Register today and unlock ${money(offer.registerPence)} off when the collection launches. ` : ""}Free to join. No payment required. Registering does not reserve stock.</p>
+          <p className="mt-2 text-meta text-silver">{offer.registerPence ? `Register today and unlock ${moneyShort(offer.registerPence)} off when the collection launches. ` : ""}Free to join. No payment required. Registering does not reserve stock.</p>
           <div className="mt-5"><WinterDropForm colours={colours} sizes={sizes} consentText={consentText} open={open} intentPrice={intentPrice} colour={colour} onColour={pickColour} colourConfirmed={confirmed} size={size} hideSize hideColour /></div>
         </div>
         <div className="mt-8 pb-24 md:pb-0">{privacy}</div>
