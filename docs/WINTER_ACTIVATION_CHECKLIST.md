@@ -7,7 +7,7 @@
 4. Supplier written confirmation: garment lengths per size (the dashboard holds your latest proposal as DRAFT: S132/166cm, M138/172, L144/178, XL150/184, XXL156/190; tick Confirmed per size once the supplier agrees), fabric composition, lead time, production capacity.
 5. Apply migration 032 (reviewed above). Set per-variant pre-order limits in the dashboard.
 6. Catalogue data fix (approve): rename Desert Taupe to Navy Blue, align variant titles to Black / Grey / Navy Blue, price XL and XXL like the others, set the product to live + purchasable + pre-order enabled ONLY at opening.
-7. Final prices (£44.99 / £49.99 / £54.99), confirmed delivery window, delivery charge, cancellation and refund wording approved and linked (returns page).
+7. Final prices (introductory pre-order £49.99, planned general £59.99; the £44.99 tier is retired), confirmed delivery window, delivery charge, cancellation and refund wording approved and linked (returns page).
 8. Stripe: test-mode full run reviewed by you; then live keys and webhook (separate approval). A Stripe test key on Production can never open checkout.
 ## C. Stock
 9. Order the 13-garment plan only after the supplier confirms; mark units RECEIVED in the dashboard when they physically arrive (modelling samples never become sellable stock).
@@ -27,7 +27,7 @@ Sizing, supplier delivery dates and Stripe live are NOT required for this.
 **Before paid pre-orders:**
 1. Everything above, plus `COLLECT_CUSTOMER_DATA` on.
 2. Supplier confirmation of each size row (the page labels them provisional until then), fabric composition, lead time and capacity per colour and size.
-3. Final unit cost (to confirm £44.99 / £49.99 / £54.99) and a confirmed delivery date.
+3. Final unit cost (to confirm £49.99 introductory and £59.99 planned general) and a confirmed delivery date.
 4. Cancellation and refund wording approved.
 5. Live Stripe keys and webhook (a test key can never open checkout on Production, by design), after I have run the test-mode journey on a preview.
 
