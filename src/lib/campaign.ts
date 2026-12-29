@@ -221,7 +221,7 @@ export function parseCampaignSettings(raw: unknown): { ok: true; value: Record<s
     // Safety rails: early access purchases can never be switched on for a campaign that is not in the pre-order state, and a gift box campaign cannot take registrations here.
     const merged = { ...base, ...s };
     if (s.redemptionEnabled === true && merged.state !== "exclusive_preorder" && merged.state !== "preorder_open") return { ok: false, error: "Purchases can only be on in a pre-order state." };
-    if (merged.state === "preorder_open" && merged.redemptionEnabled && (!merged.preorderPence || !merged.datesConfirmed || !merged.countdownAt)) return { ok: false, error: "Set the pre-order price and a confirmed delivery date before opening paid pre-orders." };
+    if (merged.state === "preorder_open" && merged.redemptionEnabled && (!merged.preorderPence)) return { ok: false, error: "Set the pre-order price before opening paid pre-orders." };
     if (merged.state === "exclusive_preorder" && merged.redemptionEnabled && !merged.earlyAccessPence) return { ok: false, error: "Set the introductory price before opening early access purchases." };
     if (merged.kind === "gift_box" && (merged.registrationOpen || merged.redemptionEnabled || merged.public) && s.public !== false) { /* allowed to be configured later; the gift box page does not exist yet */ }
     { const t = [merged.preorderPence, merged.earlyAccessPence, merged.standardPence]; const set = t.filter((x): x is number => typeof x === "number"); if (set.some((x, i) => i > 0 && x < set[i - 1])) return { ok: false, error: "Prices should rise from the pre-order price to early access to general release." }; }

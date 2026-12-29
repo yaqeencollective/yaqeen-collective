@@ -8,7 +8,7 @@ import { deliver } from "@/lib/email";
 const KINDS = Object.keys(KIND_LABEL) as TemplateKind[];
 const COLOURS = ["Black", "Charcoal grey", "Navy"]; const SIZES = ["S", "M", "L", "XL", "XXL"];
 // Sample prices appear only in the preview and test of the pre-order launch email, and only as sample data. A real send uses only prices activated in Winter Drop.
-const SAMPLE_OFFER = { preorderPence: 4999, earlyAccessPence: null, standardPence: 5999, delivery: "Estimated delivery from 1 March 2027", colours: ["Black", "Grey", "Navy Blue"], sizes: SIZES };
+const SAMPLE_OFFER = { preorderPence: 4999, earlyAccessPence: null, standardPence: 5999, delivery: "", colours: ["Black", "Grey", "Navy Blue"], sizes: SIZES };
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const readStore = async (db: { from: (t: string) => any }) => ((await db.from("site_content").select("value").eq("key", "config.email_templates").maybeSingle()).data?.value ?? {}) as Record<string, unknown>;
 /** Test emails go ONLY to the designated test mailbox (TEST_CONTACT_EMAILS, first address), never to a customer. */
