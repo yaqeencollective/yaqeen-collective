@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Landing } from "@/components/landing";
 import { EnquiryForm } from "@/components/enquiry-form";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = { openGraph: { images: [{ url: "/og/partnerships.png", width: 1200, height: 630, alt: "Yaqeen Collective" }] }, twitter: { card: "summary_large_image", images: ["/og/partnerships.png"] },
   title: "Partnerships & bulk orders",
   description: "Bulk and partnership orders for masjids, schools, societies, events and retailers. Yaqeen Collective.",
   alternates: { canonical: "/partnerships" },

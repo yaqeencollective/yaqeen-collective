@@ -5,7 +5,7 @@ import { getConfig } from "@/lib/content";
 import { Landing } from "@/components/landing";
 import { InterestForm } from "@/components/interest-form";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = { openGraph: { images: [{ url: "/og/ramadan.png", width: 1200, height: 630, alt: "Yaqeen Collective" }] }, twitter: { card: "summary_large_image", images: ["/og/ramadan.png"] },
   title: "Ramadan: register your interest",
   description: "Tell us what you'd like to see for Ramadan. Nothing here is on sale yet.",
   alternates: { canonical: "/ramadan" },

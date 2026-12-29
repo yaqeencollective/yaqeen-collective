@@ -8,7 +8,7 @@ import { loadCampaign } from "@/lib/campaign-config";
 import { collectingWinterWaitlist } from "@/lib/launch-flags";
 import { legalApproved } from "@/lib/legal";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = { openGraph: { images: [{ url: "/og/winter.png", width: 1200, height: 630, alt: "Yaqeen Collective" }] }, twitter: { card: "summary_large_image", images: ["/og/winter.png"] },
   title: "The Winter Collection",
   description: "Moroccan hooded djellabas from Yaqeen Collective. Register your interest for exclusive introductory pricing and priority access before the public release.",
   alternates: { canonical: "/winter-drop" },

@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { loadCommunityConfig } from "@/lib/community-config";
 import { Mark } from "@/components/logo";
 
-export const metadata: Metadata = { title: "Yaqeen Collective", description: "Shop Yaqeen, join the community and follow the WhatsApp Channel.", alternates: { canonical: "/links" } };
+export const metadata: Metadata = { openGraph: { images: [{ url: "/og/links.png", width: 1200, height: 630, alt: "Yaqeen Collective" }] }, twitter: { card: "summary_large_image", images: ["/og/links.png"] }, title: "Yaqeen Collective", description: "Shop Yaqeen, join the community and follow the WhatsApp Channel.", alternates: { canonical: "/links" } };
 const row = "press flex min-h-14 items-center justify-between border border-line-strong px-5 text-ui text-white";
 
 async function Links({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {

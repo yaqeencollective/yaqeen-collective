@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { GiveawayForm } from "@/components/giveaway-form";
 import { giveawayIsOpen } from "@/lib/community";
 
-export const metadata: Metadata = { title: "Giveaway | Yaqeen Collective", robots: { index: false, follow: false } };
+export const metadata: Metadata = { openGraph: { images: [{ url: "/og/giveaway.png", width: 1200, height: 630, alt: "Yaqeen Collective" }] }, twitter: { card: "summary_large_image", images: ["/og/giveaway.png"] }, title: "Giveaway | Yaqeen Collective", robots: { index: false, follow: false } };
 
 async function Body({ params }: { params: Promise<{ key: string }> }) {
   const { key } = await params;

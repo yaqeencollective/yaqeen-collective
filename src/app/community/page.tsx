@@ -5,7 +5,7 @@ import { loadCommunityConfig } from "@/lib/community-config";
 import { CommunityJoin } from "@/components/community-join";
 import { Mark } from "@/components/logo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = { openGraph: { images: [{ url: "/og/community.png", width: 1200, height: 630, alt: "Yaqeen Collective" }] }, twitter: { card: "summary_large_image", images: ["/og/community.png"] },
   title: "Join the Yaqeen community",
   description: "Early access to new collections, member offers, giveaways and a first look at what is coming next from Yaqeen Collective.",
   alternates: { canonical: "/community" },

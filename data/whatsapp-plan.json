@@ -21,9 +21,18 @@
    "cta": "",
    "asset": "/media/community/card-reminder-1.png",
    "source": {
+    "kind": "quran",
     "ref": "Qur'an 94:5-6",
+    "arabic": "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
     "text": "So, surely with hardship comes ease.",
-    "translation": "Dr Mustafa Khattab, The Clear Quran (verified on quran.com, 29 Dec 2026)"
+    "textType": "Direct quotation of a published translation",
+    "translator": "Dr Mustafa Khattab, The Clear Quran",
+    "grade": "Not applicable (Qur'an)",
+    "consulted": "quran.com page fetched 29 Dec 2026 (Arabic and translation)",
+    "urls": [
+     "https://quran.com/94/5-6"
+    ],
+    "note": "94:5 and 94:6 repeat the same statement."
    },
    "sourceVerified": true,
    "status": "draft"
@@ -55,13 +64,22 @@
    "date": "2027-01-06",
    "type": "reminder",
    "title": "Intentions",
-   "message": "A small reminder at the start of the year.\n\n\"The reward of deeds depends upon the intentions.\" (Sahih al-Bukhari 1)\n\nBefore the busy weeks begin, what is one thing you want to do with a clear intention?",
+   "message": "A small reminder at the start of the year.\n\n\"The reward of deeds depends upon the intentions.\" (Sahih al-Bukhari 1, as translated by Muhsin Khan)\n\nBefore the busy weeks begin, what is one thing you want to do with a clear intention?",
    "cta": "",
    "asset": "/media/community/card-reminder-2.png",
    "source": {
+    "kind": "hadith",
     "ref": "Sahih al-Bukhari 1",
+    "arabic": "إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى",
     "text": "The reward of deeds depends upon the intentions and every person will get the reward according to what he has intended.",
-    "translation": "Muhsin Khan translation, via the open hadith dataset (fawazahmed0), 29 Dec 2026. Also reported in Sahih Muslim; the Muslim number could not be verified, so only Bukhari is cited."
+    "textType": "Direct quotation of a published translation",
+    "translator": "Muhsin Khan (as in the open hadith dataset)",
+    "grade": "Included in Sahih al-Bukhari (no separate grading)",
+    "consulted": "Open hadith dataset by fawazahmed0 via cdn.jsdelivr.net, 29 Dec 2026. sunnah.com blocked automated access (Cloudflare challenge), so it was NOT consulted.",
+    "urls": [
+     "https://sunnah.com/bukhari:1"
+    ],
+    "note": "The Arabic 'innama al-a'malu bin-niyyat' is often rendered 'actions are judged by intentions'; the Khan wording above is one published translation. Also reported in Sahih Muslim (commonly cited as 1907); not verified, so not cited."
    },
    "sourceVerified": true,
    "status": "draft"
@@ -74,9 +92,18 @@
    "cta": "",
    "asset": "/media/community/card-reminder-3.png",
    "source": {
+    "kind": "quran",
     "ref": "Qur'an 13:28",
+    "arabic": "ٱلَّذِينَ ءَامَنُواْ وَتَطْمَئِنُّ قُلُوبُهُم بِذِكْرِ ٱللَّهِ ۗ أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ",
     "text": "Surely in the remembrance of Allah do hearts find comfort.",
-    "translation": "Dr Mustafa Khattab, The Clear Quran (verified on quran.com, 29 Dec 2026)"
+    "textType": "Direct quotation (second sentence of the verse) of a published translation",
+    "translator": "Dr Mustafa Khattab, The Clear Quran",
+    "grade": "Not applicable (Qur'an)",
+    "consulted": "quran.com page fetched 29 Dec 2026 (Arabic and translation)",
+    "urls": [
+     "https://quran.com/ar-rad/28"
+    ],
+    "note": "The first part of the verse describes those who believe and whose hearts find comfort."
    },
    "sourceVerified": true,
    "status": "draft"
@@ -135,9 +162,18 @@
    "cta": "",
    "asset": "/media/community/card-reminder-4.png",
    "source": {
+    "kind": "hadith",
     "ref": "Jami' at-Tirmidhi 1956",
+    "arabic": "تَبَسُّمُكَ فِي وَجْهِ أَخِيكَ لَكَ صَدَقَةٌ",
     "text": "Your smiling in the face of your brother is charity.",
-    "translation": "Darussalam translation; graded Sahih by al-Albani and Ahmad Shakir (open hadith dataset, 29 Dec 2026)"
+    "textType": "Direct quotation of a published translation (first sentence of a longer hadith)",
+    "translator": "Darussalam (as in the open hadith dataset)",
+    "grade": "Sahih (al-Albani, Ahmad Shakir); isnad hasan (Zubair Ali Za'i)",
+    "consulted": "Open hadith dataset via cdn.jsdelivr.net, 29 Dec 2026; sunnah.com blocked, not consulted.",
+    "urls": [
+     "https://sunnah.com/tirmidhi:1956"
+    ],
+    "note": "The full hadith continues with other acts of charity."
    },
    "sourceVerified": true,
    "status": "draft"
@@ -172,9 +208,18 @@
    "cta": "",
    "asset": "/media/community/card-reminder-5.png",
    "source": {
+    "kind": "quran",
     "ref": "Qur'an 2:286",
+    "arabic": "لَا يُكَلِّفُ ٱللَّهُ نَفْسًا إِلَّا وُسْعَهَا",
     "text": "Allah does not require of any soul more than what it can afford.",
-    "translation": "Dr Mustafa Khattab, The Clear Quran (verified on quran.com, 29 Dec 2026)"
+    "textType": "Direct quotation (opening clause of the verse) of a published translation",
+    "translator": "Dr Mustafa Khattab, The Clear Quran",
+    "grade": "Not applicable (Qur'an)",
+    "consulted": "quran.com page fetched 29 Dec 2026 (Arabic and translation)",
+    "urls": [
+     "https://quran.com/al-baqarah/286"
+    ],
+    "note": "The verse continues with the believers' supplication; context preserved by citing the verse number."
    },
    "sourceVerified": true,
    "status": "draft"
@@ -183,13 +228,22 @@
    "date": "2027-01-22",
    "type": "reminder",
    "title": "Jumu'ah reminder",
-   "message": "Jumu'ah mubarak.\n\n\"The best of you is the best to his wives, and I am the best of you to my wives.\" (Jami' at-Tirmidhi 3895)\n\nA good test of character is how we are at home. Do one thoughtful thing for your household today.",
+   "message": "Jumu'ah mubarak.\n\n\"The best of you is the best to his wives, and I am the best of you to my wives.\" (Jami' at-Tirmidhi 3895, graded Sahih)\n\nA note on the wording: the Arabic word ahl means one's family or household, and some English translations render it \"wives\". Either way, the measure is how we treat the people at home. Do one thoughtful thing for your household today.",
    "cta": "",
    "asset": "/media/community/card-reminder-6.png",
    "source": {
+    "kind": "hadith",
     "ref": "Jami' at-Tirmidhi 3895",
+    "arabic": "خَيْرُكُمْ خَيْرُكُمْ لِأَهْلِهِ وَأَنَا خَيْرُكُمْ لِأَهْلِي",
     "text": "The best of you is the best to his wives, and I am the best of you to my wives.",
-    "translation": "Darussalam translation; graded Sahih by al-Albani and Ahmad Shakir (open hadith dataset, 29 Dec 2026). Some renderings of 'ahl' read 'family'; quote the wording above."
+    "textType": "Direct quotation of a published translation",
+    "translator": "Darussalam (as in the open hadith dataset)",
+    "grade": "Sahih (al-Albani, Ahmad Shakir); hasan sahih (Bashar Awad Ma'ruf); hasan (Zubair Ali Za'i). At-Tirmidhi: hasan gharib sahih.",
+    "consulted": "Open hadith dataset via cdn.jsdelivr.net, 29 Dec 2026; sunnah.com blocked, not consulted.",
+    "urls": [
+     "https://sunnah.com/tirmidhi:3895"
+    ],
+    "note": "The Arabic word 'ahl' (لأهله) means one's family or household. Some English translations, including this one, render it 'wives'. The post states this."
    },
    "sourceVerified": true,
    "status": "draft"
@@ -259,32 +313,39 @@
   "card-reminder-1": {
    "label": "JUMU'AH REMINDER",
    "headline": "So, surely with hardship comes ease.",
-   "source": "Qur'an 94:5-6"
+   "source": "Qur'an 94:5-6",
+   "arabic": "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا"
   },
   "card-reminder-2": {
    "label": "REMINDER",
    "headline": "The reward of deeds depends upon the intentions.",
-   "source": "Sahih al-Bukhari 1"
+   "source": "Sahih al-Bukhari 1",
+   "arabic": "إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى"
   },
   "card-reminder-3": {
    "label": "JUMU'AH REMINDER",
    "headline": "Surely in the remembrance of Allah do hearts find comfort.",
-   "source": "Qur'an 13:28"
+   "source": "Qur'an 13:28",
+   "arabic": "ٱلَّذِينَ ءَامَنُواْ وَتَطْمَئِنُّ قُلُوبُهُم بِذِكْرِ ٱللَّهِ ۗ أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ"
   },
   "card-reminder-4": {
    "label": "JUMU'AH REMINDER",
    "headline": "Your smiling in the face of your brother is charity.",
-   "source": "Jami' at-Tirmidhi 1956"
+   "source": "Jami' at-Tirmidhi 1956 · Sahih",
+   "arabic": "تَبَسُّمُكَ فِي وَجْهِ أَخِيكَ لَكَ صَدَقَةٌ"
   },
   "card-reminder-5": {
    "label": "REMINDER",
    "headline": "Allah does not require of any soul more than what it can afford.",
-   "source": "Qur'an 2:286"
+   "source": "Qur'an 2:286",
+   "arabic": "لَا يُكَلِّفُ ٱللَّهُ نَفْسًا إِلَّا وُسْعَهَا"
   },
   "card-reminder-6": {
    "label": "JUMU'AH REMINDER",
    "headline": "The best of you is the best to his wives, and I am the best of you to my wives.",
-   "source": "Jami' at-Tirmidhi 3895"
+   "source": "Jami' at-Tirmidhi 3895 · Sahih",
+   "arabic": "خَيْرُكُمْ خَيْرُكُمْ لِأَهْلِهِ وَأَنَا خَيْرُكُمْ لِأَهْلِي",
+   "note": "Ahl means family or household."
   },
   "card-education-1": {
    "label": "HOW WE CHOOSE",
@@ -304,7 +365,12 @@
   "card-education-4": {
    "label": "SHEMAGH",
    "headline": "Three ways to wear a shemagh.",
-   "source": null
+   "source": null,
+   "photo": {
+    "src": "public/media/products/B63283A5-B66C-4A73-9000-E90BDB31000C.jpg",
+    "size": "165%",
+    "pos": "98% 90%"
+   }
   },
   "card-poll-1": {
    "label": "POLL",
@@ -349,7 +415,12 @@
   "card-giveaway-2": {
    "label": "GIVEAWAY",
    "headline": "One premium shemagh. Free to enter.",
-   "source": null
+   "source": null,
+   "photo": {
+    "src": "public/media/products/8D403FBE-DD51-4E56-BBEC-3A690D5B439F.jpg",
+    "size": "165%",
+    "pos": "98% 90%"
+   }
   }
  },
  "stories": {
@@ -375,7 +446,12 @@
    "label": "RAMADAN COMMUNITY GIVEAWAY",
    "headline": "Win a premium Yaqeen shemagh.",
    "sub": "Worth £24.99. You choose the colour. Free UK delivery.",
-   "cta": ""
+   "cta": "",
+   "photo": {
+    "src": "public/media/products/8D403FBE-DD51-4E56-BBEC-3A690D5B439F.jpg",
+    "size": "165%",
+    "pos": "98% 90%"
+   }
   },
   "giveaway-2": {
    "label": "HOW TO ENTER",
@@ -405,7 +481,12 @@
    "label": "RAMADAN COMMUNITY GIVEAWAY",
    "headline": "Win a premium Yaqeen shemagh.",
    "sub": "Free to enter. Closes Friday 5 February.",
-   "cta": "Link in story"
+   "cta": "Link in story",
+   "photo": {
+    "src": "public/media/products/B63283A5-B66C-4A73-9000-E90BDB31000C.jpg",
+    "size": "165%",
+    "pos": "98% 90%"
+   }
   }
  }
 }

@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { loadCommunityConfig } from "@/lib/community-config";
 import { Mark } from "@/components/logo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = { openGraph: { images: [{ url: "/og/whatsapp.png", width: 1200, height: 630, alt: "Yaqeen Collective" }] }, twitter: { card: "summary_large_image", images: ["/og/whatsapp.png"] },
   title: "Follow Yaqeen on WhatsApp",
   description: "The official Yaqeen Collective WhatsApp Channel: new collections, restocks, polls, reminders and behind the scenes.",
   alternates: { canonical: "/whatsapp" },

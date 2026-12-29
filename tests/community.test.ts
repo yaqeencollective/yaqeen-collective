@@ -66,3 +66,14 @@ describe("tracked links", () => {
     expect(parseCommunityConfig({ whatsappFollowers: -1 }).ok).toBe(false);
   });
 });
+import { purgeDue } from "../src/lib/giveaway-retention";
+describe("giveaway retention", () => {
+  const g = { status: "drawn", closes_at: "2027-02-05T23:59:00Z", fulfilment: "delivered", hasDraw: true };
+  it("erases only after 90 days, and never while a prize is still being fulfilled", () => {
+    expect(purgeDue(g, new Date("2027-04-01T00:00:00Z")).due).toBe(false);
+    expect(purgeDue(g, new Date("2027-05-10T00:00:00Z")).due).toBe(true);
+    expect(purgeDue({ ...g, fulfilment: "contacted" }, new Date("2027-06-01T00:00:00Z")).due).toBe(false);
+    expect(purgeDue({ ...g, status: "approved" }, new Date("2027-06-01T00:00:00Z")).due).toBe(false);
+    expect(purgeDue({ ...g, hasDraw: false, fulfilment: null }, new Date("2027-06-01T00:00:00Z")).due).toBe(true);
+  });
+});
