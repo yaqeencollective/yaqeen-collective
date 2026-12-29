@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { loadCommunityConfig } from "@/lib/community-config";
-import { Mark } from "@/components/logo";
 
 export const metadata: Metadata = { openGraph: { images: [{ url: "/og/whatsapp.png", width: 1200, height: 630, alt: "Yaqeen Collective" }] }, twitter: { card: "summary_large_image", images: ["/og/whatsapp.png"] },
   title: "Follow Yaqeen on WhatsApp",
@@ -18,7 +17,7 @@ async function Body({ searchParams }: { searchParams: Promise<Record<string, str
   return (
     <section className="border-t border-line"><div className="wrap max-w-2xl py-[var(--space-section)]">
       <p className="t-label mb-4">Yaqeen Collective</p>
-      <h1 className="t-display text-white">The Yaqeen Channel.</h1>
+      <h1 className="text-[clamp(2.9rem,11vw,5.5rem)] font-medium leading-[1.02] tracking-[-0.045em] text-white">The Yaqeen Channel.</h1>
       <p className="t-lead mt-5">Your direct connection to Yaqeen. Early access to collections, exclusive offers, giveaways and a first look at what&apos;s coming next.</p>
       <ul className="mt-8 grid gap-3 text-ui text-silver">{WHAT.map(([t, d]) => <li key={t} className="border-t border-line pt-3"><span className="text-white">{t}.</span> {d}</li>)}</ul>
       <div className="mt-10 flex flex-wrap gap-3">
@@ -30,5 +29,5 @@ async function Body({ searchParams }: { searchParams: Promise<Record<string, str
   );
 }
 export default function Page(props: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  return <div className="top-pad"><div className="wrap flex justify-center pt-10"><Mark metal className="h-[clamp(5rem,12vw,7rem)]" /></div><Suspense fallback={null}><Body searchParams={props.searchParams} /></Suspense></div>;
+  return <div className="top-pad"><Suspense fallback={null}><Body searchParams={props.searchParams} /></Suspense></div>;
 }
