@@ -151,10 +151,10 @@ describe("early access redemption through /api/checkout", () => {
     const basket = (q = 1) => req("http://x/api/checkout", { items: [{ variantId: "v1", quantity: q }] });
     const on = () => { (product as Record<string, unknown>).preorderEnabled = true; };
     const off = () => { delete (product as Record<string, unknown>).preorderEnabled; };
-    it("is refused until the founder has opened pre-orders with a price and a confirmed delivery date", async () => {
+    it("is refused until the founder has opened pre-orders with a price (no delivery date needed)", async () => {
       on(); try {
         settings = { state: "register_interest" }; expect((await checkout(basket())).status).toBe(409);
-        settings = { ...open, datesConfirmed: false } as never; expect((await checkout(basket())).status).toBe(409);
+        settings = { ...open, preorderPence: null } as never; expect((await checkout(basket())).status).toBe(409);
         expect(stripeCreate).not.toHaveBeenCalled(); expect(holdCalls.length).toBe(0);
       } finally { off(); }
     });

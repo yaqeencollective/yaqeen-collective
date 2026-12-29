@@ -33,9 +33,9 @@ async function WinterDropContent({ searchParams }: { searchParams: Promise<{ col
   const [guide, products] = await Promise.all([loadSizeGuide(), getProducts().catch(() => [])]);
   const product = products.find((p) => p.handle === c.productHandle);
   const variants = (product?.variants ?? []).flatMap((v) => { const col = planColour(v.title); return col ? [{ id: v.id, colour: col, size: variantSize(v.title), title: v.title }] : []; });
-  const preorderOpen = c.state === "preorder_open" && c.redemptionEnabled && Boolean(c.preorderPence) && c.datesConfirmed && Boolean(c.countdownAt);
+  const preorderOpen = c.state === "preorder_open" && c.redemptionEnabled && Boolean(c.preorderPence);
   const offer = { showPrices: c.showPrices === true, preorderPence: c.preorderPence ?? null, earlyPence: c.earlyAccessPence ?? null, standardPence: c.standardPence ?? null, preorderOpen, limit: c.perCustomerLimit, productHandle: c.productHandle ?? "", productTitle: product?.title ?? "Moroccan Hooded Djellaba", variants,
-    delivery: preorderOpen && c.countdownAt ? `Estimated delivery from ${new Date(c.countdownAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}` : null };
+    delivery: preorderOpen && c.datesConfirmed && c.countdownAt ? `Estimated delivery from ${new Date(c.countdownAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}` : null };
   const privacy = (
     <p className="t-small">We use your details only for this collection, keep them privately and delete them after {c.retentionMonths} months. {legalApproved() ? <>Read our <a className="underline underline-offset-4" href="/pages/privacy">privacy notice</a>. </> : "Our privacy notice will be published before registration opens. "}You can unsubscribe or ask us to delete your details at any time: support@yaqeencollective.com.</p>
   );

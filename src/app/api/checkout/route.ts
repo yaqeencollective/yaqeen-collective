@@ -88,11 +88,12 @@ export async function POST(req: NextRequest) {
     // An early-access link (already validated above: state exclusive_preorder, switch on, link valid) buys the same garment at the early-access price, so it
     // passes this gate in the exclusive state. Every other pre-order needs the open state and the dashboard price. Any refusal frees the link claim.
     const stateOk = eaEntry ? camp?.state === "exclusive_preorder" : camp?.state === "preorder_open";
-    if (!camp || !stateOk || !camp.redemptionEnabled || (!eaEntry && !camp.preorderPence) || !camp.datesConfirmed || !camp.countdownAt || !camp.productHandle || !preHandles.has(camp.productHandle)) { await releaseEa(); return NextResponse.json({ error: "Pre-orders are not open yet." }, { status: 409 }); }
+    if (!camp || !stateOk || !camp.redemptionEnabled || (!eaEntry && !camp.preorderPence) || !camp.productHandle || !preHandles.has(camp.productHandle)) { await releaseEa(); return NextResponse.json({ error: "Pre-orders are not open yet." }, { status: 409 }); }
     if (result.lines.some((l) => l.variantId && preVariants.has(l.variantId) && l.quantity > camp.perCustomerLimit)) { await releaseEa(); return NextResponse.json({ error: "That is more than one order can include." }, { status: 400 }); }
     const campVariants = new Set(products.find((p) => p.handle === camp.productHandle)!.variants.map((v) => v.id));
     if (!eaEntry) for (const l of result.lines) if (l.variantId && campVariants.has(l.variantId)) l.unitAmountPence = camp.preorderPence as number;
-    preorderNote = `Pre-order. Estimated delivery from ${new Date(camp.countdownAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}. Refundable under our returns policy.`;
+    const when = camp.datesConfirmed && camp.countdownAt ? `Estimated delivery from ${new Date(camp.countdownAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.` : "We will email you the delivery date as soon as it is confirmed.";
+    preorderNote = `Pre-order. ${when} Refundable under our returns policy.`;
   }
 
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://yaqeencollective.com").replace(/\/$/, "");
