@@ -267,3 +267,13 @@ describe("registration reward code (£5 off the standard price)", () => {
     expect((await checkout(withCode())).status).toBe(409); expect(stripeCreate).not.toHaveBeenCalled();
   });
 });
+
+describe("a live Stripe key outside the real site", () => {
+  it("never creates a checkout session (previews and staging cannot reach live payments)", async () => {
+    vi.stubEnv("STRIPE_SECRET_KEY", "sk_live_abc"); vi.stubEnv("VERCEL_ENV", "preview"); vi.stubEnv("NODE_ENV", "production");
+    try {
+      const r = await checkout(req("http://x/api/checkout", { items: [{ variantId: "v9", quantity: 1 }] })); expect(r.status).toBe(503);
+      expect(stripeCreate).not.toHaveBeenCalled();
+    } finally { vi.unstubAllEnvs(); }
+  });
+});

@@ -62,6 +62,8 @@ export const catalogueOnly = (): boolean => !collectingCustomerData();
 /** Checkout is only genuinely live when a Stripe key exists AND the founder has opened ordering. A test key in Production must never make the site claim payments work. */
 /** A Stripe TEST key on the real (Production) site must never take or imply a payment: a customer could believe a test payment was a purchase. */
 export const stripeTestKeyOnProduction = (): boolean => /^(sk|rk)_test_/.test(process.env.STRIPE_SECRET_KEY ?? "") && process.env.VERCEL_ENV === "production";
-export const checkoutIsLive = (): boolean => Boolean(process.env.STRIPE_SECRET_KEY) && !stripeTestKeyOnProduction() && collectingCustomerData();
+/** The mirror guard: a LIVE Stripe key anywhere except the real site (previews, staging, local) must never create a Checkout session, so test traffic can never reach live payments. */
+export const stripeLiveKeyOffProduction = (): boolean => /^(sk|rk)_live_/.test(process.env.STRIPE_SECRET_KEY ?? "") && process.env.VERCEL_ENV !== "production" && process.env.NODE_ENV === "production";
+export const checkoutIsLive = (): boolean => Boolean(process.env.STRIPE_SECRET_KEY) && !stripeTestKeyOnProduction() && !stripeLiveKeyOffProduction() && collectingCustomerData();
 /** The one line shown beside the (absent) buy button while ordering is closed. Product pages only: there is no site-wide banner. No stock, date or delivery promise. */
 export const ORDER_NOT_OPEN_NOTE = `Online ordering is not open yet. For wholesale, gifting and trade enquiries, email ${(site as { brand?: { supportEmail?: string } }).brand?.supportEmail ?? "support@yaqeencollective.com"}.`;
