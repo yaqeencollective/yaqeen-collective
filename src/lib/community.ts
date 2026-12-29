@@ -51,7 +51,7 @@ export type GiveawayLite = { status: string; opens_at: string | null; closes_at:
 export function approvalBlockers(g: Pick<GiveawayLite, "prize" | "prize_confirmed" | "terms" | "opens_at" | "closes_at">): string[] {
   const b: string[] = [];
   if (!g.prize.trim()) b.push("Add the prize."); if (!g.prize_confirmed) b.push("Confirm the prize is available.");
-  if (g.terms.trim().length < 200) b.push("Add the full terms and conditions."); if (!g.opens_at || !g.closes_at) b.push("Set the opening and closing dates.");
+  if (g.terms.trim().length < 200) b.push("Add the full terms and conditions."); else if (/\[[^\]]+\]/.test(g.terms)) b.push("Replace every [bracketed] placeholder in the terms."); if (!g.opens_at || !g.closes_at) b.push("Set the opening and closing dates.");
   else if (Date.parse(g.closes_at) <= Date.parse(g.opens_at)) b.push("The closing date must be after the opening date.");
   return b;
 }

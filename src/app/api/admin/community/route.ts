@@ -13,7 +13,7 @@ const tally = (xs: (string | null | undefined)[]) => { const m: Record<string, n
 export async function GET(req: Request) {
   return withAdmin(req, async ({ db, userId }) => {
     const u = new URL(req.url);
-    const [{ data: subsAll }, { data: events }, { data: wl }, { data: gws }, { data: cfgRow }, { data: outbox }, { data: touches }] = await Promise.all([
+    const [{ data: subsAll }, { data: events }, { data: wl }, { data: gws }, { data: cfgRow }, { data: outbox }, { data: touches }, { data: queueRow }] = await Promise.all([
       db.from("subscribers").select("email,status,source,interests,created_at,confirmed_at").limit(50000),
       db.from("community_events").select("kind,source,created_at").limit(50000),
       db.from("waitlist_entries").select("email,discount_code,discount_redeemed_at,consent,status").eq("campaign", "winter-drop").is("erased_at", null).limit(20000),
@@ -21,6 +21,7 @@ export async function GET(req: Request) {
       db.from("site_content").select("value").eq("key", "config.community").maybeSingle(),
       db.from("email_outbox").select("template,status,created_at").gte("created_at", day(30)).limit(20000),
       db.from("attribution_touches").select("source,medium,campaign,order_id,created_at").not("order_id", "is", null).gte("created_at", day(90)).limit(5000),
+      db.from("site_content").select("value").eq("key", "config.whatsapp_queue").maybeSingle(),
     ]);
     const subs = ((subsAll ?? []) as { email: string; status: string; source: string; interests: string[] | null; created_at: string; confirmed_at: string | null }[]).filter((s) => !isTestEmail(s.email));
     const live = subs.filter((s) => s.status !== "unsubscribed");
@@ -50,7 +51,7 @@ export async function GET(req: Request) {
       email: { total: subs.length, subscribed: subs.filter((s) => s.status === "subscribed").length, pending: subs.filter((s) => s.status === "pending").length, unsubscribed: subs.filter((s) => s.status === "unsubscribed").length, bounced: subs.filter((s) => s.status === "bounced").length, new7: since(7), new30: since(30), bySource: tally(live.map((s) => s.source)), interests: tally(live.flatMap((s) => s.interests ?? [])) },
       whatsapp: { channel: clicks("whatsapp_channel_click"), group: clicks("whatsapp_group_click") },
       winter: { registrants: winter.length, withMarketingConsent: winter.filter((w) => w.consent).length, codesIssued: winter.filter((w) => w.discount_code).length, codesRedeemed: winter.filter((w) => w.discount_redeemed_at).length },
-      giveaways, entries,
+      giveaways, entries, queue: (queueRow?.value && typeof queueRow.value === "object" ? queueRow.value : {}) as Record<string, string>,
       sends: { last30: sent.length, delivered: sent.filter((s) => s.status === "sent").length, failed: sent.filter((s) => s.status === "failed").length, byTemplate: tally(sent.map((s) => s.template)) },
       attributed: { bySource, note: "Only orders whose visitor accepted analytics carry a source, so this is a floor, not total revenue." },
       limitations: ["WhatsApp numbers are clicks on our link. The website cannot see who joins the Channel or group, so memberships are not verified.", "Email open and click rates need the Resend webhook, which is not connected yet, so they are not shown rather than estimated.", "Gross profit appears only where product costs are confirmed in Admin > Finance.", "Test contacts are excluded from every count."],
@@ -74,6 +75,13 @@ type Body = { action?: string; id?: string; key?: string; giveaway?: Record<stri
 export async function POST(req: Request) {
   return withAdmin(req, async ({ db, userId }) => {
     const b = (await req.json().catch(() => null)) as Body | null; if (!b?.action) return bad("Invalid request.");
+    if (b.action === "queue_status") {
+      const date = typeof b.key === "string" && /^\d{4}-\d{2}-\d{2}$/.test(b.key) ? b.key : null; if (!date || !["draft", "approved", "posted", "skipped"].includes(String(b.status))) return bad("Invalid request.");
+      const { data: cur } = await db.from("site_content").select("value").eq("key", "config.whatsapp_queue").maybeSingle();
+      const next = { ...((cur?.value && typeof cur.value === "object" ? cur.value : {}) as Record<string, string>), [date]: String(b.status) };
+      const { error } = await db.from("site_content").upsert({ key: "config.whatsapp_queue", value: next, updated_at: new Date().toISOString() }, { onConflict: "key" });
+      if (error) return bad("Could not save.", 500); await audit(db, userId, "whatsapp.queue", date, { status: b.status }); return NextResponse.json({ ok: true });
+    }
     const gid = typeof b.id === "string" && UUID.test(b.id) ? b.id : null;
     const getG = async () => (gid ? (await db.from("giveaways").select("*").eq("id", gid).maybeSingle()).data : null);
     if (b.action === "giveaway_save") {
@@ -92,6 +100,13 @@ export async function POST(req: Request) {
       const blockers = approvalBlockers(g); if (blockers.length) return NextResponse.json({ ok: false, blockers });
       await db.from("giveaways").update({ status: "approved", approved_at: new Date().toISOString() }).eq("id", g.id);
       await audit(db, userId, "giveaway.approve", g.key); return NextResponse.json({ ok: true });
+    }
+    if (b.action === "giveaway_purge") {
+      // Terms promise deletion within 3 months of the draw. Entries are scrubbed (no DELETE): the row stays for the audit trail, the personal details go.
+      if (!["drawn", "closed"].includes(g.status) || !g.closes_at || Date.now() < Date.parse(g.closes_at) + 90 * 86_400_000) return bad("Entries can be erased once 90 days have passed since the closing date.");
+      const { data: rows } = await db.from("giveaway_entries").select("id").eq("giveaway_id", g.id).limit(50000);
+      for (const r of (rows ?? []) as { id: string }[]) await db.from("giveaway_entries").update({ email: `erased-${r.id}@erased.invalid`, first_name: null, ig_handle: null, note: null }).eq("id", r.id);
+      await audit(db, userId, "giveaway.purge", g.key, { rows: (rows ?? []).length }); return NextResponse.json({ ok: true });
     }
     if (b.action === "giveaway_close") { await db.from("giveaways").update({ status: g.status === "drawn" ? "drawn" : "closed" }).eq("id", g.id); await audit(db, userId, "giveaway.close", g.key); return NextResponse.json({ ok: true }); }
     if (b.action === "ig_entry") {
