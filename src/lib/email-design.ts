@@ -10,15 +10,21 @@ export const SUPPORT_EMAIL = "support@yaqeencollective.com";
 export const esc = (s: unknown) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 export const FONT = "Inter,'Helvetica Neue',Helvetica,Arial,sans-serif";
 export const absolute = (path: string) => (/^https?:\/\//.test(path) ? path : `${SITE}${path.startsWith("/") ? "" : "/"}${path}`);
-const C = { bg: "#000000", alt: "#0A0A0A", charcoal: "#141414", text: "#F5F5F5", soft: "#B5B5B5", muted: "#A9A9A9", line: "#303030", gold: "#C9AE78" };
+const DARK = { bg: "#000000", alt: "#0A0A0A", charcoal: "#141414", text: "#F5F5F5", soft: "#B5B5B5", muted: "#A9A9A9", line: "#303030", gold: "#C9AE78", btnBg: "#F5F5F5", btnText: "#000000", mark: "mark-email-gold.png" };
+/** Refined Heritage ivory theme (docs/BRAND_HERITAGE.md): used for heroless marketing and service mail; dark stays for photographic and transactional mail. */
+const IVORY = { bg: "#E7DDC8", alt: "#E0D5BD", charcoal: "#D9CDB2", text: "#0D0D0D", soft: "#3B372F", muted: "#716759", line: "#C4B89D", gold: "#7A6230", btnBg: "#0D0D0D", btnText: "#E7DDC8", mark: "mark-email-dark.png" };
+let C: typeof DARK = DARK;
 
 export type Kind = "transactional" | "service" | "marketing";
 export type Row = { label: string; value: string };
 export type Cta = { label: string; href: string };
 /** B immersive cinematic baseline, C gold headline and logo, D editorial with gold accents and a detail photograph. */
+export type Theme = "dark" | "ivory";
 export type Variant = "B" | "C" | "D";
 export type Design = {
   kind: Kind; title: string;
+  /** Defaults to ivory for heroless marketing and service mail, dark otherwise. */
+  theme?: Theme;
   /** Preview text shown beside the subject in the inbox. Must not repeat the subject. */
   preheader: string;
   variant?: Variant;
@@ -50,11 +56,11 @@ img{-ms-interpolation-mode:bicubic}
 const HEAD = (title: string) => `<!doctype html>
 <html lang="en-GB" xmlns="http://www.w3.org/1999/xhtml"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><meta name="supported-color-schemes" content="dark light"><title>${esc(title)}</title><style>${CSS}</style></head>`;
 const PRE = (t: string) => `<div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:#000000;">${esc(t)}${"&nbsp;&zwnj;".repeat(40)}</div>`;
-const logo = (top: number) => `<tr><td align="center" class="keep" bgcolor="${C.bg}" style="background:${C.bg};padding:${top}px 0 22px;"><a href="${esc(SITE)}" style="text-decoration:none;"><img src="${SITE}/brand/mark-email-gold.png" width="62" alt="Yaqeen Collective" style="display:block;border:0;height:auto;width:62px;color:${C.gold};font-family:${FONT};font-size:13px;"></a></td></tr>`;
+const logo = (top: number) => `<tr><td align="center" class="keep" bgcolor="${C.bg}" style="background:${C.bg};padding:${top}px 0 22px;"><a href="${esc(SITE)}" style="text-decoration:none;"><img src="${SITE}/brand/${C.mark}" width="62" alt="Yaqeen Collective" style="display:block;border:0;height:auto;width:62px;color:${C.gold};font-family:${FONT};font-size:13px;"></a></td></tr>`;
 const label = (t: string, gold: boolean) => `<div style="font-family:${FONT};font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:${gold ? C.gold : C.muted};margin:0 0 14px;">${esc(t)}</div>`;
 
 function button(c: Cta): string {
-  return `<table role="presentation" cellpadding="0" cellspacing="0" class="btn" style="margin:30px 0 6px;"><tr><td bgcolor="${C.text}" style="border-radius:999px;background:${C.text};"><a href="${esc(c.href)}" style="display:inline-block;padding:17px 38px;font-family:${FONT};font-size:15px;font-weight:600;line-height:1;letter-spacing:.01em;color:#000000;text-decoration:none;border-radius:999px;background:${C.text};">${esc(c.label)}</a></td></tr></table>`;
+  return `<table role="presentation" cellpadding="0" cellspacing="0" class="btn" style="margin:30px 0 6px;"><tr><td bgcolor="${C.btnBg}" style="border-radius:999px;background:${C.btnBg};"><a href="${esc(c.href)}" style="display:inline-block;padding:17px 38px;font-family:${FONT};font-size:15px;font-weight:600;line-height:1;letter-spacing:.01em;color:${C.btnText};text-decoration:none;border-radius:999px;background:${C.btnBg};">${esc(c.label)}</a></td></tr></table>`;
 }
 const hr = `<div style="height:1px;line-height:1px;background:${C.line};font-size:1px;">&nbsp;</div>`;
 function details(d: NonNullable<Design["details"]>, tone: string = C.text): string {
@@ -77,6 +83,11 @@ ${rows}
 </table></td></tr></table></body></html>`;
 
 export function renderDesign(d: Design): { html: string; text: string } {
+  const ivory = (d.theme ?? (!d.hero && d.kind !== "transactional" ? "ivory" : "dark")) === "ivory";
+  C = ivory ? (IVORY as typeof DARK) : DARK;
+  try { const r = renderDesignInner(d); return ivory ? { ...r, html: r.html.replace(/@media \(prefers-color-scheme:light\)\{\.keep\{background:#000000!important\}\}/, "").replace('content="dark light"', 'content="light"').replace('supported-color-schemes" content="light"', 'supported-color-schemes" content="light"') } : r; } finally { C = DARK; }
+}
+function renderDesignInner(d: Design): { html: string; text: string } {
   const v = d.variant ?? "D";
   const heroImg = d.hero ? `<tr><td class="keep" bgcolor="${C.bg}" style="padding:0;line-height:0;font-size:0;background:${C.bg};"><img class="hero" src="${esc(absolute(d.hero.src))}" width="600" alt="${esc(d.hero.alt)}" style="display:block;width:100%;max-width:600px;height:auto;border:0;color:${C.soft};font-family:${FONT};font-size:14px;"></td></tr>${d.hero.caption ? `<tr><td class="pad keep" bgcolor="${C.bg}" style="padding:6px 44px 18px;background:${C.bg};font-family:${FONT};font-size:11px;line-height:1.5;color:${C.muted};">${esc(d.hero.caption)}</td></tr>` : ""}` : "";
   const sw = d.swatches?.length ? swatchRow(d.swatches) : "";

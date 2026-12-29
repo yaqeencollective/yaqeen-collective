@@ -7,7 +7,7 @@ describe("campaign emails", () => {
     for (const k of kinds) {
       const r = renderEmail(k, ctx); expect(r.ok, k).toBe(true); if (!r.ok) continue;
       expect(r.subject.length).toBeGreaterThan(5); expect(r.preheader.toLowerCase()).not.toBe(r.subject.toLowerCase());
-      expect(r.html).toContain("Yaqeen Collective"); expect(r.html).toContain("brand/mark-email-gold.png"); expect(r.html).toContain('lang="en-GB"'); expect(r.html).toContain("color-scheme"); expect(r.html).toContain("#000000");
+      expect(r.html).toContain("Yaqeen Collective"); expect(r.html).toMatch(/brand\/mark-email-(gold|dark)\.png/); expect(r.html).toContain('lang="en-GB"'); expect(r.html).toContain("color-scheme"); expect(r.html).toContain("#000000");
       expect(r.text).toContain("support@yaqeencollective.com"); expect(r.text).toContain("Privacy notice");
       expect(r.text + r.html, k).not.toMatch(/reply STOP/i);                                   // reply-based unsubscribe does not exist, so it is never offered
       expect(r.html, k).not.toMatch(/Assalamu alaykum there|dear customer/i);
