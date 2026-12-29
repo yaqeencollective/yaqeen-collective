@@ -15,6 +15,12 @@
   --color-silver: rgba(255, 255, 255, 0.74);
   --color-ash: rgba(255, 255, 255, 0.56);
   --color-gold: #c5ac80;
+  /* Refined Heritage (founder-approved 30 Dec 2026): a warm secondary palette. Black and white stay the core; these add depth. */
+  --color-heritage-obsidian: #0d0d0d;
+  --color-heritage-charcoal: #242320;
+  --color-heritage-stone: #716759;
+  --color-heritage-ivory: #e7ddc8;
+  --color-heritage-gold: #ad945c;
   --color-line: rgba(255, 255, 255, 0.12);
   --color-line-strong: rgba(255, 255, 255, 0.28);
 
