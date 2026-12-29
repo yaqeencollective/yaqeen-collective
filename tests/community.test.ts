@@ -7,7 +7,7 @@ import { parseSubscribe } from "../src/lib/newsletter";
 const CH = "https://whatsapp.com/channel/0029VaAbCdEfGhIj";
 describe("WhatsApp links", () => {
   it("accepts only official invitation links and never invents one", () => {
-    expect(parseCommunityConfig({})).toEqual({ ok: true, value: { whatsappChannelUrl: null, whatsappGroupUrl: null } });
+    expect(parseCommunityConfig({})).toEqual({ ok: true, value: { whatsappChannelUrl: null, whatsappGroupUrl: null, whatsappFollowers: null, whatsappFollowersAt: null } });
     expect(parseCommunityConfig({ whatsappChannelUrl: CH + "/" })).toMatchObject({ ok: true, value: { whatsappChannelUrl: CH } });
     expect(parseCommunityConfig({ whatsappChannelUrl: "https://evil.example/whatsapp.com/channel/abcdefghijk" }).ok).toBe(false);
     expect(parseCommunityConfig({ whatsappGroupUrl: "https://chat.whatsapp.com/ABCDEFGHIJKLMN" }).ok).toBe(true);
@@ -53,4 +53,16 @@ describe("giveaway rules", () => {
     for (const k of Object.keys(hits)) expect(hits[k]).toBeGreaterThan(800);
   });
   it("entry references are unique-looking and safe to read out", () => { const s = new Set(Array.from({ length: 500 }, newEntryReference)); expect(s.size).toBe(500); for (const r of s) expect(r).toMatch(/^YQ-[A-Z2-9]{8}$/); });
+});
+import { trackedUrl } from "../src/lib/tracked-links";
+describe("tracked links", () => {
+  it("builds attributed links and refuses unknown sources", () => {
+    expect(trackedUrl("https://yaqeencollective.com", "community", "packaging", "winter launch")).toMatch(/^https:\/\/yaqeencollective\.com\/community\?source=qr&utm_source=packaging&utm_medium=print&campaign=winter-launch/);
+    expect(trackedUrl("https://yaqeencollective.com/", "whatsapp", "instagram", "x")).toBe("https://yaqeencollective.com/go/whatsapp/channel?source=instagram&campaign=x");
+    expect(trackedUrl("https://x.test", "community", "nope")).toBeNull();
+  });
+  it("keeps the follower count self-reported and sane", () => {
+    expect(parseCommunityConfig({ whatsappFollowers: "120" })).toMatchObject({ ok: true, value: { whatsappFollowers: 120 } });
+    expect(parseCommunityConfig({ whatsappFollowers: -1 }).ok).toBe(false);
+  });
 });

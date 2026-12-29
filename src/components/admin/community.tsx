@@ -6,12 +6,13 @@ import { AdminScreen, Async, useAdminGet } from "./admin-frame";
 import { adminFetch } from "./api";
 import { Field, Stat, Table, Td, field, money } from "./ui";
 import { TERMS_TEMPLATE } from "@/lib/giveaway-template";
+import { LINK_SOURCES, LINK_TARGETS, trackedUrl } from "@/lib/tracked-links";
 
 type Counts = Record<string, number>;
 type Giveaway = { id: string; key: string; name: string; prize: string; prize_confirmed: boolean; eligibility: string; instructions: string; terms: string; opens_at: string | null; closes_at: string | null; keyword: string | null; status: string; cost_pence: number; counts: { total: number; valid: number; pending: number; invalid: number; instagram: number; web: number; optedIntoEmail: number }; draw: { winner_entry_id: string | null; eligible_count: number; drawn_at: string; notified_at: string | null; fulfilment: string; randomness: string } | null };
 type Entry = { id: string; reference: string; email: string; first_name: string | null; route: string; ig_handle: string | null; status: string; note: string | null; marketing_consent: boolean; created_at: string };
 type Data = {
-  config: { whatsappChannelUrl: string | null; whatsappGroupUrl: string | null };
+  config: { whatsappChannelUrl: string | null; whatsappGroupUrl: string | null; whatsappFollowers?: number | null; whatsappFollowersAt?: string | null };
   email: { total: number; subscribed: number; pending: number; unsubscribed: number; bounced: number; new7: number; new30: number; bySource: Counts; interests: Counts };
   whatsapp: { channel: { total: number; last7: number; last30: number; bySource: Counts }; group: { total: number; last7: number; last30: number; bySource: Counts } };
   winter: { registrants: number; withMarketingConsent: number; codesIssued: number; codesRedeemed: number };
@@ -62,6 +63,7 @@ function Screen({ token }: { token: string }) {
               {Object.keys(data.attributed.bySource).length ? <Table head={["Source / campaign", "Orders", "Revenue after refunds"]}>{Object.entries(data.attributed.bySource).map(([k, v]) => <tr key={k}><Td>{k}</Td><Td>{v.orders}</Td><Td>{money(v.netPence)}</Td></tr>)}</Table> : <p className="mt-2 text-meta text-silver">None yet.</p>}
               <p className="mt-2 text-fine text-ash">{data.attributed.note}</p></div>
           </section>
+          <LinkBuilder token={token} whatsappSet={Boolean(data.config.whatsappChannelUrl)} />
           <GiveawaySection data={data} sel={sel} setSel={setSel} send={send} />
           <section aria-label="What these numbers can and cannot tell you"><h2 className="t-sub">Limits of the data</h2><ul className="mt-3 grid max-w-2xl gap-2 text-meta text-silver">{data.limitations.map((l) => <li key={l}>{l}</li>)}</ul></section>
         </div>
@@ -74,11 +76,12 @@ const Tally = ({ title, c }: { title: string; c: Counts }) => (
 );
 
 function WhatsAppForm({ c, save }: { c: Data["config"]; save: (v: Data["config"]) => Promise<boolean> }) {
-  const [ch, setCh] = useState(c.whatsappChannelUrl ?? ""); const [gr, setGr] = useState(c.whatsappGroupUrl ?? "");
+  const [ch, setCh] = useState(c.whatsappChannelUrl ?? ""); const [gr, setGr] = useState(c.whatsappGroupUrl ?? ""); const [fol, setFol] = useState(c.whatsappFollowers == null ? "" : String(c.whatsappFollowers));
   return (
-    <form className="mt-5 grid max-w-2xl gap-4" onSubmit={(e) => { e.preventDefault(); void save({ whatsappChannelUrl: ch.trim() || null, whatsappGroupUrl: gr.trim() || null }); }}>
+    <form className="mt-5 grid max-w-2xl gap-4" onSubmit={(e) => { e.preventDefault(); void save({ whatsappChannelUrl: ch.trim() || null, whatsappGroupUrl: gr.trim() || null, whatsappFollowers: fol.trim() === "" ? null : Number(fol) }); }}>
       <Field label="Official WhatsApp Channel link" hint="Looks like https://whatsapp.com/channel/..."><input className={field} value={ch} onChange={(e) => setCh(e.target.value)} placeholder="Not set yet" /></Field>
       <Field label="Official WhatsApp group link (optional, launch second)" hint="Looks like https://chat.whatsapp.com/..."><input className={field} value={gr} onChange={(e) => setGr(e.target.value)} placeholder="Not set yet" /></Field>
+      <Field label="Channel followers (type in from the WhatsApp app)" hint={c.whatsappFollowersAt ? `Self-reported on ${c.whatsappFollowersAt}. The website cannot read follower numbers.` : "Self-reported. The website cannot read follower numbers."}><input className={field} inputMode="numeric" value={fol} onChange={(e) => setFol(e.target.value)} /></Field>
       <div><button type="submit" className={btn("primary", "sm")}>Save links</button></div>
     </form>
   );
@@ -86,7 +89,7 @@ function WhatsAppForm({ c, save }: { c: Data["config"]; save: (v: Data["config"]
 
 function GiveawaySection({ data, sel, setSel, send }: { data: Data; sel: string | null; setSel: (k: string | null) => void; send: (m: "PUT" | "POST", b: unknown, ok: string) => Promise<boolean> }) {
   const [draft, setDraft] = useState<Partial<Giveaway> | null>(null); const [ig, setIg] = useState(""); const g = data.giveaways.find((x) => x.key === sel) ?? null;
-  const newDraft = () => setDraft({ key: "winter-djellaba", name: "Win a Moroccan Hooded Djellaba", prize: "", prize_confirmed: false, eligibility: "UK residents aged 18 or over.", instructions: "Enter free on this page, or send the direct message JOINED YAQEEN COMMUNITY to us on Instagram. Joining our email community or WhatsApp Channel is welcome but never required.", terms: TERMS_TEMPLATE, keyword: "JOINED YAQEEN COMMUNITY", cost_pence: 0 });
+  const newDraft = () => setDraft({ key: "community-giveaway", name: "Yaqeen community giveaway", prize: "", prize_confirmed: false, eligibility: "UK residents aged 18 or over.", instructions: "Enter free on this page, or send the direct message JOINED YAQEEN COMMUNITY to us on Instagram. Joining our email community or WhatsApp Channel is welcome but never required.", terms: TERMS_TEMPLATE, keyword: "JOINED YAQEEN COMMUNITY", cost_pence: 0 });
   return (
     <section aria-label="Giveaways"><h2 className="t-sub">Giveaways</h2>
       <p className="mt-2 max-w-2xl text-meta text-silver">Nothing is public until you approve it with a confirmed prize, full terms and both dates. Entry is free and never needs marketing consent. Instagram entries are recorded by hand: the website has no access to your Instagram messages.</p>
@@ -125,6 +128,31 @@ function GiveawaySection({ data, sel, setSel, send }: { data: Data; sel: string 
           {data.entries && <Table head={["Reference", "Entrant", "Route", "Email community", "Status", ""]}>{data.entries.map((e) => <tr key={e.id}><Td>{e.reference}</Td><Td>{e.route === "instagram" ? `@${e.ig_handle}` : e.email}</Td><Td>{e.route}</Td><Td>{e.marketing_consent ? "Opted in separately" : "No"}</Td><Td>{e.status}</Td><Td>{e.status !== "invalid" ? <button type="button" className="underline underline-offset-4" onClick={() => send("POST", { action: "entry_status", id: g.id, key: e.id, status: "invalid", note: "Marked invalid by admin" }, "Entry marked invalid.")}>Mark invalid</button> : <button type="button" className="underline underline-offset-4" onClick={() => send("POST", { action: "entry_status", id: g.id, key: e.id, status: "valid" }, "Entry restored.")}>Restore</button>}</Td></tr>)}</Table>}
         </div>
       )}
+    </section>
+  );
+}
+
+function LinkBuilder({ token, whatsappSet }: { token: string; whatsappSet: boolean }) {
+  const site = process.env.NEXT_PUBLIC_SITE_URL || "https://yaqeencollective.com";
+  const [target, setTarget] = useState("community"); const [source, setSource] = useState("instagram"); const [campaign, setCampaign] = useState(""); const [creator, setCreator] = useState(""); const [note, setNote] = useState("");
+  const url = trackedUrl(site, target, source, campaign, creator);
+  async function qr(format: "svg" | "png") {
+    if (!url) return; const res = await fetch(`/api/admin/community/qr?format=${format}&url=${encodeURIComponent(url)}`, { headers: { Authorization: `Bearer ${token}` } });
+    if (!res.ok) { setNote("Could not make the QR code."); return; }
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(await res.blob()), download: `yaqeen-${target}-${source}${campaign ? `-${campaign}` : ""}.${format}` }); a.click(); URL.revokeObjectURL(a.href); setNote("Downloaded.");
+  }
+  return (
+    <section aria-label="Tracked links and QR codes"><h2 className="t-sub">Tracked links and QR codes</h2>
+      <p className="mt-2 max-w-2xl text-meta text-silver">Make a link for each place you share Yaqeen, so you can see which sources bring people in. {target === "whatsapp" && !whatsappSet ? "The WhatsApp link only works once you have saved the Channel link above (until then it sends people to the community page)." : ""}</p>
+      <div className="mt-5 grid max-w-3xl gap-4 sm:grid-cols-2">
+        <Field label="Where does it point?"><select className={field} value={target} onChange={(e) => setTarget(e.target.value)}>{LINK_TARGETS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
+        <Field label="Where will you share it?"><select className={field} value={source} onChange={(e) => setSource(e.target.value)}>{LINK_SOURCES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
+        <Field label="Campaign name (optional)"><input className={field} value={campaign} onChange={(e) => setCampaign(e.target.value)} placeholder="e.g. winter-launch" /></Field>
+        <Field label="Creator or partner code (optional)"><input className={field} value={creator} onChange={(e) => setCreator(e.target.value)} placeholder="e.g. ustadh-name" /></Field>
+      </div>
+      {url && <div className="mt-5 grid max-w-3xl gap-3"><input readOnly className={field} value={url} onFocus={(e) => e.currentTarget.select()} aria-label="Tracked link" />
+        <div className="flex flex-wrap gap-3"><button type="button" className={btn("outline", "sm")} onClick={() => navigator.clipboard.writeText(url).then(() => setNote("Link copied."))}>Copy link</button><button type="button" className={btn("outline", "sm")} onClick={() => qr("png")}>Download QR (PNG)</button><button type="button" className={btn("outline", "sm")} onClick={() => qr("svg")}>Download QR (SVG, for print)</button></div></div>}
+      <p role="status" className="mt-2 min-h-5 text-meta text-white">{note}</p>
     </section>
   );
 }

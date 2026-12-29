@@ -77,7 +77,7 @@ const BUILD: Record<TemplateKind, (c: Ctx) => Built> = {
       note: "Registration is free. It does not reserve stock or require any payment.", unsubscribeLabel: "Unsubscribe from Winter Collection updates" } }; },
   community_confirmation: (c) => ({ subject: "Confirm your place in the Yaqeen community", design: {
     preheader: "One tap to confirm, then you are on the list.", headline: "One tap to confirm.", greeting: greeting(c.firstName),
-    paragraphs: ["Thank you for asking to join the Yaqeen community. Please confirm your email address so we know it is really you.", "Once confirmed, you will hear from us first about new collections, early access and offers. We write sparingly, and you choose what you receive.", ...(c.whatsappUrl ? ["You can also follow the official Yaqeen Collective WhatsApp Channel for announcements."] : [])],
+    paragraphs: ["Thank you for asking to join the Yaqeen community. Please confirm your email address so we know it is really you.", "Once confirmed, you will hear from us first about new collections, early access and offers. We write sparingly, and you choose what you receive.", ...(c.whatsappUrl ? [`You can also follow the official Yaqeen Collective WhatsApp Channel for announcements: ${SITE}/go/whatsapp/channel?source=email`] : [])],
     cta: c.link ? { label: "Confirm my place", href: c.link } : null, signoff: SIGN,
     note: c.preferencesUrl ? "If this was not you, ignore this email and nothing will happen. You can change what you hear about at any time in your preferences." : "If this was not you, ignore this email and nothing will happen.", unsubscribeLabel: "Unsubscribe" } }),
   welcome: (c) => ({ subject: "Welcome to the Yaqeen List", design: {

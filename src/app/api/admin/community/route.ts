@@ -46,7 +46,7 @@ export async function GET(req: Request) {
     const sent = (outbox ?? []) as { template: string; status: string }[];
     const cfg = parseCommunityConfig(cfgRow?.value ?? {});
     return NextResponse.json({
-      config: cfg.ok ? cfg.value : { whatsappChannelUrl: null, whatsappGroupUrl: null },
+      config: cfg.ok ? cfg.value : { whatsappChannelUrl: null, whatsappGroupUrl: null, whatsappFollowers: null, whatsappFollowersAt: null },
       email: { total: subs.length, subscribed: subs.filter((s) => s.status === "subscribed").length, pending: subs.filter((s) => s.status === "pending").length, unsubscribed: subs.filter((s) => s.status === "unsubscribed").length, bounced: subs.filter((s) => s.status === "bounced").length, new7: since(7), new30: since(30), bySource: tally(live.map((s) => s.source)), interests: tally(live.flatMap((s) => s.interests ?? [])) },
       whatsapp: { channel: clicks("whatsapp_channel_click"), group: clicks("whatsapp_group_click") },
       winter: { registrants: winter.length, withMarketingConsent: winter.filter((w) => w.consent).length, codesIssued: winter.filter((w) => w.discount_code).length, codesRedeemed: winter.filter((w) => w.discount_redeemed_at).length },
