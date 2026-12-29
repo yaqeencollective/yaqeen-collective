@@ -21,7 +21,7 @@ export default async function RamadanPage() {
     <Landing
       eyebrow="Coming soon"
       title="Ramadan Nights."
-      lead="We're preparing a Ramadan release: winter thobes, farwas, portable istinja bottles, prayer mats and gifting boxes. Tell us what you'd like to see and we'll let you know first. Nothing is on sale yet; registering interest doesn't reserve stock or commit you to anything."
+      lead="Ramadan is a few weeks away. Tell us what would help you prepare, from clothing for the month to gifts to give with intention, and we will write to you first. Nothing here is on sale yet; registering interest does not reserve stock or require payment."
     >
       <InterestForm consentText={newsletter.consentText} />
     </Landing>
