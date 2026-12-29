@@ -96,6 +96,7 @@ export async function handleStripeEvent(event: StripeEventLike, deps: Deps): Pro
       const flagged = r.ok === false;
       if (flagged) logEvent("warn", "order.needs_review", { order: r.order_number, reasons: (r.reasons ?? []).join(",") });
       await creditCreator(deps, s, r.order_id);
+      await referralUse(deps, s, r.order_id);
       await markEarlyAccess(deps, s, r.order_id);
       await markRegistrantDiscount(deps, s, r.order_id);
       await notify(deps, r, flagged);
@@ -221,4 +222,10 @@ async function releaseRegistrantDiscount(deps: Deps, s: Session) {
   const entry = typeof s.metadata?.disc_entry === "string" ? s.metadata.disc_entry : null;
   if (!entry || !/^[0-9a-f-]{36}$/i.test(entry)) return;
   try { await deps.db.from("waitlist_entries").update({ discount_started_at: null }).eq("id", entry).is("discount_redeemed_at", null); } catch (e) { logEvent("warn", "registrant_discount.release_failed", { error: (e as Error).message }); }
+}
+
+/** Records a pending referral reward when the order used a friend code (best-effort, off unless the programme is live). */
+async function referralUse(deps: Deps, s: Session, orderId?: string) {
+  if (process.env.COMMERCE_PROVIDER !== "supabase") return;
+  try { const { recordReferralUse } = await import("./referral-service"); await recordReferralUse(deps.db, String(s.id), (s as { customer_details?: { email?: string } }).customer_details?.email ?? (s as { customer_email?: string }).customer_email, orderId); } catch { /* never fail the webhook */ }
 }

@@ -35,6 +35,21 @@ async function Heading({ searchParams }: { searchParams: Promise<{ session_id?: 
   );
 }
 
+async function ReferralInvite({ searchParams }: { searchParams: Promise<{ session_id?: string }> }) {
+  const { session_id } = await searchParams;
+  if (!session_id || !/^cs_live_[A-Za-z0-9]+$/.test(session_id) || process.env.COMMERCE_PROVIDER !== "supabase") return null;
+  try {
+    const { loadReferralConfig, ensureReferralCode } = await import("@/lib/referral-service");
+    const { referralsLive } = await import("@/lib/customer-referral");
+    const cfg = await loadReferralConfig(); if (!referralsLive(cfg)) return null;
+    const { getStripeServer } = await import("@/lib/stripe"); const stripe = await getStripeServer(); if (!stripe) return null;
+    const sess = await stripe.checkout.sessions.retrieve(session_id);
+    const email = sess.customer_details?.email; if (sess.payment_status !== "paid" || !email) return null;
+    const { createServerClient } = await import("@/lib/supabase/server");
+    const code = await ensureReferralCode(createServerClient() as never, email, cfg); if (!code) return null;
+    return <p className="mt-6 max-w-md text-meta text-silver">Know someone who would like Yaqeen? Share <a href={`/r/${code}`} className="underline underline-offset-4">your personal link</a>: they get £{(cfg.friendOffPence / 100).toFixed(0)} off a first order of £{(cfg.minOrderPence / 100).toFixed(0)} or more.</p>;
+  } catch { return null; }
+}
 async function WhatsAppInvite() {
   const cfg = await loadCommunityConfig();
   return cfg.whatsappChannelUrl ? <>You can also <a href="/go/whatsapp/channel?source=order" className="underline underline-offset-4">follow our WhatsApp Channel</a>.</> : null;
@@ -51,6 +66,9 @@ export default function CheckoutSuccess({ searchParams }: { searchParams: Promis
       </Suspense>
       <Suspense>
         <Reference searchParams={searchParams} />
+      </Suspense>
+      <Suspense>
+        <ReferralInvite searchParams={searchParams} />
       </Suspense>
       <div className="mt-10 flex flex-col gap-3 sm:flex-row">
         <Link href="/shop" className={btn("primary", "lg")}>Continue shopping</Link>

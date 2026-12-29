@@ -17,7 +17,7 @@ export function GrowthApp({ configured }: { configured: boolean }) {
   return <AdminScreen configured={configured}>{(token) => <GrowthScreen token={token} />}</AdminScreen>;
 }
 
-function GrowthScreen({ token }: { token: string }) {
+export function GrowthScreen({ token }: { token: string }) {
   const { data, loading, error, reload } = useAdminGet<Data>(token, "/api/admin/growth");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);

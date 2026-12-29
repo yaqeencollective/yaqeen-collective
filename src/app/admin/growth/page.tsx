@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { GrowthApp } from "@/components/admin/growth";
+import { GrowthHubApp } from "@/components/admin/growth-hub";
 
 export const metadata: Metadata = { title: "Growth" };
 
@@ -8,7 +8,8 @@ export default function Page() {
   return (
     <>
       <h1 className="t-display text-white">Growth</h1>
-      <div className="mt-10 border-t border-line pt-10"><GrowthApp configured={configured} /></div>
+      <p className="mt-4 max-w-2xl text-meta text-silver">One place for approvals, promotions, referrals, emails, partners and the content calendar. Nothing here sends, posts, discounts or pays without your approval.</p>
+      <div className="mt-10 border-t border-line pt-10"><GrowthHubApp configured={configured} /></div>
     </>
   );
 }
