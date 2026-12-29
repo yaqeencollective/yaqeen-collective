@@ -18,3 +18,12 @@ describe("customer referrals", () => {
     expect(qualifyReferral({ ...base, friendOrder: null }).reasons.join()).toMatch(/not paid/);
   });
 });
+
+import { friendCodeFromSession } from "@/lib/customer-referral";
+describe("friend code from a Stripe session", () => {
+  it("finds only FRIEND codes in expanded discounts", () => {
+    expect(friendCodeFromSession({ discounts: [{ promotion_code: { code: "WINTER-AAAAA-BBBBB" } }, { promotion_code: { code: "FRIEND-ABC234" } }] })).toBe("FRIEND-ABC234");
+    expect(friendCodeFromSession({ discounts: [{ promotion_code: "promo_123" }] })).toBeNull();
+    expect(friendCodeFromSession({})).toBeNull();
+  });
+});

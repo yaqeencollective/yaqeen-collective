@@ -49,3 +49,10 @@ export function qualifyReferral(i: QualifyInput): { qualified: boolean; reasons:
   const q = reasons.length === 0;
   return { qualified: q, reasons, friendOffPence: q ? i.config.friendOffPence : 0, referrerCreditPence: q ? i.config.referrerCreditPence : 0 };
 }
+
+/** The FRIEND- code used on a Stripe session, from its (expanded) discounts. Pure. */
+export function friendCodeFromSession(s: { discounts?: { promotion_code?: { code?: string } | string | null }[] | null }): string | null {
+  for (const d of s.discounts ?? []) { const p = d.promotion_code; const c = typeof p === "object" && p ? p.code : null; if (c && isReferralCode(c)) return c; }
+  return null;
+}
+

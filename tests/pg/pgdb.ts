@@ -22,6 +22,11 @@ export function pgAdapter(db: TestDb) {
       neq(c: string, v: unknown) { where.push([c, "<>", v]); return q; },
       gte(c: string, v: unknown) { where.push([c, ">=", v]); return q; },
       not(c: string, o: string, v: unknown) { if (o === "is" && v === null) where.push([`${c} is not null and 1`, "=", 1]); else where.push([c, "<>", v]); return q; },
+      // PostgREST `or("a.is.null,b.not.like.x*")`: only the forms the app uses (is.null, not.like, like, eq) are supported.
+      or(expr: string) {
+        const parts = expr.split(",").map((p) => { const m = /^([a-z_]+)\.(is\.null|not\.like|like|eq)\.?(.*)$/.exec(p); if (!m) throw new Error(`unsupported or(): ${p}`); const [, c, o, v] = m; const lit = `'${v.replace(/'/g, "''").replace(/\*/g, "%")}'`; return o === "is.null" ? `${c} is null` : o === "not.like" ? `(${c} is null or ${c} not like ${lit})` : o === "like" ? `${c} like ${lit}` : `${c} = ${lit}`; });
+        where.push([`(${parts.join(" or ")})`, "raw", null]); return q;
+      },
       update(r: Record<string, unknown>) { op = "update"; row = r; return q; },
       eq(c: string, v: unknown) { where.push([c, "=", v]); return q; },
       gt(c: string, v: unknown) { where.push([c, ">", v]); return q; },
@@ -38,7 +43,7 @@ export function pgAdapter(db: TestDb) {
     async function run(one: boolean, must: boolean): Promise<{ data: any; error: any; count?: number }> {
       try {
         const params: unknown[] = [];
-        const w = () => (where.length ? " where " + where.map(([c, o, v]) => { params.push(v); return o === "= any" ? `${c} = any($${params.length})` : `${c} ${o} $${params.length}`; }).join(" and ") : "");
+        const w = () => (where.length ? " where " + where.map(([c, o, v]) => { if (o === "raw") return c; params.push(v); return o === "= any" ? `${c} = any($${params.length})` : `${c} ${o} $${params.length}`; }).join(" and ") : "");
         let sql: string;
         const types = new Map(((await db.pool.query("select column_name, data_type from information_schema.columns where table_schema='public' and table_name=$1", [table])).rows as { column_name: string; data_type: string }[]).map((c) => [c.column_name, c.data_type]));
         // supabase-js sends JSON for json columns and arrays for array columns; mirror that for a node-pg client.
