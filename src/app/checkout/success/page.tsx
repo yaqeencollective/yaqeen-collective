@@ -51,6 +51,7 @@ export default function CheckoutSuccess({ searchParams }: { searchParams: Promis
         <Link href="/shop" className={btn("primary", "lg")}>Continue shopping</Link>
         <a href="mailto:support@yaqeencollective.com" className={btn("outline", "lg")}>Contact support</a>
       </div>
+      <p className="mt-8 text-meta text-silver">Want to hear about new collections first? <Link href="/community?source=order" className="underline underline-offset-4">Join the Yaqeen community</Link>. It is free and never automatic.</p>
     </div>
   );
 }
