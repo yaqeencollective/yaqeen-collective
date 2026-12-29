@@ -98,3 +98,20 @@ Privacy approval (opens free registration) · Stripe reconnect + webhook bypass 
 | Duplicate webhook on the real endpoint | Pending: founder to use "Resend" on one event in Stripe |
 | Standard in-stock product purchase to payment | Pending: needs a phone payment (the checkout session starts correctly) |
 | Mobile checkout | Winter page and bag verified on mobile Chromium; Stripe page not testable here |
+
+## Community and growth system (29 Dec 2026)
+Status key: B built, T tested, D deployed, A activated, V verified live.
+
+| Item | B | T | D | A | V | Notes |
+|---|---|---|---|---|---|---|
+| /community page: first name, interests, separate unticked consent, source/campaign/referral capture | yes | staging browser | yes | yes (collection of data follows COLLECT_CUSTOMER_DATA) | staging | consent version `2026-12-29.1` stored with the wording |
+| Double opt-in: confirmation email and confirm page; marketing only for `subscribed` | yes | staging (email delivered, link confirmed) | yes | yes | staging | one email, no marketing before the tap |
+| Preference centre `/community/preferences/[token]` and unsubscribe | yes | staging | yes | yes | staging | topics and interests stored on the subscriber |
+| WhatsApp links (Admin > Community) and `/go/whatsapp/[channel|group]` click log | yes | staging | yes | links NOT set (founder supplies) | staging | clicks are not members; nothing is invented |
+| Giveaway system (draft, approve, free web entry, manual Instagram entry, duplicate block, auditable random draw, winner and fulfilment tracking) | yes | unit and staging API | yes | no giveaway exists or is approved | staging | terms template is a DRAFT for founder review |
+| Community and growth admin screen (subscribers, sources, WhatsApp clicks, winter registrations and codes, sends, tagged-link orders) | yes | typecheck, API on staging | yes | yes | not logged-in verified | open/click rates not shown (no Resend webhook) |
+| Order-confirmation and Winter page invitations to the community | yes | build | yes | yes | no | quiet text links, no pop-ups |
+| Configurable promotion engine (min spend, products, stacking, dates) | NO | | | | | next phase; the Winter £5 registration code and Stripe welcome codes remain |
+| Email marketing studio expansion, campaign sends, segments for campaigns | partly (templates, overrides, audience counts exist) | | | no bulk sending | | drafts and test sends only |
+| Winter carousel / story / WhatsApp creative assets | NO | | | | | next phase, from the ten concept images |
+| Agents extended for community drafts | NO | | | | | next phase |

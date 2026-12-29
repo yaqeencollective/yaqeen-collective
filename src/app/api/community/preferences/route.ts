@@ -20,7 +20,6 @@ export async function POST(req: NextRequest) {
     }
     const topics = cleanTopics(b.topics); const interests = cleanInterests(b.interests);
     await db.from("subscribers").update({ topics, interests }).eq("id", s.id);
-    await db.from("consent_events").insert({ subscriber_id: s.id, action: "preferences", text_shown: JSON.stringify(topics), source: "preferences" });
     return NextResponse.json({ ok: true });
   } catch { return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 500 }); }
 }

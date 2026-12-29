@@ -133,7 +133,7 @@ export function WinterDropExperience({ colours, sizes, images, consentText, open
           <p className="mt-2 text-meta text-silver">{offer.registerPence ? `Register today and unlock ${moneyShort(offer.registerPence)} off when the collection launches. ` : ""}Free to join. No payment required. Registering does not reserve stock.</p>
           <div className="mt-5"><WinterDropForm colours={colours} sizes={sizes} consentText={consentText} open={open} intentPrice={intentPrice} colour={colour} onColour={pickColour} colourConfirmed={confirmed} size={size} hideSize hideColour /></div>
         </div>
-        <div className="mt-8 pb-24 md:pb-0">{privacy}</div>
+        <div className="mt-8 pb-24 md:pb-0">{privacy}<p className="mt-4 text-meta text-silver">Prefer fewer, occasional updates across all of Yaqeen? <a href="/community?source=winter" className="underline underline-offset-4">Join the Yaqeen community</a>. This is separate from your Winter registration.</p></div>
       </div>
 
       {/* Sticky purchase bar, mobile only */}
