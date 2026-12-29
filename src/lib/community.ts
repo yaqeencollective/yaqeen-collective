@@ -30,14 +30,17 @@ export const cleanText = (v: unknown, max = 40): string | null => (typeof v === 
 /** Only official WhatsApp invitation hosts are accepted, so the admin cannot paste a look-alike by accident and nothing is ever invented. */
 export const WHATSAPP_CHANNEL_RE = /^https:\/\/(www\.)?whatsapp\.com\/channel\/[A-Za-z0-9_-]{10,}\/?$/;
 export const WHATSAPP_GROUP_RE = /^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9_-]{10,}\/?$/;
-export type CommunityConfig = { whatsappChannelUrl: string | null; whatsappGroupUrl: string | null };
+export type CommunityConfig = { whatsappChannelUrl: string | null; whatsappGroupUrl: string | null; whatsappFollowers?: number | null; whatsappFollowersAt?: string | null };
 export function parseCommunityConfig(raw: unknown): { ok: true; value: CommunityConfig } | { ok: false; error: string } {
   const o = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const pick = (v: unknown, re: RegExp, label: string): string | null | Error => { if (v === undefined || v === null || v === "") return null; const s = String(v).trim(); return re.test(s) ? s.replace(/\/$/, "") : new Error(label); };
   const ch = pick(o.whatsappChannelUrl, WHATSAPP_CHANNEL_RE, "The Channel link must look like https://whatsapp.com/channel/...");
   const gr = pick(o.whatsappGroupUrl, WHATSAPP_GROUP_RE, "The group link must look like https://chat.whatsapp.com/...");
   if (ch instanceof Error) return { ok: false, error: ch.message }; if (gr instanceof Error) return { ok: false, error: gr.message };
-  return { ok: true, value: { whatsappChannelUrl: ch, whatsappGroupUrl: gr } };
+  // Followers are typed in by hand from the WhatsApp app (WhatsApp offers no way for the website to read them), dated, and shown as self-reported.
+  const fn = o.whatsappFollowers === undefined || o.whatsappFollowers === null || o.whatsappFollowers === "" ? null : Number(o.whatsappFollowers);
+  if (fn !== null && !(Number.isInteger(fn) && fn >= 0 && fn <= 10_000_000)) return { ok: false, error: "The follower count must be a whole number." };
+  return { ok: true, value: { whatsappChannelUrl: ch, whatsappGroupUrl: gr, whatsappFollowers: fn, whatsappFollowersAt: fn === null ? null : new Date().toISOString().slice(0, 10) } };
 }
 
 // ── giveaways ──
