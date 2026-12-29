@@ -1,7 +1,7 @@
 import { logEvent } from "@/lib/log";
 import { keyShape } from "@/lib/stripe";
 import { NextRequest, NextResponse } from "next/server";
-import { stripeTestKeyOnProduction, collectingCustomerData, DATA_CLOSED_MESSAGE } from "@/lib/launch-flags";
+import { stripeTestKeyOnProduction, stripeLiveKeyOffProduction, collectingCustomerData, DATA_CLOSED_MESSAGE } from "@/lib/launch-flags";
 import { getProducts } from "@/lib/commerce";
 import { enquiriesOnly } from "@/lib/launch-flags";
 import { buildCheckoutLines } from "@/lib/commerce/checkout";
@@ -19,7 +19,7 @@ import { CHECKOUT_PAYMENT_METHODS, unexpectedMethods } from "@/lib/payment-metho
 import { checkoutBranding } from "@/lib/checkout-branding";
 import { parseRefCode } from "@/lib/referral";
 import { attributionMetadata } from "@/lib/attribution";
-import { allocationLeft, canRedeem, earlyAccessLineOk, hashToken, REDEEM_MESSAGES, TOKEN_RE } from "@/lib/campaign";
+import { allocationLeft, canRedeem, DISCOUNT_CODE_RE, DISCOUNT_MESSAGES, earlyAccessLineOk, hashToken, normaliseDiscountCode, REDEEM_MESSAGES, registrantDiscount, TOKEN_RE } from "@/lib/campaign";
 import { loadCampaign } from "@/lib/campaign-config";
 
 const MAX_BODY = 40_000;
@@ -30,13 +30,13 @@ const MAX_BODY = 40_000;
  * or quantity cannot change what is charged. Never takes payment unless the order can also be recorded (database) and stock held.
  */
 export async function POST(req: NextRequest) {
-  if (!collectingCustomerData() || stripeTestKeyOnProduction()) return NextResponse.json({ error: DATA_CLOSED_MESSAGE }, { status: 503 });   // checkoutIsLive also refuses a Stripe TEST key on the real site
+  if (!collectingCustomerData() || stripeTestKeyOnProduction() || stripeLiveKeyOffProduction()) return NextResponse.json({ error: DATA_CLOSED_MESSAGE }, { status: 503 });   // checkoutIsLive also refuses a Stripe TEST key on the real site
   // Contingency mode: no payment is taken through the site at all.
   if (enquiriesOnly()) return NextResponse.json({ error: "Online ordering is paused. Please email support@yaqeencollective.com and we will help you." }, { status: 503 });
   if (!(await allowRequest(req, "checkout", 30, 600))) return NextResponse.json({ error: "Too many attempts. Please wait a few minutes and try again." }, { status: 429 });
   const text = await req.text();
   if (text.length > MAX_BODY) return NextResponse.json({ error: "Invalid request." }, { status: 413 });
-  let body: { items?: unknown; bundles?: unknown; ref?: unknown; attribution?: unknown; destination?: unknown; earlyAccess?: unknown } | null = null;
+  let body: { items?: unknown; bundles?: unknown; ref?: unknown; attribution?: unknown; destination?: unknown; earlyAccess?: unknown; discountCode?: unknown } | null = null;
   try { body = JSON.parse(text); } catch { /* handled below */ }
   // Validate and re-price first: a malformed or tampered request is a 4xx whether or not payments are connected.
   const products = await getProducts();
@@ -75,7 +75,14 @@ export async function POST(req: NextRequest) {
     eaEntry = e.id as string;
     result.lines[0].unitAmountPence = camp.earlyAccessPence as number;
   }
-  const releaseEa = async () => { if (!eaEntry) return; try { const { createServerClient } = await import("@/lib/supabase/server"); await createServerClient().from("waitlist_entries").update({ redeem_started_at: null }).eq("id", eaEntry).is("redeemed_at", null); } catch { /* the 45 minute window frees it */ } };
+  let discEntry: string | null = null;   // a registrant's personal code claimed for this checkout (single use)
+  const releaseEa = async () => {
+    try {
+      const { createServerClient } = await import("@/lib/supabase/server");
+      if (eaEntry) await createServerClient().from("waitlist_entries").update({ redeem_started_at: null }).eq("id", eaEntry).is("redeemed_at", null);
+      if (discEntry) await createServerClient().from("waitlist_entries").update({ discount_started_at: null }).eq("id", discEntry).is("discount_redeemed_at", null);
+    } catch { /* the 45 minute window frees it */ }
+  };
 
   // Paid pre-orders: any line whose product has pre-order switched on. Allowed only while the founder has opened the pre-order state with a price and a
   // CONFIRMED delivery date, and priced here from the dashboard price (never from the browser). Without the opening, such a basket is refused.
@@ -94,6 +101,34 @@ export async function POST(req: NextRequest) {
     if (!eaEntry) for (const l of result.lines) if (l.variantId && campVariants.has(l.variantId)) l.unitAmountPence = camp.preorderPence as number;
     const when = camp.datesConfirmed && camp.countdownAt ? `Estimated delivery from ${new Date(camp.countdownAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.` : "We will email you the delivery date as soon as it is confirmed.";
     preorderNote = `Pre-order. ${when} Refundable under our returns policy.`;
+  }
+
+  let discPence = 0;
+  // Registration reward: a personal single-use code takes the founder-set amount (default £5) off ONE unit of the campaign product at its STANDARD price.
+  // Never on pre-order pricing, never with an early-access link, never with a Stripe promotion code. Every rule is enforced here (the browser sends only the code).
+  const codeText = normaliseDiscountCode(body?.discountCode);
+  if (body?.discountCode !== undefined && body?.discountCode !== null && body?.discountCode !== "") {
+    const camp = await loadCampaign("winter-drop");
+    if (!DISCOUNT_CODE_RE.test(codeText) || !camp) { await releaseEa(); return NextResponse.json({ error: DISCOUNT_MESSAGES.invalid }, { status: 400 }); }
+    if (!(await allowRequest(req, "discount_code", 12, 900))) { await releaseEa(); return NextResponse.json({ error: "Too many attempts. Please wait a few minutes and try again." }, { status: 429 }); }
+    const disc = registrantDiscount(camp);
+    if (!disc.enabled) { await releaseEa(); return NextResponse.json({ error: DISCOUNT_MESSAGES.off }, { status: 409 }); }
+    if (isPreorder || eaEntry) { await releaseEa(); return NextResponse.json({ error: DISCOUNT_MESSAGES.preorder }, { status: 409 }); }
+    const campVariants = new Set((products.find((p) => p.handle === camp.productHandle)?.variants ?? []).map((v) => v.id));
+    const campLines = result.lines.filter((l) => l.variantId && campVariants.has(l.variantId));
+    if (campLines.length !== 1 || campLines[0].quantity !== 1) { await releaseEa(); return NextResponse.json({ error: DISCOUNT_MESSAGES.not_for_basket }, { status: 400 }); }
+    const { createServerClient } = await import("@/lib/supabase/server");
+    const adb = createServerClient();
+    const { data: e } = await adb.from("waitlist_entries").select("id,campaign,erased_at,discount_pence,discount_redeemed_at").eq("discount_code", codeText).maybeSingle();
+    if (!e || e.campaign !== camp.key || e.erased_at) { await releaseEa(); return NextResponse.json({ error: DISCOUNT_MESSAGES.invalid }, { status: 400 }); }
+    if (e.discount_redeemed_at) { await releaseEa(); return NextResponse.json({ error: DISCOUNT_MESSAGES.used }, { status: 409 }); }
+    const cutoff = new Date(Date.now() - 45 * 60_000).toISOString();
+    const { data: claimedCode } = await adb.from("waitlist_entries").update({ discount_started_at: new Date().toISOString() }).eq("id", e.id).is("discount_redeemed_at", null).or(`discount_started_at.is.null,discount_started_at.lt.${cutoff}`).select("id");
+    if (!claimedCode?.length) { await releaseEa(); return NextResponse.json({ error: DISCOUNT_MESSAGES.in_progress }, { status: 409 }); }
+    discEntry = e.id as string;
+    const off = Math.min(Number(e.discount_pence ?? disc.pence), campLines[0].unitAmountPence);
+    campLines[0].unitAmountPence -= off;
+    discPence = off;
   }
 
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://yaqeencollective.com").replace(/\/$/, "");
@@ -121,7 +156,7 @@ export async function POST(req: NextRequest) {
   }
 
   // Stock is held (all-or-nothing, shared across single items and gift boxes) before the customer pays.
-  const held = await holdStock(result, subtotal, { ...ship.expected, ...(eaEntry && { earlyAccess: { entry: eaEntry } }), ...(isPreorder && preorderNote && { preorder: { note: preorderNote } }) }, undefined, { preorder: isPreorder });
+  const held = await holdStock(result, subtotal, { ...ship.expected, ...(eaEntry && { earlyAccess: { entry: eaEntry } }), ...(discEntry && { registrantDiscount: { entry: discEntry, pence: discPence } }), ...(isPreorder && preorderNote && { preorder: { note: preorderNote } }) }, undefined, { preorder: isPreorder });
   if (!held.ok) { await releaseEa(); return NextResponse.json({ error: held.error }, { status: held.status }); }
 
   const creatorCode = parseRefCode(body?.ref);
@@ -137,7 +172,7 @@ export async function POST(req: NextRequest) {
       // Stripe defaults Adaptive Pricing ON, which can show buyers a converted currency. Prices here are server-computed GBP and the webhook checks the paid GBP total.
       adaptive_pricing: { enabled: false },
       // Welcome codes are single-use + first-order-only (Stripe); the 10% incentive stays off until approved. Campaign prices (early access, pre-order) are final and never stack with a code.
-      allow_promotion_codes: !eaEntry && !isPreorder,
+      allow_promotion_codes: !eaEntry && !isPreorder && !discEntry,
       phone_number_collection: { enabled: true },
       client_reference_id: held.ref,
       ...(preorderNote && { custom_text: { submit: { message: preorderNote } } }),
@@ -156,7 +191,7 @@ export async function POST(req: NextRequest) {
       payment_intent_data: { metadata: { hold_ref: held.ref, source: "yaqeen-web" } },
       success_url: `${siteUrl}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${siteUrl}/cart`,
-      metadata: { source: "yaqeen-web", hold_ref: held.ref, ...(isPreorder && { preorder: "1" }), ...(eaEntry && { ea_entry: eaEntry }), ...intlNote, ...(creatorCode && { creator_code: creatorCode }), ...attributionMetadata(body?.attribution) },   // only a credit: the webhook checks it names an agreed creator
+      metadata: { source: "yaqeen-web", hold_ref: held.ref, ...(isPreorder && { preorder: "1" }), ...(eaEntry && { ea_entry: eaEntry }), ...(discEntry && { disc_entry: discEntry, disc_pence: String(discPence) }), ...intlNote, ...(creatorCode && { creator_code: creatorCode }), ...attributionMetadata(body?.attribution) },   // only a credit: the webhook checks it names an agreed creator
     }, { idempotencyKey: `checkout-${held.ref}` });   // a retried request can never create a second session for the same hold
     // Defence in depth: if Stripe returned any method we did not ask for, do not let the customer pay with it. Fail closed and free the stock.
     const stray = unexpectedMethods(session.payment_method_types);

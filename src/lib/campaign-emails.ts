@@ -30,6 +30,8 @@ export type Ctx = {
   variant?: Variant;
   /** True only once the introductory offer's eligibility and redemption are verified and switched on; until then the email makes no promise about it. */
   offerVerified?: boolean;
+  /** A new registrant's personal single-use code (standard price only). Only passed on the registration confirmation. */
+  discount?: { code: string; pence: number; standardPence?: number | null } | null;
   /** Dashboard overrides (admin > Emails). Missing fields fall back to the defaults below. */
   override?: Partial<{ subject: string; preheader: string; headline: string; greeting: string; body: string; ctaLabel: string; ctaHref: string; footerNote: string; heroSrc: string }>;
 };
@@ -67,10 +69,10 @@ const BUILD: Record<TemplateKind, (c: Ctx) => Built> = {
   waitlist_confirmation: (c) => { const v = c.variant ?? "D"; const sel = [shownColour(c.colour), c.size].filter(Boolean).join(" / ");
     return { subject: "You're on the list | The Winter Collection", design: {
       preheader: "Your place on our Winter Collection early-access list is confirmed.", variant: v, hero: heroFor(c.colour, v), label: "The Winter Collection", headline: "You're on the list.", greeting: greeting(c.firstName),
-      paragraphs: ["Thank you for joining us ahead of the release of our Moroccan Hooded Djellabas.", c.offerVerified && c.offer?.earlyAccessPence ? "We'll write to you first when early access opens, with confirmed sizing, release details and your registered early-access price." : "We'll write to you first when early access opens, with confirmed sizing and release details."],
-      details: sel ? { heading: "Your selection", rows: [{ label: "", value: sel }, ...(c.offerVerified && c.offer?.earlyAccessPence ? [{ label: "Registered early-access price", value: gbp(c.offer.earlyAccessPence) }] : [])] } : null, detail: detailFor(c.colour, v), swatches: null,
+      paragraphs: ["Thank you for joining us ahead of the release of our Moroccan Hooded Djellabas.", ...(c.discount ? [`As a thank you, here is your personal code for ${gbp(c.discount.pence)} off the standard price when the collection is on general sale. It is single use and does not expire. It cannot be combined with pre-order pricing.`] : []), c.offerVerified && c.offer?.earlyAccessPence ? "We'll write to you first when early access opens, with confirmed sizing, release details and your registered early-access price." : "We'll write to you first when early access opens, with confirmed sizing and release details."],
+      details: c.discount ? { heading: "Your code", rows: [{ label: "Code", value: c.discount.code }, { label: "Saving", value: `${gbp(c.discount.pence)} off${c.discount.standardPence ? `, so ${gbp(c.discount.standardPence)} becomes ${gbp(Math.max(0, c.discount.standardPence - c.discount.pence))}` : ""}` }, ...(sel ? [{ label: "Your selection", value: sel }] : [])] } : sel ? { heading: "Your selection", rows: [{ label: "", value: sel }, ...(c.offerVerified && c.offer?.earlyAccessPence ? [{ label: "Registered early-access price", value: gbp(c.offer.earlyAccessPence) }] : [])] } : null, detail: detailFor(c.colour, v), swatches: null,
       cta: { label: "Explore the collection", href: `${SITE}/winter-drop${c.colour ? `?colour=${encodeURIComponent(shownColour(c.colour))}` : ""}` }, signoff: SIGN,
-      note: "Registration is free and does not reserve a garment.", unsubscribeLabel: "Unsubscribe from Winter Collection updates" } }; },
+      note: "Registration is free. It does not reserve stock or require any payment.", unsubscribeLabel: "Unsubscribe from Winter Collection updates" } }; },
   welcome: (c) => ({ subject: "Welcome to the Yaqeen List", design: {
     preheader: "First access to new collections, restocks and early offers.", headline: "Welcome to the Yaqeen List.", greeting: greeting(c.firstName),
     paragraphs: ["You'll hear from us when there is something genuinely worth sharing: new collections, restocks and early access.", "We write sparingly, and you can change your mind at any time."],
@@ -83,7 +85,7 @@ const BUILD: Record<TemplateKind, (c: Ctx) => Built> = {
   preorder_launch: (c) => { const o = c.offer ?? {}; const v = c.variant ?? "D"; const rem = typeof o.remaining === "number" && o.remaining > 0 && o.remaining <= 10 ? `Only ${o.remaining} remain across all sizes and colours.` : null;
     const rows = priceRows({ ...o, preorderPence: null, standardPence: null }); return { subject: `The ${WINTER} is now open`, design: {
       preheader: "Pre-orders for our Moroccan Hooded Djellabas have started.", variant: v, hero: heroFor(c.colour, v), label: "The Winter Collection", headline: "Your winter collection starts here.", greeting: greeting(c.firstName),
-      paragraphs: ["Moroccan Hooded Djellabas, now open for pre-order. Secure your preferred colour and size.", "A pre-order is made for you after you order and is not dispatched until it is ready.", ...(rem ? [rem] : [])],
+      paragraphs: ["Moroccan Hooded Djellabas, now open for pre-order. Secure your preferred colour and size.", "We will email you as soon as your pre-order ships.", ...(rem ? [rem] : [])],
       price: o.preorderPence ? { label: "Early pre-order price", value: gbp(o.preorderPence), was: o.standardPence ? `Planned general release price ${gbp(o.standardPence)}` : undefined } : null,
       details: rows.length ? { heading: "At a glance", rows } : null, swatches: swatchesFor(c.colour),
       cta: { label: "Secure yours", href: link(c, `${SITE}/winter-drop${c.colour ? `?colour=${encodeURIComponent(shownColour(c.colour))}` : ""}`) },

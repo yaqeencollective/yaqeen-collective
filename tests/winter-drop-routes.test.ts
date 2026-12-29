@@ -51,7 +51,7 @@ const good = { campaign: "winter-drop", firstName: "Aisha", email: "Aisha@Exampl
 beforeEach(() => { legalOk = true; calls.length = 0; holdCalls.length = 0; allow = true; entry = null; claimed = true; redemptionOn = false; settings = {}; deliver.mockClear(); stripeCreate = vi.fn(async () => ({ url: "https://checkout.stripe.test/s", payment_method_types: ["card", "link", "revolut_pay"], id: "cs_test_1" })); vi.unstubAllEnvs(); });
 
 describe("POST /api/winter-drop (public registration)", () => {
-  it("stores one registration, with consent unticked, and sends one service confirmation (no price, no marketing)", async () => {
+  it("stores one registration, with consent unticked, and sends one service confirmation (with the personal code, no marketing)", async () => {
     const r = await register(req("http://x/api/winter-drop", good));
     expect(r.status).toBe(200); expect(await r.json()).toEqual({ ok: true });
     const up = calls.find((c) => c.table === "waitlist_entries" && c.op === "upsert")!;
@@ -61,7 +61,7 @@ describe("POST /api/winter-drop (public registration)", () => {
     expect(calls.some((c) => c.table === "subscribers")).toBe(false);          // no subscription without the separate tick
     expect(calls.find((c) => c.table === "waitlist_events")).toBeTruthy();
     expect(deliver).toHaveBeenCalledTimes(1);
-    const mail = deliver.mock.calls[0][2] as { text: string; to: string }; expect(mail.to).toBe("aisha@example.invalid"); expect(mail.text).not.toMatch(/£|\d+\.\d\d/); expect(mail.text).toMatch(/https:\/\/[^\s]+\/winter-drop\/unsubscribe\/[A-Za-z0-9_-]{43}/); expect(mail.text).toMatch(/free and does not reserve a garment/);
+    const mail = deliver.mock.calls[0][2] as { text: string; to: string }; expect(mail.to).toBe("aisha@example.invalid"); expect(mail.text).toMatch(/WINTER-[A-Z0-9]{5}-[A-Z0-9]{5}/); expect(mail.text).not.toMatch(/early.access price|£54|£59|£64/i); expect(mail.text).toMatch(/https:\/\/[^\s]+\/winter-drop\/unsubscribe\/[A-Za-z0-9_-]{43}/); expect(mail.text).toMatch(/does not reserve stock or require any payment/);
   });
   it("records marketing consent only when ticked, with its history", async () => {
     await register(req("http://x/api/winter-drop", { ...good, consent: true, secondColour: "Navy" }));
@@ -109,8 +109,8 @@ describe("POST /api/winter-drop (public registration)", () => {
     expect((await register(req("http://x/api/winter-drop", { ...good, campaign: "__proto__" }))).status).toBe(404);
     expect(calls.length).toBe(0);
   });
-  it("takes no registrations outside the Register interest state", async () => {
-    for (const state of ["coming_soon", "exclusive_preorder", "public"]) { settings = { state }; expect((await register(req("http://x/api/winter-drop", good))).status, state).toBe(404); }
+  it("takes no registrations while the collection is coming soon or in exclusive early access", async () => {
+    for (const state of ["coming_soon", "exclusive_preorder"]) { settings = { state }; expect((await register(req("http://x/api/winter-drop", good))).status, state).toBe(404); }
     expect(calls.length).toBe(0);
   });
   it("a repeated registration gives the identical answer (no way to learn who is registered)", async () => {
@@ -224,4 +224,56 @@ describe("early access redemption through /api/checkout", () => {
     expect(p.line_items[0].price_data.unit_amount).toBe(5999); expect(p.metadata.ea_entry).toBeUndefined();
   });
   it("the hash is what is looked up (a token is never stored or queried in the clear)", () => { expect(hashToken(tok.token)).toBe(tok.hash); });
+});
+
+describe("registration reward code (£5 off the standard price)", () => {
+  const code = "WINTER-ABCDE-23456";
+  const row = (o: Record<string, unknown> = {}) => ({ id: "e1", campaign: "winter-drop", erased_at: null, discount_pence: 500, discount_redeemed_at: null, ...o });
+  const withCode = (extra: Record<string, unknown> = {}) => req("http://x/api/checkout", { items: [{ variantId: "v1", quantity: 1 }], discountCode: code, ...extra });
+  it("a new registration stores exactly one personal code worth £5 and emails it", async () => {
+    await register(req("http://x/api/winter-drop", good));
+    const up = calls.find((c) => c.table === "waitlist_entries" && c.op === "upsert")!;
+    expect((up.row as Record<string, unknown>).discount_code).toMatch(/^WINTER-[A-Z0-9]{5}-[A-Z0-9]{5}$/); expect((up.row as Record<string, unknown>).discount_pence).toBe(500);
+    expect(up.opts).toMatchObject({ ignoreDuplicates: true });   // a repeat registration inserts nothing, so it can never mint a second code
+    expect((deliver.mock.calls[0][2] as { text: string }).text).toMatch(/£5/);
+  });
+  it("takes £5 off ONE unit at the standard price and stays out of Stripe promotion codes", async () => {
+    entry = row();
+    const r = await checkout(withCode({ unitAmountPence: 1 }));
+    expect(r.status).toBe(200);
+    const p = stripeCreate.mock.calls[0][0] as { line_items: { price_data: { unit_amount: number } }[]; allow_promotion_codes: boolean; metadata: Record<string, string> };
+    expect(p.line_items[0].price_data.unit_amount).toBe(5499); expect(p.allow_promotion_codes).toBe(false); expect(p.metadata.disc_entry).toBe("e1"); expect(p.metadata.disc_pence).toBe("500");
+    expect(holdCalls[0][2]).toMatchObject({ registrantDiscount: { entry: "e1", pence: 500 } });
+    expect(calls.some((c) => c.table === "waitlist_entries" && c.op === "update" && "discount_started_at" in (c.row as object))).toBe(true);
+  });
+  it("never applies to pre-order pricing (no stacking)", async () => {
+    entry = row(); (product as Record<string, unknown>).preorderEnabled = true;
+    try { settings = { state: "preorder_open", redemptionEnabled: true, preorderPence: 5499, perCustomerLimit: 2 } as never; const r = await checkout(withCode()); expect(r.status).toBe(409); expect(stripeCreate).not.toHaveBeenCalled(); }
+    finally { delete (product as Record<string, unknown>).preorderEnabled; }
+  });
+  it("is refused for another product, two units, an unknown, erased or already used code, and a code in use elsewhere", async () => {
+    entry = row();
+    expect((await checkout(req("http://x/api/checkout", { items: [{ variantId: "v9", quantity: 1 }], discountCode: code }))).status).toBe(400);
+    expect((await checkout(req("http://x/api/checkout", { items: [{ variantId: "v1", quantity: 2 }], discountCode: code }))).status).toBe(400);
+    expect((await checkout(withCode({ discountCode: "nope" }))).status).toBe(400);
+    entry = null; expect((await checkout(withCode())).status).toBe(400);
+    entry = row({ erased_at: "2027-01-01" }); expect((await checkout(withCode())).status).toBe(400);
+    entry = row({ discount_redeemed_at: "2027-01-01T00:00:00Z" }); expect((await checkout(withCode())).status).toBe(409);
+    entry = row(); claimed = false; expect((await checkout(withCode())).status).toBe(409);
+    expect(stripeCreate).not.toHaveBeenCalled();
+  });
+  it("can be switched off by the founder", async () => {
+    entry = row(); settings = { registrantDiscountEnabled: false } as never;
+    expect((await checkout(withCode())).status).toBe(409); expect(stripeCreate).not.toHaveBeenCalled();
+  });
+});
+
+describe("a live Stripe key outside the real site", () => {
+  it("never creates a checkout session (previews and staging cannot reach live payments)", async () => {
+    vi.stubEnv("STRIPE_SECRET_KEY", "sk_live_abc"); vi.stubEnv("VERCEL_ENV", "preview"); vi.stubEnv("NODE_ENV", "production");
+    try {
+      const r = await checkout(req("http://x/api/checkout", { items: [{ variantId: "v9", quantity: 1 }] })); expect(r.status).toBe(503);
+      expect(stripeCreate).not.toHaveBeenCalled();
+    } finally { vi.unstubAllEnvs(); }
+  });
 });

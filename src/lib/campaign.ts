@@ -19,6 +19,8 @@ export type Campaign = {
   preorderPence?: number | null; earlyAccessPence?: number | null; standardPence?: number | null;
   /** When true the public page shows the tier prices. Off until the founder approves publishing them. */
   showPrices?: boolean;
+  /** Free-registration reward: a personal single-use code worth `registrantDiscountPence` off the STANDARD price only. On by default, switched off only by the founder. */
+  registrantDiscountEnabled?: boolean; registrantDiscountPence?: number;
   startsAt: string | null; endsAt: string | null; earlyAccessDays: number; allocationUnits: number | null; perCustomerLimit: number;
   /** A countdown is shown only when the date is genuinely confirmed. */
   countdownAt: string | null; datesConfirmed: boolean;
@@ -40,10 +42,27 @@ function build(key: string, o: Record<string, unknown>): Campaign {
 export const getCampaign = (key: unknown): Campaign | null => (typeof key === "string" && Object.hasOwn(raw, key) ? build(key, raw[key]) : null);
 export const dedupeKeyFor = (key: string) => `campaign:${key}`;
 
+/** Personal registrant discount codes: WINTER-XXXXX-XXXXX (40 random bits, uppercase letters and digits without look-alikes). Never guessable in practice and rate limited at checkout. */
+const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+export const DISCOUNT_CODE_RE = /^WINTER-[A-Z0-9]{5}-[A-Z0-9]{5}$/;
+export const newDiscountCode = () => { const b = randomBytes(10); const g = (o: number) => Array.from({ length: 5 }, (_, i) => CODE_ALPHABET[b[o + i] % CODE_ALPHABET.length]).join(""); return `WINTER-${g(0)}-${g(5)}`; };
+export const normaliseDiscountCode = (v: unknown) => (typeof v === "string" ? v.trim().toUpperCase().replace(/\s+/g, "") : "");
+export const DISCOUNT_DEFAULT_PENCE = 500;
+/** Whether registrants earn a code right now, and how much it is worth (default on, £5). */
+export const registrantDiscount = (c: Pick<Campaign, "registrantDiscountEnabled" | "registrantDiscountPence">) => ({ enabled: c.registrantDiscountEnabled !== false, pence: c.registrantDiscountPence ?? DISCOUNT_DEFAULT_PENCE });
+export const DISCOUNT_MESSAGES = {
+  invalid: "That code is not valid.",
+  off: "Registration codes are not active at the moment.",
+  preorder: "Registration codes cannot be combined with pre-order pricing. Your code takes £5 off the standard price once the collection is on general sale.",
+  not_for_basket: "That code is for one Winter Collection djellaba.",
+  used: "That code has already been used.",
+  in_progress: "That code is being used in another checkout. Please try again in a few minutes.",
+} as const;
+
 /** Whether the public page may be seen: only when the founder made the campaign public. Non-production previews can see it for testing. */
 export const campaignVisible = (c: Campaign | null, env: Record<string, string | undefined> = process.env) => Boolean(c && (c.public || env.VERCEL_ENV !== "production"));
 /** Can the registration form take entries in this state? (The customer-data switch is checked separately.) */
-export const acceptsRegistration = (c: Campaign) => c.registrationOpen && (c.state === "register_interest" || c.state === "preorder_open");   // free registration stays open beside paid pre-orders: the secondary option for people not ready to commit
+export const acceptsRegistration = (c: Campaign) => c.registrationOpen && (c.state === "register_interest" || c.state === "preorder_open" || c.state === "public");   // free registration stays open beside paid pre-orders: the secondary option for people not ready to commit
 /** Early access purchases need the state AND the founder's separate switch AND a link (plus live Stripe and counted stock, checked at checkout). */
 export const redemptionOpen = (c: Campaign) => c.redemptionEnabled && c.state === "exclusive_preorder";
 export const countdownFor = (c: Campaign) => (c.datesConfirmed && c.countdownAt ? c.countdownAt : null);
@@ -200,7 +219,7 @@ export const REDEEM_MESSAGES: Record<RedeemReason, string> = {
 export const allocationLeft = (c: Campaign, claimed: number) => c.allocationUnits === null || claimed < c.allocationUnits;
 
 // ── the founder's private settings (stored in site_content key config.campaigns; the dashboard edits them, no deployment) ──
-export type CampaignSettings = Partial<Pick<Campaign, "state" | "public" | "registrationOpen" | "redemptionEnabled" | "showPrices" | "preorderPence" | "earlyAccessPence" | "standardPence" | "startsAt" | "endsAt" | "earlyAccessDays" | "allocationUnits" | "perCustomerLimit" | "countdownAt" | "datesConfirmed" | "retentionMonths">>;
+export type CampaignSettings = Partial<Pick<Campaign, "state" | "public" | "registrationOpen" | "redemptionEnabled" | "showPrices" | "preorderPence" | "earlyAccessPence" | "standardPence" | "registrantDiscountEnabled" | "registrantDiscountPence" | "startsAt" | "endsAt" | "earlyAccessDays" | "allocationUnits" | "perCustomerLimit" | "countdownAt" | "datesConfirmed" | "retentionMonths">>;
 const iso = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}(T[\d:.]+Z?)?$/.test(v) && !Number.isNaN(Date.parse(v)) ? v : null);
 const pence = (v: unknown, max = 100000) => { if (v === null || v === undefined || v === "") return null; const n = Number(v); return Number.isInteger(n) && n >= 0 && n <= max ? n : NaN; };
 const posInt = (v: unknown, max: number) => { const n = Number(v); return Number.isInteger(n) && n >= 1 && n <= max ? n : NaN; };
@@ -211,8 +230,9 @@ export function parseCampaignSettings(raw: unknown): { ok: true; value: Record<s
     const base = getCampaign(key); if (!base || !v || typeof v !== "object") return { ok: false, error: `Unknown campaign ${key}.` };
     const o = v as Record<string, unknown>; const s: CampaignSettings = {};
     if (o.state !== undefined) { if (!(STATES as readonly string[]).includes(String(o.state))) return { ok: false, error: "Choose a launch state." }; s.state = o.state as State; }
-    for (const k of ["public", "registrationOpen", "redemptionEnabled", "datesConfirmed", "showPrices"] as const) if (o[k] !== undefined) s[k] = o[k] === true;
+    for (const k of ["public", "registrationOpen", "redemptionEnabled", "datesConfirmed", "showPrices", "registrantDiscountEnabled"] as const) if (o[k] !== undefined) s[k] = o[k] === true;
     for (const k of ["preorderPence", "earlyAccessPence", "standardPence"] as const) if (o[k] !== undefined) { const n = pence(o[k]); if (Number.isNaN(n)) return { ok: false, error: "Prices are whole pence from 0 to £1,000." }; s[k] = n; }
+    if (o.registrantDiscountPence !== undefined) { const n = Number(o.registrantDiscountPence); if (!Number.isInteger(n) || n < 100 || n > 5000) return { ok: false, error: "The registration discount is £1 to £50." }; s.registrantDiscountPence = n; }
     for (const k of ["startsAt", "endsAt", "countdownAt"] as const) if (o[k] !== undefined) { if (o[k] === null || o[k] === "") s[k] = null; else { const d = iso(o[k]); if (!d) return { ok: false, error: "Dates must be valid (YYYY-MM-DD or a full timestamp)." }; s[k] = d; } }
     if (o.earlyAccessDays !== undefined) { const n = posInt(o.earlyAccessDays, 60); if (Number.isNaN(n)) return { ok: false, error: "Early access lasts 1 to 60 days." }; s.earlyAccessDays = n; }
     if (o.perCustomerLimit !== undefined) { const n = posInt(o.perCustomerLimit, 5); if (Number.isNaN(n)) return { ok: false, error: "Per-customer limit is 1 to 5." }; s.perCustomerLimit = n; }

@@ -20,7 +20,7 @@ describe("campaign configuration", () => {
   it("the four launch states decide what is possible", () => {
     const st = (state: Campaign["state"], more: Partial<Campaign> = {}) => ({ ...c, state, ...more }) as Campaign;
     expect(acceptsRegistration(st("coming_soon"))).toBe(false); expect(acceptsRegistration(st("register_interest"))).toBe(true);
-    expect(acceptsRegistration(st("exclusive_preorder"))).toBe(false); expect(acceptsRegistration(st("public"))).toBe(false);
+    expect(acceptsRegistration(st("exclusive_preorder"))).toBe(false); expect(acceptsRegistration(st("public"))).toBe(true);   // free registration stays open indefinitely, also after general release
     expect(redemptionOpen(st("register_interest", { redemptionEnabled: true }))).toBe(false);     // the switch alone is not enough
     expect(redemptionOpen(st("exclusive_preorder", { redemptionEnabled: false }))).toBe(false);   // the state alone is not enough
     expect(redemptionOpen(st("exclusive_preorder", { redemptionEnabled: true }))).toBe(true);

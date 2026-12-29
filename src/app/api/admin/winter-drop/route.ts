@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
 import { audit, bad, withAdmin } from "@/lib/admin-route";
 import { LIVE_ORDERS_FILTER } from "@/lib/orders-filter";
-import { discountStats, entriesCsv, forecast, inviteDraft, newToken, OPT_OUT, planningCsv, redemptionOpen, STATE_LABEL, parseCampaignSettings, type Campaign, type Row } from "@/lib/campaign";
+import { discountStats, registrantDiscount, entriesCsv, forecast, inviteDraft, newToken, OPT_OUT, planningCsv, redemptionOpen, STATE_LABEL, parseCampaignSettings, type Campaign, type Row } from "@/lib/campaign";
 import { parseSizeGuide } from "@/lib/size-guide";
 import { parsePlan, planColour, purchasingPlan, supplierSheetCsv } from "@/lib/winter-inventory";
 import { loadInventoryPlan, loadSizeGuide } from "@/lib/winter-config";
@@ -62,9 +62,16 @@ export async function GET(req: Request) {
     const planRows = purchasingPlan(plan, allocByColour, f.byColour, strongByColour);
     const { data: inv } = await db.from("waitlist_entries").select("invite_token_hash,redeem_expires_at,redeemed_at").eq("campaign", c.key).limit(PAGE);
     const discount = discountStats(((inv ?? []) as { invite_token_hash: string | null; redeem_expires_at: string | null; redeemed_at: string | null }[]).map((r) => ({ invite_issued: !!r.invite_token_hash, redeem_expires_at: r.redeem_expires_at, redeemed_at: r.redeemed_at })), c);
-    const extra = { discount, sizeGuide, plan: { config: plan, rows: planRows, supplierCsv: supplierSheetCsv(planRows, bySize) } };
+    // Registration reward codes: issued, redeemed, still open, conversion and the revenue of the orders that used one (net of refunds).
+    const { data: codes } = await db.from("waitlist_entries").select("discount_code,discount_pence,discount_redeemed_at,discount_order_id").eq("campaign", c.key).not("discount_code", "is", null).limit(PAGE);
+    const used = ((codes ?? []) as { discount_pence: number | null; discount_redeemed_at: string | null; discount_order_id: string | null }[]).filter((r) => r.discount_redeemed_at);
+    let codeRevenue = 0; const orderIds = used.map((r) => r.discount_order_id).filter((x): x is string => !!x);
+    if (orderIds.length) { const { data: os } = await db.from("orders").select("total_pence,refunded_pence").in("id", orderIds); for (const o of (os ?? []) as { total_pence: number; refunded_pence: number | null }[]) codeRevenue += o.total_pence - (o.refunded_pence ?? 0); }
+    const rd = registrantDiscount(c);
+    const registrantCodes = { enabled: rd.enabled, pence: rd.pence, issued: (codes ?? []).length, redeemed: used.length, outstanding: (codes ?? []).length - used.length, conversionPct: (codes ?? []).length ? Math.round((used.length / (codes ?? []).length) * 1000) / 10 : null, revenuePence: codeRevenue, savingPence: used.reduce((a, r) => a + (r.discount_pence ?? 0), 0) };
+    const extra = { discount, registrantCodes, sizeGuide, plan: { config: plan, rows: planRows, supplierCsv: supplierSheetCsv(planRows, bySize) } };
     const due = rows.filter((r) => !r.erased_at && r.retention_until && String(r.retention_until) <= new Date().toISOString().slice(0, 10) && r.status !== "converted").length;
-    return NextResponse.json({ campaign: { key: c.key, title: c.title, public: c.public, registrationOpen: c.registrationOpen, redemptionEnabled: c.redemptionEnabled, redemptionOpen: redemptionOpen(c), state: c.state, stateLabel: STATE_LABEL[c.state], showPrices: c.showPrices === true, preorderPence: c.preorderPence ?? null, earlyAccessPence: c.earlyAccessPence ?? null, standardPence: c.standardPence ?? null, startsAt: c.startsAt, endsAt: c.endsAt, earlyAccessDays: c.earlyAccessDays, allocationUnits: c.allocationUnits, perCustomerLimit: c.perCustomerLimit, countdownAt: c.countdownAt, datesConfirmed: c.datesConfirmed, retentionMonths: c.retentionMonths },
+    return NextResponse.json({ campaign: { key: c.key, title: c.title, public: c.public, registrationOpen: c.registrationOpen, redemptionEnabled: c.redemptionEnabled, redemptionOpen: redemptionOpen(c), state: c.state, stateLabel: STATE_LABEL[c.state], showPrices: c.showPrices === true, preorderPence: c.preorderPence ?? null, earlyAccessPence: c.earlyAccessPence ?? null, standardPence: c.standardPence ?? null, startsAt: c.startsAt, endsAt: c.endsAt, earlyAccessDays: c.earlyAccessDays, allocationUnits: c.allocationUnits, perCustomerLimit: c.perCustomerLimit, countdownAt: c.countdownAt, datesConfirmed: c.datesConfirmed, retentionMonths: c.retentionMonths, registrantDiscountEnabled: rd.enabled, registrantDiscountPence: rd.pence },
       forecast: f, ...extra, conversion: { registrations: rows.length, boughtLater, ratePct: rows.length ? Math.round((boughtLater / rows.length) * 1000) / 10 : null, redeemedOrders, redeemedRevenuePence: revenuePence, matchedRevenuePence }, retentionDue: due,
       entries: rows.filter((r) => !r.erased_at).slice(0, 500).map((r) => ({ id: r.id, created_at: r.created_at, first_name: r.first_name, email: r.email, height_cm: r.height_cm, size: r.size, colour: r.colour, second_colour: r.second_colour, consent: r.consent, consent_version: r.consent_version, status: r.status, source: r.source, ref_code: r.ref_code, retention_until: r.retention_until })) });
   });

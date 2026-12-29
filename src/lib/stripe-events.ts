@@ -97,6 +97,7 @@ export async function handleStripeEvent(event: StripeEventLike, deps: Deps): Pro
       if (flagged) logEvent("warn", "order.needs_review", { order: r.order_number, reasons: (r.reasons ?? []).join(",") });
       await creditCreator(deps, s, r.order_id);
       await markEarlyAccess(deps, s, r.order_id);
+      await markRegistrantDiscount(deps, s, r.order_id);
       await notify(deps, r, flagged);
       await finish(true);
       logEvent("info", "order.committed", { order: r.order_number, created: r.created === true, flagged });
@@ -107,6 +108,7 @@ export async function handleStripeEvent(event: StripeEventLike, deps: Deps): Pro
       if (error) throw new Error("release failed");
       await db.rpc("preorder_release", { p_ref: ref });   // frees pre-order capacity for an expired or failed checkout (no-op otherwise)
       await db.from("checkout_holds").update({ status: "released" }).eq("ref", ref).eq("status", "held");
+      await releaseRegistrantDiscount(deps, s);
       await finish(true);
       logEvent("info", "hold.released", { event: event.type });
       return { handled: true, action: "released" };
@@ -200,4 +202,23 @@ async function markEarlyAccess(deps: Deps, s: Session, orderId?: string) {
     if (error) throw error;
     await deps.db.from("waitlist_events").insert({ entry_id: entry, campaign: "winter-drop", kind: "redeemed", note: "paid order from the early access link", actor: "stripe" });
   } catch (e) { logEvent("warn", "early_access.mark_failed", { error: (e as Error).message }); }
+}
+
+
+/** A paid order that used a registrant's personal code marks the code as used (single use, once only). Best-effort: never fails the webhook. */
+async function markRegistrantDiscount(deps: Deps, s: Session, orderId?: string) {
+  const entry = typeof s.metadata?.disc_entry === "string" ? s.metadata.disc_entry : null;
+  if (!entry || !orderId || !/^[0-9a-f-]{36}$/i.test(entry)) return;
+  try {
+    const { error } = await deps.db.from("waitlist_entries").update({ discount_redeemed_at: new Date().toISOString(), discount_order_id: orderId }).eq("id", entry).is("discount_redeemed_at", null);
+    if (error) throw error;
+    await deps.db.from("waitlist_events").insert({ entry_id: entry, campaign: "winter-drop", kind: "redeemed", note: `registration code used (${s.metadata?.disc_pence ?? "?"} pence off)`, actor: "stripe" });
+  } catch (e) { logEvent("warn", "registrant_discount.mark_failed", { error: (e as Error).message }); }
+}
+
+/** An expired or failed checkout frees the code again (the 45 minute window would free it anyway). Best-effort. */
+async function releaseRegistrantDiscount(deps: Deps, s: Session) {
+  const entry = typeof s.metadata?.disc_entry === "string" ? s.metadata.disc_entry : null;
+  if (!entry || !/^[0-9a-f-]{36}$/i.test(entry)) return;
+  try { await deps.db.from("waitlist_entries").update({ discount_started_at: null }).eq("id", entry).is("discount_redeemed_at", null); } catch (e) { logEvent("warn", "registrant_discount.release_failed", { error: (e as Error).message }); }
 }

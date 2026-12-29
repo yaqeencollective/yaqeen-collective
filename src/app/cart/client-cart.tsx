@@ -16,7 +16,9 @@ export function ClientCart({ freeThreshold, countries = [] }: { freeThreshold?: 
   const { state, dispatch } = useBag();
   const { checkoutLive } = useSiteFlags();
   const [picked, setPicked] = useState<PickedDelivery>(null);
-  const { checkout, busy, error } = useCheckout(state.items, picked?.destination ?? null);
+  const [code, setCode] = useState("");
+  const { checkout, busy, error } = useCheckout(state.items, picked?.destination ?? null, code);
+  const hasWinter = state.items.some((i) => i.productHandle === "heavyweight-moroccan-djellaba");
   const subtotal = state.items.reduce((s, i) => s + Number(i.price.amount) * i.quantity, 0);
   const currency = state.items[0]?.price.currencyCode ?? "GBP";
 
@@ -51,6 +53,12 @@ export function ClientCart({ freeThreshold, countries = [] }: { freeThreshold?: 
           <span className="text-ui text-silver">Total</span>
           <span className="tabular text-[1.75rem] font-medium tracking-[-0.03em]">{formatMoney({ amount: (subtotal + (picked ? picked.amountPence / 100 : 0)).toFixed(2), currencyCode: currency })}</span>
         </div>
+        {hasWinter && (
+          <div className="mt-6">
+            <label htmlFor="reg-code" className="text-meta text-silver">Registration code (standard price only, not combined with pre-order pricing)</label>
+            <input id="reg-code" value={code} onChange={(e) => setCode(e.target.value)} placeholder="WINTER-XXXXX-XXXXX" autoCapitalize="characters" autoComplete="off" spellCheck={false} className="mt-2 min-h-11 w-full rounded-none border border-line-strong bg-transparent px-3 text-ui text-white placeholder:text-ash" />
+          </div>
+        )}
         <CheckoutAction live={checkoutLive} items={state.items} checkout={checkout} busy={busy} error={error} className="mt-6" />
         <p className="mt-4 text-center text-meta text-ash">{checkoutLive ? "Secure payment via Stripe · " : ""}14-day returns</p>
       </aside>
