@@ -12,9 +12,10 @@ import type { InventoryPlan, PlanRow } from "@/lib/winter-inventory";
 type Counts = Record<string, number>;
 type Entry = { id: string; created_at: string; first_name: string | null; email: string; height_cm: number | null; size: string | null; colour: string | null; second_colour: string | null; consent: boolean; consent_version: string | null; status: string; source: string | null; ref_code: string | null; retention_until: string | null };
 type Data = {
-  campaign: { key: string; title: string; public: boolean; registrationOpen: boolean; redemptionEnabled: boolean; redemptionOpen: boolean; state: string; stateLabel: string; showPrices?: boolean; preorderPence: number | null; earlyAccessPence: number | null; standardPence: number | null; startsAt: string | null; endsAt: string | null; earlyAccessDays: number; allocationUnits: number | null; perCustomerLimit: number; countdownAt: string | null; datesConfirmed: boolean; retentionMonths: number };
+  campaign: { key: string; title: string; public: boolean; registrationOpen: boolean; redemptionEnabled: boolean; redemptionOpen: boolean; state: string; stateLabel: string; showPrices?: boolean; preorderPence: number | null; earlyAccessPence: number | null; standardPence: number | null; startsAt: string | null; endsAt: string | null; earlyAccessDays: number; allocationUnits: number | null; perCustomerLimit: number; countdownAt: string | null; datesConfirmed: boolean; retentionMonths: number; registrantDiscountEnabled?: boolean; registrantDiscountPence?: number };
   forecast: { intent?: { definite: number; maybe: number; wait: number; unanswered: number }; strongGrid?: Record<string, Counts>; registrations: number; unique: number; withMarketingConsent: number; byColour: Counts; bySize: Counts; byHeight: Counts; bySource: Counts; byUtmCampaign: Counts; byReferral: Counts; grid: Record<string, Counts>; scenarios: { pct: number; total: number; units: Record<string, Counts> }[] };
   conversion: { registrations: number; boughtLater: number; ratePct: number | null; redeemedOrders: number; redeemedRevenuePence: number; matchedRevenuePence: number };
+  registrantCodes?: { enabled: boolean; pence: number; issued: number; redeemed: number; outstanding: number; conversionPct: number | null; revenuePence: number; savingPence: number };
   retentionDue: number; entries: Entry[];
   sizeGuide?: SizeGuide; plan?: { config: InventoryPlan; rows: PlanRow[]; supplierCsv: string };
 };
@@ -59,6 +60,15 @@ export function WinterDropScreen({ token }: { token: string }) {
             <p className="mt-3">Now: page {data.campaign.public ? "public" : "hidden"}, launch state <span className="text-white">{data.campaign.stateLabel}</span>, early access purchases {data.campaign.redemptionOpen ? "ON" : "OFF"}.</p>
             <p role="status" className="mt-3 min-h-6 text-white">{msg}</p>
           </section>
+          {data.registrantCodes && (
+            <section aria-label="Registration reward" className="max-w-3xl">
+              <h2 className="t-sub">Registration reward ({data.registrantCodes.enabled ? "on" : "off"})</h2>
+              <p className="mt-2 text-meta text-silver">Free registration gives each person a personal single-use {gbp(data.registrantCodes.pence)} code for the standard price. It never applies to pre-order pricing and does not expire.</p>
+              <dl className="mt-4 grid grid-cols-2 gap-x-8 gap-y-2 text-meta sm:grid-cols-3">
+                {([["Codes issued", String(data.registrantCodes.issued)], ["Redeemed", String(data.registrantCodes.redeemed)], ["Still open", String(data.registrantCodes.outstanding)], ["Conversion", data.registrantCodes.conversionPct === null ? "n/a" : `${data.registrantCodes.conversionPct}%`], ["Revenue from code orders", gbp(data.registrantCodes.revenuePence)], ["Total saved by customers", gbp(data.registrantCodes.savingPence)]] as const).map(([k, v]) => <div key={k}><dt className="text-silver">{k}</dt><dd className="tabular text-white">{v}</dd></div>)}
+              </dl>
+            </section>
+          )}
 
           <LaunchSettings c={data.campaign} token={token} onSaved={reload} setMsg={setMsg} />
           {data.sizeGuide && <SizeGuideEditor guide={data.sizeGuide} token={token} onSaved={reload} />}
@@ -140,12 +150,12 @@ const STATES: [string, string][] = [["coming_soon", "Coming soon"], ["register_i
 const inp = "h-11 w-full rounded-full border border-line-strong bg-transparent px-4 text-[16px] text-white focus:border-white";
 function LaunchSettings({ c, token, onSaved, setMsg }: { c: Data["campaign"]; token: string; onSaved: () => void; setMsg: (m: string) => void }) {
   const pounds = (p: number | null) => (p === null ? "" : (p / 100).toFixed(2));
-  const [f, setF] = useState({ state: c.state, public: c.public, showPrices: c.showPrices === true, registrationOpen: c.registrationOpen, redemptionEnabled: c.redemptionEnabled, pre: pounds(c.preorderPence), early: pounds(c.earlyAccessPence), standard: pounds(c.standardPence), startsAt: c.startsAt?.slice(0, 10) ?? "", endsAt: c.endsAt?.slice(0, 10) ?? "", days: String(c.earlyAccessDays), alloc: c.allocationUnits === null ? "" : String(c.allocationUnits), limit: String(c.perCustomerLimit), countdownAt: c.countdownAt?.slice(0, 10) ?? "", datesConfirmed: c.datesConfirmed });
+  const [f, setF] = useState({ state: c.state, public: c.public, showPrices: c.showPrices === true, registrationOpen: c.registrationOpen, redemptionEnabled: c.redemptionEnabled, pre: pounds(c.preorderPence), early: pounds(c.earlyAccessPence), standard: pounds(c.standardPence), startsAt: c.startsAt?.slice(0, 10) ?? "", endsAt: c.endsAt?.slice(0, 10) ?? "", days: String(c.earlyAccessDays), alloc: c.allocationUnits === null ? "" : String(c.allocationUnits), limit: String(c.perCustomerLimit), countdownAt: c.countdownAt?.slice(0, 10) ?? "", datesConfirmed: c.datesConfirmed, codesOn: c.registrantDiscountEnabled !== false, codePounds: pounds(c.registrantDiscountPence ?? 500) });
   async function save(e: React.FormEvent) {
     e.preventDefault();
     const toP = (v: string) => (v.trim() === "" ? null : Math.round(Number(v) * 100));
     setMsg("Saving…");
-    const r = await adminFetch(token, "/api/admin/winter-drop", { method: "PUT", body: { campaign: c.key, settings: { state: f.state, public: f.public, showPrices: f.showPrices, registrationOpen: f.registrationOpen, redemptionEnabled: f.redemptionEnabled, preorderPence: toP(f.pre), earlyAccessPence: toP(f.early), standardPence: toP(f.standard), startsAt: f.startsAt || null, endsAt: f.endsAt || null, earlyAccessDays: Number(f.days), allocationUnits: f.alloc === "" ? null : Number(f.alloc), perCustomerLimit: Number(f.limit), countdownAt: f.countdownAt || null, datesConfirmed: f.datesConfirmed } } });
+    const r = await adminFetch(token, "/api/admin/winter-drop", { method: "PUT", body: { campaign: c.key, settings: { state: f.state, public: f.public, showPrices: f.showPrices, registrationOpen: f.registrationOpen, redemptionEnabled: f.redemptionEnabled, preorderPence: toP(f.pre), earlyAccessPence: toP(f.early), standardPence: toP(f.standard), startsAt: f.startsAt || null, endsAt: f.endsAt || null, earlyAccessDays: Number(f.days), allocationUnits: f.alloc === "" ? null : Number(f.alloc), perCustomerLimit: Number(f.limit), countdownAt: f.countdownAt || null, datesConfirmed: f.datesConfirmed, registrantDiscountEnabled: f.codesOn, registrantDiscountPence: toP(f.codePounds) } } });
     setMsg(r.ok ? "Launch settings saved. They apply immediately; nothing was sent." : r.data.error ?? "Could not save."); if (r.ok) onSaved();
   }
   return (
@@ -168,6 +178,8 @@ function LaunchSettings({ c, token, onSaved, setMsg }: { c: Data["campaign"]; to
       <label className="flex min-h-11 items-center gap-2 text-meta text-white"><input type="checkbox" checked={f.public} onChange={(e) => setF({ ...f, public: e.target.checked })} />Page is public (otherwise it answers 404 on the live site)</label>
       <label className="flex min-h-11 items-center gap-2 text-meta text-white"><input type="checkbox" checked={f.registrationOpen} onChange={(e) => setF({ ...f, registrationOpen: e.target.checked })} />Registration form is open (also needs the customer-data switch)</label>
       <label className="flex min-h-11 items-start gap-2 text-meta text-white"><input type="checkbox" className="mt-1" checked={f.redemptionEnabled} onChange={(e) => setF({ ...f, redemptionEnabled: e.target.checked })} /><span>Early access purchases ON (only valid in the Exclusive pre-orders state; leave OFF until live Stripe, counted stock, verified delivery and cancellation and refund information are ready, and you approve)</span></label>
+      <label className="flex min-h-11 items-start gap-2 text-meta text-white"><input type="checkbox" className="mt-1" checked={f.codesOn} onChange={(e) => setF({ ...f, codesOn: e.target.checked })} /><span>Registration reward ON: every new free registration gets a personal single-use code, standard price only, never with pre-order pricing. Untick to stop issuing new codes (codes already issued keep working).</span></label>
+      <label className="grid gap-1 text-meta text-silver">Reward value per code (£)<input className="min-h-11 w-32 rounded-none border border-white/20 bg-transparent px-3 text-white" inputMode="decimal" value={f.codePounds} onChange={(e) => setF({ ...f, codePounds: e.target.value })} /></label>
       <div><button type="submit" className={btn("primary", "sm")}>Save launch settings</button></div>
     </form>
   );

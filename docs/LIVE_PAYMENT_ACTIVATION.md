@@ -41,3 +41,9 @@ Production has 14 live, purchasable products and 48 variants, but **0 variants h
 - STILL BLOCKING: Vercel `STRIPE_SECRET_KEY` for Production is still the shared sandbox key. The live secret/restricted key cannot be created or read through the Stripe connector; the founder must create it in the Stripe dashboard and paste it in Vercel, Production only (keep the Preview branch variable on the sandbox key). Then set `COLLECT_CUSTOMER_DATA=on` for Production and redeploy.
 - Djellaba: 15 variants given placeholder pre-order capacity 2 each (founder instruction); not counted stock; pre-orders stay disabled.
 - Business address set to Kensal Rise Post Office, 87 Chamberlayne Road, London NW10 3ND (founder instruction); confirm it is a genuine mail-receiving arrangement. Terms, returns and shipping pages become public with this commit.
+
+
+## Winter pricing and registration reward (29 Dec 2026)
+- Pre-order 54.99, standard 64.99 (single source: `config.campaigns` winter-drop and the variant prices). Free registration earns a personal single-use 5.00 code (migration 034, `waitlist_entries.discount_code`), redeemable only against the standard price, one unit, never with pre-order pricing, early-access links or Stripe promotion codes. Switch off, or change the value, in Admin > Winter Drop (registration reward). Redemption is marked by the Stripe webhook; expired checkouts free the code.
+- The djellaba product page redirects to /winter-drop while pre-orders are on, so the price cannot differ between pages.
+- Existing registrations received codes at migration time; nothing was emailed (only 1 registration existed, unsubscribed).

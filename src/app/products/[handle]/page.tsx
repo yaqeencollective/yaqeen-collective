@@ -1,7 +1,7 @@
 import { getShippingConfig } from "@/lib/shipping-settings";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getProduct, getProducts } from "@/lib/commerce";
 import { publicProduct } from "@/lib/commerce/public";
 import { UpcomingPanel } from "@/components/upcoming-panel";
@@ -61,6 +61,8 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
   const { handle } = await params;
   const [product, all] = await Promise.all([getProduct(handle), getProducts()]);
   if (!product) notFound();
+  // A pre-order product is sold only through the Winter Collection page (one place for the pre-order price, registration and the rules), so its price can never differ between pages.
+  if (product.preorderEnabled && product.handle === "heavyweight-moroccan-djellaba") redirect("/winter-drop");
 
   const fam = all.filter((p) => familyOf(p) === familyOf(product) && (p.type === "Kufi" || p.type === "Thobe"));
   const colours: Colour[] = fam

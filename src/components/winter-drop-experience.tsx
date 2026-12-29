@@ -8,7 +8,7 @@ import { cmToFtIn, formatFtIn, ftInToCm, lengthComparison, suggestSize, type Siz
 import { track } from "./analytics";
 import { WinterDropForm } from "./winter-drop-form";
 
-export type Offer = { showPrices: boolean; preorderPence: number | null; earlyPence: number | null; standardPence: number | null; delivery: string | null; preorderOpen: boolean; limit: number; productHandle: string; productTitle: string; variants: { id: string; colour: string; size: string; title: string }[] };
+export type Offer = { showPrices: boolean; preorderPence: number | null; earlyPence: number | null; standardPence: number | null; registerPence?: number | null; delivery: string | null; preorderOpen: boolean; limit: number; productHandle: string; productTitle: string; variants: { id: string; colour: string; size: string; title: string }[] };
 type Img = { src: string; alt: string; concept?: boolean; colour?: string; view?: string };
 const VIEWS: { key: string; label: string }[] = [{ key: "front", label: "Front embroidery" }, { key: "cuff", label: "Sleeve and cuff" }, { key: "hood", label: "Hood from behind" }, { key: "hem", label: "Bottom hem and fabric" }];
 const SWATCH: Record<string, string> = { Black: "#0b0b0c", "Charcoal grey": "#8b9096", Grey: "#8b9096", Navy: "#1d3a70" };
@@ -98,13 +98,24 @@ export function WinterDropExperience({ colours, sizes, images, consentText, open
         </fieldset>
         <SizeTools guide={guide} onUse={pickSize} />
 
+        {offer.showPrices && offer.preorderPence && offer.standardPence && (
+          <section aria-label="Ways to get yours" className="mt-8 border-t border-line pt-7">
+            <dl className="grid gap-5">
+              {offer.preorderOpen && <div><dt className="flex items-baseline justify-between gap-4 text-ui font-medium text-white"><span>Pre-order</span><span className="tabular">{money(offer.preorderPence)}</span></dt><dd className="mt-1 text-meta text-silver">Secure yours early. Save {money(offer.standardPence - offer.preorderPence)}.</dd></div>}
+              {offer.registerPence ? <div><dt className="flex items-baseline justify-between gap-4 text-ui font-medium text-white"><span>Register interest</span><span>Free</span></dt><dd className="mt-1 text-meta text-silver">Not ready to order? Register today and unlock {money(offer.registerPence)} off when the collection launches.</dd></div> : null}
+              <div><dt className="flex items-baseline justify-between gap-4 text-ui font-medium text-white"><span>Standard price</span><span className="tabular">{money(offer.standardPence)}</span></dt></div>
+            </dl>
+            <p className="mt-4 text-meta text-ash">Registration does not reserve stock or require payment.</p>
+          </section>
+        )}
+
         {/* Paid pre-order */}
         <div className="mt-8 border-t border-line pt-7">
           <h2 className="text-ui font-medium text-white">Pre-order</h2>
           {offer.preorderOpen ? (
             <>
               <div className="mt-3 flex items-baseline gap-3"><span className="tabular text-[1.5rem] font-medium text-white">{price}</span><span className="text-meta text-silver">per djellaba, paid in full now</span></div>
-              {offer.showPrices && offer.standardPence && <p className="mt-1 text-meta text-ash">Planned general release price {money(offer.standardPence)}.</p>}
+              {offer.showPrices && offer.standardPence && <p className="mt-1 text-meta text-ash">Standard price {money(offer.standardPence)}.</p>}
               <div className="mt-4 flex items-center gap-4"><span className="text-meta text-silver">Quantity</span>
                 <div className="flex items-center rounded-full border border-line-strong"><button type="button" aria-label="Fewer" onClick={() => setQty(Math.max(1, qty - 1))} className="h-11 w-11 text-white">−</button><span className="tabular w-8 text-center text-ui text-white" aria-live="polite">{qty}</span><button type="button" aria-label="More" onClick={() => setQty(Math.min(offer.limit, qty + 1))} className="h-11 w-11 text-white">+</button></div></div>
               <button type="button" disabled={!canPreorder} onClick={preorder} className="press mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-white px-8 text-ui font-medium text-black disabled:opacity-40">Secure your pre-order</button>
@@ -118,7 +129,7 @@ export function WinterDropExperience({ colours, sizes, images, consentText, open
 
         <div className="mt-8 border-t border-line pt-7" id="join">
           <h2 className="text-ui font-medium text-white">{offer.preorderOpen ? "Not ready to order?" : "Get early access"}</h2>
-          <p className="mt-2 text-meta text-silver">Free to join. No payment required. Registering does not reserve stock.</p>
+          <p className="mt-2 text-meta text-silver">{offer.registerPence ? `Register today and unlock ${money(offer.registerPence)} off when the collection launches. ` : ""}Free to join. No payment required. Registering does not reserve stock.</p>
           <div className="mt-5"><WinterDropForm colours={colours} sizes={sizes} consentText={consentText} open={open} intentPrice={intentPrice} colour={colour} onColour={pickColour} colourConfirmed={confirmed} size={size} hideSize hideColour /></div>
         </div>
         <div className="mt-8 pb-24 md:pb-0">{privacy}</div>

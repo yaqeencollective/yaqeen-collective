@@ -31,7 +31,7 @@ describe("campaign emails", () => {
   });
   it("registration confirmation follows the approved copy and handles a missing name", () => {
     const r = renderEmail("waitlist_confirmation", { ...ctx, firstName: null }); expect(r.ok).toBe(true);
-    if (r.ok) { expect(r.subject).toBe("You're on the list | The Winter Collection"); expect(r.text).toMatch(/^THE WINTER COLLECTION\nYou're on the list\./); expect(r.text).toMatch(/Assalamu alaykum,\n/); expect(r.text).toMatch(/Your selection\nGrey \/ M/); expect(r.text).not.toMatch(/introductory offer/); expect(r.text).toMatch(/free and does not reserve a garment/); expect(r.text).toMatch(/JazakAllahu khayran/); }
+    if (r.ok) { expect(r.subject).toBe("You're on the list | The Winter Collection"); expect(r.text).toMatch(/^THE WINTER COLLECTION\nYou're on the list\./); expect(r.text).toMatch(/Assalamu alaykum,\n/); expect(r.text).toMatch(/Your selection\nGrey \/ M/); expect(r.text).not.toMatch(/introductory offer/); expect(r.text).toMatch(/does not reserve stock or require any payment/); expect(r.text).toMatch(/JazakAllahu khayran/); }
   });
   it("html is escaped and an empty override changes nothing", () => {
     const r = renderEmail("waitlist_confirmation", { ...ctx, firstName: "<b>x</b>" }); expect(r.ok && r.html).not.toContain("<b>x</b>");
