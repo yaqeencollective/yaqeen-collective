@@ -308,119 +308,131 @@
   "card-welcome": {
    "label": "WELCOME",
    "headline": "Which colour do you reach for most?",
-   "source": null
+   "source": null,
+   "dir": "E"
   },
   "card-reminder-1": {
    "label": "JUMU'AH REMINDER",
    "headline": "So, surely with hardship comes ease.",
    "source": "Qur'an 94:5-6",
-   "arabic": "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا"
+   "arabic": "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
+   "dir": "A"
   },
   "card-reminder-2": {
    "label": "REMINDER",
    "headline": "The reward of deeds depends upon the intentions.",
    "source": "Sahih al-Bukhari 1",
-   "arabic": "إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى"
+   "arabic": "إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى",
+   "dir": "B"
   },
   "card-reminder-3": {
    "label": "JUMU'AH REMINDER",
    "headline": "Surely in the remembrance of Allah do hearts find comfort.",
    "source": "Qur'an 13:28",
-   "arabic": "ٱلَّذِينَ ءَامَنُواْ وَتَطْمَئِنُّ قُلُوبُهُم بِذِكْرِ ٱللَّهِ ۗ أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ"
+   "arabic": "ٱلَّذِينَ ءَامَنُواْ وَتَطْمَئِنُّ قُلُوبُهُم بِذِكْرِ ٱللَّهِ ۗ أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ",
+   "dir": "C"
   },
   "card-reminder-4": {
    "label": "JUMU'AH REMINDER",
    "headline": "Your smiling in the face of your brother is charity.",
    "source": "Jami' at-Tirmidhi 1956 · Sahih",
-   "arabic": "تَبَسُّمُكَ فِي وَجْهِ أَخِيكَ لَكَ صَدَقَةٌ"
+   "arabic": "تَبَسُّمُكَ فِي وَجْهِ أَخِيكَ لَكَ صَدَقَةٌ",
+   "dir": "D"
   },
   "card-reminder-5": {
    "label": "REMINDER",
    "headline": "Allah does not require of any soul more than what it can afford.",
    "source": "Qur'an 2:286",
-   "arabic": "لَا يُكَلِّفُ ٱللَّهُ نَفْسًا إِلَّا وُسْعَهَا"
+   "arabic": "لَا يُكَلِّفُ ٱللَّهُ نَفْسًا إِلَّا وُسْعَهَا",
+   "dir": "E"
   },
   "card-reminder-6": {
    "label": "JUMU'AH REMINDER",
    "headline": "The best of you is the best to his wives, and I am the best of you to my wives.",
    "source": "Jami' at-Tirmidhi 3895 · Sahih",
    "arabic": "خَيْرُكُمْ خَيْرُكُمْ لِأَهْلِهِ وَأَنَا خَيْرُكُمْ لِأَهْلِي",
-   "note": "Ahl means family or household."
+   "note": "Ahl means family or household.",
+   "dir": "Adusk"
   },
   "card-education-1": {
    "label": "HOW WE CHOOSE",
    "headline": "Would we wear it ourselves?",
-   "source": null
+   "source": null,
+   "dir": "D"
   },
   "card-education-2": {
    "label": "BEHIND THE SCENES",
    "headline": "What happens after you order.",
-   "source": null
+   "source": null,
+   "dir": "B"
   },
   "card-education-3": {
    "label": "CARE AND WEAR",
    "headline": "Follow the care label first.",
-   "source": null
+   "source": null,
+   "dir": "E"
   },
   "card-education-4": {
    "label": "SHEMAGH",
    "headline": "Three ways to wear a shemagh.",
    "source": null,
-   "photo": {
-    "src": "public/media/products/B63283A5-B66C-4A73-9000-E90BDB31000C.jpg",
-    "size": "165%",
-    "pos": "98% 90%"
-   }
+   "dir": "P",
+   "photo": "shemagh-qafsah.jpg"
   },
   "card-poll-1": {
    "label": "POLL",
    "headline": "What should Yaqeen make more of this year?",
-   "source": null
+   "source": null,
+   "dir": "D"
   },
   "card-poll-2": {
    "label": "POLL",
    "headline": "When do you plan Ramadan and Eid gifts?",
-   "source": null
+   "source": null,
+   "dir": "B"
   },
   "card-poll-3": {
    "label": "POLL",
    "headline": "What would help you prepare for Ramadan?",
-   "source": null
+   "source": null,
+   "dir": "Adusk"
   },
   "card-engage-1": {
    "label": "COMMUNITY",
    "headline": "What is one habit that made your Ramadan better?",
-   "source": null
+   "source": null,
+   "dir": "C"
   },
   "card-offers-1": {
    "label": "EARLY ACCESS",
    "headline": "Hear first, for free.",
-   "source": null
+   "source": null,
+   "dir": "B"
   },
   "card-offers-2": {
    "label": "THE WINTER COLLECTION",
    "headline": "Register your interest.",
-   "source": null
+   "source": null,
+   "dir": "E"
   },
   "card-ramadan-1": {
    "label": "RAMADAN",
    "headline": "About three weeks away.",
-   "source": null
+   "source": null,
+   "dir": "C"
   },
   "card-giveaway-1": {
    "label": "COMING FRIDAY",
    "headline": "A Yaqeen community giveaway.",
-   "source": null
+   "source": null,
+   "dir": "G"
   },
   "card-giveaway-2": {
    "label": "GIVEAWAY",
    "headline": "One premium shemagh. Free to enter.",
    "source": null,
-   "photo": {
-    "src": "public/media/products/8D403FBE-DD51-4E56-BBEC-3A690D5B439F.jpg",
-    "size": "165%",
-    "pos": "98% 90%"
-   }
+   "dir": "P",
+   "photo": "shemagh-sayyani.jpg"
   }
  },
  "stories": {
@@ -441,52 +453,6 @@
    "headline": "You're invited.",
    "sub": "Early access. Member offers. Giveaways.",
    "cta": "yaqeencollective.com/community"
-  },
-  "giveaway-1": {
-   "label": "RAMADAN COMMUNITY GIVEAWAY",
-   "headline": "Win a premium Yaqeen shemagh.",
-   "sub": "Worth £24.99. You choose the colour. Free UK delivery.",
-   "cta": "",
-   "photo": {
-    "src": "public/media/products/8D403FBE-DD51-4E56-BBEC-3A690D5B439F.jpg",
-    "size": "165%",
-    "pos": "98% 90%"
-   }
-  },
-  "giveaway-2": {
-   "label": "HOW TO ENTER",
-   "headline": "Free to enter. No purchase needed.",
-   "sub": "Enter on our website, or send the DM JOINED YAQEEN COMMUNITY.",
-   "cta": ""
-  },
-  "giveaway-3": {
-   "label": "YOUR CHOICE",
-   "headline": "Email and WhatsApp are optional.",
-   "sub": "Joining the community is welcome, but never needed to enter.",
-   "cta": ""
-  },
-  "giveaway-4": {
-   "label": "DATES",
-   "headline": "Opens Friday 29 January. Closes Friday 5 February.",
-   "sub": "Winner announced Saturday 6 February.",
-   "cta": ""
-  },
-  "giveaway-5": {
-   "label": "ENTER NOW",
-   "headline": "yaqeencollective.com/giveaway/ramadan-shemagh-giveaway",
-   "sub": "Terms apply. UK residents aged 18 or over.",
-   "cta": ""
-  },
-  "story-giveaway": {
-   "label": "RAMADAN COMMUNITY GIVEAWAY",
-   "headline": "Win a premium Yaqeen shemagh.",
-   "sub": "Free to enter. Closes Friday 5 February.",
-   "cta": "Link in story",
-   "photo": {
-    "src": "public/media/products/B63283A5-B66C-4A73-9000-E90BDB31000C.jpg",
-    "size": "165%",
-    "pos": "98% 90%"
-   }
   }
  }
 }
