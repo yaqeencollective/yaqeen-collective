@@ -1,0 +1,30 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { buildManifest, dailyBriefing, ukDate, withStatus } from "@/lib/content-queue";
+
+const items = buildManifest();
+describe("content delivery queue", () => {
+  it("has unique ids and every asset file exists on disk", () => {
+    expect(new Set(items.map((i) => i.id)).size).toBe(items.length);
+    for (const i of items) for (const a of i.assets) expect(existsSync(join(process.cwd(), "public", a.src)), `${i.id}: ${a.src}`).toBe(true);
+  });
+  it("every Instagram item carries the design-visualisation disclosure or a sticker instruction", () => {
+    for (const i of items.filter((x) => x.platform === "instagram")) expect(/design visualisations/.test(i.caption) || /Link sticker/.test(i.caption)).toBe(true);
+  });
+  it("sends nothing when nothing is due, and consolidates platforms into one subject", () => {
+    const now = new Date("2026-12-30T07:00:00Z");
+    const v = withStatus(items, [], now);
+    const b = dailyBriefing(v, 0)!;
+    expect(b.post.every((p) => p.date === "2026-12-30")).toBe(true);
+    expect(b.subject).toMatch(/^Post these today — Instagram/);
+    expect(dailyBriefing(withStatus(items, [], new Date("2027-06-01T07:00:00Z")).map((x) => ({ ...x, overdue: false })), 0)).toBeNull();
+  });
+  it("published items drop out of the briefing; draft items ask for approval", () => {
+    const now = new Date("2026-12-30T07:00:00Z");
+    const rows = items.filter((i) => i.date === "2026-12-30" && i.platform === "instagram").map((i) => ({ item_id: i.id, status: "published" as const, published_url: null }));
+    const b = dailyBriefing(withStatus(items, rows, now), 0);
+    expect(b?.post ?? []).toHaveLength(0); expect(b?.subject).toMatch(/Approval required/);   // the WhatsApp welcome draft awaits approval
+  });
+  it("uses the UK date", () => { expect(ukDate(new Date("2026-12-30T23:30:00Z"))).toBe("2026-12-30"); expect(ukDate(new Date("2026-06-30T23:30:00Z"))).toBe("2026-07-01"); });
+});

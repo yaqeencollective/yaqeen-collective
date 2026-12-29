@@ -7,6 +7,7 @@ import { enqueueDue, missedRuns, processQueue } from "@/lib/agents/queue";
 import { KNOWN_WORKFLOWS, buildHandlers } from "@/lib/agents/workflows";
 import { purgeGiveawayEntries } from "@/lib/giveaway-retention";
 import { proposeJourneys, sendApprovedJourneys } from "@/lib/journey-run";
+import { sendDailyBriefing } from "@/lib/daily-briefing";
 
 const safeEqual = (a: string, b: string) => { const x = Buffer.from(a); const y = Buffer.from(b); return x.length === y.length && timingSafeEqual(x, y); };
 
@@ -36,7 +37,8 @@ export async function GET(req: Request) {
     let retention: { giveaway: string; erased: number }[] = []; try { retention = await purgeGiveawayEntries(db, now); } catch { /* retention is retried on the next wake-up */ }
     let journeys: { proposed: number; sent: number; skipped: number } = { proposed: 0, sent: 0, skipped: 0 };
     try { const p = await proposeJourneys(db, now); const d = await sendApprovedJourneys(db, now); journeys = { proposed: p.proposed, sent: d.sent, skipped: d.skipped }; } catch { /* retried on the next wake-up */ }
-    const result = { queued, worked, missed: missedRuns(sched, last, now), retention, journeys };
+    let briefing: { sent: boolean; reason?: string } = { sent: false }; try { briefing = await sendDailyBriefing(db, now); } catch { /* retried on the next wake-up */ }
+    const result = { queued, worked, missed: missedRuns(sched, last, now), retention, journeys, briefing };
     return NextResponse.json(result, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "Run failed." }, { status: 500 });
