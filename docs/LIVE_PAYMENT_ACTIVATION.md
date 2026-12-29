@@ -15,7 +15,7 @@ Nothing here is switched on. Live payments need your explicit "go". A Stripe TES
 ## C. Business and legal (you decide, I implement)
 1. Correspondence address (needed for the terms of sale and Stripe). A PO box or mail-forwarding address is fine.
 2. Approve the Terms of sale and the cancellation and refund wording. I then add the address to `data/legal.json`; the terms page appears automatically.
-3. Final prices: pre-order £44.99, registered early access £49.99, general £54.99, after you confirm the supplier cost.
+3. Prices (set 29 Dec 2026 on Production, hidden until opening): introductory pre-order £49.99, planned general price £59.99; the £44.99 and separate early-access tiers are retired. Confirm the supplier cost covers this.
 4. Delivery: a confirmed estimated date (shown at checkout and in the confirmation email) and the dispatch promise.
 
 ## D. Product readiness (you confirm, I enter)
@@ -24,10 +24,20 @@ Nothing here is switched on. Live payments need your explicit "go". A Stripe TES
 3. Fabric composition and care wording, only as the supplier confirms it.
 
 ## E. What I do on your "go" (about 30 minutes)
-1. Enter capacity rows, mark the product `preorder_enabled`, live and purchasable; set the campaign to `preorder_open` with price, early-access price, general price, `redemptionEnabled`, `datesConfirmed` and the delivery date in Admin > Winter Drop.
+1. Enter capacity rows, mark the product `preorder_enabled`, live and purchasable; set the campaign to `preorder_open` with `showPrices` on (prices already stored), `redemptionEnabled`, `datesConfirmed` and the delivery date in Admin > Winter Drop.
 2. Redeploy Production and check: the guard no longer blocks, the pre-order panel opens, prices come from the dashboard.
 3. One real £44.99 order with your own card, then refund it from Stripe, and confirm: confirmation email, order in Admin, capacity used then released, no duplicates.
 4. Then, and only then, send the pre-order launch email to people who registered (it needs your approval of the final text and audience).
 
 ## F. Already tested in the sandbox on the isolated staging database
 Colour and size selection, pre-order pricing, capacity allocation and release, duplicate webhook, expiry, full and partial refund (real PostgreSQL with synthetic Stripe events), registration and confirmation email (staging). Stripe-hosted payment pages, real card success and failure, and live webhook delivery are tested in the sandbox run described in the master report.
+
+## G. General (in-stock) products: what is actually missing (29 Dec 2026)
+Production has 14 live, purchasable products and 48 variants, but **0 variants have a counted stock quantity**, so none can be bought: by design an uncounted variant is never sold, and I will not invent quantities. To sell ordinary products: Admin > Stock count, enter the units you physically hold for each variant. Anything you do not count stays unavailable. Add product weights at the same time if you want accurate international shipping. Then, with the live keys in section B, the shop sells counted products immediately; no code change is needed.
+
+
+## Status 29 Dec 2026 (evening)
+- Live Stripe account acct_1UjmsFHDXWoHiIfM: charges and payouts enabled, no requirements due, descriptor YAQEEN COLLECTIVE, individual/GBP. Live webhook we_1UrjxmHDXWoHiIfM enabled with the 5 events; its signing secret is already in Vercel Production (Sensitive).
+- STILL BLOCKING: Vercel `STRIPE_SECRET_KEY` for Production is still the shared sandbox key. The live secret/restricted key cannot be created or read through the Stripe connector; the founder must create it in the Stripe dashboard and paste it in Vercel, Production only (keep the Preview branch variable on the sandbox key). Then set `COLLECT_CUSTOMER_DATA=on` for Production and redeploy.
+- Djellaba: 15 variants given placeholder pre-order capacity 2 each (founder instruction); not counted stock; pre-orders stay disabled.
+- Business address set to Kensal Rise Post Office, 87 Chamberlayne Road, London NW10 3ND (founder instruction); confirm it is a genuine mail-receiving arrangement. Terms, returns and shipping pages become public with this commit.

@@ -3,7 +3,7 @@
   "approved": true,
   "entity": {
     "legalName": "Valerio Morucci, trading as Yaqeen Collective",
-    "address": "",
+    "address": "Kensal Rise Post Office, 87 Chamberlayne Road, London NW10 3ND",
     "dataContact": "support@yaqeencollective.com",
     "orderRetention": "6 years",
     "messageRetention": "12 months after we last reply",
@@ -121,6 +121,15 @@
           "p": [
             "See our Shipping page for costs and dispatch times. Your order is at our risk until it is delivered to you.",
             "We will deliver without undue delay and in any case within 30 days of your order unless we agree otherwise with you."
+          ]
+        },
+        {
+          "h": "Pre-orders",
+          "p": [
+            "A pre-order is an order for an item that has not yet been made or received. You pay in full when you order, and we say clearly on the product page and in your confirmation that it is a pre-order.",
+            "We show an estimated delivery date. It is an estimate, not a guarantee. If it moves, we will email you before the date passes, and if the delay is more than 14 days beyond the estimate you can cancel for a full refund.",
+            "You can cancel a pre-order for a full refund at any time before we dispatch it. Email [[dataContact]] with your order number. Once it has been delivered, our normal 14-day cancellation and returns rights apply.",
+            "Pre-orders are made against limited quantities that we confirm with our supplier. If we cannot supply your size or colour, we will tell you and refund you in full."
           ]
         },
         {
