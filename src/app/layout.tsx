@@ -170,8 +170,24 @@ async function Chrome() {
   // The Winter Collection link appears only once the founder has made the campaign public (never before).
   const winter = await import("@/lib/campaign-config").then((m) => m.loadCampaign("winter-drop")).catch(() => null);
   const baseLinks = config.nav.links.filter((l) => open || !/^\/(gifts|winter|ramadan)/.test(l.href)).filter(hasPublic(publicCollections));
-  const links = winter?.public && !baseLinks.some((l) => l.href === "/winter-drop") ? [...baseLinks, { label: "Winter", href: "/winter-drop" }] : baseLinks;
+  const withWinter = winter?.public && !baseLinks.some((l) => l.href === "/winter-drop") ? [...baseLinks, { label: "Winter", href: "/winter-drop" }] : baseLinks;
+  const links = withWinter.some((l) => l.href === "/community") ? withWinter : [...withWinter, { label: "Community", href: "/community" }];
   return <Nav links={links} announcement={config.announcement} entries={entries} />;
+}
+
+/** A permanent, visible way into the community at the foot of every public page (not only a link in a list). */
+function FooterCommunity() {
+  return (
+    <HideOn paths={["/community", "/whatsapp", "/links"]} prefixes={["/admin", "/checkout", "/cart", "/r/", "/giveaway"]}>
+      <div className="mb-14 flex flex-col gap-5 border-b border-line pb-14 md:flex-row md:items-end md:justify-between">
+        <div>
+          <h2 className="t-title">Yaqeen community</h2>
+          <p className="t-body mt-2 max-w-md">Early access, restocks and a monthly giveaway. Free to join.</p>
+        </div>
+        <Link href="/community?source=footer" className="press inline-flex min-h-12 items-center self-start rounded-full bg-white px-8 text-ui font-medium text-black md:self-auto">Join the community</Link>
+      </div>
+    </HideOn>
+  );
 }
 
 /** Footer sign-up + the quiet prompt both read the editable newsletter config. */
@@ -246,6 +262,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 
           <footer className="border-t border-line">
             <div className="wrap pb-8 pt-12 md:pt-[var(--space-section)]">
+              <FooterCommunity />
               <Suspense><FooterSignup /></Suspense>
               <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1.2fr] lg:gap-12">
                 <div className="col-span-2 lg:col-span-1">
