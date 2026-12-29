@@ -34,3 +34,10 @@ Colour and size selection, pre-order pricing, capacity allocation and release, d
 
 ## G. General (in-stock) products: what is actually missing (29 Dec 2026)
 Production has 14 live, purchasable products and 48 variants, but **0 variants have a counted stock quantity**, so none can be bought: by design an uncounted variant is never sold, and I will not invent quantities. To sell ordinary products: Admin > Stock count, enter the units you physically hold for each variant. Anything you do not count stays unavailable. Add product weights at the same time if you want accurate international shipping. Then, with the live keys in section B, the shop sells counted products immediately; no code change is needed.
+
+
+## Status 29 Dec 2026 (evening)
+- Live Stripe account acct_1UjmsFHDXWoHiIfM: charges and payouts enabled, no requirements due, descriptor YAQEEN COLLECTIVE, individual/GBP. Live webhook we_1UrjxmHDXWoHiIfM enabled with the 5 events; its signing secret is already in Vercel Production (Sensitive).
+- STILL BLOCKING: Vercel `STRIPE_SECRET_KEY` for Production is still the shared sandbox key. The live secret/restricted key cannot be created or read through the Stripe connector; the founder must create it in the Stripe dashboard and paste it in Vercel, Production only (keep the Preview branch variable on the sandbox key). Then set `COLLECT_CUSTOMER_DATA=on` for Production and redeploy.
+- Djellaba: 15 variants given placeholder pre-order capacity 2 each (founder instruction); not counted stock; pre-orders stay disabled.
+- Business address set to Kensal Rise Post Office, 87 Chamberlayne Road, London NW10 3ND (founder instruction); confirm it is a genuine mail-receiving arrangement. Terms, returns and shipping pages become public with this commit.
