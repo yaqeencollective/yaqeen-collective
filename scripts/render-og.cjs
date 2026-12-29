@@ -1,0 +1,10 @@
+/* Branded 1200x630 social preview images (Open Graph) for shared links. Run: node scripts/render-og.cjs */
+const fs = require("fs"), { chromium } = require("playwright");
+const b64 = (f) => fs.readFileSync(f).toString("base64");
+const inter = b64("node_modules/@fontsource-variable/inter/files/inter-latin-standard-normal.woff2"); const mark = "data:image/png;base64," + b64("public/brand/mark-email-gold.png");
+const pages = { community: ["YAQEEN COMMUNITY", "You're invited."], whatsapp: ["WHATSAPP CHANNEL", "Follow Yaqeen on WhatsApp."], links: ["YAQEEN COLLECTIVE", "Shop. Join. Follow."], giveaway: ["COMMUNITY GIVEAWAY", "Win a premium Yaqeen shemagh."], winter: ["THE WINTER COLLECTION", "Moroccan hooded djellabas."], ramadan: ["RAMADAN 2027", "Prepare with intention."], partnerships: ["PARTNERSHIPS", "Grow with Yaqeen."] };
+const html = (l, h) => `<!doctype html><meta charset=utf-8><style>@font-face{font-family:Inter;src:url(data:font/woff2;base64,${inter});font-weight:100 900}*{margin:0}body{width:1200px;height:630px;background:#000;color:#f5f5f5;font-family:Inter;display:flex;align-items:center;padding:0 96px;gap:80px;position:relative}
+.m{height:300px}.l{font-size:22px;letter-spacing:.3em;color:#C9AE78;font-weight:500}.h{font-size:84px;line-height:1.04;letter-spacing:-.035em;font-weight:600;margin-top:26px;max-width:700px}.f{position:absolute;bottom:48px;left:96px;font-size:18px;letter-spacing:.3em;color:#666}.r{position:absolute;right:0;top:0;width:2px;height:100%;background:#1c1c1c}</style><img class=m src="${mark}"><div><div class=l>${l}</div><div class=h>${h}</div></div><div class=f>YAQEENCOLLECTIVE.COM</div>`;
+(async () => { const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1200, height: 630 } }); fs.mkdirSync("public/og", { recursive: true });
+  for (const [k, [l, h]] of Object.entries(pages)) { await p.setContent(html(l, h)); await p.evaluate(() => document.fonts.ready); await p.screenshot({ path: `public/og/${k}.png` }); }
+  await b.close(); console.log("og", Object.keys(pages).length); })();
