@@ -15,7 +15,7 @@ export function pgAdapter(db: TestDb) {
     let cols = "*"; let head = false; let count = false; let ret = false;
     let row: Record<string, unknown> = {}; let rows: Record<string, unknown>[] | null = null;
     const where: [string, string, unknown][] = [];
-    let orderBy = ""; let lim = "";
+    let orderBy = ""; let lim = ""; let conflict = "";
     const q: any = {
       select(c = "*", o?: { count?: string; head?: boolean }) { if (op === "select") cols = c; else { ret = true; cols = c; } head = !!o?.head; count = !!o?.count; return q; },
       insert(r: Record<string, unknown> | Record<string, unknown>[]) { op = "insert"; if (Array.isArray(r)) { rows = r; row = r[0] ?? {}; } else row = r; return q; },
@@ -27,6 +27,7 @@ export function pgAdapter(db: TestDb) {
         const parts = expr.split(",").map((p) => { const m = /^([a-z_]+)\.(is\.null|not\.like|like|eq)\.?(.*)$/.exec(p); if (!m) throw new Error(`unsupported or(): ${p}`); const [, c, o, v] = m; const lit = `'${v.replace(/'/g, "''").replace(/\*/g, "%")}'`; return o === "is.null" ? `${c} is null` : o === "not.like" ? `(${c} is null or ${c} not like ${lit})` : o === "like" ? `${c} like ${lit}` : `${c} = ${lit}`; });
         where.push([`(${parts.join(" or ")})`, "raw", null]); return q;
       },
+      upsert(r: Record<string, unknown>, o?: { onConflict?: string }) { op = "insert"; row = r; conflict = o?.onConflict ?? ""; return q; },
       update(r: Record<string, unknown>) { op = "update"; row = r; return q; },
       eq(c: string, v: unknown) { where.push([c, "=", v]); return q; },
       gt(c: string, v: unknown) { where.push([c, ">", v]); return q; },
@@ -51,7 +52,7 @@ export function pgAdapter(db: TestDb) {
         if (op === "insert") {
           const list = rows ?? [row]; const ks = Object.keys(list[0] ?? {});
           const tuples = list.map((r) => `(${ks.map((k) => { params.push(prep(k, r[k])); return `$${params.length}`; }).join(", ")})`);
-          sql = `insert into ${table} (${ks.join(", ")}) values ${tuples.join(", ")}${ret ? ` returning ${cols}` : ""}`;
+          sql = `insert into ${table} (${ks.join(", ")}) values ${tuples.join(", ")}${conflict ? ` on conflict (${conflict}) do update set ${ks.filter((k) => k !== conflict).map((k) => `${k} = excluded.${k}`).join(", ")}` : ""}${ret ? ` returning ${cols}` : ""}`;
         } else if (op === "update") {
           const ks = Object.keys(row); ks.forEach((k) => params.push(prep(k, row[k])));
           const set = ks.map((k, i) => `${k} = $${i + 1}`).join(", ");
@@ -68,7 +69,7 @@ export function pgAdapter(db: TestDb) {
         const iso = (row: Record<string, unknown> | undefined) => (row ? Object.fromEntries(Object.entries(row).map(([k, v]) => [k, v instanceof Date ? v.toISOString() : v])) : row);
         if (one) { if (!r.rows[0] && must) return { data: null, error: { message: "no rows" } }; return { data: iso(r.rows[0]) ?? null, error: null }; }
         return { data: r.rows.map(iso), error: null };
-      } catch (e) { return { data: null, error: { message: (e as Error).message } }; }
+      } catch (e) { return { data: null, error: { message: (e as Error).message, code: (e as { code?: string }).code } }; }
     }
     return q;
   };

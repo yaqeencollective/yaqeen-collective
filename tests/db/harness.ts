@@ -9,7 +9,7 @@ export async function freshDb(): Promise<PGlite> {
   const db = new PGlite();
   await db.exec(STUBS);
   const dir = join(process.cwd(), "supabase/migrations");
-  for (const f of readdirSync(dir).filter((x) => x.endsWith(".sql")).sort()) await db.exec(readFileSync(join(dir, f), "utf8"));
+  for (const f of readdirSync(dir).filter((x) => x.endsWith(".sql") && !x.includes("rollback")).sort()) await db.exec(readFileSync(join(dir, f), "utf8"));
   return db;
 }
 

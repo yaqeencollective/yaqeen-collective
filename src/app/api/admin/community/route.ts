@@ -109,6 +109,7 @@ export async function POST(req: Request) {
       await audit(db, userId, "giveaway.purge", g.key, { rows: (rows ?? []).length }); return NextResponse.json({ ok: true });
     }
     if (b.action === "giveaway_close") { await db.from("giveaways").update({ status: g.status === "drawn" ? "drawn" : "closed" }).eq("id", g.id); await audit(db, userId, "giveaway.close", g.key); return NextResponse.json({ ok: true }); }
+    if ((b.action === "ig_entry" || b.action === "draw") && (g as { entry_mode?: string }).entry_mode === "admin") return bad("This is the Community Draw. Use its own panel to add entries and to draw both prizes.", 409);
     if (b.action === "ig_entry") {
       const handle = (cleanText(b.handle) ?? "").replace(/^@/, "").toLowerCase(); if (!/^[a-z0-9._]{1,30}$/.test(handle)) return bad("Enter the Instagram username.");
       if (g.status === "draft") return bad("Approve the giveaway before recording entries.");

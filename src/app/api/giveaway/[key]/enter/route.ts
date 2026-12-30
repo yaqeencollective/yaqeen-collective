@@ -17,8 +17,9 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ key: strin
   if (process.env.COMMERCE_PROVIDER !== "supabase" || !process.env.SUPABASE_SERVICE_ROLE_KEY) return NextResponse.json({ error: "Entries are opening soon." }, { status: 503 });
   try {
     const { createServerClient } = await import("@/lib/supabase/server"); const db = createServerClient();
-    const { data: g } = await db.from("giveaways").select("id,status,opens_at,closes_at,prize,prize_confirmed,terms,approved_at").eq("key", key).maybeSingle();
+    const { data: g } = await db.from("giveaways").select("id,status,opens_at,closes_at,prize,prize_confirmed,terms,approved_at,entry_mode").eq("key", key).maybeSingle();
     if (!g) return NextResponse.json({ error: "This giveaway is not available." }, { status: 404 });
+    if ((g as { entry_mode?: string }).entry_mode === "admin") return NextResponse.json({ error: "Entries for this giveaway are taken by direct message on Instagram." }, { status: 409 });
     if (!giveawayIsOpen(g)) return NextResponse.json({ error: "This giveaway is not open for entries." }, { status: 409 });
     const reference = newEntryReference();
     const { data: row, error } = await db.from("giveaway_entries").insert({ giveaway_id: g.id, reference, email, first_name: cleanName(b.firstName), route: "web", ig_handle: cleanText(b.igHandle), status: "valid", marketing_consent: b.marketing === true }).select("reference").single();

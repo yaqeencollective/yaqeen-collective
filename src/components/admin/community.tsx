@@ -7,6 +7,7 @@ import { adminFetch } from "./api";
 import { Field, Stat, Table, Td, field, money } from "./ui";
 import { TERMS_TEMPLATE } from "@/lib/giveaway-template";
 import plan from "../../../data/whatsapp-plan.json";
+import { CommunityDraw } from "./community-draw";
 import { LINK_SOURCES, LINK_TARGETS, trackedUrl } from "@/lib/tracked-links";
 
 type Counts = Record<string, number>;
@@ -66,6 +67,7 @@ function Screen({ token }: { token: string }) {
           </section>
           <WhatsAppQueue queue={data.queue ?? {}} send={send} />
           <LinkBuilder token={token} whatsappSet={Boolean(data.config.whatsappChannelUrl)} />
+          <CommunityDraw token={token} />
           <GiveawaySection data={data} sel={sel} setSel={setSel} send={send} />
           <section aria-label="What these numbers can and cannot tell you"><h2 className="t-sub">Limits of the data</h2><ul className="mt-3 grid max-w-2xl gap-2 text-meta text-silver">{data.limitations.map((l) => <li key={l}>{l}</li>)}</ul></section>
         </div>
