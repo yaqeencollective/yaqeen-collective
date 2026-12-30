@@ -42,3 +42,22 @@ describe("community growth set", () => {
     }
   });
 });
+
+describe("evidence rule", () => {
+  it("every post that cites the Qur'an or a hadith carries a verified source with a link for each citation", () => {
+    const cite = /Sahih al-Bukhari (\d+)|Qur'an (\d+:\d+)/g;
+    for (const i of buildManifest()) {
+      const text = `${i.caption} ${i.hook ?? ""}`; const keys = new Set<string>(); let m: RegExpExecArray | null; cite.lastIndex = 0;
+      while ((m = cite.exec(text))) keys.add(m[1] ?? m[2]);
+      for (const k of keys) {
+        const r = i.refs.find((x) => x.ref.includes(k));
+        expect(r, `${i.id} cites ${k} without evidence`).toBeTruthy();
+        expect(r!.verified, `${i.id} ${k} not verified`).toBe(true); expect(r!.urls.length, `${i.id} ${k} has no link`).toBeGreaterThan(0);
+      }
+    }
+  });
+  it("never repeats the same reference across daily reminders", async () => {
+    const refs = buildManifest().filter((i) => i.kind === "Daily reminder").map((i) => i.refs[0].ref);
+    expect(new Set(refs).size).toBe(refs.length);
+  });
+});

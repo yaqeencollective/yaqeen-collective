@@ -28,3 +28,9 @@ content (research, scripts, calendar), social (export and status), creators (dis
 
 ## Phase status (30 Dec 2026)
 Operational: Today home, Content queue, Approvals, morning email, test briefing, push (needs a device to enable it), Inspiration library, installable app, Growth hub, promotions simulator, referrals, journeys (propose only), partner commissions, payouts record. Our story, Community and WhatsApp pages use the dust artwork. Jumu'ah series (4 verified Fridays) loaded. Not built: Hijri calendar library, performance feedback loop, animated video production, Ramadan, Eid and gifting pages, creator shortlist of 30, Ramadan and 404 dust pages.
+
+
+## Content rules added 30 Dec 2026 (permanent)
+- Colourways: black, ivory, charcoal only (see CLAUDE.md). Apple-plain copy, no slogans.
+- Evidence: every Qur'an or hadith item shows reference, translator, grade, consulted date and a source link in the Content tab; nothing is posted without it. New references each day from quran.com and the hadith dataset that mirrors sunnah.com; no repeats.
+- Weekly plan: `npx tsx scripts/weekly-plan.ts`, written to `docs/WEEKLY_PLAN.md`. Extend the reminder library by adding entries to `scripts/build-reminders.cjs` and running it.

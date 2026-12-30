@@ -4,8 +4,10 @@ const { fs, chromium, top, foot, row, shot } = require("./lib/cream.cjs");
 const CTA = "Follow the Channel · link in bio";
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const daily = JSON.parse(fs.readFileSync("data/daily-reminders.json", "utf8")).items;
-const dailyCard = (it, i) => { const q = it.quote.replace(/\.$/, ""); const size = q.length > 130 ? 64 : q.length > 80 ? 78 : 92;
-  return `${["", "<!--light-->", "<!--stone-->"][i % 3]}${top("Daily reminder")}<div style="position:absolute;left:96px;right:96px;top:300px"><div class=k>${esc(it.title)}</div><div class=h style="font-size:${size}px;margin-top:56px;letter-spacing:-.045em">${esc(q)}.</div></div>${foot(70, esc(it.ref), "Follow the Channel")}`; };
+const risky = /[\u06D6-\u06ED\u08D3-\u08FF\u06DD]/;
+const dailyCard = (it, i) => { const q = it.quote.replace(/\.$/, ""); const ar = it.arabic && it.arabic.length < 100 && !risky.test(it.arabic) ? it.arabic : "";
+  const size = ar ? (q.length > 100 ? 56 : 64) : q.length > 130 ? 64 : q.length > 80 ? 78 : 92;
+  return `${["", "<!--light-->", "<!--stone-->"][i % 3]}${top()}<div style="position:absolute;left:96px;right:96px;top:300px"><div class=k>${esc(it.title)}</div>${ar ? `<div class=ar style="font-size:70px;line-height:1.8;margin-top:48px;text-align:right">${esc(ar)}</div>` : ""}<div class=h style="font-size:${size}px;margin-top:${ar ? 44 : 56}px;letter-spacing:-.045em">${esc(q)}.</div></div>${foot(70, esc(it.ref), "Follow the Channel")}`; };
 const series = [
   { ar: "يقين", kick: "A series", head: "Yaqeen.", sub: "The word behind our name." },
   { kick: "What it means", head: "Certainty.", sub: "Conviction so firm that doubt cannot move it. We try to hold everything we make, and everything we say, to that standard." },
