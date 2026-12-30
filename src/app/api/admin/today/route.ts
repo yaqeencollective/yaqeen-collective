@@ -43,7 +43,7 @@ export async function GET(req: Request) {
     const todayAll = views.filter((v) => v.today && v.status !== "skipped");
     const tomorrowStr = new Date(new Date(`${views.find((v) => v.today)?.date ?? now.toISOString().slice(0, 10)}T12:00:00Z`).getTime() + 86400000).toISOString().slice(0, 10);
     const tomorrowAll = views.filter((v) => v.date === tomorrowStr && v.status !== "skipped");
-    const brief = (v: (typeof views)[number]) => ({ id: v.id, title: v.title, platform: platformLabel(v.platform), time: v.time, stage: stageOf(v), status: v.status, asset: v.assets[0]?.src ?? null, caption: [v.caption, v.hashtags.join(" ")].filter(Boolean).join("\n\n"), published: v.status === "published" });
+    const brief = (v: (typeof views)[number]) => ({ id: v.id, title: v.title, platform: platformLabel(v.platform), time: v.time, stage: stageOf(v), status: v.status, asset: v.assets[0]?.src ?? null, assets: v.assets.map((a) => a.src), caption: [v.caption, v.hashtags.join(" ")].filter(Boolean).join("\n\n"), published: v.status === "published" });
     const needApproval = views.filter((v) => (v.today || v.overdue) && v.status === "draft");
     const overdue = views.filter((v) => v.overdue);
     const paid = orders.filter((o) => o.payment_status === "paid");
