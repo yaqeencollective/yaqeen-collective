@@ -11,6 +11,7 @@ import { ContentQueue } from "./content-queue";
 import { Today } from "./today";
 import { NotifyPanel } from "./notify-panel";
 import { PopupManager } from "./popup-manager";
+import { LinksManager } from "./links-manager";
 import { CommunityDraw } from "./community-draw";
 import { DEFAULT_REFERRAL } from "@/lib/customer-referral";
 
@@ -21,7 +22,7 @@ type Product = { handle: string; title: string; pricePence: number; costKnown: b
 type Hub = { approvals: Approval[]; referrals: { config: typeof DEFAULT_REFERRAL; codes: number; rewards: Reward[] }; journeys: Record<string, string | number>; partners: Partner[]; products: Product[]; missingTables: string[] };
 type Commercial = { community: { subscribed: number; pending: number; newLast30: number; bySource: Record<string, number> }; whatsappClicks30d: Record<string, number>; giveawayEntries30d: number; sales30d: { orders: number; netPence: number }; referrals: { live: boolean }; notTracked: string[] };
 
-const TABS = [["today", "Today"], ["content", "Content"], ["approvals", "Approvals"], ["promotions", "Promotions"], ["referrals", "Referrals"], ["emails", "Emails and journeys"], ["partners", "Partners"], ["giveaway", "Giveaway"], ["popup", "Pop-up"], ["calendar", "Creators and calendar"]] as const;
+const TABS = [["today", "Today"], ["content", "Content"], ["approvals", "Approvals"], ["promotions", "Promotions"], ["referrals", "Referrals"], ["emails", "Emails and journeys"], ["partners", "Partners"], ["giveaway", "Giveaway"], ["popup", "Pop-up"], ["links", "Links"], ["calendar", "Creators and calendar"]] as const;
 type Tab = (typeof TABS)[number][0];
 const gbp = (p: number) => `£${(p / 100).toFixed(2)}`;
 
@@ -43,6 +44,7 @@ function Hub({ token }: { token: string }) {
       </nav>
       {tab === "today" && <Today token={token} go={(t) => pick(t as Tab)} notifyTest={<NotifyPanel token={token} />} />}
       {tab === "giveaway" && <CommunityDraw token={token} />}
+      {tab === "links" && <LinksManager token={token} />}
       {tab === "popup" && <PopupManager token={token} />}
       {tab === "content" && <ContentQueue token={token} initialShare={typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("url") ?? new URLSearchParams(window.location.search).get("text") ?? undefined : undefined} />}
       <Async loading={hub.loading} error={hub.error} retry={hub.reload}>

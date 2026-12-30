@@ -1,59 +1,46 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Suspense } from "react";
-import { loadCommunityConfig } from "@/lib/community-config";
-import { futureFeaturesPublic } from "@/lib/launch-flags";
-import { giveawayIsOpen } from "@/lib/community";
-import { Icon, IMG } from "@/components/community-ui";
+import { LinksBeacon } from "@/components/links-beacon";
+import { linkOut, parseLinks, trafficSource, type LinkItem } from "@/lib/links";
 
 export const metadata: Metadata = {
   openGraph: { images: [{ url: "/og/links.png", width: 1200, height: 630, alt: "Yaqeen Collective" }] }, twitter: { card: "summary_large_image", images: ["/og/links.png"] },
-  title: { absolute: "Yaqeen Collective | Islamic lifestyle, clothing and gifting" }, description: "Shop Yaqeen, join the community and follow the WhatsApp Channel.", alternates: { canonical: "/links" },
+  title: { absolute: "Yaqeen Collective | Islamic lifestyle, clothing and gifting" }, description: "Join the WhatsApp Channel and our first giveaway, join the community and see the Winter Collection.", alternates: { canonical: "/links" },
 };
-type Item = { label: string; sub: string; href: string; img?: string; icon?: React.ReactNode };
 
-async function openGiveaway() {
-  if (process.env.COMMERCE_PROVIDER !== "supabase" || !process.env.SUPABASE_SERVICE_ROLE_KEY) return null;
-  try {
-    const { createServerClient } = await import("@/lib/supabase/server");
-    const { data } = await createServerClient().from("giveaways").select("key,name,prize,prize_confirmed,terms,opens_at,closes_at,status,approved_at").eq("status", "approved").order("closes_at").limit(5);
-    const g = ((data ?? []) as { key: string; name: string; prize: string; prize_confirmed: boolean; terms: string; opens_at: string | null; closes_at: string | null; status: string; approved_at: string | null }[]).find((x) => giveawayIsOpen(x));
-    return g ?? null;
-  } catch { return null; }
+/** The links come from Admin > Growth > Links (config.links); with no database they fall back to the defaults. */
+async function loadLinks(): Promise<LinkItem[]> {
+  if (process.env.COMMERCE_PROVIDER !== "supabase" || !process.env.SUPABASE_SERVICE_ROLE_KEY) return parseLinks(null).links;
+  try { const { createServerClient } = await import("@/lib/supabase/server"); const { data } = await createServerClient().from("site_content").select("value").eq("key", "config.links").maybeSingle(); return parseLinks(data?.value ?? null).links; } catch { return parseLinks(null).links; }
 }
+const Arrow = () => <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
 async function Links({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const sp = await searchParams; const cfg = await loadCommunityConfig(); const giveaway = await openGiveaway();
-  const keep = new URLSearchParams(); for (const k of ["utm_source", "utm_medium", "utm_campaign", "campaign", "ref"]) { const v = sp[k]; if (typeof v === "string" && v) keep.set(k, v.slice(0, 60)); }
-  const src = typeof sp.utm_source === "string" ? sp.utm_source.replace(/[^\w-]/g, "").slice(0, 30) : "links";
-  const q = (extra: Record<string, string>) => { const p = new URLSearchParams(keep); for (const [k, v] of Object.entries(extra)) p.set(k, v); return `?${p}`; };
-  // The featured card follows the commercial calendar: an open giveaway first, otherwise the Winter Collection.
-  const featured: Item = giveaway ? { label: giveaway.name, sub: "Free to enter. Closes soon.", href: `/giveaway/${giveaway.key}${q({ utm_source: src })}`, img: IMG.shemagh } : { label: "The Winter Collection", sub: "Moroccan hooded djellabas. Register to hear first.", href: `/winter-drop${q({ utm_source: src })}`, img: IMG.hoodGrey };
-  const items: Item[] = [
-    { label: "Shop Yaqeen", sub: "Shemaghs, thobes, kufis and more", href: `/shop${q({ utm_source: src, utm_medium: "social" })}`, img: IMG.shemaghNavy },
-    ...(cfg.whatsappChannelUrl ? [{ label: "Follow on WhatsApp", sub: "Reminders, restocks and previews", href: `/go/whatsapp/channel?source=${src}`, icon: <Icon.WhatsApp /> }] : []),
-    { label: "Join the community", sub: "Early access and member offers. Free", href: `/community${q({ source: "social" })}`, icon: <Icon.Mail /> },
-    ...(futureFeaturesPublic() ? [{ label: "Ramadan 2027", sub: "Register your interest", href: `/ramadan${q({ utm_source: src })}`, icon: <Icon.Moon /> }] : []),
-  ];
+  const sp = await searchParams; const source = trafficSource(sp); const all = (await loadLinks()).filter((l) => !l.hidden);
+  const featured = all.find((l) => l.featured); const rest = all.filter((l) => l !== featured);
   return (
-    <div className="fixed inset-0 z-[70] overflow-y-auto bg-heritage-obsidian text-heritage-ivory">
-      <main className="mx-auto flex min-h-full max-w-md flex-col px-6 pb-14 pt-16">
-        <header>
-          <Image src="/brand/mark-email-gold.png" alt="Yaqeen Collective" width={96} height={125} priority className="h-[4.25rem] w-auto" />
-          <h1 className="mt-10 text-[clamp(2.6rem,12vw,3.4rem)] font-medium leading-[0.95] tracking-[-0.055em]">Yaqeen<br />Collective</h1>
-          <p className="mt-5 max-w-[19rem] text-[1.02rem] leading-relaxed text-[#9a9a9a]">Islamic lifestyle, clothing and gifting, made with intention.</p>
+    <div className="fixed inset-0 z-[70] overflow-y-auto bg-black text-white">
+      <LinksBeacon source={source} />
+      <main className="mx-auto flex min-h-full max-w-md flex-col px-6 pb-10 pt-12">
+        <header className="flex items-center gap-4">
+          <Image src="/brand/mark-email-gold.png" alt="" width={96} height={125} priority className="h-[3.4rem] w-auto" />
+          <div><h1 className="text-[1.5rem] font-[620] leading-none tracking-[-0.04em]">Yaqeen Collective</h1><p className="mt-1.5 text-[0.92rem] tracking-[-0.011em] text-white/50">Islamic lifestyle, clothing and gifting.</p></div>
         </header>
-        <a href={featured.href} className="group mt-12 block border-t border-white/[0.18] pt-6 transition-opacity active:opacity-60 motion-reduce:transition-none">
-          <p className="text-[0.72rem] uppercase tracking-[0.3em] text-heritage-gold">{giveaway ? "Giveaway" : "Coming soon"}</p>
-          <p className="mt-3 flex items-start justify-between gap-6 text-[1.9rem] font-medium leading-[1.02] tracking-[-0.045em]"><span>{featured.label}</span><span className="mt-1 text-white/60 transition-transform group-hover:translate-x-1 motion-reduce:transition-none"><Icon.Arrow /></span></p>
-          <p className="mt-3 max-w-[18rem] text-[0.98rem] leading-relaxed text-[#8a8a8a]">{featured.sub}</p>
-        </a>
-        <nav className="mt-8 grid grid-cols-[minmax(0,1fr)]" aria-label="Links">{items.map((it) => (
-          <a key={it.label} href={it.href} className="group flex items-center justify-between gap-6 border-t border-white/[0.12] py-5 transition-opacity active:opacity-60 motion-reduce:transition-none last:border-b">
-            <span className="min-w-0"><span className="block text-[1.35rem] font-medium tracking-[-0.03em]">{it.label}</span><span className="mt-0.5 block truncate text-[0.9rem] text-[#7a7a7a]">{it.sub}</span></span>
-            <span className="text-white/50 transition-transform group-hover:translate-x-1 motion-reduce:transition-none"><Icon.Arrow /></span>
-          </a>))}</nav>
-        <p className="mt-auto pt-14 text-center text-[0.7rem] tracking-[0.3em] text-[#4d4d4d]">YAQEENCOLLECTIVE.COM</p>
+        {featured && (
+          <a href={linkOut(featured.id, source)} className="press mt-10 flex min-h-[5.6rem] items-center justify-between gap-5 rounded-[1.4rem] bg-white px-6 py-5 text-black transition-opacity active:opacity-80 motion-reduce:transition-none">
+            <span className="min-w-0"><span className="block text-[1.4rem] font-[620] leading-[1.05] tracking-[-0.04em]">{featured.label}</span>{featured.sub && <span className="mt-1.5 block text-[0.95rem] leading-snug tracking-[-0.011em] text-black/60">{featured.sub}</span>}</span>
+            <span className="shrink-0 text-black"><Arrow /></span>
+          </a>
+        )}
+        <nav className="mt-4" aria-label="Links">
+          {rest.map((l) => (
+            <a key={l.id} href={linkOut(l.id, source)} className="press group flex min-h-[4.6rem] items-center justify-between gap-5 border-t border-white/[0.12] py-4 last:border-b transition-opacity active:opacity-60 motion-reduce:transition-none">
+              <span className="min-w-0"><span className="block text-[1.15rem] font-medium tracking-[-0.03em]">{l.label}</span>{l.sub && <span className="mt-0.5 block text-[0.9rem] leading-snug text-white/45">{l.sub}</span>}</span>
+              <span className="shrink-0 text-white/45 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"><Arrow /></span>
+            </a>))}
+        </nav>
+        <p className="mt-auto pt-12 text-center text-[0.68rem] tracking-[0.3em] text-white/30">YAQEENCOLLECTIVE.COM</p>
       </main>
     </div>
   );
