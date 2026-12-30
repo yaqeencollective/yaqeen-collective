@@ -5,6 +5,7 @@ import jumuahMail from "../../data/jumuah-emails.json";
 import daily from "../../data/daily-reminders.json";
 import carousels from "../../data/carousels.json";
 import surahs from "../../data/surahs.json";
+import tafsirCache from "../../data/tafsir-cache.json";
 const cite = (ref: string) => ref.replace(/Qur'an (\d+):/, (_m, c: string) => `Surah ${(surahs as Record<string, { name: string; ar: string }>)[c]?.name ?? ""} (سورة ${(surahs as Record<string, { ar: string }>)[c]?.ar ?? ""}), Qur'an ${c}:`);
 
 /**
@@ -69,13 +70,16 @@ function attachEvidence(items: Item[]): Item[] {
   const registry = new Map<string, Item["refs"][number]>();
   for (const e of (plan as { evidence?: { ref: string; arabic?: string; grade?: string; urls: string[]; translator?: string; consulted?: string; note?: string }[] }).evidence ?? []) { const m = /Sahih al-Bukhari (\d+)|Qur'an (\d+:\d+)/.exec(e.ref); if (m) registry.set(m[1] ?? m[2], { ref: e.ref, arabic: e.arabic, verified: true, grade: e.grade, urls: e.urls, translator: e.translator, consulted: e.consulted, note: e.note }); }
   for (const i of items) for (const r of i.refs) { const m = /Sahih al-Bukhari (\d+)/.exec(r.ref) ?? /Qur'an (\d+:\d+)/.exec(r.ref); if (m && r.verified && r.urls.length && !registry.has(m[1])) registry.set(m[1], r); }
-  return items.map((i) => {
+  const tf = (r: Item["refs"][number]) => { const k = /Qur'an (\d+:\d+)/.exec(r.ref)?.[1]; const c = k ? (tafsirCache as Record<string, { work: string; scholar: string; url: string; excerpt: string }>)[k] : undefined; return k && !r.tafsir && c ? { ...r, tafsir: c, urls: r.urls.includes(c.url) ? r.urls : [...r.urls, c.url] } : r; };
+  return items.map((i0) => {
+    const i = { ...i0, refs: i0.refs.map(tf) };
     const text = `${i.caption} ${i.hook ?? ""}`; const keys = new Set<string>(); let m: RegExpExecArray | null; CITE.lastIndex = 0;
     while ((m = CITE.exec(text))) keys.add(m[2] ?? m[4] ?? m[6]);
     if (!keys.size) return i;
     const have = new Set(i.refs.map((r) => { const x = /Sahih al-Bukhari (\d+)|Qur'an (\d+:\d+)/.exec(r.ref); return x ? (x[1] ?? x[2]) : r.ref; }));
     const extra = [...keys].filter((k) => !have.has(k)).map((k) => registry.get(k)).filter((r): r is Item["refs"][number] => Boolean(r));
-    return { ...i, refs: [...i.refs, ...extra], needsReligiousCheck: true };
+    const refs = [...i.refs, ...extra].map((r) => { const k = /Qur'an (\d+:\d+)/.exec(r.ref)?.[1]; const tf = k ? (tafsirCache as Record<string, { work: string; scholar: string; url: string; excerpt: string }>)[k] : undefined; return k && !r.tafsir && tf ? { ...r, tafsir: tf, urls: [...r.urls, ...(r.urls.includes(tf.url) ? [] : [tf.url])] } : r; });
+    return { ...i, refs, needsReligiousCheck: true };
   });
 }
 

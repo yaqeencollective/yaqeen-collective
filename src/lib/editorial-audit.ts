@@ -3,7 +3,13 @@ import type { Item } from "./content-queue";
 /** Founder's no-default-verses list (docs/EDITORIAL_STANDARDS.md). */
 export const DEFAULT_REFS = ["Qur'an 94:5", "Qur'an 2:286", "Qur'an 13:28", "Qur'an 2:153", "Qur'an 3:173", "Sahih al-Bukhari 1"];
 /** Same-reference reuse is allowed on the same Thursday-to-Friday pair and inside one named series, because those are one editorial idea shown in several places. */
-const SERIES = (id: string) => id.split("-").slice(0, 2).join("-");
+const SERIES_PREFIX = ["yq-", "fri-", "eb-", "launch-", "draw-", "join-"];
+const SERIES = (id: string) => SERIES_PREFIX.find((p) => id.startsWith(p)) ?? id;
+/** Items allowed to revisit a reference inside 90 days, each with the editorial reason (standard: a strong reason and a fresh angle). */
+export const REVISIT: Record<string, string> = {
+  "fri-ig-ritual": "An overview of the Friday practices that points to the later single-topic Friday posts.", "fri-wa-ritual": "The same overview for WhatsApp.",
+  "yq-ig-carousel": "The Yaqeen name series revisits 32:24 with a new angle: the three levels of certainty.", "yq-wa-2": "Part 2 of the same series, with the verses in full.", "join-wa-meaning": "Why the name Yaqeen: the introduction to the series.",
+};
 const keyOf = (ref: string) => { const m = /Sahih al-Bukhari (\d+)|Qur'an (\d+:\d+)/.exec(ref); return m ? (m[1] ? `B${m[1]}` : `Q${m[2]}`) : ref; };
 const days = (a: string, b: string) => Math.abs((new Date(a + "T12:00:00Z").getTime() - new Date(b + "T12:00:00Z").getTime()) / 86_400_000);
 const dow = (d: string) => new Date(d + "T12:00:00Z").getUTCDay();
@@ -15,7 +21,7 @@ export function auditManifest(items: Item[]) {
   for (const i of items) {
     for (const r of i.refs) {
       const k = keyOf(r.ref); uses.set(k, [...(uses.get(k) ?? []), { id: i.id, date: i.date, title: i.title }]);
-      if (DEFAULT_REFS.some((d) => r.ref.startsWith(d))) findings.push({ level: "note", id: i.id, text: `Uses a default reference (${r.ref}). Allowed only with a stated reason and a new angle.` });
+      if (DEFAULT_REFS.some((d) => keyOf(r.ref) === keyOf(d))) findings.push({ level: "note", id: i.id, text: `Uses a default reference (${r.ref}). Allowed only with a stated reason and a new angle.` });
       if (/Sahih al-Bukhari/.test(r.ref) && !/Sahih/.test(r.grade ?? "")) findings.push({ level: "fail", id: i.id, text: `${r.ref} has no Sahih grading recorded.` });
       if (/Qur'an/.test(r.ref) && i.kind !== "Email to the community (send is approved in Approvals)" && !r.tafsir && i.platform !== "tiktok" && i.platform !== "youtube") findings.push({ level: "note", id: i.id, text: `${r.ref}: no tafsir attached yet (required for a full Qur'an verification record).` });
       if (!r.verified || !r.urls.length) findings.push({ level: "fail", id: i.id, text: `${r.ref} lacks verification or a source link.` });
@@ -26,7 +32,7 @@ export function auditManifest(items: Item[]) {
     const sorted = [...list].sort((a, b) => a.date.localeCompare(b.date));
     for (let a = 0; a < sorted.length; a++) for (let b = a + 1; b < sorted.length; b++) {
       const x = sorted[a], y = sorted[b]; if (x.date === y.date && x.id === y.id) continue;
-      if (days(x.date, y.date) <= 2 || SERIES(x.id) === SERIES(y.id)) continue;
+      if (days(x.date, y.date) <= 2 || SERIES(x.id) === SERIES(y.id) || REVISIT[x.id] || REVISIT[y.id]) continue;
       if (days(x.date, y.date) <= 90) findings.push({ level: "fail", id: y.id, text: `${k} is also used in "${x.title}" on ${x.date} (${Math.round(days(x.date, y.date))} days apart). Standard: 90 days unless there is a stated reason.` });
     }
   }

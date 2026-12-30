@@ -82,12 +82,12 @@
     },
     {
      "date": "2027-01-15",
-     "item": "wa-2027-01-15-29",
+     "item": "wa-2027-01-15-27",
      "status": "scheduled"
     },
     {
      "date": "2027-01-15",
-     "item": "wa-2027-01-15-30",
+     "item": "wa-2027-01-15-28",
      "status": "scheduled"
     }
    ]
@@ -103,11 +103,11 @@
    ]
   },
   {
-   "ref": "Qur'an 2:286",
+   "ref": "Qur'an 2:186",
    "uses": [
     {
-     "date": "2027-01-20",
-     "item": "wa-2027-01-20-12",
+     "date": "2026-12-30",
+     "item": "wa-2026-12-30-26",
      "status": "scheduled"
     }
    ]
@@ -206,23 +206,18 @@
    "ref": "Qur'an 62:9",
    "uses": [
     {
-     "date": "2027-01-02",
-     "item": "fri-wa-wallpapers",
-     "status": "scheduled"
-    },
-    {
      "date": "2027-01-22",
      "item": "jumuah-email-2027-01-22",
      "status": "scheduled"
     },
     {
      "date": "2027-01-22",
-     "item": "wa-2027-01-22-13",
+     "item": "wa-2027-01-22-11",
      "status": "scheduled"
     },
     {
      "date": "2027-01-22",
-     "item": "wa-2027-01-22-25",
+     "item": "wa-2027-01-22-23",
      "status": "scheduled"
     }
    ]
@@ -258,26 +253,6 @@
     {
      "date": "2027-01-10",
      "item": "daily-2027-01-10",
-     "status": "scheduled"
-    }
-   ]
-  },
-  {
-   "ref": "Qur'an 94:5",
-   "uses": [
-    {
-     "date": "2026-12-30",
-     "item": "wa-2026-12-30-28",
-     "status": "scheduled"
-    }
-   ]
-  },
-  {
-   "ref": "Sahih al-Bukhari 1",
-   "uses": [
-    {
-     "date": "2027-01-06",
-     "item": "wa-2027-01-06-4",
      "status": "scheduled"
     }
    ]
@@ -332,12 +307,12 @@
     },
     {
      "date": "2027-01-01",
-     "item": "wa-2027-01-01-19",
+     "item": "wa-2027-01-01-17",
      "status": "scheduled"
     },
     {
      "date": "2027-01-01",
-     "item": "wa-2027-01-01-20",
+     "item": "wa-2027-01-01-18",
      "status": "scheduled"
     },
     {
@@ -517,12 +492,12 @@
     },
     {
      "date": "2027-01-08",
-     "item": "wa-2027-01-08-9",
+     "item": "wa-2027-01-08-8",
      "status": "scheduled"
     },
     {
      "date": "2027-01-08",
-     "item": "wa-2027-01-08-23",
+     "item": "wa-2027-01-08-21",
      "status": "scheduled"
     }
    ]
@@ -537,7 +512,7 @@
     },
     {
      "date": "2027-01-29",
-     "item": "wa-2027-01-29-26",
+     "item": "wa-2027-01-29-24",
      "status": "scheduled"
     }
    ]

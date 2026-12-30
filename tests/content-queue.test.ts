@@ -61,3 +61,16 @@ describe("evidence rule", () => {
     expect(new Set(refs).size).toBe(refs.length);
   });
 });
+
+import { auditManifest } from "@/lib/editorial-audit";
+describe("editorial audit", () => {
+  it("passes the founder's standards: no failures, and the reminder library avoids the default verses", () => {
+    const r = auditManifest(buildManifest());
+    expect(r.fails.map((f) => `${f.id}: ${f.text}`)).toEqual([]);
+    const daily = buildManifest().filter((i) => i.kind === "Daily reminder").flatMap((i) => i.refs.map((x) => x.ref));
+    for (const d of ["Qur'an 94:5", "Qur'an 2:286", "Qur'an 13:28", "Qur'an 2:153", "Qur'an 3:173", "Sahih al-Bukhari 1"]) expect(daily.some((x) => x === d || x.startsWith(d + "-"))).toBe(false);
+  });
+  it("gives every daily Qur'an reminder its tafsir", () => {
+    for (const i of buildManifest().filter((x) => x.kind === "Daily reminder")) for (const r of i.refs) if (/Qur'an/.test(r.ref)) expect(r.tafsir, i.id).toBeTruthy();
+  });
+});
