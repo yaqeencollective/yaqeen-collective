@@ -23,7 +23,7 @@ const hook = (h) => { const s = h > 1500;
   return `${top("Yaqeen Collective")}<div style="position:absolute;left:84px;right:84px;top:${s ? 270 : 236}px"><div class=k style="font-size:${s ? 36 : 32}px">The Yaqeen WhatsApp Channel</div>
 <div class=h style="font-weight:700;letter-spacing:-.075em;font-size:${s ? 560 : 520}px;line-height:.8;margin-top:${s ? 36 : 20}px;color:#C2A15B"><em>100</em></div>
 <div class=h style="font-weight:700;letter-spacing:-.055em;font-size:${s ? 112 : 100}px;margin-top:${s ? 56 : 34}px;white-space:nowrap">Be one of the first.</div>
-<div style="font-size:${s ? 56 : 50}px;font-weight:600;letter-spacing:-.035em;color:#b3a88f;margin-top:${s ? 56 : 36}px;line-height:1.15">Win a shemagh or a kufi.</div>
+<div style="font-size:${s ? 56 : 50}px;font-weight:650;letter-spacing:-.04em;color:#EFE6D2;margin-top:${s ? 64 : 40}px;padding-top:${s ? 44 : 28}px;border-top:2px solid #C2A15B;width:${s ? 560 : 470}px;line-height:1.1">Win a shemagh<br>or a kufi.</div>
 <div style="display:flex;gap:16px;margin-top:${s ? 56 : 34}px">${pill("Free to enter", "s")}${pill("Two winners")}</div></div>
 <div style="position:absolute;left:84px;right:84px;bottom:${s ? 96 : 56}px;display:flex;justify-content:space-between;font-size:${s ? 28 : 24}px;color:#8f8468;letter-spacing:-.01em;border-top:1px solid rgba(239,230,210,.2);padding-top:24px"><span>Entries close Sunday 17 January · 21:00 UK</span><span>Link in bio</span></div>`; };
 

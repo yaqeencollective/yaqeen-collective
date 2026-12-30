@@ -345,7 +345,7 @@
    "caption": "Add a Link sticker to yaqeencollective.com/community?source=draw. Say in the story text: not sponsored by Instagram, free to enter.",
    "cta": "Link sticker",
    "assets": [
-    "/media/community/draw/story-announce.png"
+    "/media/community/giveaway/story-100.png"
    ],
    "link": null
   },
@@ -381,7 +381,7 @@
    "caption": "Add a Link sticker to yaqeencollective.com/community?source=draw-steps.",
    "cta": "Link sticker",
    "assets": [
-    "/media/community/draw/story-steps.png"
+    "/media/community/giveaway/story-100-how.png"
    ],
    "link": null
   },
@@ -413,7 +413,7 @@
    "caption": "Add a Link sticker to yaqeencollective.com/community?source=draw-dm. Tip: pin the Channel link as a Highlight called Draw.",
    "cta": "Link sticker",
    "assets": [
-    "/media/community/draw/story-dm.png"
+    "/media/community/giveaway/story-100-how.png"
    ],
    "link": null
   },
@@ -462,7 +462,7 @@
    "caption": "Add a Link sticker to yaqeencollective.com/community?source=draw-reminder.",
    "cta": "Link sticker",
    "assets": [
-    "/media/community/draw/story-reminder.png"
+    "/media/community/giveaway/story-100.png"
    ],
    "link": null
   },
