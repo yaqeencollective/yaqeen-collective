@@ -36,6 +36,7 @@ async function Body() {
         </div>
       </section>
       <ScrollList label="What members receive" items={INDEX} />
+      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
       {cfg.whatsappChannelUrl && <div className="wrap pb-24"><a href="/go/whatsapp/channel?source=community" className="press inline-flex items-center border-b border-white/40 pb-1 text-[1.02rem] hover:border-white">Prefer WhatsApp? Follow the Channel</a></div>}
       <WovenMark
         code={joinCode}

@@ -7,7 +7,6 @@ import Link from "next/link";
 import QRCode from "qrcode";
 import { notFound } from "next/navigation";
 import { IconPlus } from "@/components/ui/icons";
-import { SmartImage } from "@/components/ui/smart-image";
 import { Reveal } from "@/components/ui/reveal";
 import { WovenMark } from "@/components/ui/woven-mark";
 import { ProductRail } from "@/components/product-card";
@@ -132,17 +131,8 @@ async function About() {
   const pillars = pillarRows.map((p) => (p.empty ? { ...p, href: "/shop" } : p));
   return (
     <article>
-      <header className="relative isolate flex min-h-[46svh] items-end overflow-hidden bg-black md:min-h-[52svh]">
-        <div className="absolute inset-0 -z-10">
-          <SmartImage src="/media/hero/hero-poster.jpg" alt="" fill priority quality={85} sizes="100vw" className="object-cover [object-position:50%_45%]" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/30" />
-        </div>
-        <div className="wrap w-full pb-10 pt-32 md:pb-14">
-          <h1 className="t-hero animate-rise max-w-[12ch]">Our story</h1>
-        </div>
-      </header>
-
-      {/* The artwork comes first: the dust forms the mark, then the Channel code. */}
+      <h1 className="sr-only">Our story</h1>
+      {/* The artwork is the opening: the dust forms the mark, then the Channel code. */}
       <WovenMark
         code={channelCode}
         action={
