@@ -7,7 +7,7 @@ const slides = [
   { kick: "Step 1", head: "Follow the<br>Channel.", sub: "WhatsApp. One tap from the link in our bio." },
   { kick: "Step 2", head: "Join by<br>email.", sub: "Same link. You choose what you hear from us." },
   { kick: "Step 3", head: `Message us<br><em>community</em>${tick}`, sub: "Include the email you used and a screenshot of the Channel." },
-  { kick: "The draw", head: "Two winners.<br>Drawn 18 January.", sub: "Entries close Sunday 17 January at 21:00. We announce both winners on the Channel." },
+  { kick: "The draw", head: "Two winners.<br>Drawn next day.", sub: "Entries close Sunday 17 January at 21:00. We announce both winners on the Channel." },
   { kick: "The details", head: "Entry is<br>free.", rows: [["No purchase necessary", "Ever."], ["One entry per person", "Both winners are chosen at random."], ["Leave whenever you like", "Either list, at any time."]] },
 ];
 const N = slides.length;
@@ -19,10 +19,10 @@ const stories = {
   announce: story("The Community Draw", "Win a shemagh<br>or a kufi.", "Two winners. Join the community and enter the draw. Free.", `<div class=pill>See how</div>`, 124),
   steps: story("How to enter", "Three steps.", "", steps, 150),
   dm: story("Last step", `DM us<br><em>community</em>${tick}`, "Send it with the email you used and a screenshot showing you follow the Channel.", "", 160),
-  reminder: story("Reminder", "Have you<br>sent your DM?", "Join both, then message us community. Entries close 17 January.", `<div class=pill>Join the Channel</div>`, 150),
+  reminder: story("Reminder", "Have you<br>sent your DM?", "Join both, then message us community. Entries close 17 January (24 if under 100).", `<div class=pill>Join the Channel</div>`, 150),
 };
 const wa = {
-  "feed-draw": `${top("The Community Draw")}<div style="position:absolute;left:96px;right:96px;top:280px"><div class=k>Free to enter</div><div class=h style="font-size:122px;margin-top:34px">Win a shemagh<br>or a kufi.</div><div class=rc style="margin-top:46px">${row("01  You are here", "Follow the Channel")}${row("02  Join the email community", "yaqeencollective.com/community")}${row(`03  DM us community${tick}`, "On Instagram, with your email")}<div class=rule></div></div></div>${foot(70, "Entries close 17 January", "yaqeencollective.com")}`,
+  "feed-draw": `${top("The Community Draw")}<div style="position:absolute;left:96px;right:96px;top:280px"><div class=k>Free to enter</div><div class=h style="font-size:122px;margin-top:34px">Win a shemagh<br>or a kufi.</div><div class=rc style="margin-top:46px">${row("01  You are here", "Follow the Channel")}${row("02  Join the email community", "yaqeencollective.com/community")}${row(`03  DM us community${tick}`, "On Instagram, with your email")}<div class=rule></div></div></div>${foot(70, "Entries close 17 January (24 if under 100)", "yaqeencollective.com")}`,
 };
 (async () => { const b = await chromium.launch(); const out = "public/media/community/draw"; fs.mkdirSync(out, { recursive: true });
   const shoot = (name, h, html) => shot(b, out, name, h, html);

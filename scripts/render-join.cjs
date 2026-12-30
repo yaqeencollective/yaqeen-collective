@@ -4,7 +4,7 @@ const slides = [
   { k: "1-closer", n: 1, kick: "The Yaqeen community", head: "Closer to<br>what<br>matters.", sub: "Free to join. You choose how you hear from us." },
   { k: "2-first", n: 2, kick: "Early access", head: "First to<br>know.", sub: "New collections reach members before the public, wherever we can." },
   { k: "3-restock", n: 3, kick: "Restocks", head: "Never miss<br>a restock.", sub: "A message the moment a favourite returns." },
-  { k: "4-giveaway", n: 4, kick: "The first giveaway", head: "A shemagh<br>and a kufi.", sub: "Two winners. Entries close 17 January. Free to enter, no purchase needed." },
+  { k: "4-giveaway", n: 4, kick: "The first giveaway", head: "A shemagh<br>and a kufi.", sub: "Two winners. Entries close 17 January (24 if under 100). Free to enter, no purchase needed." },
   { k: "5-vote", n: 5, kick: "Your say", head: "You decide<br>what we<br>make next.", sub: "Vote on colours and on the products we make." },
   { k: "6-join", n: 6, kick: "Join in a minute", head: "Help us<br>get to 100.", sub: "Follow the Channel or join by email. Free, and you can leave whenever you like.", pill: "Link in bio" },
 ];

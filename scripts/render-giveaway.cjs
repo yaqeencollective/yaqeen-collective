@@ -7,7 +7,7 @@ const CLOSE = "Entries close Sunday 17 January, 21:00 UK";
 const W = (s) => `font-weight:700;letter-spacing:-.06em;${s}`;
 const wrap = (story, y1, y2, inner) => `<div style="position:absolute;left:84px;right:84px;top:${story ? y2 : y1}px">${inner}</div>`;
 
-const CLOSE_L = "Entries close Sunday 17 January · 21:00 UK";
+const CLOSE_L = "Entries close 17 January · 24 January if we are under 100";
 
 // 1. Black: a giant gold 2, the two prizes, the three steps. Type only.
 const win = (h) => { const s = h > 1500;
@@ -25,14 +25,14 @@ const hook = (h) => { const s = h > 1500;
 <div class=h style="font-weight:700;letter-spacing:-.055em;font-size:${s ? 112 : 100}px;margin-top:${s ? 56 : 34}px;white-space:nowrap">Be one of the first.</div>
 <div style="font-size:${s ? 56 : 50}px;font-weight:650;letter-spacing:-.04em;color:#EFE6D2;margin-top:${s ? 64 : 40}px;padding-top:${s ? 44 : 28}px;border-top:2px solid #C2A15B;width:${s ? 560 : 470}px;line-height:1.1">Win a shemagh<br>or a kufi.</div>
 <div style="display:flex;gap:16px;margin-top:${s ? 56 : 34}px">${pill("Free to enter", "s")}${pill("Two winners")}</div></div>
-<div style="position:absolute;left:84px;right:84px;bottom:${s ? 96 : 56}px;display:flex;justify-content:space-between;font-size:${s ? 28 : 24}px;color:#8f8468;letter-spacing:-.01em;border-top:1px solid rgba(239,230,210,.2);padding-top:24px"><span>Entries close Sunday 17 January · 21:00 UK</span><span>Link in bio</span></div>`; };
+<div style="position:absolute;left:84px;right:84px;bottom:${s ? 96 : 56}px;display:flex;justify-content:space-between;font-size:${s ? 28 : 24}px;color:#8f8468;letter-spacing:-.01em;border-top:1px solid rgba(239,230,210,.2);padding-top:24px"><span>Entries close 17 January · 24 January if under 100</span><span>Link in bio</span></div>`; };
 
 // Slide 2, ivory.
 const how = (h) => { const s = h > 1500; const r = (n, t, sub) => `<div style="border-top:2px solid #0B0A09;padding:${s ? 40 : 28}px 0;display:flex;gap:30px;align-items:baseline"><span style="font-size:${s ? 40 : 32}px;font-weight:700;color:#7a5c22;width:70px">${n}</span><div><div style="font-weight:700;letter-spacing:-.05em;font-size:${s ? 104 : 80}px;line-height:1">${t}</div><div style="font-size:${s ? 34 : 28}px;color:#5b5240;margin-top:10px;letter-spacing:-.01em">${sub}</div></div></div>`;
   return `<!--light-->${top("How to enter")}<div style="position:absolute;left:84px;right:84px;top:${s ? 270 : 232}px"><div style="font-weight:700;letter-spacing:-.06em;font-size:${s ? 190 : 134}px;line-height:.92">Three steps.<br>Two minutes.</div><div style="margin-top:${s ? 80 : 50}px">${r("01", "Follow the Channel", "The Yaqeen WhatsApp Channel. Link in bio.")}${r("02", "Join the email list", "So you hear first. Link in bio.")}${r("03", "Send us a DM", "On Instagram: the word community, and the email you used.")}<div style="border-top:2px solid #0B0A09"></div></div></div>
-<div style="position:absolute;left:84px;right:84px;bottom:${s ? 96 : 56}px;display:flex;justify-content:space-between;font-size:${s ? 28 : 24}px;color:#5b5240;letter-spacing:-.01em"><span>Free to enter · Two winners</span><span>Closes Sunday 17 January · 21:00 UK</span></div>`; };
+<div style="position:absolute;left:84px;right:84px;bottom:${s ? 96 : 56}px;display:flex;justify-content:space-between;font-size:${s ? 28 : 24}px;color:#5b5240;letter-spacing:-.01em"><span>Free to enter · Two winners</span><span>Closes 17 Jan · 24 Jan if under 100</span></div>`; };
 
-const rules = (h) => { const s = h > 1500; const L = ["Free to enter. No purchase necessary.", "One entry per person.", "Two winners, chosen at random: one shemagh, one kufi.", "Entries close Sunday 17 January at 21:00 UK time.", "Winners are announced on the Channel on Monday 18 January and contacted on Instagram.", "UK entrants, 18 or over. Prizes have no cash alternative.", "Not sponsored, endorsed or administered by Instagram, Meta or WhatsApp."];
+const rules = (h) => { const s = h > 1500; const L = ["Free to enter. No purchase necessary.", "One entry per person.", "Two winners, chosen at random: one shemagh, one kufi.", "Entries close Sunday 17 January at 21:00 UK if the Channel has reached 100 followers. If not, they stay open until Sunday 24 January at 21:00 and no longer.", "Winners are drawn the day after entries close, announced on the Channel and contacted on Instagram.", "UK entrants, 18 or over. Prizes have no cash alternative.", "Not sponsored, endorsed or administered by Instagram, Meta or WhatsApp."];
   return `<!--stone-->${top("The giveaway rules")}<div style="position:absolute;left:84px;right:84px;top:${s ? 270 : 232}px"><div class=h style="font-weight:700;letter-spacing:-.06em;font-size:${s ? 170 : 116}px;line-height:.94">The rules,<br><em>in plain English.</em></div><div style="margin-top:${s ? 70 : 40}px">${L.map((t, i) => `<div style="border-top:2px solid rgba(239,230,210,.22);padding:${s ? 26 : 17}px 0;display:flex;gap:26px;font-size:${s ? 36 : 28}px;line-height:1.25;letter-spacing:-.02em"><span style="color:#C2A15B;font-weight:700;width:46px">${String(i + 1).padStart(2, "0")}</span><span>${t}</span></div>`).join("")}<div style="border-top:2px solid rgba(239,230,210,.22)"></div></div></div>${foot(s ? 96 : 50, "Yaqeen Collective", "Link in bio")}`; };
 
 // 3. Charcoal: the prizes as a bold numbered list. Type only.
