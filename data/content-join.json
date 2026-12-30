@@ -213,7 +213,7 @@
    "caption": "Our first giveaway is open. Two winners: a Yaqeen shemagh and a Yaqeen kufi. Free to enter, no purchase needed.\n\nTo enter:\n1. Follow this Channel (you have done this)\n2. Join the email community so you are first to hear about updates: https://yaqeencollective.com/community?source=whatsapp-draw\n3. Message us on Instagram with the word community ✅ and the email you used\n\nOne entry per person.\nEntries close Sunday 17 January at 21:00 UK time. Two winners are chosen at random on Monday 18 January and announced on the Channel.\n\nWe are aiming for 100 followers by then. Forward this to one person who would want it.\nhttps://yaqeencollective.com/go/whatsapp/channel?source=forward",
    "cta": null,
    "assets": [
-    "feed-4-giveaway"
+    "/media/community/giveaway/feed-win.png"
    ],
    "link": null
   },
@@ -362,12 +362,9 @@
    "caption": "The Community Draw. Win a Yaqeen shemagh or kufi. Two winners.\n\n1. Follow our WhatsApp Channel\n2. Join the email community\n3. DM us community ✅ with the email you used and a screenshot showing you follow the Channel\n\nBoth links are in our bio.\n\nFree to enter, no purchase necessary. One entry per person. Two winners, chosen at random. Entries close Sunday 17 January at 21:00 UK time. Not sponsored, endorsed or administered by Instagram.",
    "cta": "Link in bio",
    "assets": [
-    "/media/community/draw/feed-1.png",
-    "/media/community/draw/feed-2.png",
-    "/media/community/draw/feed-3.png",
-    "/media/community/draw/feed-4.png",
-    "/media/community/draw/feed-5.png",
-    "/media/community/draw/feed-6.png"
+    "/media/community/giveaway/feed-win.png",
+    "/media/community/giveaway/feed-two.png",
+    "/media/community/giveaway/feed-100.png"
    ],
    "link": null
   },
@@ -448,7 +445,7 @@
    "caption": "Have you entered the Community Draw yet?\n\n1. You are already following this Channel\n2. Join the email community: https://yaqeencollective.com/community?source=whatsapp-draw\n3. DM us community ✅ on Instagram with your email and a screenshot showing you follow this Channel\n\nEntries close Sunday 17 January at 21:00 UK time. Two winners: a shemagh and a kufi. Know someone who would want to enter? Forward this.",
    "cta": null,
    "assets": [
-    "/media/community/draw/feed-4.png"
+    "/media/community/giveaway/feed-two.png"
    ],
    "link": null
   },
@@ -930,8 +927,9 @@
    "caption": "Be one of the first 100.\n\nThe Yaqeen WhatsApp Channel is live: beneficial reminders with their sources, member offers and new releases, in one place. Free.\n\nOur first giveaway is open now, with two winners: a Yaqeen shemagh and a Yaqeen kufi.\n\nTo enter:\n1. Follow the Channel (link in bio)\n2. Join the email community (link in bio)\n3. Message us the word community ✅ with your email\n\nFree to enter, one entry per person, two winners chosen at random. Entries close 17 January at 21:00 UK time. Not sponsored or endorsed by Instagram.",
    "cta": "Link in bio",
    "assets": [
-    "/media/community/share-invite.png",
-    "/media/community/milestone/feed-100.png"
+    "/media/community/giveaway/feed-win.png",
+    "/media/community/giveaway/feed-two.png",
+    "/media/community/giveaway/feed-100.png"
    ],
    "link": null
   },
@@ -965,7 +963,7 @@
    "caption": "Add a Link sticker, wording \"Join the Yaqeen Channel\", to yaqeencollective.com/community?source=story-100. Text on the story: \"Be one of the first 100.\" Free to enter. Two winners: a shemagh and a kufi. Entries close 17 January. Not sponsored by Instagram.",
    "cta": "Link sticker",
    "assets": [
-    "/media/community/milestone/story-100.png"
+    "/media/community/giveaway/story-win.png"
    ],
    "link": null
   },
@@ -1000,8 +998,40 @@
    "caption": "Post the invite card as a photo post.\n\nCaption: Be one of the first 100 on the Yaqeen WhatsApp Channel. Beneficial reminders with their sources. Our first giveaway is open: two winners, a Yaqeen shemagh and a Yaqeen kufi. Free to enter. Entries close 17 January. Link in bio.\n\nNot sponsored or endorsed by TikTok.",
    "cta": "Link in bio",
    "assets": [
-    "/media/community/share-invite.png"
+    "/media/community/giveaway/feed-win.png"
    ],
+   "link": null
+  },
+  {
+   "id": "draw-wa-lastcall",
+   "date": "2027-01-16",
+   "time": "09:00",
+   "platform": "whatsapp",
+   "kind": "Reminder",
+   "title": "Giveaway: last day to enter",
+   "hook": "Entries close tomorrow at 21:00.",
+   "objective": "Last entries before the draw",
+   "tags": false,
+   "caption": "Last chance to enter our first giveaway.\n\nTwo winners: a Yaqeen shemagh and a Yaqeen kufi. Free to enter.\n\n1. Follow this Channel\n2. Join the email community: https://yaqeencollective.com/community?source=whatsapp-draw\n3. Message us on Instagram with the word community ✅ and the email you used\n\nEntries close tomorrow, Sunday 17 January, at 21:00 UK time.",
+   "cta": null,
+   "assets": [
+    "/media/community/giveaway/feed-win.png"
+   ],
+   "link": null
+  },
+  {
+   "id": "draw-wa-winners",
+   "date": "2027-01-18",
+   "time": "09:00",
+   "platform": "whatsapp",
+   "kind": "Template: post ONLY after the real draw",
+   "title": "Giveaway winners",
+   "hook": "Our two winners.",
+   "objective": "Announce the draw result",
+   "tags": false,
+   "caption": "Our first giveaway is drawn. Thank you to everyone who entered.\n\nThe winners, chosen at random:\n• Shemagh: [winner 1, first name and county]\n• Kufi: [winner 2, first name and county]\n\nWe have messaged you both on Instagram. Next giveaway: watch this Channel.\n\n(Founder: fill in the real winners from the giveaway record before posting. Do not post this template as it stands.)",
+   "cta": null,
+   "assets": [],
    "link": null
   }
  ]

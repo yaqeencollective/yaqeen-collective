@@ -6,13 +6,13 @@
    "ref": "Qur'an 102:5",
    "uses": [
     {
-     "date": "2027-01-03",
-     "item": "yq-ig-carousel",
+     "date": "2027-01-06",
+     "item": "yq-wa-2",
      "status": "scheduled"
     },
     {
-     "date": "2027-01-06",
-     "item": "yq-wa-2",
+     "date": "2027-01-07",
+     "item": "yq-ig-carousel",
      "status": "scheduled"
     }
    ]
@@ -21,13 +21,13 @@
    "ref": "Qur'an 102:7",
    "uses": [
     {
-     "date": "2027-01-03",
-     "item": "yq-ig-carousel",
+     "date": "2027-01-06",
+     "item": "yq-wa-2",
      "status": "scheduled"
     },
     {
-     "date": "2027-01-06",
-     "item": "yq-wa-2",
+     "date": "2027-01-07",
+     "item": "yq-ig-carousel",
      "status": "scheduled"
     }
    ]
@@ -53,11 +53,31 @@
    ]
   },
   {
+   "ref": "Qur'an 13:11",
+   "uses": [
+    {
+     "date": "2027-02-09",
+     "item": "daily-2027-02-09",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
    "ref": "Qur'an 14:7",
    "uses": [
     {
      "date": "2027-01-17",
      "item": "daily-2027-01-17",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Qur'an 16:97",
+   "uses": [
+    {
+     "date": "2027-02-10",
+     "item": "daily-2027-02-10",
      "status": "scheduled"
     }
    ]
@@ -103,11 +123,31 @@
    ]
   },
   {
+   "ref": "Qur'an 2:183",
+   "uses": [
+    {
+     "date": "2027-02-04",
+     "item": "daily-2027-02-04",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
    "ref": "Qur'an 2:186",
    "uses": [
     {
      "date": "2026-12-30",
      "item": "wa-2026-12-30-26",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Qur'an 2:195",
+   "uses": [
+    {
+     "date": "2027-02-21",
+     "item": "daily-2027-02-21",
      "status": "scheduled"
     }
    ]
@@ -141,7 +181,7 @@
      "status": "scheduled"
     },
     {
-     "date": "2027-01-05",
+     "date": "2027-01-11",
      "item": "car-quran-25-63",
      "status": "scheduled"
     }
@@ -158,11 +198,41 @@
    ]
   },
   {
+   "ref": "Qur'an 3:134",
+   "uses": [
+    {
+     "date": "2027-02-23",
+     "item": "daily-2027-02-23",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
    "ref": "Qur'an 3:139",
    "uses": [
     {
      "date": "2027-01-24",
      "item": "daily-2027-01-24",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Qur'an 3:159",
+   "uses": [
+    {
+     "date": "2027-02-13",
+     "item": "daily-2027-02-13",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Qur'an 31:19",
+   "uses": [
+    {
+     "date": "2027-02-17",
+     "item": "daily-2027-02-17",
      "status": "scheduled"
     }
    ]
@@ -176,8 +246,28 @@
      "status": "scheduled"
     },
     {
-     "date": "2027-01-03",
+     "date": "2027-01-07",
      "item": "yq-ig-carousel",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Qur'an 33:41",
+   "uses": [
+    {
+     "date": "2027-02-15",
+     "item": "daily-2027-02-15",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Qur'an 39:53",
+   "uses": [
+    {
+     "date": "2027-02-02",
+     "item": "daily-2027-02-02",
      "status": "scheduled"
     }
    ]
@@ -193,11 +283,41 @@
    ]
   },
   {
+   "ref": "Qur'an 41:34",
+   "uses": [
+    {
+     "date": "2027-02-20",
+     "item": "daily-2027-02-20",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
    "ref": "Qur'an 49:13",
    "uses": [
     {
      "date": "2027-01-31",
      "item": "daily-2027-01-31",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Qur'an 50:16",
+   "uses": [
+    {
+     "date": "2027-02-03",
+     "item": "daily-2027-02-03",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Qur'an 55:60",
+   "uses": [
+    {
+     "date": "2027-03-01",
+     "item": "daily-2027-03-01",
      "status": "scheduled"
     }
    ]
@@ -233,16 +353,36 @@
    ]
   },
   {
+   "ref": "Qur'an 67:2",
+   "uses": [
+    {
+     "date": "2027-02-28",
+     "item": "daily-2027-02-28",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
    "ref": "Qur'an 69:51",
    "uses": [
     {
-     "date": "2027-01-03",
-     "item": "yq-ig-carousel",
+     "date": "2027-01-06",
+     "item": "yq-wa-2",
      "status": "scheduled"
     },
     {
-     "date": "2027-01-06",
-     "item": "yq-wa-2",
+     "date": "2027-01-07",
+     "item": "yq-ig-carousel",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Qur'an 7:199",
+   "uses": [
+    {
+     "date": "2027-02-27",
+     "item": "daily-2027-02-27",
      "status": "scheduled"
     }
    ]
@@ -253,6 +393,26 @@
     {
      "date": "2027-01-10",
      "item": "daily-2027-01-10",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Qur'an 97:1",
+   "uses": [
+    {
+     "date": "2027-02-07",
+     "item": "daily-2027-02-07",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Qur'an 99:7",
+   "uses": [
+    {
+     "date": "2027-02-24",
+     "item": "daily-2027-02-24",
      "status": "scheduled"
     }
    ]
@@ -273,6 +433,26 @@
     {
      "date": "2027-01-21",
      "item": "daily-2027-01-21",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Sahih al-Bukhari 1899",
+   "uses": [
+    {
+     "date": "2027-02-06",
+     "item": "daily-2027-02-06",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Sahih al-Bukhari 1923",
+   "uses": [
+    {
+     "date": "2027-02-08",
+     "item": "daily-2027-02-08",
      "status": "scheduled"
     }
    ]
@@ -323,6 +503,16 @@
    ]
   },
   {
+   "ref": "Sahih al-Bukhari 3461",
+   "uses": [
+    {
+     "date": "2027-02-18",
+     "item": "daily-2027-02-18",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
    "ref": "Sahih al-Bukhari 38",
    "uses": [
     {
@@ -348,6 +538,16 @@
     {
      "date": "2027-01-16",
      "item": "daily-2027-01-16",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Sahih al-Bukhari 6011",
+   "uses": [
+    {
+     "date": "2027-02-11",
+     "item": "daily-2027-02-11",
      "status": "scheduled"
     }
    ]
@@ -411,8 +611,18 @@
      "status": "scheduled"
     },
     {
-     "date": "2027-01-04",
+     "date": "2027-01-09",
      "item": "car-sunnah-6406",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Sahih al-Bukhari 6407",
+   "uses": [
+    {
+     "date": "2027-02-25",
+     "item": "daily-2027-02-25",
      "status": "scheduled"
     }
    ]
@@ -423,6 +633,36 @@
     {
      "date": "2027-02-01",
      "item": "daily-2027-02-01",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Sahih al-Bukhari 6416",
+   "uses": [
+    {
+     "date": "2027-02-14",
+     "item": "daily-2027-02-14",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Sahih al-Bukhari 6464",
+   "uses": [
+    {
+     "date": "2027-02-16",
+     "item": "daily-2027-02-16",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Sahih al-Bukhari 6474",
+   "uses": [
+    {
+     "date": "2027-02-22",
+     "item": "daily-2027-02-22",
      "status": "scheduled"
     }
    ]

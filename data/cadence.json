@@ -1,98 +1,233 @@
 {
-  "note": "WhatsApp Channel cadence (founder, 30 Dec 2026): the Channel is for reminders. At most two promotional or community posts (offers, giveaways, polls, product, behind the scenes, channel promotion) in any Monday to Sunday week; everything else is an Islamic reminder (daily reminders, Jumu'ah series, verified posts). Instagram and TikTok carry the marketing. Moved posts keep their ids; a parked post is skipped with its reason.",
+  "note": "WhatsApp Channel cadence (founder, 30 Dec 2026, revised): ONE post a day, and it is the Deen reminder. At most one promotional post a week (Saturday), replacing that day's reminder, plus the giveaway winners post. Today (30 Dec) is the one exception: the giveaway now and a reminder tonight. Fridays carry one Jumu'ah post. Ramadan (expected 8 February to 9 March) is reminders only. Parked posts stay in the queue as Skipped with a reason and can return on request. Instagram and TikTok carry the marketing. Instagram and TikTok: one feed post a day each and one Story a day (today the launch is the exception); product posts are welcome there far more than on WhatsApp.",
   "maxPromoPerWeek": 2,
+  "maxPostsPerDay": 1,
+  "exceptionDates": [
+    "2026-12-30"
+  ],
   "moves": {
+    "join-wa-milestone": {
+      "date": "2026-12-30",
+      "time": "09:10"
+    },
+    "wa-2026-12-30-26": {
+      "date": "2026-12-30",
+      "time": "20:30"
+    },
+    "join-wa-meaning": {
+      "date": "2026-12-31",
+      "time": "09:00"
+    },
+    "wa-2027-01-01-17": {
+      "date": "2027-01-01",
+      "time": "09:30"
+    },
+    "wa-2027-01-08-8": {
+      "date": "2027-01-08",
+      "time": "09:30"
+    },
+    "wa-2027-01-15-27": {
+      "date": "2027-01-15",
+      "time": "09:30"
+    },
+    "wa-2027-01-22-11": {
+      "date": "2027-01-22",
+      "time": "09:30"
+    },
+    "wa-2027-01-29-24": {
+      "date": "2027-01-29",
+      "time": "09:30"
+    },
+    "join-wa-what": {
+      "date": "2027-01-02",
+      "time": "09:00"
+    },
     "draw-wa-reminder": {
-      "date": "2027-01-12",
+      "date": "2027-01-09",
+      "time": "09:00"
+    },
+    "draw-wa-lastcall": {
+      "date": "2027-01-16",
+      "time": "09:00"
+    },
+    "draw-wa-winners": {
+      "date": "2027-01-18",
       "time": "09:00"
     },
     "wa-2027-01-12-6": {
-      "date": "2027-01-20",
-      "time": "08:00"
+      "date": "2027-01-23",
+      "time": "09:00"
     },
-    "wa-2027-01-02-0": {
-      "date": "2027-02-16",
-      "time": "08:00"
-    },
-    "wa-2027-01-03-2": {
-      "date": "2027-02-26",
-      "time": "08:00"
-    },
-    "wa-2027-01-05-3": {
-      "date": "2027-03-02",
-      "time": "08:00"
-    },
-    "wa-2027-01-10-4": {
-      "date": "2027-03-05",
-      "time": "08:00"
-    },
-    "wa-2027-01-11-5": {
-      "date": "2027-02-23",
-      "time": "08:00"
-    },
-    "wa-2027-01-13-7": {
-      "date": "2027-02-19",
-      "time": "08:00"
-    },
-    "wa-2027-01-26-14": {
-      "date": "2027-02-02",
-      "time": "08:00"
-    },
-    "wa-2027-01-27-15": {
-      "date": "2027-03-09",
-      "time": "08:00"
+    "out-wa-founder": {
+      "date": "2027-01-30",
+      "time": "09:00"
     },
     "join-wa-forward": {
-      "date": "2027-02-04",
-      "time": "12:30"
-    },
-    "join-wa-email": {
-      "date": "2027-02-10",
-      "time": "12:30"
-    },
-    "join-wa-week": {
-      "date": "2027-03-12",
-      "time": "12:30"
+      "date": "2027-02-06",
+      "time": "09:00"
     },
     "winter-ig-d1-carousel": {
-      "date": "2027-01-06",
+      "date": "2027-01-12",
       "time": "18:00"
     },
     "winter-ig-d1-story": {
-      "date": "2027-01-06",
+      "date": "2027-01-10",
       "time": "18:15"
     },
     "winter-channel-story": {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "time": "19:45"
+    },
+    "draw-ig-story-announce": {
+      "date": "2027-01-03",
+      "time": "12:30"
+    },
+    "eb-ig-story": {
+      "date": "2027-01-04",
+      "time": "20:45"
+    },
+    "winter-ig-d2-hood": {
+      "date": "2027-01-01",
+      "time": "18:00"
+    },
+    "draw-ig-carousel": {
+      "date": "2027-01-02",
+      "time": "12:00"
+    },
+    "winter-ig-d3-panel": {
+      "date": "2027-01-03",
+      "time": "18:00"
+    },
+    "draw-ig-story-steps": {
+      "date": "2027-01-05",
+      "time": "12:30"
+    },
+    "winter-ig-d4-cuff": {
+      "date": "2027-01-06",
+      "time": "18:00"
+    },
+    "join-ig-carousel": {
+      "date": "2027-01-07",
+      "time": "18:00"
+    },
+    "join-ig-story-reasons": {
+      "date": "2027-01-06",
+      "time": "18:15"
+    },
+    "winter-ig-d5-hem": {
+      "date": "2027-01-08",
+      "time": "18:00"
+    },
+    "join-ig-story-missed": {
+      "date": "2027-01-07",
+      "time": "12:30"
+    },
+    "yq-ig-carousel": {
+      "date": "2027-01-09",
+      "time": "18:00"
+    },
+    "winter-ig-d6-colours": {
+      "date": "2027-01-10",
+      "time": "18:00"
+    },
+    "join-ig-story-poll": {
+      "date": "2027-01-08",
+      "time": "12:30"
+    },
+    "winter-ig-d7-price": {
+      "date": "2027-01-11",
+      "time": "18:00"
+    },
+    "draw-ig-story-dm": {
+      "date": "2027-01-09",
+      "time": "12:30"
+    },
+    "join-ig-story-email": {
+      "date": "2027-01-11",
+      "time": "12:30"
+    },
+    "join-ig-story-question": {
+      "date": "2027-01-12",
+      "time": "12:30"
+    },
+    "draw-ig-story-reminder": {
+      "date": "2027-01-13",
+      "time": "12:30"
+    },
+    "out-ig-story-inside": {
+      "date": "2027-01-14",
+      "time": "12:30"
+    },
+    "join-ig-story-friend": {
+      "date": "2027-01-15",
+      "time": "12:30"
+    },
+    "out-reel-inside": {
+      "date": "2027-01-13",
+      "time": "18:00"
+    },
+    "join-ig-story-progress": {
+      "date": "2027-01-16",
+      "time": "12:30"
     }
   },
   "parked": {
-    "join-wa-winter": "Held back: the Winter pre-order is already open, so a Channel-first preview is out of date. Revisit with real photography.",
-    "draw-wa-announce": "Merged into the 100-followers post, which now explains how to enter."
+    "draw-wa-announce": "Held back: the Channel gets one post a day. This is better on Instagram or TikTok, or can return on a quiet day.",
+    "fri-wa-ritual": "Held back: the Channel gets one post a day. This is better on Instagram or TikTok, or can return on a quiet day.",
+    "join-wa-winter": "Held back: the Channel gets one post a day. This is better on Instagram or TikTok, or can return on a quiet day.",
+    "wa-2026-12-31-1": "Held back: the Channel gets one post a day. This is better on Instagram or TikTok, or can return on a quiet day.",
+    "eb-wa-announce": "Held back: the Channel gets one post a day. This is better on Instagram or TikTok, or can return on a quiet day.",
+    "wa-2027-01-01-25": "Held back: the Channel gets one post a day. This is better on Instagram or TikTok, or can return on a quiet day.",
+    "wa-2027-01-01-18": "Held back: the Channel gets one post a day. This is better on Instagram or TikTok, or can return on a quiet day.",
+    "daily-2027-01-02": "Held back: that day carries the Saturday giveaway or product post instead, so the Channel stays at one post a day.",
+    "fri-wa-wallpapers": "Held back: the Channel gets one post a day. This is better on Instagram or TikTok, or can return on a quiet day.",
+    "yq-wa-1": "Held back: the Channel gets one post a day. This is better on Instagram or TikTok, or can return on a quiet day.",
+    "yq-wa-2": "Held back: the Channel gets one post a day. This is better on Instagram or TikTok, or can return on a quiet day.",
+    "wa-2027-01-07-19": "Held back: the Channel gets one post a day. This is better on Instagram or TikTok, or can return on a quiet day.",
+    "wa-2027-01-08-21": "Held back: the Channel gets one post a day. This is better on Instagram or TikTok, or can return on a quiet day.",
+    "eb-wa-2027-01-08": "Held back: the Channel gets one post a day. This is better on Instagram or TikTok, or can return on a quiet day.",
+    "daily-2027-01-09": "Held back: that day carries the Saturday giveaway or product post instead, so the Channel stays at one post a day.",
+    "wa-2027-01-14-20": "Held back: the Channel gets one post a day. This is better on Instagram or TikTok, or can return on a quiet day.",
+    "wa-2027-01-15-28": "Held back: the Channel gets one post a day. This is better on Instagram or TikTok, or can return on a quiet day.",
+    "eb-wa-2027-01-15": "Held back: the Channel gets one post a day. This is better on Instagram or TikTok, or can return on a quiet day.",
+    "daily-2027-01-16": "Held back: that day carries the Saturday giveaway or product post instead, so the Channel stays at one post a day.",
+    "wa-2027-01-17-9": "Held back: the Channel gets one post a day. This is better on Instagram or TikTok, or can return on a quiet day.",
+    "daily-2027-01-18": "Held back: that day carries the Saturday giveaway or product post instead, so the Channel stays at one post a day.",
+    "wa-2027-01-19-10": "Held back: the Channel gets one post a day. This is better on Instagram or TikTok, or can return on a quiet day.",
+    "wa-2027-01-21-22": "Held back: the Channel gets one post a day. This is better on Instagram or TikTok, or can return on a quiet day.",
+    "wa-2027-01-22-23": "Held back: the Channel gets one post a day. This is better on Instagram or TikTok, or can return on a quiet day.",
+    "eb-wa-2027-01-22": "Held back: the Channel gets one post a day. This is better on Instagram or TikTok, or can return on a quiet day.",
+    "daily-2027-01-23": "Held back: that day carries the Saturday giveaway or product post instead, so the Channel stays at one post a day.",
+    "wa-2027-01-24-12": "Held back: the Channel gets one post a day. This is better on Instagram or TikTok, or can return on a quiet day.",
+    "wa-2027-01-25-13": "Held back: the Channel gets one post a day. This is better on Instagram or TikTok, or can return on a quiet day.",
+    "wa-2027-01-28-16": "Held back: the Channel gets one post a day. This is better on Instagram or TikTok, or can return on a quiet day.",
+    "eb-wa-2027-01-29": "Held back: the Channel gets one post a day. This is better on Instagram or TikTok, or can return on a quiet day.",
+    "daily-2027-01-30": "Held back: that day carries the Saturday giveaway or product post instead, so the Channel stays at one post a day.",
+    "wa-2027-01-26-14": "Held back: the Channel gets one post a day. This is better on Instagram or TikTok, or can return on a quiet day.",
+    "daily-2027-02-06": "Held back: that day carries the Saturday giveaway or product post instead, so the Channel stays at one post a day.",
+    "join-wa-email": "Held back: the Channel gets one post a day. This is better on Instagram or TikTok, or can return on a quiet day.",
+    "wa-2027-01-02-0": "Held back: the Channel gets one post a day. This is better on Instagram or TikTok, or can return on a quiet day.",
+    "wa-2027-01-13-7": "Held back: the Channel gets one post a day. This is better on Instagram or TikTok, or can return on a quiet day.",
+    "wa-2027-01-11-5": "Held back: the Channel gets one post a day. This is better on Instagram or TikTok, or can return on a quiet day.",
+    "wa-2027-01-03-2": "Held back: the Channel gets one post a day. This is better on Instagram or TikTok, or can return on a quiet day.",
+    "wa-2027-01-05-3": "Held back: the Channel gets one post a day. This is better on Instagram or TikTok, or can return on a quiet day.",
+    "wa-2027-01-10-4": "Held back: the Channel gets one post a day. This is better on Instagram or TikTok, or can return on a quiet day.",
+    "wa-2027-01-27-15": "Held back: the Channel gets one post a day. This is better on Instagram or TikTok, or can return on a quiet day.",
+    "join-wa-week": "Held back: the Channel gets one post a day. This is better on Instagram or TikTok, or can return on a quiet day."
   },
   "promoIds": [
-    "join-wa-what",
     "join-wa-milestone",
-    "out-wa-founder",
-    "wa-2027-01-17-9",
-    "wa-2027-01-24-12",
-    "wa-2027-01-25-13",
-    "wa-2027-01-28-16",
-    "draw-wa-announce",
+    "join-wa-what",
     "draw-wa-reminder",
+    "draw-wa-lastcall",
+    "draw-wa-winners",
     "wa-2027-01-12-6",
-    "wa-2027-01-02-0",
-    "wa-2027-01-03-2",
-    "wa-2027-01-05-3",
-    "wa-2027-01-10-4",
-    "wa-2027-01-11-5",
-    "wa-2027-01-13-7",
-    "wa-2027-01-26-14",
-    "wa-2027-01-27-15",
-    "join-wa-forward",
-    "join-wa-email",
-    "join-wa-week",
-    "join-wa-winter"
+    "out-wa-founder",
+    "join-wa-forward"
+  ],
+  "maxSocialFeedPerDay": 1,
+  "maxStoriesPerDay": 1,
+  "storyExceptionDates": [
+    "2026-12-30"
   ]
 }

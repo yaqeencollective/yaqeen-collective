@@ -14,7 +14,8 @@ describe("content delivery queue", () => {
   });
   it("sends nothing when nothing is due, and consolidates platforms into one subject", () => {
     const now = new Date("2026-12-30T07:00:00Z");
-    const v = withStatus(items, [], now);
+    const rows = items.filter((x) => x.date === "2026-12-30" && x.platform === "instagram").map((x) => ({ item_id: x.id, status: "ready" as const, published_url: null }));
+    const v = withStatus(items, rows, now);
     const b = dailyBriefing(v, 0)!;
     expect(b.post.every((p) => p.date === "2026-12-30")).toBe(true);
     expect(b.subject).toMatch(/^Post these today — Instagram/);
