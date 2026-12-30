@@ -3,12 +3,12 @@ const { fs, chromium, top, foot, row, shot } = require("./lib/cream.cjs");
 const tick = `<svg viewBox="0 0 24 24" style="width:.7em;height:.7em;vertical-align:-.04em;margin-left:.12em"><path d="M4 12.8l5.2 5.2L20 6.4" stroke="#C2A15B" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const NOTE = "Not sponsored, endorsed or administered by Instagram.";
 const slides = [
-  { kick: "The Community Draw", head: "Win a<br>Yaqeen shemagh.", sub: "Join the community, send one message, and you are in. Free to enter." },
-  { kick: "Step 01", head: "Follow the<br>WhatsApp Channel.", sub: "Link in bio. Ten seconds, and you can leave any time." },
-  { kick: "Step 02", head: "Join the<br>email community.", sub: "Same link. Your email, and you choose what you hear." },
-  { kick: "Step 03", head: `DM us<br><em>community</em>${tick}`, sub: "Send it to our DMs with the email you used and a screenshot showing you follow the Channel." },
-  { kick: "The draw", head: "One winner.<br>Chosen at 100.", sub: "The draw takes place when the Channel reaches 100 followers. The winner is announced here." },
-  { kick: "Good to know", head: "Simple and<br>fair.", rows: [["Free to enter", "No purchase necessary"], ["One entry each", "The winner is chosen at random"], ["Your choice", "Leave either list at any time"]] },
+  { kick: "The Community Draw", head: "Win a<br>Yaqeen shemagh.", sub: "Join the community. Send one message. You are in." },
+  { kick: "Step 1", head: "Follow the<br>Channel.", sub: "WhatsApp. One tap from the link in our bio." },
+  { kick: "Step 2", head: "Join by<br>email.", sub: "Same link. You choose what you hear from us." },
+  { kick: "Step 3", head: `Message us<br><em>community</em>${tick}`, sub: "Include the email you used and a screenshot of the Channel." },
+  { kick: "The draw", head: "One winner.<br>Chosen at 100.", sub: "It happens when the Channel reaches 100 followers. We announce the winner there." },
+  { kick: "The details", head: "Entry is<br>free.", rows: [["No purchase necessary", "Ever."], ["One entry per person", "The winner is chosen at random."], ["Leave whenever you like", "Either list, at any time."]] },
 ];
 const N = slides.length;
 const dots = (n) => `<div class=dots style="bottom:128px">${slides.map((_, i) => `<i class="${i + 1 === n ? "on" : ""}"></i>`).join("")}</div>`;

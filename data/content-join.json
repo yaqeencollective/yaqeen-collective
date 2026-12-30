@@ -899,6 +899,23 @@
       "cta": null,
       "assets": [],
       "link": null
+    },
+    {
+      "id": "share-wa-invite",
+      "date": "2026-12-30",
+      "time": "08:30",
+      "platform": "whatsapp",
+      "kind": "Invite to send people (status, groups, DMs)",
+      "title": "Invite card to send with the Channel link",
+      "hook": "Send this with your link.",
+      "objective": "Get friends, family and groups to follow",
+      "tags": false,
+      "caption": "Send the card, then this message:\n\nAssalamu alaykum! I've just launched my Yaqeen Collective WhatsApp Channel: a Jumu'ah reminder every Friday with its source, a thought every day, new releases first, and giveaways.\n\nWould really appreciate your support by joining and sharing! 💛\n\nhttps://whatsapp.com/channel/0029Vb8hLNR1NCraRvsw7R2L\n\nTip: post the card as your WhatsApp Status too, and ask close friends to forward it to one person.",
+      "cta": null,
+      "assets": [
+        "/media/community/share-invite.png"
+      ],
+      "link": null
     }
   ]
 }
