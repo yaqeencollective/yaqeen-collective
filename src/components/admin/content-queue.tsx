@@ -9,7 +9,7 @@ import type { View } from "@/lib/content-queue";
 
 type Ref = { id: string; url: string | null; category: string; title: string | null; note: string | null; important: boolean; created_at: string };
 type Data = { items: View[]; references: Ref[]; categories: string[] };
-const PL: Record<string, string> = { whatsapp: "WhatsApp", instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube Shorts" };
+const PL: Record<string, string> = { whatsapp: "WhatsApp", instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube Shorts", email: "Email" };
 const CHIP: Record<string, string> = { draft: "text-gold", ready: "text-white", published: "text-ash", skipped: "text-ash" };
 const day = (d: string) => new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 
@@ -49,10 +49,10 @@ export function ContentQueue({ token, initialShare }: { token: string; initialSh
             {mode === "flick" && shown.length > 0 && (
               <div style={{ touchAction: "pan-y" }} onPointerDown={(e) => { touch.current = e.clientX; }} onPointerUp={(e) => { if (touch.current === null) return; const d = e.clientX - touch.current; touch.current = null; if (Math.abs(d) > 70) go(d < 0 ? 1 : -1); }}>
                 <div className="mb-4 flex items-center justify-between gap-3"><button className={btn("outline", "md")} disabled={cur === 0} onClick={() => go(-1)} aria-label="Previous post">Back</button><div className="text-center text-meta text-silver"><p className="text-white">{cur + 1} of {shown.length}</p><p>{day(shown[cur].date)}{shown[cur].today ? " · Today" : ""}</p></div><button className={btn("primary", "md")} disabled={cur === last} onClick={() => go(1)} aria-label="Next post">Next</button></div>
-                <ul><Card key={shown[cur].id} i={shown[cur]} set={set} /></ul>
+                <ul><Card key={shown[cur].id} i={shown[cur]} set={set} token={token} /></ul>
               </div>
             )}
-            {mode === "list" && groups.map(([d, list]) => <section key={d}><h3 className="t-h3 text-white">{day(d)}{list[0].today && <span className="ml-3 text-meta text-gold">Today</span>}</h3><ul className="mt-4 grid gap-6">{list.map((i) => <Card key={i.id} i={i} set={set} />)}</ul></section>)}
+            {mode === "list" && groups.map(([d, list]) => <section key={d}><h3 className="t-h3 text-white">{day(d)}{list[0].today && <span className="ml-3 text-meta text-gold">Today</span>}</h3><ul className="mt-4 grid gap-6">{list.map((i) => <Card key={i.id} i={i} set={set} token={token} />)}</ul></section>)}
           </>
         )}
         {data && sub === "inspiration" && <Inspiration token={token} data={data} reload={reload} initialShare={initialShare} />}
@@ -61,7 +61,7 @@ export function ContentQueue({ token, initialShare }: { token: string; initialSh
   );
 }
 
-function Card({ i, set }: { i: View; set: (id: string, s: string, url?: string) => void }) {
+function Card({ i, set, token }: { token: string; i: View; set: (id: string, s: string, url?: string) => void }) {
   const [done, setDone] = useState("");
   const flash = (t: string) => { setDone(t); setTimeout(() => setDone(""), 1800); };
   const fullCaption = [i.caption, i.hashtags.join(" "), i.link && !i.caption.includes(i.link) ? "" : ""].filter(Boolean).join("\n\n");
@@ -77,6 +77,7 @@ function Card({ i, set }: { i: View; set: (id: string, s: string, url?: string) 
       <div className="flex flex-wrap gap-2">
         <button className={btn("primary", "md")} onClick={async () => flash((await copy(fullCaption)) ? "Caption copied" : "Copy failed")}>Copy caption</button>
         {i.link && <button className={btn("outline", "md")} onClick={async () => flash((await copy(i.link as string)) ? "Link copied" : "Copy failed")}>Copy link</button>}
+        {i.platform === "email" && <button className={btn("outline", "md")} onClick={async () => { const r = await adminFetch(token, "/api/admin/content", { method: "POST", body: { op: "test_email", id: i.id } }); flash(r.ok ? "Test sent to you" : r.data.error ?? "Could not send"); }}>Send me a test</button>}
         <span role="status" className="self-center text-meta text-gold">{done}</span>
       </div>
       {i.refs.length > 0 && <div className="grid gap-1 text-fine text-ash">{i.refs.map((r) => <p key={r.ref}>Source: {r.ref} · {r.verified ? "verified" : "NOT verified"}{r.grade ? ` · ${r.grade}` : ""} {r.urls[0] && <a className="underline" href={r.urls[0]} target="_blank" rel="noopener noreferrer">open source</a>}</p>)}</div>}

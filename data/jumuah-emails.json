@@ -1,0 +1,26 @@
+{
+  "note": "The Friday Jumu'ah email. One per Friday, personalised with the first name when known. Proposed automatically from Wednesday and sent ONLY after the founder approves it in Approvals. Every quotation is from the verified sources recorded in data/whatsapp-plan.json (open hadith dataset or quran.com).",
+  "channelLink": "/go/whatsapp/channel?source=email-jumuah",
+  "items": [
+    { "date": "2027-01-01", "subject": "Jumu'ah mubarak: who arrives first today?", "preheader": "The first Jumu'ah of 2027.",
+      "headline": "Who arrives first today?",
+      "paragraphs": ["Jumu'ah mubarak, and the first Jumu'ah of 2027.", "Today, the angels take their stand at the gates of the mosque and write down those who come, in the order they arrive. When the Imam sits, they fold their scrolls and listen.", "Check your mosque's time, and leave with room to spare."],
+      "quote": { "ref": "Sahih al-Bukhari 3211, as translated by Muhsin Khan", "text": "On every Friday the angels take their stand at every gate of the mosque to write the names of the people chronologically (i.e. according to the time of their arrival for the Friday prayer) and when the Imam sits (on the pulpit) they fold up their scrolls and get ready to listen to the sermon." } },
+    { "date": "2027-01-08", "subject": "Which hour will you arrive in today?", "preheader": "A short Jumu'ah reminder.",
+      "headline": "Which hour will you arrive in?",
+      "paragraphs": ["Jumu'ah mubarak.", "The Prophet ﷺ described a greater reward for the one who goes earlier. Scholars differ on how the hours are counted, so we do not name a time: plan to be early, and plan backwards from there.", "A good Friday starts the night before: clothes ready, alarm set."],
+      "quote": { "ref": "Sahih al-Bukhari 881 (the first part of a longer hadith), as translated by Muhsin Khan", "text": "Any person who takes a bath on Friday like the bath of Janaba and then goes for the prayer (in the first hour i.e. early), it is as if he had sacrificed a camel (in Allah's cause)." } },
+    { "date": "2027-01-15", "subject": "Before you sit: phone on silent", "preheader": "A Jumu'ah reminder for today.",
+      "headline": "Before you sit, phone on silent.",
+      "paragraphs": ["Jumu'ah mubarak.", "When the Imam is speaking, even a whispered reminder to a neighbour is warned against. Turn your phone to silent as you walk in, and give the khutbah your full attention."],
+      "quote": { "ref": "Sahih al-Bukhari 934, as translated by Muhsin Khan", "text": "When the Imam is delivering the Khutba, and you ask your companion to keep quiet and listen, then no doubt you have done an evil act." } },
+    { "date": "2027-01-22", "subject": "When the call to prayer is made", "preheader": "Jumu'ah mubarak.",
+      "headline": "When the call is made, go.",
+      "paragraphs": ["Jumu'ah mubarak.", "The surah is named for this day. Whatever you are in the middle of, the call is the signal."],
+      "quote": { "ref": "Qur'an 62:9, as translated by Dr Mustafa Khattab (The Clear Quran)", "text": "O believers! When the call to prayer is made on Friday, then proceed diligently to the remembrance of Allah and leave off your business. That is best for you, if only you knew." } },
+    { "date": "2027-01-29", "subject": "An hour on Friday worth asking in", "preheader": "A Jumu'ah reminder.",
+      "headline": "An hour worth asking in.",
+      "paragraphs": ["Jumu'ah mubarak.", "The Prophet ﷺ spoke of an hour on Friday in which a Muslim, praying and asking Allah, is given what they ask. Scholars differ on which hour it is, so use the whole day: make your du'a today."],
+      "quote": { "ref": "Sahih al-Bukhari 935, as translated by Muhsin Khan", "text": "There is an hour (opportune time) on Friday and if a Muslim gets it while praying and asks something from Allah, then Allah will definitely meet his demand." } }
+  ]
+}

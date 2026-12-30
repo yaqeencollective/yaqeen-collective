@@ -499,6 +499,41 @@
       },
       "sourceVerified": true,
       "status": "draft"
+    },
+    {
+      "date": "2027-01-29",
+      "time": "09:30",
+      "type": "reminder",
+      "title": "Jumu'ah: an hour worth asking in",
+      "message": "Jumu'ah mubarak.\n\nThe Prophet ﷺ talked about Friday and said:\n\n\"There is an hour (opportune time) on Friday and if a Muslim gets it while praying and asks something from Allah, then Allah will definitely meet his demand.\" (Sahih al-Bukhari 935, as translated by Muhsin Khan)\n\nThe Arabic: فِيهِ سَاعَةٌ لاَ يُوَافِقُهَا عَبْدٌ مُسْلِمٌ، وَهْوَ قَائِمٌ يُصَلِّي، يَسْأَلُ اللَّهَ تَعَالَى شَيْئًا إِلاَّ أَعْطَاهُ إِيَّاهُ\n\nScholars differ on which hour it is, so we name no time. Use the whole day. What will you ask for today?",
+      "cta": "Reply with a du'a for someone else",
+      "source": {
+        "kind": "hadith",
+        "ref": "Sahih al-Bukhari 935",
+        "arabic": "فِيهِ سَاعَةٌ لاَ يُوَافِقُهَا عَبْدٌ مُسْلِمٌ، وَهْوَ قَائِمٌ يُصَلِّي، يَسْأَلُ اللَّهَ تَعَالَى شَيْئًا إِلاَّ أَعْطَاهُ إِيَّاهُ",
+        "text": "There is an hour (opportune time) on Friday and if a Muslim gets it while praying and asks something from Allah, then Allah will definitely meet his demand",
+        "textType": "Direct quotation of a published translation",
+        "translator": "Muhsin Khan translation, as published in the open hadith dataset (fawazahmed0/hadith-api) mirroring sunnah.com",
+        "grade": "Sahih (Sahih al-Bukhari)",
+        "consulted": "Open hadith dataset via cdn.jsdelivr.net, Arabic and English, 30 Dec 2026. sunnah.com itself blocks automated access and was NOT consulted directly.",
+        "urls": [
+          "https://sunnah.com/bukhari:935"
+        ],
+        "note": "Narrated by Abu Hurairah. The hadith does not name the hour; scholars differ on which it is, so the post says so and names no time."
+      },
+      "sourceVerified": true,
+      "status": "draft"
+    },
+    {
+      "date": "2027-01-01",
+      "time": "10:30",
+      "type": "engagement",
+      "title": "Poll: when do you arrive?",
+      "message": "A quick one, from this morning's reminder.\n\nWhen do you usually arrive for Jumu'ah?\n\n1. More than 30 minutes before the khutbah\n2. 15 to 30 minutes before\n3. Just before the khutbah\n4. After it has started\n\nReact with the number. No judgement: this is just for us to understand how Fridays look for you.",
+      "cta": "React with a number",
+      "source": null,
+      "sourceVerified": false,
+      "status": "draft"
     }
   ],
   "cards": {

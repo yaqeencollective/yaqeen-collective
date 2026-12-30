@@ -1,19 +1,20 @@
 import plan from "../../data/whatsapp-plan.json";
 import winter from "../../data/content-winter.json";
 import join from "../../data/content-join.json";
+import jumuahMail from "../../data/jumuah-emails.json";
 
 /**
  * The content delivery queue: every scheduled post with its finished asset(s), caption, hook, hashtags, call to action, UK time, sources, link and status.
  * Prepared content is NOT published content: `published` is only ever set by the founder in the dashboard (with the post's URL where there is one).
  */
-export type Platform = "whatsapp" | "instagram" | "tiktok" | "youtube";
+export type Platform = "whatsapp" | "instagram" | "tiktok" | "youtube" | "email";
 export type Status = "draft" | "ready" | "published" | "skipped";
 export type Item = {
   id: string; platform: Platform; kind: string; date: string; time: string; title: string; hook: string | null; caption: string; hashtags: string[]; cta: string | null;
   assets: { src: string; label: string }[]; refs: { ref: string; arabic?: string; verified: boolean; grade?: string; urls: string[] }[]; link: string | null; objective: string | null;
   defaultStatus: Status; needsReligiousCheck: boolean;
 };
-const PLATFORM_LABEL: Record<Platform, string> = { whatsapp: "WhatsApp", instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube Shorts" };
+const PLATFORM_LABEL: Record<Platform, string> = { whatsapp: "WhatsApp", instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube Shorts", email: "Email" };
 export const platformLabel = (p: Platform) => PLATFORM_LABEL[p];
 const WINTER_DIR = "/media/community/winter-ig";
 
@@ -35,7 +36,13 @@ export function buildManifest(): Item[] {
     assets: w.assets.map((a) => ({ src: a.startsWith("/") ? a : `${join.dir}/${a}.png`, label: a.replace(/^.*\//, "").replace(/\.png$/, "").replace(/-/g, " ") })), refs: w.ref ? [w.ref] : [], link: w.link ? (join.links as Record<string, string>)[w.link] ?? null : null,
     objective: w.objective, defaultStatus: "draft", needsReligiousCheck: Boolean(w.ref),
   }));
-  return [...wa, ...ig, ...jn].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  const em: Item[] = jumuahMail.items.map((e) => ({
+    id: `jumuah-email-${e.date}`, platform: "email", kind: "Email to the community (send is approved in Approvals)", date: e.date, time: "07:30", title: e.subject, hook: e.headline,
+    caption: `${e.paragraphs.join("\n\n")}\n\n${e.quote.ref}:\n"${e.quote.text}"`, hashtags: [], cta: "Get Friday reminders on WhatsApp", assets: [], link: null,
+    objective: "Weekly Jumu'ah email to the email community. Proposed automatically from Wednesday; sent only after you approve it. Use Send me a test to preview it.",
+    refs: [{ ref: e.quote.ref, verified: true, urls: [] }], defaultStatus: "draft", needsReligiousCheck: true,
+  }));
+  return [...wa, ...ig, ...jn, ...em].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
 }
 
 export type StatusRow = { item_id: string; status: Status; published_url: string | null };

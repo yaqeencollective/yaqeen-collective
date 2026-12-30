@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { audit, bad, withAdmin, type AdminDb } from "@/lib/admin-route";
+import { deliver, emailConfigured } from "@/lib/email";
+import { JUMUAH_EMAILS, renderJumuahEmail } from "@/lib/jumuah-email";
 import { buildManifest, withStatus, type Status, type StatusRow } from "@/lib/content-queue";
 
 async function soft<T>(q: PromiseLike<{ data: T[] | null; error: unknown }>): Promise<T[]> { const r = await q; return r.error ? [] : r.data ?? []; }
@@ -31,6 +33,14 @@ export async function POST(req: Request) {
       const { error } = await db.from("content_status").upsert({ item_id: id, status, published_url: status === "published" ? url : null, updated_by: userId, updated_at: new Date().toISOString() }, { onConflict: "item_id" });
       if (error) return bad("Could not save.", 500);
       await audit(db, userId, `content.${status}`, id, url ? { url } : {}); return NextResponse.json({ ok: true });
+    }
+    if (b?.op === "test_email") {
+      const id = typeof b.id === "string" ? b.id : ""; const e = JUMUAH_EMAILS.find((x) => id === `jumuah-email-${x.date}`);
+      if (!e) return bad("Unknown email.", 404);
+      const to = process.env.FOUNDER_EMAIL || process.env.ADMIN_ALERT_EMAIL; if (!to || !emailConfigured()) return bad("Email is not configured here, so a test cannot be sent.", 409);
+      const em = renderJumuahEmail(e, { firstName: "Friend", unsubscribeUrl: null });
+      const r = await deliver(db as never, "jumuah_test", { to, subject: `[Test] ${em.subject}`, text: em.text, html: em.html }, { dedupeKey: `jumuah-test:${e.date}:${Date.now()}` });
+      await audit(db, userId, "content.test_email", id); return r.sent ? NextResponse.json({ ok: true }) : bad("The test email could not be sent.", 502);
     }
     if (b?.op === "add_reference") {
       const url = typeof b.url === "string" ? b.url.trim().slice(0, 600) : ""; const note = typeof b.note === "string" ? b.note.trim().slice(0, 2000) : "";

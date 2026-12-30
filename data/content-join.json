@@ -500,6 +500,120 @@
       "cta": null,
       "assets": [],
       "link": null
+    },
+    {
+      "id": "fri-ig-ritual",
+      "date": "2026-12-31",
+      "time": "17:00",
+      "platform": "instagram",
+      "kind": "Carousel (7 slides)",
+      "title": "The Friday ritual, with sources",
+      "hook": "Five things to do on Jumu'ah.",
+      "objective": "Shareable education that leads to the Channel and email list",
+      "tags": true,
+      "caption": "Tomorrow is Jumu'ah. Five things to do, each with its source:\n\n1. Plan your morning tonight\n2. Take a bath (Sahih al-Bukhari 877)\n3. Go early (Sahih al-Bukhari 881)\n4. The angels write who arrives first (Sahih al-Bukhari 3211)\n5. Listen in silence (Sahih al-Bukhari 934)\n\nWe send a short, sourced reminder every Friday on WhatsApp and by email. Both free. Link in bio.\n\nSave this for tomorrow morning.",
+      "cta": "Link in bio",
+      "assets": [
+        "/media/community/friday/ritual-1.png",
+        "/media/community/friday/ritual-2.png",
+        "/media/community/friday/ritual-3.png",
+        "/media/community/friday/ritual-4.png",
+        "/media/community/friday/ritual-5.png",
+        "/media/community/friday/ritual-6.png",
+        "/media/community/friday/ritual-7.png"
+      ],
+      "link": null
+    },
+    {
+      "id": "fri-ig-story-today",
+      "date": "2027-01-01",
+      "time": "09:45",
+      "platform": "instagram",
+      "kind": "Story",
+      "title": "Story: Jumu'ah today (the wallpaper)",
+      "hook": "Arrive early. The angels are writing.",
+      "objective": "Friday reminder that leads to the Channel",
+      "tags": false,
+      "caption": "Post the wallpaper as a story. Add a Link sticker to yaqeencollective.com/community?source=friday-story. Optional text: \"Friday reminders, free, in the Channel.\"",
+      "cta": "Link sticker",
+      "assets": [
+        "/media/community/friday/wallpaper-angels.png"
+      ],
+      "link": null
+    },
+    {
+      "id": "fri-tiktok-angels",
+      "date": "2027-01-01",
+      "time": "08:30",
+      "platform": "tiktok",
+      "kind": "Script (15 to 20 s, kinetic text, no music)",
+      "title": "What the angels do at the gate on Friday",
+      "hook": "On Friday, someone is writing down who arrives first.",
+      "objective": "Educational reach that leads to the community",
+      "tags": true,
+      "caption": "On-screen text, one line at a time, cream on black, no music:\n1. On Friday, someone is writing down who arrives first.\n2. The Prophet ﷺ said the angels stand at the gates of the mosque.\n3. They write people in the order they arrive.\n4. When the Imam sits, they fold their scrolls and listen.\n5. (Sahih al-Bukhari 3211)\n6. Which hour will you arrive in?\n7. We send this every Friday, free. Link in bio.\n\nCaption: Which hour will you arrive in today? Sahih al-Bukhari 3211. A short reminder every Friday on WhatsApp and email, link in bio.\n\nPost it Friday morning (08:30) so it is time sensitive. Reuse for Reels and Shorts. Producible now with the text-only template.",
+      "cta": "Link in bio",
+      "assets": [],
+      "link": null
+    },
+    {
+      "id": "fri-wa-wallpapers",
+      "date": "2027-01-02",
+      "time": "10:00",
+      "platform": "whatsapp",
+      "kind": "Member gift",
+      "title": "Your free Friday wallpapers",
+      "hook": "A small gift for Channel followers.",
+      "objective": "A free, easy reward for being in the Channel",
+      "tags": false,
+      "caption": "A small gift for everyone in the Channel.\n\nThree phone wallpapers, free to keep: the angels at the gate (Sahih al-Bukhari 3211), the meaning of Yaqeen, and Qur'an 62:9.\n\nPress and hold each image, then save it, and set it as your wallpaper. Send this to someone who would like one.",
+      "cta": null,
+      "assets": [
+        "/media/community/friday/wallpaper-angels.png",
+        "/media/community/friday/wallpaper-yaqeen.png",
+        "/media/community/friday/wallpaper-call.png"
+      ],
+      "link": null
+    },
+    {
+      "id": "fri-ig-story-gift",
+      "date": "2027-01-02",
+      "time": "12:30",
+      "platform": "instagram",
+      "kind": "Story",
+      "title": "Story: free wallpapers for the community",
+      "hook": "Free for everyone in the community.",
+      "objective": "Reward and sign-ups",
+      "tags": false,
+      "caption": "Use the Yaqeen wallpaper as a story. Say in the text: \"Free Friday wallpapers for everyone in our WhatsApp Channel.\" Add a Link sticker to yaqeencollective.com/community?source=wallpapers.",
+      "cta": "Link sticker",
+      "assets": [
+        "/media/community/friday/wallpaper-yaqeen.png"
+      ],
+      "link": null
+    },
+    {
+      "id": "fri-wa-ritual",
+      "date": "2026-12-31",
+      "time": "17:30",
+      "platform": "whatsapp",
+      "kind": "Shareable guide",
+      "title": "The Friday ritual",
+      "hook": "Save this for tomorrow morning.",
+      "objective": "Useful content that gets forwarded",
+      "tags": false,
+      "caption": "Tomorrow is Jumu'ah. Five things to do, each with its source:\n\n1. Plan your morning tonight\n2. Take a bath (Sahih al-Bukhari 877)\n3. Go early (Sahih al-Bukhari 881)\n4. The angels write who arrives first (Sahih al-Bukhari 3211)\n5. Listen in silence (Sahih al-Bukhari 934)\n\nSave this, and forward it to someone you go with.",
+      "cta": null,
+      "assets": [
+        "/media/community/friday/ritual-1.png",
+        "/media/community/friday/ritual-2.png",
+        "/media/community/friday/ritual-3.png",
+        "/media/community/friday/ritual-4.png",
+        "/media/community/friday/ritual-5.png",
+        "/media/community/friday/ritual-6.png",
+        "/media/community/friday/ritual-7.png"
+      ],
+      "link": null
     }
   ]
 }
