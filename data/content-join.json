@@ -927,7 +927,7 @@
    "hook": "Be one of the first 100.",
    "objective": "Channel followers",
    "tags": false,
-   "caption": "Be one of the first 100.\n\nThe Yaqeen WhatsApp Channel is live: beneficial reminders with their sources, member offers and new releases, in one place. Free.\n\nOur first giveaway opens at 100 followers, insha'Allah. Follow, and share it with family and friends. Entry details to follow.\n\nLink in bio.",
+   "caption": "Be one of the first 100.\n\nThe Yaqeen WhatsApp Channel is live: beneficial reminders with their sources, member offers and new releases, in one place. Free.\n\nOur first giveaway opens at 100 followers, insha'Allah. The prize is a Yaqeen shemagh.\n\nTo enter:\n1. Follow the Channel (link in bio)\n2. Join the email community (link in bio)\n3. Message us the word community ✅ with your email\n\nFree to enter, one entry per person, winner chosen at random. Not sponsored or endorsed by Instagram.",
    "cta": "Link in bio",
    "assets": [
     "/media/community/share-invite.png",
@@ -984,6 +984,23 @@
    "assets": [
     "/media/community/milestone/feed-100-reached.png",
     "/media/community/milestone/story-100-reached.png"
+   ],
+   "link": null
+  },
+  {
+   "id": "launch-tiktok-photo",
+   "date": "2026-12-30",
+   "time": "19:30",
+   "platform": "tiktok",
+   "kind": "Photo post (one image, no music needed)",
+   "title": "Launch: the Channel and the first giveaway",
+   "hook": "Be one of the first 100.",
+   "objective": "Channel growth",
+   "tags": true,
+   "caption": "Post the invite card as a photo post.\n\nCaption: Be one of the first 100 on the Yaqeen WhatsApp Channel. Beneficial reminders with their sources. Our first giveaway (a Yaqeen shemagh) opens at 100 followers, insha'Allah. Free to enter. Link in bio.\n\nNot sponsored or endorsed by TikTok.",
+   "cta": "Link in bio",
+   "assets": [
+    "/media/community/share-invite.png"
    ],
    "link": null
   }

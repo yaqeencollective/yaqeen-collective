@@ -53,6 +53,18 @@
     "join-wa-week": {
       "date": "2027-03-12",
       "time": "12:30"
+    },
+    "winter-ig-d1-carousel": {
+      "date": "2027-01-06",
+      "time": "18:00"
+    },
+    "winter-ig-d1-story": {
+      "date": "2027-01-06",
+      "time": "18:15"
+    },
+    "winter-channel-story": {
+      "date": "2026-12-30",
+      "time": "19:45"
     }
   },
   "parked": {
