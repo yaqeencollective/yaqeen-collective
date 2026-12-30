@@ -2,7 +2,7 @@
    (Arabic goes in the post text) except the three single-term Arabic words of the series, set without marks. Run: node scripts/render-series.cjs */
 const { fs, chromium, top, foot, row, shot, surahCite } = require("./lib/cream.cjs");
 const CTA = "Follow the Channel · link in bio";
-const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const esc = (s) => s.replace(/\s*\(ﷺ\)/g, " ﷺ").replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const daily = JSON.parse(fs.readFileSync("data/daily-reminders.json", "utf8")).items;
 const risky = /[\u06D6-\u06ED\u08D3-\u08FF\u06DD]/;
 const dailyCard = (it, i) => { const q = it.quote.replace(/\.$/, ""); const ar = it.arabic && it.arabic.length < 100 && !risky.test(it.arabic) ? it.arabic : "";

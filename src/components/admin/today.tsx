@@ -1,12 +1,35 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { btn } from "../ui/button";
 import { Async, useAdminGet } from "./admin-frame";
 
 type Card = { key: string; title: string; headline: string; detail?: string; tone?: "warn"; next?: { label: string; href: string } };
-type Data = { generatedAt: string; priorities: Card[]; cards: Card[]; dependencies: Card[]; outcomes: { at: string; what: string; subject: string | null }[] };
+type Piece = { id: string; title: string; platform: string; time: string; stage: string; status: string; asset: string | null; caption: string; published: boolean };
+type Data = { generatedAt: string; today?: Piece[]; tomorrow?: Piece[]; priorities: Card[]; cards: Card[]; dependencies: Card[]; outcomes: { at: string; what: string; subject: string | null }[] };
 const when = (iso: string) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" });
+
+
+function Piece({ p, go }: { p: Piece; go: (tab: string) => void }) {
+  const [msg, setMsg] = useState("");
+  const copy = async () => { try { await navigator.clipboard.writeText(p.caption); setMsg("Caption copied"); } catch { setMsg("Could not copy"); } setTimeout(() => setMsg(""), 2500); };
+  return (
+    <li className="flex flex-wrap items-center gap-x-5 gap-y-3 border-b border-line py-5">
+      {p.asset && /\.(png|jpe?g|webp)$/i.test(p.asset) ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={p.asset} alt="" className="h-24 w-[4.8rem] shrink-0 object-cover" loading="lazy" /> : null}
+      <div className="min-w-0 flex-1" style={{ minWidth: "12rem" }}>
+        <p className="text-fine uppercase tracking-[0.2em] text-ash">{p.time} · {p.platform}</p>
+        <p className="mt-1 text-row text-white">{p.title}</p>
+        <p className={`mt-1 text-meta ${p.published ? "text-ash" : "text-silver"}`}>{p.stage}{msg ? ` · ${msg}` : ""}</p>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {p.asset && <a className={btn("outline", "md")} href={p.asset} download>Download image</a>}
+        <button className={btn("outline", "md")} onClick={copy}>Copy caption</button>
+        <button className={btn("primary", "md")} onClick={() => { window.history.replaceState(null, "", `/admin/growth?content=${encodeURIComponent(p.id)}#content`); go("content"); }}>Open</button>
+      </div>
+    </li>
+  );
+}
 
 /** Founder OS Today: what needs you now, how the business is doing, what you are waiting on, and what has been done. Every row has its next action. */
 export function Today({ token, go, notifyTest }: { token: string; go: (tab: string) => void; notifyTest: React.ReactNode }) {
@@ -22,6 +45,11 @@ export function Today({ token, go, notifyTest }: { token: string; go: (tab: stri
     <Async loading={loading} error={error} retry={reload}>
       {data && (
         <div className="grid gap-14">
+          <section aria-label="Today's content">
+            <h2 className="t-h3 text-white">Today&apos;s content</h2>
+            {data.today?.length ? <ul className="mt-4 border-t border-line">{data.today.map((p) => <Piece key={p.id} p={p} go={go} />)}</ul> : <p className="mt-4 border-t border-line py-6 text-meta text-ash">Nothing is scheduled for today.</p>}
+            {data.tomorrow?.length ? <><p className="mt-8 text-fine uppercase tracking-[0.2em] text-ash">Tomorrow</p><ul className="mt-2 border-t border-line">{data.tomorrow.map((p) => <Piece key={p.id} p={p} go={go} />)}</ul></> : null}
+          </section>
           <section aria-label="Today's priorities">
             <h2 className="t-h3 text-white">Needs you today</h2>
             {data.priorities.length ? <ul className="mt-4 border-t border-line">{data.priorities.map((c) => <Row key={c.key} c={c} />)}</ul> : <p className="mt-4 border-t border-line py-6 text-meta text-ash">Nothing needs you right now. Prepared work appears here the moment it is ready.</p>}

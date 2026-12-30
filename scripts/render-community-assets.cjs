@@ -7,7 +7,7 @@ const b64 = (f) => fs.readFileSync(f).toString("base64");
 const inter = b64("node_modules/@fontsource-variable/inter/files/inter-latin-standard-normal.woff2"), amiri = b64("node_modules/@fontsource/amiri/files/amiri-arabic-400-normal.woff2");
 const mark = "data:image/png;base64," + b64("public/brand/mark-email-gold.png");
 const img = (n) => `data:image/jpeg;base64,${b64("scripts/assets/" + n)}`;
-const esc = (s) => String(s ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+const esc = (s) => String(s ?? "").replace(/\s*\(ﷺ\)/g, " ﷺ").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 const BASE = `@font-face{font-family:Inter;src:url(data:font/woff2;base64,${inter});font-weight:100 900}@font-face{font-family:Amiri;src:url(data:font/woff2;base64,${amiri})}*{margin:0;box-sizing:border-box}body{font-family:Inter,sans-serif;position:relative;overflow:hidden;-webkit-font-smoothing:antialiased}.ar{font-family:'Noto Naskh Arabic','DejaVu Sans',serif;direction:rtl;text-wrap:balance}h,.h{text-wrap:balance;overflow-wrap:anywhere}.mk{display:block}`;
 const doc = (w, h, css, body) => `<!doctype html><meta charset=utf-8><style>${BASE}body{width:${w}px;height:${h}px}${css}</style>${body}`;
 const hl = (t, s) => (s ? s : t.length > 70 ? 56 : t.length > 46 ? 68 : t.length > 28 ? 82 : 100);

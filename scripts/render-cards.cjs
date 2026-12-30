@@ -4,7 +4,7 @@
 const { fs, chromium, top, foot, shot, surahCite } = require("./lib/cream.cjs");
 const plan = JSON.parse(fs.readFileSync("data/whatsapp-plan.json", "utf8"));
 const risky = /[\u06D6-\u06ED\u08D3-\u08FF\u06DD]/;
-const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const esc = (s) => s.replace(/\s*\(ﷺ\)/g, " ﷺ").replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const nice = (k, c) => (k.startsWith("card-jumuah") ? "Jumu'ah" : /JUMU'AH REMINDER/i.test(c.label) ? "Reminder" : c.label.charAt(0) + c.label.slice(1).toLowerCase());
 (async () => { const b = await chromium.launch(); const out = "public/media/community"; let n = 0;
   for (const [k, c] of Object.entries(plan.cards)) { if (c.dir === "E") continue;

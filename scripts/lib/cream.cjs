@@ -8,8 +8,8 @@ const amiri = b64("node_modules/@fontsource/amiri/files/amiri-arabic-400-normal.
 const markGold = "data:image/png;base64," + b64("public/brand/mark-email-gold.png");
 const markDark = "data:image/png;base64," + b64("public/brand/mark-email-dark.png");
 const mark = markGold;
-const BASE = `@font-face{font-family:Inter;src:url(data:font/woff2;base64,${inter});font-weight:100 900}@font-face{font-family:Amiri;src:url(data:font/woff2;base64,${amiri})}*{margin:0;box-sizing:border-box}
-body{position:relative;overflow:hidden;font-family:Inter,-apple-system,sans-serif;font-optical-sizing:auto;color:#EFE6D2;-webkit-font-smoothing:antialiased;background:#0B0A09}
+const BASE = `@font-face{font-family:Inter;src:url(data:font/woff2;base64,${inter});font-weight:100 900}@font-face{font-family:Sal;src:url(data:font/woff2;base64,${amiri});unicode-range:U+FDFA;size-adjust:125%}@font-face{font-family:Amiri;src:url(data:font/woff2;base64,${amiri})}*{margin:0;box-sizing:border-box}
+body{position:relative;overflow:hidden;font-family:Inter,Sal,-apple-system,sans-serif;font-optical-sizing:auto;color:#EFE6D2;-webkit-font-smoothing:antialiased;background:#0B0A09}
 .m-l{display:none}body.light .m-d{display:none}body.light .m-l{display:block}
 body.light{background:#EDE3CC;color:#0D0D0D}
 body.stone{background:#242320}body.stone .k,body.stone .h em{color:#D3B56D}

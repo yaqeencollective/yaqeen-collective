@@ -2,27 +2,85 @@
   "note": "WhatsApp Channel cadence (founder, 30 Dec 2026): the Channel is for reminders. At most two promotional or community posts (offers, giveaways, polls, product, behind the scenes, channel promotion) in any Monday to Sunday week; everything else is an Islamic reminder (daily reminders, Jumu'ah series, verified posts). Instagram and TikTok carry the marketing. Moved posts keep their ids; a parked post is skipped with its reason.",
   "maxPromoPerWeek": 2,
   "moves": {
-    "draw-wa-announce": { "date": "2027-01-07", "time": "18:00" },
-    "draw-wa-reminder": { "date": "2027-01-12", "time": "09:00" },
-    "wa-2027-01-12-6": { "date": "2027-01-20", "time": "08:00" },
-    "wa-2027-01-02-0": { "date": "2027-02-16", "time": "08:00" },
-    "wa-2027-01-03-2": { "date": "2027-02-26", "time": "08:00" },
-    "wa-2027-01-05-3": { "date": "2027-03-02", "time": "08:00" },
-    "wa-2027-01-10-4": { "date": "2027-03-05", "time": "08:00" },
-    "wa-2027-01-11-5": { "date": "2027-02-23", "time": "08:00" },
-    "wa-2027-01-13-7": { "date": "2027-02-19", "time": "08:00" },
-    "wa-2027-01-26-14": { "date": "2027-02-02", "time": "08:00" },
-    "wa-2027-01-27-15": { "date": "2027-03-09", "time": "08:00" },
-    "join-wa-forward": { "date": "2027-02-04", "time": "12:30" },
-    "join-wa-email": { "date": "2027-02-10", "time": "12:30" },
-    "join-wa-week": { "date": "2027-03-12", "time": "12:30" }
+    "draw-wa-reminder": {
+      "date": "2027-01-12",
+      "time": "09:00"
+    },
+    "wa-2027-01-12-6": {
+      "date": "2027-01-20",
+      "time": "08:00"
+    },
+    "wa-2027-01-02-0": {
+      "date": "2027-02-16",
+      "time": "08:00"
+    },
+    "wa-2027-01-03-2": {
+      "date": "2027-02-26",
+      "time": "08:00"
+    },
+    "wa-2027-01-05-3": {
+      "date": "2027-03-02",
+      "time": "08:00"
+    },
+    "wa-2027-01-10-4": {
+      "date": "2027-03-05",
+      "time": "08:00"
+    },
+    "wa-2027-01-11-5": {
+      "date": "2027-02-23",
+      "time": "08:00"
+    },
+    "wa-2027-01-13-7": {
+      "date": "2027-02-19",
+      "time": "08:00"
+    },
+    "wa-2027-01-26-14": {
+      "date": "2027-02-02",
+      "time": "08:00"
+    },
+    "wa-2027-01-27-15": {
+      "date": "2027-03-09",
+      "time": "08:00"
+    },
+    "join-wa-forward": {
+      "date": "2027-02-04",
+      "time": "12:30"
+    },
+    "join-wa-email": {
+      "date": "2027-02-10",
+      "time": "12:30"
+    },
+    "join-wa-week": {
+      "date": "2027-03-12",
+      "time": "12:30"
+    }
   },
   "parked": {
-    "join-wa-winter": "Held back: the Winter pre-order is already open, so a Channel-first preview is out of date. Revisit with real photography."
+    "join-wa-winter": "Held back: the Winter pre-order is already open, so a Channel-first preview is out of date. Revisit with real photography.",
+    "draw-wa-announce": "Merged into the 100-followers post, which now explains how to enter."
   },
   "promoIds": [
-    "join-wa-what", "join-wa-milestone", "out-wa-founder", "wa-2027-01-17-9", "wa-2027-01-24-12", "wa-2027-01-25-13", "wa-2027-01-28-16",
-    "draw-wa-announce", "draw-wa-reminder", "wa-2027-01-12-6", "wa-2027-01-02-0", "wa-2027-01-03-2", "wa-2027-01-05-3", "wa-2027-01-10-4", "wa-2027-01-11-5",
-    "wa-2027-01-13-7", "wa-2027-01-26-14", "wa-2027-01-27-15", "join-wa-forward", "join-wa-email", "join-wa-week", "join-wa-winter"
+    "join-wa-what",
+    "join-wa-milestone",
+    "out-wa-founder",
+    "wa-2027-01-17-9",
+    "wa-2027-01-24-12",
+    "wa-2027-01-25-13",
+    "wa-2027-01-28-16",
+    "draw-wa-announce",
+    "draw-wa-reminder",
+    "wa-2027-01-12-6",
+    "wa-2027-01-02-0",
+    "wa-2027-01-03-2",
+    "wa-2027-01-05-3",
+    "wa-2027-01-10-4",
+    "wa-2027-01-11-5",
+    "wa-2027-01-13-7",
+    "wa-2027-01-26-14",
+    "wa-2027-01-27-15",
+    "join-wa-forward",
+    "join-wa-email",
+    "join-wa-week",
+    "join-wa-winter"
   ]
 }

@@ -40,7 +40,10 @@ export async function GET(req: Request) {
     const claimFlags = checkClaims({ winterState: winter?.state ?? null, winterPublic: Boolean(winter?.public), supplierCapacityNote: inv.supplierCapacityNote ?? "", customerUnitsOrdered: Object.values(inv.colours ?? {}).reduce((a, c) => a + (c.customerOrdered ?? 0), 0), whatsappFollowers: com.whatsappFollowers ?? null, whatsappFollowersAt: com.whatsappFollowersAt ?? null, giveaways, corpus: views.filter((v) => v.status !== "published" && v.status !== "skipped").map((v) => ({ id: v.id, title: v.title, text: `${v.caption} ${v.hook ?? ""}`, date: v.date })) });
     const artwork = Object.values(imported.workflow).filter((w) => w.creative !== "done" && w.publishing === "unpublished").length; const verifyPending = Object.values(imported.workflow).filter((w) => w.religious && w.verification !== "verified" && w.publishing === "unpublished").length;
     const todayPosts = views.filter((v) => v.today && v.status === "ready" && !v.blocked);
-    const todayAll = views.filter((v) => v.today && v.status !== "published" && v.status !== "skipped");
+    const todayAll = views.filter((v) => v.today && v.status !== "skipped");
+    const tomorrowStr = new Date(new Date(`${views.find((v) => v.today)?.date ?? now.toISOString().slice(0, 10)}T12:00:00Z`).getTime() + 86400000).toISOString().slice(0, 10);
+    const tomorrowAll = views.filter((v) => v.date === tomorrowStr && v.status !== "skipped");
+    const brief = (v: (typeof views)[number]) => ({ id: v.id, title: v.title, platform: platformLabel(v.platform), time: v.time, stage: stageOf(v), status: v.status, asset: v.assets[0]?.src ?? null, caption: [v.caption, v.hashtags.join(" ")].filter(Boolean).join("\n\n"), published: v.status === "published" });
     const needApproval = views.filter((v) => (v.today || v.overdue) && v.status === "draft");
     const overdue = views.filter((v) => v.overdue);
     const paid = orders.filter((o) => o.payment_status === "paid");
@@ -80,7 +83,7 @@ export async function GET(req: Request) {
       { key: "photos", title: "Winter photography", headline: "Final product campaigns wait for real photos", detail: "Posts use labelled design visualisations until then." },
     ];
     return NextResponse.json({
-      generatedAt: now.toISOString(), today: todayAll.map((v) => ({ id: v.id, title: v.title, platform: v.platform, time: v.time, stage: stageOf(v) })), claims: claimFlags, priorities, cards, dependencies,
+      generatedAt: now.toISOString(), today: todayAll.map(brief), tomorrow: tomorrowAll.map(brief), claims: claimFlags, priorities, cards, dependencies,
       outcomes: audit.map((a) => ({ at: a.created_at, what: a.action.replace(/[._]/g, " "), subject: a.subject })),
     });
   });

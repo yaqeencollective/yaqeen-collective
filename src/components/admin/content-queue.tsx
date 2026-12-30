@@ -28,9 +28,10 @@ async function saveAsset(src: string, name: string) {
 
 export function ContentQueue({ token, initialShare }: { token: string; initialShare?: string }) {
   const { data, loading, error, reload } = useAdminGet<Data>(token, "/api/admin/content");
-  const [filter, setFilter] = useState("upcoming"); const [platform, setPlatform] = useState("all"); const [msg, setMsg] = useState(""); const [mode, setMode] = useState<"flick" | "list">("flick"); const [at, setAt] = useState(0); const touch = useRef<number | null>(null); const [sub, setSub] = useState<"queue" | "import" | "refs" | "inspiration">(initialShare ? "inspiration" : "queue");
+  const qp = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null; const deepId = qp?.get("content") ?? null; const [filter, setFilter] = useState(deepId ? "all" : qp?.get("filter") === "today" ? "today" : "upcoming"); const [platform, setPlatform] = useState("all"); const [msg, setMsg] = useState(""); const [mode, setMode] = useState<"flick" | "list">("flick"); const [at, setAt] = useState(0); const touch = useRef<number | null>(null); const [sub, setSub] = useState<"queue" | "import" | "refs" | "inspiration">(initialShare ? "inspiration" : "queue");
   const shown = useMemo(() => (data?.items ?? []).filter((i) => (platform === "all" || i.platform === platform) && (filter === "all" ? true : filter === "today" ? i.today : filter === "upcoming" ? i.status !== "published" && i.status !== "skipped" : i.status === filter)), [data, filter, platform]);
   const groups = useMemo(() => { const g = new Map<string, View[]>(); for (const i of shown) g.set(i.date, [...(g.get(i.date) ?? []), i]); return [...g.entries()]; }, [shown]);
+  useEffect(() => { if (!deepId) return; const k = shown.findIndex((x) => x.id === deepId); if (k >= 0) setAt(k); }, [deepId, shown]);
   const last = Math.max(0, shown.length - 1); const cur = Math.min(at, last);
   const go = (d: number) => setAt((n) => Math.min(last, Math.max(0, Math.min(n, last) + d)));
   useEffect(() => { if (mode !== "flick" || sub !== "queue") return; const k = (e: KeyboardEvent) => { if ((e.target as HTMLElement)?.closest("input,textarea,select")) return; if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); });

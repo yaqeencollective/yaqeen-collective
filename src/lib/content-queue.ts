@@ -22,6 +22,21 @@ export type Item = {
 };
 const PLATFORM_LABEL: Record<Platform, string> = { whatsapp: "WhatsApp", instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube Shorts", email: "Email" };
 export const platformLabel = (p: Platform) => PLATFORM_LABEL[p];
+
+/** One plain line that places a daily reminder in time. Ramadan 2027 is expected to begin about 8 February (moon sighting decides), so the wording always says expected. */
+const RAMADAN_START = "2027-02-08";
+export function timelyLead(date: string): string {
+  const days = Math.round((Date.parse(`${RAMADAN_START}T12:00:00Z`) - Date.parse(`${date}T12:00:00Z`)) / 86400000);
+  if (days > 45 || days < -29) return "";
+  if (days > 14) return `Ramadan is expected in about ${Math.round(days / 7)} weeks, around 8 February, subject to the moon.`;
+  if (days > 7) return `Ramadan is about two weeks away, expected around 8 February.`;
+  if (days > 1) return `Ramadan is expected in ${days} days. A good week to prepare.`;
+  if (days === 1) return "Ramadan is expected to begin tomorrow, subject to the moon.";
+  if (days === 0) return "Ramadan is expected to begin around now, subject to the moon.";
+  const day = 1 - days; // day of Ramadan
+  if (day >= 21) return `Day ${day} of Ramadan, expected. The last ten nights are close.`;
+  return `Day ${day} of Ramadan, expected, subject to the moon.`;
+}
 const WINTER_DIR = "/media/community/winter-ig";
 
 type PlanPost = { date: string; time?: string; type: string; title: string; message: string; cta?: string; asset?: string; source?: { ref?: string; arabic?: string; grade?: string; urls?: string[]; translator?: string; consulted?: string; note?: string; tafsir?: { work: string; scholar: string; url: string; excerpt: string } } | null; sourceVerified?: boolean; status?: string };
@@ -50,7 +65,7 @@ export function buildManifest(): Item[] {
   }));
   const dl: Item[] = daily.items.map((d) => ({
     id: d.id, platform: "whatsapp", kind: "Daily reminder", date: d.date, time: d.time, title: d.title, hook: d.quote,
-    caption: `Daily reminder.\n\n"${d.quote.replace(/\.$/, "")}${/[?!]$/.test(d.quote) ? "" : "."}"\n\n${d.arabic}\n\n${d.note ? `${d.note}\n\n` : ""}React with a 🤍 if this reached you today.\n\nSource\n${cite(d.ref)} · ${d.kind === "hadith" ? "Muhsin Khan" : "Sahih International"}\n${d.url.replace(/^https?:\/\//, "")}${(d as { tafsir?: { work: string; url: string } }).tafsir ? `\nTafsir: ${(d as { tafsir: { work: string } }).tafsir.work.replace(/, English, via quran.com.*$/, "")}\n${(d as { tafsir: { url: string } }).tafsir.url.replace(/^https?:\/\//, "")}` : ""}`,
+    caption: `Daily reminder.\n\n${timelyLead(d.date) ? `${timelyLead(d.date)}\n\n` : ""}"${d.quote.replace(/\.$/, "")}${/[?!]$/.test(d.quote) ? "" : "."}"\n\n${d.arabic}\n\n${d.note ? `${d.note}\n\n` : ""}React with a 🤍 if this reached you today.\n\nSource\n${cite(d.ref)} · ${d.kind === "hadith" ? "Muhsin Khan" : "Sahih International"}\n${d.url.replace(/^https?:\/\//, "")}${(d as { tafsir?: { work: string; url: string } }).tafsir ? `\nTafsir: ${(d as { tafsir: { work: string } }).tafsir.work.replace(/, English, via quran.com.*$/, "")}\n${(d as { tafsir: { url: string } }).tafsir.url.replace(/^https?:\/\//, "")}` : ""}`,
     hashtags: [], cta: null, assets: [{ src: d.asset, label: d.title }], link: null, objective: "Daily Deen reminder",
     refs: [{ ref: d.ref, arabic: d.arabic ?? undefined, verified: true, grade: d.grade, urls: [d.url, ...(d.tafsir ? [d.tafsir.url] : [])], translator: d.translator, consulted: d.consulted, note: d.note || undefined, surahAr: (d as { surahAr?: string }).surahAr, tafsir: (d as { tafsir?: { work: string; scholar: string; url: string; excerpt: string } }).tafsir, claims: (d as { claims?: string[] }).claims, checkStatus: (d as { status?: string }).status }], defaultStatus: "draft", needsReligiousCheck: true,
   }));

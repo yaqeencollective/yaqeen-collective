@@ -1,991 +1,991 @@
 {
-  "note": "Community growth set: why to join the WhatsApp Channel, the email community and the Yaqeen socials. Evergreen, original copy, nothing invented. Artwork in public/media/community/join. Regenerate: node scripts/render-join.cjs",
-  "dir": "/media/community/join",
-  "tags": [
-    "#YaqeenCollective",
-    "#ModestFashion",
-    "#MuslimCommunity",
-    "#IslamicReminders"
-  ],
-  "links": {
-    "community": "https://yaqeencollective.com/community?source=instagram",
-    "channel": "https://yaqeencollective.com/go/whatsapp/channel?source=instagram"
+ "note": "Community growth set: why to join the WhatsApp Channel, the email community and the Yaqeen socials. Evergreen, original copy, nothing invented. Artwork in public/media/community/join. Regenerate: node scripts/render-join.cjs",
+ "dir": "/media/community/join",
+ "tags": [
+  "#YaqeenCollective",
+  "#ModestFashion",
+  "#MuslimCommunity",
+  "#IslamicReminders"
+ ],
+ "links": {
+  "community": "https://yaqeencollective.com/community?source=instagram",
+  "channel": "https://yaqeencollective.com/go/whatsapp/channel?source=instagram"
+ },
+ "items": [
+  {
+   "id": "join-ig-carousel",
+   "date": "2027-01-02",
+   "time": "18:00",
+   "platform": "instagram",
+   "kind": "Carousel (6 slides)",
+   "title": "Why join the Yaqeen community",
+   "hook": "Closer to what matters.",
+   "objective": "Community growth",
+   "tags": true,
+   "caption": "Closer to what matters.\n\nThe Yaqeen community hears first: new collections, restocks and what we make next.\n\nWhen our WhatsApp Channel reaches 100 followers, the first giveaway opens. Free to enter, no purchase needed.\n\nFollow the Channel or join by email. Link in bio.",
+   "cta": "Link in bio",
+   "assets": [
+    "feed-1-closer",
+    "feed-2-first",
+    "feed-3-restock",
+    "feed-4-giveaway",
+    "feed-5-vote",
+    "feed-6-join"
+   ],
+   "link": "community"
   },
-  "items": [
+  {
+   "id": "join-ig-story-reasons",
+   "date": "2027-01-02",
+   "time": "18:15",
+   "platform": "instagram",
+   "kind": "Story",
+   "title": "Story: three reasons to join",
+   "hook": "Three reasons to follow.",
+   "objective": "Community growth",
+   "tags": false,
+   "caption": "Add a Link sticker to yaqeencollective.com/community",
+   "cta": "Link sticker",
+   "assets": [
+    "story-reasons"
+   ],
+   "link": "community"
+  },
+  {
+   "id": "join-ig-story-poll",
+   "date": "2027-01-04",
+   "time": "12:30",
+   "platform": "instagram",
+   "kind": "Story (poll)",
+   "title": "Story: WhatsApp or email?",
+   "hook": "Where should we tell you first?",
+   "objective": "Engagement and list growth",
+   "tags": false,
+   "caption": "Add a Poll sticker: WhatsApp / Email. Then reply to the answers with the matching join link (Channel or community page). Do not send unrequested links.",
+   "cta": "Poll sticker",
+   "assets": [
+    "story-poll"
+   ],
+   "link": null
+  },
+  {
+   "id": "join-ig-story-email",
+   "date": "2027-01-06",
+   "time": "12:30",
+   "platform": "instagram",
+   "kind": "Story",
+   "title": "Story: join by email",
+   "hook": "Prefer your inbox?",
+   "objective": "Email list growth",
+   "tags": false,
+   "caption": "Add a Link sticker to yaqeencollective.com/community",
+   "cta": "Link sticker",
+   "assets": [
+    "story-email"
+   ],
+   "link": "community"
+  },
+  {
+   "id": "join-ig-story-question",
+   "date": "2027-01-08",
+   "time": "12:30",
+   "platform": "instagram",
+   "kind": "Story (question box)",
+   "title": "Story: what should we make next?",
+   "hook": "You decide what we make next.",
+   "objective": "Engagement",
+   "tags": false,
+   "caption": "Add a Questions sticker. Save the best answers and use them in the community vote. Do not promise any product will be made.",
+   "cta": "Questions sticker",
+   "assets": [
+    "story-next"
+   ],
+   "link": null
+  },
+  {
+   "id": "join-ig-story-friend",
+   "date": "2027-01-10",
+   "time": "12:30",
+   "platform": "instagram",
+   "kind": "Story",
+   "title": "Story: send this to one person",
+   "hook": "Know someone who would want this?",
+   "objective": "Word of mouth",
+   "tags": false,
+   "caption": "Add a Link sticker to yaqeencollective.com/community",
+   "cta": "Link sticker",
+   "assets": [
+    "story-friend"
+   ],
+   "link": "community"
+  },
+  {
+   "id": "join-short-why",
+   "date": "2027-01-05",
+   "time": "18:00",
+   "platform": "tiktok",
+   "kind": "Script (15 to 20 s, kinetic text, no music)",
+   "title": "Why we made a community",
+   "hook": "Most brands only talk when they want you to buy.",
+   "objective": "Community growth",
+   "tags": true,
+   "caption": "On-screen text, one line at a time, white on black, no music:\n1. Most brands only talk when they want you to buy.\n2. We wanted somewhere to share what is beneficial first.\n3. Reminders. New collections before the public, where we can.\n4. One giveaway a month. Free to enter.\n5. Join the Yaqeen community. Link in bio.\n\nCaption: A community, not a sales list. Free to join. Link in bio.\n\nReuse the same cut for Instagram Reels and YouTube Shorts. Producible now with the text-only template; no footage needed.",
+   "cta": "Link in bio",
+   "assets": [],
+   "link": "community"
+  },
+  {
+   "id": "join-short-three",
+   "date": "2027-01-09",
+   "time": "18:00",
+   "platform": "youtube",
+   "kind": "Script (15 s, kinetic text, no music)",
+   "title": "Three things members get",
+   "hook": "Three things you get for joining.",
+   "objective": "Community growth",
+   "tags": true,
+   "caption": "On-screen text:\n1. First to know about new collections.\n2. A message when a favourite is back in stock.\n3. A monthly giveaway, free to enter.\nJoin the Yaqeen community. Link in bio.\n\nCaption: Free to join, you choose how you hear from us.",
+   "cta": "Link in bio",
+   "assets": [],
+   "link": "community"
+  },
+  {
+   "id": "join-wa-what",
+   "date": "2026-12-30",
+   "time": "09:00",
+   "platform": "whatsapp",
+   "kind": "Pinned post",
+   "title": "Start here: welcome to the Channel",
+   "hook": "Welcome to the Yaqeen Channel.",
+   "objective": "Set expectations",
+   "tags": false,
+   "caption": "Assalamu alaykum, and welcome to the Yaqeen Channel.\n\nHere is what you will find here:\n• New collections before they are public, where we can offer it\n• A message when a favourite is back in stock\n• Short, beneficial reminders, always with their source\n• The first giveaway opens when this Channel reaches 100 followers. Free to enter\n\nNo spam. We post only when it is worth your time. You can mute or leave whenever you like.\n\nTip: pin this post if your WhatsApp offers it.",
+   "cta": null,
+   "assets": [
+    "feed-0-start"
+   ],
+   "link": null
+  },
+  {
+   "id": "join-wa-forward",
+   "date": "2027-01-07",
+   "time": "09:00",
+   "platform": "whatsapp",
+   "kind": "Forwardable message",
+   "title": "Share the Channel with one person",
+   "hook": "Send this to one person.",
+   "objective": "Word of mouth",
+   "tags": false,
+   "caption": "Know someone who would benefit from short, beneficial reminders and first access to what we make?\n\nForward this to one person. They can follow the Yaqeen Channel here:\nhttps://yaqeencollective.com/go/whatsapp/channel?source=forward\n\nFree, and they can leave any time.",
+   "cta": null,
+   "assets": [
+    "feed-6-join"
+   ],
+   "link": null
+  },
+  {
+   "id": "join-wa-email",
+   "date": "2027-01-11",
+   "time": "09:00",
+   "platform": "whatsapp",
+   "kind": "Post",
+   "title": "Prefer email as well?",
+   "hook": "Get it in your inbox too.",
+   "objective": "Email list growth",
+   "tags": false,
+   "caption": "Prefer to have it in your inbox as well?\n\nThe Yaqeen community by email gets the same early access and giveaways. Free, and you choose what you hear:\nhttps://yaqeencollective.com/community?source=whatsapp",
+   "cta": null,
+   "assets": [
+    "story-email"
+   ],
+   "link": null
+  },
+  {
+   "id": "join-wa-milestone",
+   "date": "2026-12-30",
+   "time": "09:10",
+   "platform": "whatsapp",
+   "kind": "Post",
+   "title": "First giveaway at 100 followers: how to enter",
+   "hook": "Win a Yaqeen shemagh. Free to enter.",
+   "objective": "Channel growth and the first draw entries (replaces the separate Community Draw announcement)",
+   "tags": false,
+   "caption": "Our first giveaway opens when this Channel reaches 100 followers.\n\nThe prize: a Yaqeen shemagh. Free to enter, no purchase needed.\n\nTo enter:\n1. Follow this Channel (you have done this)\n2. Join the email community so you are first to hear about updates: https://yaqeencollective.com/community?source=whatsapp-draw\n3. Message us on Instagram with the word community ✅ and the email you used\n\nOne entry per person. The winner is chosen at random and announced here.\n\nHelp us get to 100: forward this to one person who would want it.\nhttps://yaqeencollective.com/go/whatsapp/channel?source=forward",
+   "cta": null,
+   "assets": [
+    "feed-4-giveaway"
+   ],
+   "link": null
+  },
+  {
+   "id": "join-ig-story-missed",
+   "date": "2027-01-03",
+   "time": "12:30",
+   "platform": "instagram",
+   "kind": "Story (your screenshot)",
+   "title": "Story: what you missed in the Channel",
+   "hook": "This is what Channel followers got this week.",
+   "objective": "Channel growth",
+   "tags": false,
+   "caption": "Screenshot a real Channel post on your phone (crop out the status bar). In the Instagram story editor, put the screenshot over the black panel, add a Link sticker to yaqeencollective.com/go/whatsapp/channel?source=story-missed. Channel followers are private, so no names show. If you ever screenshot a group chat instead, hide every name and number first.",
+   "cta": "Link sticker",
+   "assets": [
+    "story-missed"
+   ],
+   "link": null
+  },
+  {
+   "id": "join-ig-story-progress",
+   "date": "2027-01-12",
+   "time": "12:30",
+   "platform": "instagram",
+   "kind": "Story set (milestones)",
+   "title": "Stories: progress to 100 followers",
+   "hook": "How close are we to the first giveaway?",
+   "objective": "Channel growth",
+   "tags": false,
+   "caption": "Three templates: 25, 50 and 75 of 100. Post each ONLY when the Channel genuinely has that many followers (check the Channel's follower count in WhatsApp). Never post a number that is not true. Add a Link sticker to yaqeencollective.com/go/whatsapp/channel?source=progress.",
+   "cta": "Link sticker",
+   "assets": [
+    "story-progress25",
+    "story-progress50",
+    "story-progress75"
+   ],
+   "link": null
+  },
+  {
+   "id": "join-wa-meaning",
+   "date": "2026-12-31",
+   "time": "09:00",
+   "platform": "whatsapp",
+   "kind": "Post (verified Qur'an)",
+   "title": "Why we are called Yaqeen",
+   "hook": "Yaqeen means certainty.",
+   "objective": "Brand story and trust",
+   "tags": false,
+   "caption": "Why are we called Yaqeen?\n\nيقين means certainty: firm, settled conviction. It is the standard we try to hold everything to, from how we choose what we sell to how we speak to you.\n\nThe Qur'an pairs it with patience:\n\nوَجَعَلْنَا مِنْهُمْ أَئِمَّةً يَهْدُونَ بِأَمْرِنَا لَمَّا صَبَرُوا۟ ۖ وَكَانُوا۟ بِـَٔايَـٰتِنَا يُوقِنُونَ\n\n\"And We made from among them leaders guiding by Our command when they were patient and [when] they were certain of Our signs.\" (Surah As-Sajdah, Qur'an 32:24, Sahih International)\n\nA small reminder that certainty and patience go together.",
+   "cta": null,
+   "assets": [
+    "feed-meaning",
+    "feed-verse"
+   ],
+   "link": null,
+   "ref": {
+    "ref": "Qur'an 32:24 (Sahih International)",
+    "arabic": "وَجَعَلْنَا مِنْهُمْ أَئِمَّةً يَهْدُونَ بِأَمْرِنَا لَمَّا صَبَرُوا۟ ۖ وَكَانُوا۟ بِـَٔايَـٰتِنَا يُوقِنُونَ",
+    "verified": true,
+    "grade": "Qur'an",
+    "urls": [
+     "https://quran.com/32/24"
+    ]
+   }
+  },
+  {
+   "id": "join-wa-winter",
+   "date": "2026-12-31",
+   "time": "18:30",
+   "platform": "whatsapp",
+   "kind": "Channel-first preview",
+   "title": "Winter first look, for the Channel",
+   "hook": "A first look, before it goes everywhere else.",
+   "objective": "Pre-orders and Channel value",
+   "tags": false,
+   "caption": "A first look for Channel followers.\n\nThe Winter Collection: Moroccan hooded djellabas in Black, Navy Blue and Grey. Pre-order is open for our first, very limited batch, £54.99.\n\nSwipe through every angle. Pre-order: https://yaqeencollective.com/winter-drop?source=channel\n\nImages are design visualisations. Final photography to follow.",
+   "cta": null,
+   "assets": [
+    "/media/community/winter-ig/feed-1-hood.png",
+    "/media/community/winter-ig/feed-2-panel.png",
+    "/media/community/winter-ig/feed-5-colours.png",
+    "/media/community/winter-ig/feed-6-preorder.png"
+   ],
+   "link": null
+  },
+  {
+   "id": "join-wa-week",
+   "date": "2027-01-01",
+   "time": "17:30",
+   "platform": "whatsapp",
+   "kind": "Post",
+   "title": "What is coming in the Channel",
+   "hook": "What you can expect here.",
+   "objective": "Retention",
+   "tags": false,
+   "caption": "What is coming in the Channel:\n\n• Fridays: a short Jumu'ah reminder, with its source\n• A look behind the scenes at how we choose and make things\n• Polls where you decide what we make next\n• First sight of new collections\n\nSee something you want more of? Tell us in our Instagram DMs.",
+   "cta": null,
+   "assets": [],
+   "link": null
+  },
+  {
+   "id": "draw-wa-announce",
+   "date": "2026-12-30",
+   "time": "18:00",
+   "platform": "whatsapp",
+   "kind": "Announcement",
+   "title": "The Community Draw",
+   "hook": "Win a Yaqeen shemagh. Free to enter.",
+   "objective": "Sign-ups to Channel and email, DM entries",
+   "tags": false,
+   "caption": "The Community Draw.\n\nWin a Yaqeen shemagh. Free to enter.\n\nTo enter:\n1. Follow this Channel (you have done this)\n2. Join the email community: https://yaqeencollective.com/community?source=whatsapp-draw\n3. DM us on Instagram with the word community ✅, the email you used, and a screenshot showing you follow this Channel\n\nThe draw takes place when this Channel reaches 100 followers, and we will announce the winner here. One entry per person, winner chosen at random. Forward this to someone who would want to enter.",
+   "cta": null,
+   "assets": [
+    "/media/community/draw/feed-draw.png"
+   ],
+   "link": null
+  },
+  {
+   "id": "draw-ig-story-announce",
+   "date": "2026-12-31",
+   "time": "12:30",
+   "platform": "instagram",
+   "kind": "Story",
+   "title": "Story: The Community Draw",
+   "hook": "Win a Yaqeen shemagh.",
+   "objective": "Draw awareness",
+   "tags": false,
+   "caption": "Add a Link sticker to yaqeencollective.com/community?source=draw. Say in the story text: not sponsored by Instagram, free to enter.",
+   "cta": "Link sticker",
+   "assets": [
+    "/media/community/draw/story-announce.png"
+   ],
+   "link": null
+  },
+  {
+   "id": "draw-ig-carousel",
+   "date": "2027-01-01",
+   "time": "12:00",
+   "platform": "instagram",
+   "kind": "Carousel (6 slides)",
+   "title": "The Community Draw: how to enter",
+   "hook": "Win a Yaqeen shemagh. Here is how.",
+   "objective": "Sign-ups to Channel and email, DM entries",
+   "tags": true,
+   "caption": "The Community Draw. Win a Yaqeen shemagh.\n\n1. Follow our WhatsApp Channel\n2. Join the email community\n3. DM us community ✅ with the email you used and a screenshot showing you follow the Channel\n\nBoth links are in our bio.\n\nFree to enter, no purchase necessary. One entry per person. Winner chosen at random when the Channel reaches 100 followers. Not sponsored, endorsed or administered by Instagram.",
+   "cta": "Link in bio",
+   "assets": [
+    "/media/community/draw/feed-1.png",
+    "/media/community/draw/feed-2.png",
+    "/media/community/draw/feed-3.png",
+    "/media/community/draw/feed-4.png",
+    "/media/community/draw/feed-5.png",
+    "/media/community/draw/feed-6.png"
+   ],
+   "link": null
+  },
+  {
+   "id": "draw-ig-story-steps",
+   "date": "2027-01-02",
+   "time": "12:30",
+   "platform": "instagram",
+   "kind": "Story",
+   "title": "Story: three steps to enter",
+   "hook": "Three steps. Two minutes.",
+   "objective": "Draw conversions",
+   "tags": false,
+   "caption": "Add a Link sticker to yaqeencollective.com/community?source=draw-steps.",
+   "cta": "Link sticker",
+   "assets": [
+    "/media/community/draw/story-steps.png"
+   ],
+   "link": null
+  },
+  {
+   "id": "draw-tiktok-a",
+   "date": "2027-01-03",
+   "time": "18:00",
+   "platform": "tiktok",
+   "kind": "Script (15 to 20 s, kinetic text, no music)",
+   "title": "Win a Yaqeen shemagh: how to enter",
+   "hook": "Want to win a Yaqeen shemagh?",
+   "objective": "Draw awareness and sign-ups",
+   "tags": true,
+   "caption": "On-screen text, one line at a time, white on black (or cream on black), no music:\n1. Want to win a Yaqeen shemagh?\n2. Follow our WhatsApp Channel.\n3. Join the email community.\n4. DM us: community ✅\n5. Free to enter. Link in bio.\n\nCaption: The Community Draw. Free to enter, link in bio. Not sponsored by Instagram or TikTok. Reuse the same cut for Instagram Reels and YouTube Shorts.\n\nFree to enter, no purchase necessary. One entry per person. Winner chosen at random when the Channel reaches 100 followers. Not sponsored by Instagram or TikTok.",
+   "cta": "Link in bio",
+   "assets": [],
+   "link": null
+  },
+  {
+   "id": "draw-ig-story-dm",
+   "date": "2027-01-06",
+   "time": "12:30",
+   "platform": "instagram",
+   "kind": "Story",
+   "title": "Story: the last step",
+   "hook": "DM us community.",
+   "objective": "DM entries",
+   "tags": false,
+   "caption": "Add a Link sticker to yaqeencollective.com/community?source=draw-dm. Tip: pin the Channel link as a Highlight called Draw.",
+   "cta": "Link sticker",
+   "assets": [
+    "/media/community/draw/story-dm.png"
+   ],
+   "link": null
+  },
+  {
+   "id": "draw-tiktok-b",
+   "date": "2027-01-07",
+   "time": "18:00",
+   "platform": "tiktok",
+   "kind": "Script (20 s, talking head or text)",
+   "title": "Why we made a community and a draw",
+   "hook": "We are giving away a Yaqeen shemagh.",
+   "objective": "Trust and sign-ups",
+   "tags": true,
+   "caption": "Founder to camera, 20 seconds, plain and warm. Suggested words, change to sound like you:\n\"We are building the Yaqeen community, and to say thank you to the first people in it we are giving away a Yaqeen shemagh. Follow the WhatsApp Channel, join the email list, then send us the word community on Instagram. That is all. Link in bio.\"\n\nCaption: The Community Draw. Free to enter. Link in bio.\n\nFree to enter, no purchase necessary. One entry per person. Winner chosen at random when the Channel reaches 100 followers. Not sponsored by Instagram or TikTok.",
+   "cta": "Link in bio",
+   "assets": [],
+   "link": null
+  },
+  {
+   "id": "draw-wa-reminder",
+   "date": "2027-01-05",
+   "time": "09:00",
+   "platform": "whatsapp",
+   "kind": "Reminder",
+   "title": "Enter the draw in two minutes",
+   "hook": "Have you entered yet?",
+   "objective": "Draw conversions",
+   "tags": false,
+   "caption": "Have you entered the Community Draw yet?\n\n1. You are already following this Channel\n2. Join the email community: https://yaqeencollective.com/community?source=whatsapp-draw\n3. DM us community ✅ on Instagram with your email and a screenshot showing you follow this Channel\n\nThe draw takes place at 100 Channel followers. Know someone who would want to enter? Forward this.",
+   "cta": null,
+   "assets": [
+    "/media/community/draw/feed-4.png"
+   ],
+   "link": null
+  },
+  {
+   "id": "draw-ig-story-reminder",
+   "date": "2027-01-09",
+   "time": "12:30",
+   "platform": "instagram",
+   "kind": "Story",
+   "title": "Story: have you sent your DM?",
+   "hook": "Have you sent your DM?",
+   "objective": "Draw conversions",
+   "tags": false,
+   "caption": "Add a Link sticker to yaqeencollective.com/community?source=draw-reminder.",
+   "cta": "Link sticker",
+   "assets": [
+    "/media/community/draw/story-reminder.png"
+   ],
+   "link": null
+  },
+  {
+   "id": "draw-ig-dm-replies",
+   "date": "2026-12-30",
+   "time": "09:00",
+   "platform": "instagram",
+   "kind": "Template (copy into Instagram saved replies)",
+   "title": "DM replies for the draw",
+   "hook": "Saved replies",
+   "objective": "Handle entries quickly and fairly",
+   "tags": false,
+   "caption": "1) Auto-reply when someone sends community:\n\"Thank you, you are nearly in. To complete your entry please send (1) the email you used to join the community and (2) a screenshot showing you follow the Yaqeen WhatsApp Channel. One entry per person.\"\n\n2) Entry confirmed:\n\"You are entered in the Community Draw. We will announce the winner on the Channel when it reaches 100 followers. Good luck, and thank you for being here.\"\n\n3) Not joined the email list yet:\n\"Almost there. Please join here first, then message us again: https://yaqeencollective.com/community?source=dm\"\n\nHow to set up: Instagram, Settings, Messages, Saved replies. Log each entry (Instagram name, email, date) in one private sheet. Never share it.",
+   "cta": null,
+   "assets": [],
+   "link": null
+  },
+  {
+   "id": "fri-ig-ritual",
+   "date": "2026-12-31",
+   "time": "17:00",
+   "platform": "instagram",
+   "kind": "Carousel (7 slides)",
+   "title": "The Friday ritual, with sources",
+   "hook": "Five things to do on Jumu'ah.",
+   "objective": "Shareable education that leads to the Channel and email list",
+   "tags": true,
+   "caption": "Tomorrow is Jumu'ah. Five things to do, each with its source:\n\n1. Plan your morning tonight\n2. Take a bath (Sahih al-Bukhari 877)\n3. Go early (Sahih al-Bukhari 881)\n4. The angels write who arrives first (Sahih al-Bukhari 3211)\n5. Listen in silence (Sahih al-Bukhari 934)\n\nWe send a short, sourced reminder every Friday on WhatsApp and by email. Both free. Link in bio.\n\nSave this for tomorrow morning.",
+   "cta": "Link in bio",
+   "assets": [
+    "/media/community/friday/ritual-1.png",
+    "/media/community/friday/ritual-2.png",
+    "/media/community/friday/ritual-3.png",
+    "/media/community/friday/ritual-4.png",
+    "/media/community/friday/ritual-5.png",
+    "/media/community/friday/ritual-6.png",
+    "/media/community/friday/ritual-7.png"
+   ],
+   "link": null
+  },
+  {
+   "id": "fri-ig-story-today",
+   "date": "2027-01-01",
+   "time": "09:45",
+   "platform": "instagram",
+   "kind": "Story",
+   "title": "Story: Jumu'ah today (the wallpaper)",
+   "hook": "Arrive early. The angels are writing.",
+   "objective": "Friday reminder that leads to the Channel",
+   "tags": false,
+   "caption": "Post the wallpaper as a story. Add a Link sticker to yaqeencollective.com/community?source=friday-story. Optional text: \"Friday reminders, free, in the Channel.\"",
+   "cta": "Link sticker",
+   "assets": [
+    "/media/community/friday/wallpaper-angels.png"
+   ],
+   "link": null
+  },
+  {
+   "id": "fri-tiktok-angels",
+   "date": "2027-01-01",
+   "time": "08:30",
+   "platform": "tiktok",
+   "kind": "Script (15 to 20 s, kinetic text, no music)",
+   "title": "What the angels do at the gate on Friday",
+   "hook": "On Friday, someone is writing down who arrives first.",
+   "objective": "Educational reach that leads to the community",
+   "tags": true,
+   "caption": "On-screen text, one line at a time, cream on black, no music:\n1. On Friday, someone is writing down who arrives first.\n2. The Prophet ﷺ said the angels stand at the gates of the mosque.\n3. They write people in the order they arrive.\n4. When the Imam sits, they fold their scrolls and listen.\n5. (Sahih al-Bukhari 3211)\n6. Which hour will you arrive in?\n7. We send this every Friday, free. Link in bio.\n\nCaption: Which hour will you arrive in today? Sahih al-Bukhari 3211. A short reminder every Friday on WhatsApp and email, link in bio.\n\nPost it Friday morning (08:30) so it is time sensitive. Reuse for Reels and Shorts. Producible now with the text-only template.",
+   "cta": "Link in bio",
+   "assets": [],
+   "link": null
+  },
+  {
+   "id": "fri-wa-wallpapers",
+   "date": "2027-01-02",
+   "time": "10:00",
+   "platform": "whatsapp",
+   "kind": "Member gift",
+   "title": "Your free Friday wallpapers",
+   "hook": "A small gift for Channel followers.",
+   "objective": "A free, easy reward for being in the Channel",
+   "tags": false,
+   "caption": "A small gift for everyone in the Channel.\n\nThree phone wallpapers, free to keep: the angels at the gate (Sahih al-Bukhari 3211), the meaning of Yaqeen, and our line, \"Closer to what matters.\"\n\nPress and hold each image, then save it, and set it as your wallpaper. Send this to someone who would like one.",
+   "cta": null,
+   "assets": [
+    "/media/community/friday/wallpaper-angels.png",
+    "/media/community/friday/wallpaper-yaqeen.png",
+    "/media/community/friday/wallpaper-call.png"
+   ],
+   "link": null
+  },
+  {
+   "id": "fri-ig-story-gift",
+   "date": "2027-01-02",
+   "time": "12:30",
+   "platform": "instagram",
+   "kind": "Story",
+   "title": "Story: free wallpapers for the community",
+   "hook": "Free for everyone in the community.",
+   "objective": "Reward and sign-ups",
+   "tags": false,
+   "caption": "Use the Yaqeen wallpaper as a story. Say in the text: \"Free Friday wallpapers for everyone in our WhatsApp Channel.\" Add a Link sticker to yaqeencollective.com/community?source=wallpapers.",
+   "cta": "Link sticker",
+   "assets": [
+    "/media/community/friday/wallpaper-yaqeen.png"
+   ],
+   "link": null
+  },
+  {
+   "id": "fri-wa-ritual",
+   "date": "2026-12-31",
+   "time": "17:30",
+   "platform": "whatsapp",
+   "kind": "Shareable guide",
+   "title": "The Friday ritual",
+   "hook": "Save this for tomorrow morning.",
+   "objective": "Useful content that gets forwarded",
+   "tags": false,
+   "caption": "Tomorrow is Jumu'ah. Five things to do, each with its source:\n\n1. Plan your morning tonight\n2. Take a bath (Sahih al-Bukhari 877)\n3. Go early (Sahih al-Bukhari 881)\n4. The angels write who arrives first (Sahih al-Bukhari 3211)\n5. Listen in silence (Sahih al-Bukhari 934)\n\nSave this, and forward it to someone you go with.",
+   "cta": null,
+   "assets": [
+    "/media/community/friday/ritual-1.png",
+    "/media/community/friday/ritual-2.png",
+    "/media/community/friday/ritual-3.png",
+    "/media/community/friday/ritual-4.png",
+    "/media/community/friday/ritual-5.png",
+    "/media/community/friday/ritual-6.png",
+    "/media/community/friday/ritual-7.png"
+   ],
+   "link": null
+  },
+  {
+   "id": "yq-ig-carousel",
+   "date": "2027-01-03",
+   "time": "18:00",
+   "platform": "instagram",
+   "kind": "Carousel (8 slides)",
+   "title": "Yaqeen: the word behind our name",
+   "hook": "The word behind our name.",
+   "objective": "Brand story, shareable, leads to the Channel",
+   "tags": true,
+   "ref": [
     {
-      "id": "join-ig-carousel",
-      "date": "2027-01-02",
-      "time": "18:00",
-      "platform": "instagram",
-      "kind": "Carousel (6 slides)",
-      "title": "Why join the Yaqeen community",
-      "hook": "Closer to what matters.",
-      "objective": "Community growth",
-      "tags": true,
-      "caption": "Closer to what matters.\n\nThe Yaqeen community hears first: new collections, restocks and what we make next.\n\nWhen our WhatsApp Channel reaches 100 followers, the first giveaway opens. Free to enter, no purchase needed.\n\nFollow the Channel or join by email. Link in bio.",
-      "cta": "Link in bio",
-      "assets": [
-        "feed-1-closer",
-        "feed-2-first",
-        "feed-3-restock",
-        "feed-4-giveaway",
-        "feed-5-vote",
-        "feed-6-join"
-      ],
-      "link": "community"
+     "ref": "Qur'an 102:5 (Sahih International)",
+     "arabic": "كَلَّا لَوْ تَعْلَمُونَ عِلْمَ ٱلْيَقِينِ",
+     "verified": true,
+     "grade": "Qur'an",
+     "urls": [
+      "https://quran.com/102/5"
+     ]
     },
     {
-      "id": "join-ig-story-reasons",
-      "date": "2027-01-02",
-      "time": "18:15",
-      "platform": "instagram",
-      "kind": "Story",
-      "title": "Story: three reasons to join",
-      "hook": "Three reasons to follow.",
-      "objective": "Community growth",
-      "tags": false,
-      "caption": "Add a Link sticker to yaqeencollective.com/community",
-      "cta": "Link sticker",
-      "assets": [
-        "story-reasons"
-      ],
-      "link": "community"
+     "ref": "Qur'an 102:7 (Sahih International)",
+     "arabic": "ثُمَّ لَتَرَوُنَّهَا عَيْنَ ٱلْيَقِينِ",
+     "verified": true,
+     "grade": "Qur'an",
+     "urls": [
+      "https://quran.com/102/7"
+     ]
     },
     {
-      "id": "join-ig-story-poll",
-      "date": "2027-01-04",
-      "time": "12:30",
-      "platform": "instagram",
-      "kind": "Story (poll)",
-      "title": "Story: WhatsApp or email?",
-      "hook": "Where should we tell you first?",
-      "objective": "Engagement and list growth",
-      "tags": false,
-      "caption": "Add a Poll sticker: WhatsApp / Email. Then reply to the answers with the matching join link (Channel or community page). Do not send unrequested links.",
-      "cta": "Poll sticker",
-      "assets": [
-        "story-poll"
-      ],
-      "link": null
+     "ref": "Qur'an 69:51 (Sahih International)",
+     "arabic": "وَإِنَّهُۥ لَحَقُّ ٱلْيَقِينِ",
+     "verified": true,
+     "grade": "Qur'an",
+     "urls": [
+      "https://quran.com/69/51"
+     ]
     },
     {
-      "id": "join-ig-story-email",
-      "date": "2027-01-06",
-      "time": "12:30",
-      "platform": "instagram",
-      "kind": "Story",
-      "title": "Story: join by email",
-      "hook": "Prefer your inbox?",
-      "objective": "Email list growth",
-      "tags": false,
-      "caption": "Add a Link sticker to yaqeencollective.com/community",
-      "cta": "Link sticker",
-      "assets": [
-        "story-email"
-      ],
-      "link": "community"
-    },
-    {
-      "id": "join-ig-story-question",
-      "date": "2027-01-08",
-      "time": "12:30",
-      "platform": "instagram",
-      "kind": "Story (question box)",
-      "title": "Story: what should we make next?",
-      "hook": "You decide what we make next.",
-      "objective": "Engagement",
-      "tags": false,
-      "caption": "Add a Questions sticker. Save the best answers and use them in the community vote. Do not promise any product will be made.",
-      "cta": "Questions sticker",
-      "assets": [
-        "story-next"
-      ],
-      "link": null
-    },
-    {
-      "id": "join-ig-story-friend",
-      "date": "2027-01-10",
-      "time": "12:30",
-      "platform": "instagram",
-      "kind": "Story",
-      "title": "Story: send this to one person",
-      "hook": "Know someone who would want this?",
-      "objective": "Word of mouth",
-      "tags": false,
-      "caption": "Add a Link sticker to yaqeencollective.com/community",
-      "cta": "Link sticker",
-      "assets": [
-        "story-friend"
-      ],
-      "link": "community"
-    },
-    {
-      "id": "join-short-why",
-      "date": "2027-01-05",
-      "time": "18:00",
-      "platform": "tiktok",
-      "kind": "Script (15 to 20 s, kinetic text, no music)",
-      "title": "Why we made a community",
-      "hook": "Most brands only talk when they want you to buy.",
-      "objective": "Community growth",
-      "tags": true,
-      "caption": "On-screen text, one line at a time, white on black, no music:\n1. Most brands only talk when they want you to buy.\n2. We wanted somewhere to share what is beneficial first.\n3. Reminders. New collections before the public, where we can.\n4. One giveaway a month. Free to enter.\n5. Join the Yaqeen community. Link in bio.\n\nCaption: A community, not a sales list. Free to join. Link in bio.\n\nReuse the same cut for Instagram Reels and YouTube Shorts. Producible now with the text-only template; no footage needed.",
-      "cta": "Link in bio",
-      "assets": [],
-      "link": "community"
-    },
-    {
-      "id": "join-short-three",
-      "date": "2027-01-09",
-      "time": "18:00",
-      "platform": "youtube",
-      "kind": "Script (15 s, kinetic text, no music)",
-      "title": "Three things members get",
-      "hook": "Three things you get for joining.",
-      "objective": "Community growth",
-      "tags": true,
-      "caption": "On-screen text:\n1. First to know about new collections.\n2. A message when a favourite is back in stock.\n3. A monthly giveaway, free to enter.\nJoin the Yaqeen community. Link in bio.\n\nCaption: Free to join, you choose how you hear from us.",
-      "cta": "Link in bio",
-      "assets": [],
-      "link": "community"
-    },
-    {
-      "id": "join-wa-what",
-      "date": "2026-12-30",
-      "time": "09:00",
-      "platform": "whatsapp",
-      "kind": "Pinned post",
-      "title": "Start here: welcome to the Channel",
-      "hook": "Welcome to the Yaqeen Channel.",
-      "objective": "Set expectations",
-      "tags": false,
-      "caption": "Assalamu alaykum, and welcome to the Yaqeen Channel.\n\nHere is what you will find here:\n• New collections before they are public, where we can offer it\n• A message when a favourite is back in stock\n• Short, beneficial reminders, always with their source\n• The first giveaway opens when this Channel reaches 100 followers. Free to enter\n\nNo spam. We post only when it is worth your time. You can mute or leave whenever you like.\n\nTip: pin this post if your WhatsApp offers it.",
-      "cta": null,
-      "assets": [
-        "feed-0-start"
-      ],
-      "link": null
-    },
-    {
-      "id": "join-wa-forward",
-      "date": "2027-01-07",
-      "time": "09:00",
-      "platform": "whatsapp",
-      "kind": "Forwardable message",
-      "title": "Share the Channel with one person",
-      "hook": "Send this to one person.",
-      "objective": "Word of mouth",
-      "tags": false,
-      "caption": "Know someone who would benefit from short, beneficial reminders and first access to what we make?\n\nForward this to one person. They can follow the Yaqeen Channel here:\nhttps://yaqeencollective.com/go/whatsapp/channel?source=forward\n\nFree, and they can leave any time.",
-      "cta": null,
-      "assets": [
-        "feed-6-join"
-      ],
-      "link": null
-    },
-    {
-      "id": "join-wa-email",
-      "date": "2027-01-11",
-      "time": "09:00",
-      "platform": "whatsapp",
-      "kind": "Post",
-      "title": "Prefer email as well?",
-      "hook": "Get it in your inbox too.",
-      "objective": "Email list growth",
-      "tags": false,
-      "caption": "Prefer to have it in your inbox as well?\n\nThe Yaqeen community by email gets the same early access and giveaways. Free, and you choose what you hear:\nhttps://yaqeencollective.com/community?source=whatsapp",
-      "cta": null,
-      "assets": [
-        "story-email"
-      ],
-      "link": null
-    },
-    {
-      "id": "join-wa-milestone",
-      "date": "2026-12-30",
-      "time": "09:10",
-      "platform": "whatsapp",
-      "kind": "Post",
-      "title": "First giveaway at 100 followers",
-      "hook": "The first giveaway opens at 100 followers.",
-      "objective": "Channel growth",
-      "tags": false,
-      "caption": "When this Channel reaches 100 followers, we open the first giveaway for followers. Free to enter, no purchase needed.\n\nHelp us get there: forward this to one person who would want it.\nhttps://yaqeencollective.com/go/whatsapp/channel?source=forward",
-      "cta": null,
-      "assets": [
-        "feed-4-giveaway"
-      ],
-      "link": null
-    },
-    {
-      "id": "join-ig-story-missed",
-      "date": "2027-01-03",
-      "time": "12:30",
-      "platform": "instagram",
-      "kind": "Story (your screenshot)",
-      "title": "Story: what you missed in the Channel",
-      "hook": "This is what Channel followers got this week.",
-      "objective": "Channel growth",
-      "tags": false,
-      "caption": "Screenshot a real Channel post on your phone (crop out the status bar). In the Instagram story editor, put the screenshot over the black panel, add a Link sticker to yaqeencollective.com/go/whatsapp/channel?source=story-missed. Channel followers are private, so no names show. If you ever screenshot a group chat instead, hide every name and number first.",
-      "cta": "Link sticker",
-      "assets": [
-        "story-missed"
-      ],
-      "link": null
-    },
-    {
-      "id": "join-ig-story-progress",
-      "date": "2027-01-12",
-      "time": "12:30",
-      "platform": "instagram",
-      "kind": "Story set (milestones)",
-      "title": "Stories: progress to 100 followers",
-      "hook": "How close are we to the first giveaway?",
-      "objective": "Channel growth",
-      "tags": false,
-      "caption": "Three templates: 25, 50 and 75 of 100. Post each ONLY when the Channel genuinely has that many followers (check the Channel's follower count in WhatsApp). Never post a number that is not true. Add a Link sticker to yaqeencollective.com/go/whatsapp/channel?source=progress.",
-      "cta": "Link sticker",
-      "assets": [
-        "story-progress25",
-        "story-progress50",
-        "story-progress75"
-      ],
-      "link": null
-    },
-    {
-      "id": "join-wa-meaning",
-      "date": "2026-12-31",
-      "time": "09:00",
-      "platform": "whatsapp",
-      "kind": "Post (verified Qur'an)",
-      "title": "Why we are called Yaqeen",
-      "hook": "Yaqeen means certainty.",
-      "objective": "Brand story and trust",
-      "tags": false,
-      "caption": "Why are we called Yaqeen?\n\nيقين means certainty: firm, settled conviction. It is the standard we try to hold everything to, from how we choose what we sell to how we speak to you.\n\nThe Qur'an pairs it with patience:\n\nوَجَعَلْنَا مِنْهُمْ أَئِمَّةً يَهْدُونَ بِأَمْرِنَا لَمَّا صَبَرُوا۟ ۖ وَكَانُوا۟ بِـَٔايَـٰتِنَا يُوقِنُونَ\n\n\"And We made from among them leaders guiding by Our command when they were patient and [when] they were certain of Our signs.\" (Surah As-Sajdah, Qur'an 32:24, Sahih International)\n\nA small reminder that certainty and patience go together.",
-      "cta": null,
-      "assets": [
-        "feed-meaning",
-        "feed-verse"
-      ],
-      "link": null,
-      "ref": {
-        "ref": "Qur'an 32:24 (Sahih International)",
-        "arabic": "وَجَعَلْنَا مِنْهُمْ أَئِمَّةً يَهْدُونَ بِأَمْرِنَا لَمَّا صَبَرُوا۟ ۖ وَكَانُوا۟ بِـَٔايَـٰتِنَا يُوقِنُونَ",
-        "verified": true,
-        "grade": "Qur'an",
-        "urls": [
-          "https://quran.com/32/24"
-        ]
-      }
-    },
-    {
-      "id": "join-wa-winter",
-      "date": "2026-12-31",
-      "time": "18:30",
-      "platform": "whatsapp",
-      "kind": "Channel-first preview",
-      "title": "Winter first look, for the Channel",
-      "hook": "A first look, before it goes everywhere else.",
-      "objective": "Pre-orders and Channel value",
-      "tags": false,
-      "caption": "A first look for Channel followers.\n\nThe Winter Collection: Moroccan hooded djellabas in Black, Navy Blue and Grey. Pre-order is open for our first, very limited batch, £54.99.\n\nSwipe through every angle. Pre-order: https://yaqeencollective.com/winter-drop?source=channel\n\nImages are design visualisations. Final photography to follow.",
-      "cta": null,
-      "assets": [
-        "/media/community/winter-ig/feed-1-hood.png",
-        "/media/community/winter-ig/feed-2-panel.png",
-        "/media/community/winter-ig/feed-5-colours.png",
-        "/media/community/winter-ig/feed-6-preorder.png"
-      ],
-      "link": null
-    },
-    {
-      "id": "join-wa-week",
-      "date": "2027-01-01",
-      "time": "17:30",
-      "platform": "whatsapp",
-      "kind": "Post",
-      "title": "What is coming in the Channel",
-      "hook": "What you can expect here.",
-      "objective": "Retention",
-      "tags": false,
-      "caption": "What is coming in the Channel:\n\n• Fridays: a short Jumu'ah reminder, with its source\n• A look behind the scenes at how we choose and make things\n• Polls where you decide what we make next\n• First sight of new collections\n\nSee something you want more of? Tell us in our Instagram DMs.",
-      "cta": null,
-      "assets": [],
-      "link": null
-    },
-    {
-      "id": "draw-wa-announce",
-      "date": "2026-12-30",
-      "time": "18:00",
-      "platform": "whatsapp",
-      "kind": "Announcement",
-      "title": "The Community Draw",
-      "hook": "Win a Yaqeen shemagh. Free to enter.",
-      "objective": "Sign-ups to Channel and email, DM entries",
-      "tags": false,
-      "caption": "The Community Draw.\n\nWin a Yaqeen shemagh. Free to enter.\n\nTo enter:\n1. Follow this Channel (you have done this)\n2. Join the email community: https://yaqeencollective.com/community?source=whatsapp-draw\n3. DM us on Instagram with the word community ✅, the email you used, and a screenshot showing you follow this Channel\n\nThe draw takes place when this Channel reaches 100 followers, and we will announce the winner here. One entry per person, winner chosen at random. Forward this to someone who would want to enter.",
-      "cta": null,
-      "assets": [
-        "/media/community/draw/feed-draw.png"
-      ],
-      "link": null
-    },
-    {
-      "id": "draw-ig-story-announce",
-      "date": "2026-12-31",
-      "time": "12:30",
-      "platform": "instagram",
-      "kind": "Story",
-      "title": "Story: The Community Draw",
-      "hook": "Win a Yaqeen shemagh.",
-      "objective": "Draw awareness",
-      "tags": false,
-      "caption": "Add a Link sticker to yaqeencollective.com/community?source=draw. Say in the story text: not sponsored by Instagram, free to enter.",
-      "cta": "Link sticker",
-      "assets": [
-        "/media/community/draw/story-announce.png"
-      ],
-      "link": null
-    },
-    {
-      "id": "draw-ig-carousel",
-      "date": "2027-01-01",
-      "time": "12:00",
-      "platform": "instagram",
-      "kind": "Carousel (6 slides)",
-      "title": "The Community Draw: how to enter",
-      "hook": "Win a Yaqeen shemagh. Here is how.",
-      "objective": "Sign-ups to Channel and email, DM entries",
-      "tags": true,
-      "caption": "The Community Draw. Win a Yaqeen shemagh.\n\n1. Follow our WhatsApp Channel\n2. Join the email community\n3. DM us community ✅ with the email you used and a screenshot showing you follow the Channel\n\nBoth links are in our bio.\n\nFree to enter, no purchase necessary. One entry per person. Winner chosen at random when the Channel reaches 100 followers. Not sponsored, endorsed or administered by Instagram.",
-      "cta": "Link in bio",
-      "assets": [
-        "/media/community/draw/feed-1.png",
-        "/media/community/draw/feed-2.png",
-        "/media/community/draw/feed-3.png",
-        "/media/community/draw/feed-4.png",
-        "/media/community/draw/feed-5.png",
-        "/media/community/draw/feed-6.png"
-      ],
-      "link": null
-    },
-    {
-      "id": "draw-ig-story-steps",
-      "date": "2027-01-02",
-      "time": "12:30",
-      "platform": "instagram",
-      "kind": "Story",
-      "title": "Story: three steps to enter",
-      "hook": "Three steps. Two minutes.",
-      "objective": "Draw conversions",
-      "tags": false,
-      "caption": "Add a Link sticker to yaqeencollective.com/community?source=draw-steps.",
-      "cta": "Link sticker",
-      "assets": [
-        "/media/community/draw/story-steps.png"
-      ],
-      "link": null
-    },
-    {
-      "id": "draw-tiktok-a",
-      "date": "2027-01-03",
-      "time": "18:00",
-      "platform": "tiktok",
-      "kind": "Script (15 to 20 s, kinetic text, no music)",
-      "title": "Win a Yaqeen shemagh: how to enter",
-      "hook": "Want to win a Yaqeen shemagh?",
-      "objective": "Draw awareness and sign-ups",
-      "tags": true,
-      "caption": "On-screen text, one line at a time, white on black (or cream on black), no music:\n1. Want to win a Yaqeen shemagh?\n2. Follow our WhatsApp Channel.\n3. Join the email community.\n4. DM us: community ✅\n5. Free to enter. Link in bio.\n\nCaption: The Community Draw. Free to enter, link in bio. Not sponsored by Instagram or TikTok. Reuse the same cut for Instagram Reels and YouTube Shorts.\n\nFree to enter, no purchase necessary. One entry per person. Winner chosen at random when the Channel reaches 100 followers. Not sponsored by Instagram or TikTok.",
-      "cta": "Link in bio",
-      "assets": [],
-      "link": null
-    },
-    {
-      "id": "draw-ig-story-dm",
-      "date": "2027-01-06",
-      "time": "12:30",
-      "platform": "instagram",
-      "kind": "Story",
-      "title": "Story: the last step",
-      "hook": "DM us community.",
-      "objective": "DM entries",
-      "tags": false,
-      "caption": "Add a Link sticker to yaqeencollective.com/community?source=draw-dm. Tip: pin the Channel link as a Highlight called Draw.",
-      "cta": "Link sticker",
-      "assets": [
-        "/media/community/draw/story-dm.png"
-      ],
-      "link": null
-    },
-    {
-      "id": "draw-tiktok-b",
-      "date": "2027-01-07",
-      "time": "18:00",
-      "platform": "tiktok",
-      "kind": "Script (20 s, talking head or text)",
-      "title": "Why we made a community and a draw",
-      "hook": "We are giving away a Yaqeen shemagh.",
-      "objective": "Trust and sign-ups",
-      "tags": true,
-      "caption": "Founder to camera, 20 seconds, plain and warm. Suggested words, change to sound like you:\n\"We are building the Yaqeen community, and to say thank you to the first people in it we are giving away a Yaqeen shemagh. Follow the WhatsApp Channel, join the email list, then send us the word community on Instagram. That is all. Link in bio.\"\n\nCaption: The Community Draw. Free to enter. Link in bio.\n\nFree to enter, no purchase necessary. One entry per person. Winner chosen at random when the Channel reaches 100 followers. Not sponsored by Instagram or TikTok.",
-      "cta": "Link in bio",
-      "assets": [],
-      "link": null
-    },
-    {
-      "id": "draw-wa-reminder",
-      "date": "2027-01-05",
-      "time": "09:00",
-      "platform": "whatsapp",
-      "kind": "Reminder",
-      "title": "Enter the draw in two minutes",
-      "hook": "Have you entered yet?",
-      "objective": "Draw conversions",
-      "tags": false,
-      "caption": "Have you entered the Community Draw yet?\n\n1. You are already following this Channel\n2. Join the email community: https://yaqeencollective.com/community?source=whatsapp-draw\n3. DM us community ✅ on Instagram with your email and a screenshot showing you follow this Channel\n\nThe draw takes place at 100 Channel followers. Know someone who would want to enter? Forward this.",
-      "cta": null,
-      "assets": [
-        "/media/community/draw/feed-4.png"
-      ],
-      "link": null
-    },
-    {
-      "id": "draw-ig-story-reminder",
-      "date": "2027-01-09",
-      "time": "12:30",
-      "platform": "instagram",
-      "kind": "Story",
-      "title": "Story: have you sent your DM?",
-      "hook": "Have you sent your DM?",
-      "objective": "Draw conversions",
-      "tags": false,
-      "caption": "Add a Link sticker to yaqeencollective.com/community?source=draw-reminder.",
-      "cta": "Link sticker",
-      "assets": [
-        "/media/community/draw/story-reminder.png"
-      ],
-      "link": null
-    },
-    {
-      "id": "draw-ig-dm-replies",
-      "date": "2026-12-30",
-      "time": "09:00",
-      "platform": "instagram",
-      "kind": "Template (copy into Instagram saved replies)",
-      "title": "DM replies for the draw",
-      "hook": "Saved replies",
-      "objective": "Handle entries quickly and fairly",
-      "tags": false,
-      "caption": "1) Auto-reply when someone sends community:\n\"Thank you, you are nearly in. To complete your entry please send (1) the email you used to join the community and (2) a screenshot showing you follow the Yaqeen WhatsApp Channel. One entry per person.\"\n\n2) Entry confirmed:\n\"You are entered in the Community Draw. We will announce the winner on the Channel when it reaches 100 followers. Good luck, and thank you for being here.\"\n\n3) Not joined the email list yet:\n\"Almost there. Please join here first, then message us again: https://yaqeencollective.com/community?source=dm\"\n\nHow to set up: Instagram, Settings, Messages, Saved replies. Log each entry (Instagram name, email, date) in one private sheet. Never share it.",
-      "cta": null,
-      "assets": [],
-      "link": null
-    },
-    {
-      "id": "fri-ig-ritual",
-      "date": "2026-12-31",
-      "time": "17:00",
-      "platform": "instagram",
-      "kind": "Carousel (7 slides)",
-      "title": "The Friday ritual, with sources",
-      "hook": "Five things to do on Jumu'ah.",
-      "objective": "Shareable education that leads to the Channel and email list",
-      "tags": true,
-      "caption": "Tomorrow is Jumu'ah. Five things to do, each with its source:\n\n1. Plan your morning tonight\n2. Take a bath (Sahih al-Bukhari 877)\n3. Go early (Sahih al-Bukhari 881)\n4. The angels write who arrives first (Sahih al-Bukhari 3211)\n5. Listen in silence (Sahih al-Bukhari 934)\n\nWe send a short, sourced reminder every Friday on WhatsApp and by email. Both free. Link in bio.\n\nSave this for tomorrow morning.",
-      "cta": "Link in bio",
-      "assets": [
-        "/media/community/friday/ritual-1.png",
-        "/media/community/friday/ritual-2.png",
-        "/media/community/friday/ritual-3.png",
-        "/media/community/friday/ritual-4.png",
-        "/media/community/friday/ritual-5.png",
-        "/media/community/friday/ritual-6.png",
-        "/media/community/friday/ritual-7.png"
-      ],
-      "link": null
-    },
-    {
-      "id": "fri-ig-story-today",
-      "date": "2027-01-01",
-      "time": "09:45",
-      "platform": "instagram",
-      "kind": "Story",
-      "title": "Story: Jumu'ah today (the wallpaper)",
-      "hook": "Arrive early. The angels are writing.",
-      "objective": "Friday reminder that leads to the Channel",
-      "tags": false,
-      "caption": "Post the wallpaper as a story. Add a Link sticker to yaqeencollective.com/community?source=friday-story. Optional text: \"Friday reminders, free, in the Channel.\"",
-      "cta": "Link sticker",
-      "assets": [
-        "/media/community/friday/wallpaper-angels.png"
-      ],
-      "link": null
-    },
-    {
-      "id": "fri-tiktok-angels",
-      "date": "2027-01-01",
-      "time": "08:30",
-      "platform": "tiktok",
-      "kind": "Script (15 to 20 s, kinetic text, no music)",
-      "title": "What the angels do at the gate on Friday",
-      "hook": "On Friday, someone is writing down who arrives first.",
-      "objective": "Educational reach that leads to the community",
-      "tags": true,
-      "caption": "On-screen text, one line at a time, cream on black, no music:\n1. On Friday, someone is writing down who arrives first.\n2. The Prophet ﷺ said the angels stand at the gates of the mosque.\n3. They write people in the order they arrive.\n4. When the Imam sits, they fold their scrolls and listen.\n5. (Sahih al-Bukhari 3211)\n6. Which hour will you arrive in?\n7. We send this every Friday, free. Link in bio.\n\nCaption: Which hour will you arrive in today? Sahih al-Bukhari 3211. A short reminder every Friday on WhatsApp and email, link in bio.\n\nPost it Friday morning (08:30) so it is time sensitive. Reuse for Reels and Shorts. Producible now with the text-only template.",
-      "cta": "Link in bio",
-      "assets": [],
-      "link": null
-    },
-    {
-      "id": "fri-wa-wallpapers",
-      "date": "2027-01-02",
-      "time": "10:00",
-      "platform": "whatsapp",
-      "kind": "Member gift",
-      "title": "Your free Friday wallpapers",
-      "hook": "A small gift for Channel followers.",
-      "objective": "A free, easy reward for being in the Channel",
-      "tags": false,
-      "caption": "A small gift for everyone in the Channel.\n\nThree phone wallpapers, free to keep: the angels at the gate (Sahih al-Bukhari 3211), the meaning of Yaqeen, and our line, \"Closer to what matters.\"\n\nPress and hold each image, then save it, and set it as your wallpaper. Send this to someone who would like one.",
-      "cta": null,
-      "assets": [
-        "/media/community/friday/wallpaper-angels.png",
-        "/media/community/friday/wallpaper-yaqeen.png",
-        "/media/community/friday/wallpaper-call.png"
-      ],
-      "link": null
-    },
-    {
-      "id": "fri-ig-story-gift",
-      "date": "2027-01-02",
-      "time": "12:30",
-      "platform": "instagram",
-      "kind": "Story",
-      "title": "Story: free wallpapers for the community",
-      "hook": "Free for everyone in the community.",
-      "objective": "Reward and sign-ups",
-      "tags": false,
-      "caption": "Use the Yaqeen wallpaper as a story. Say in the text: \"Free Friday wallpapers for everyone in our WhatsApp Channel.\" Add a Link sticker to yaqeencollective.com/community?source=wallpapers.",
-      "cta": "Link sticker",
-      "assets": [
-        "/media/community/friday/wallpaper-yaqeen.png"
-      ],
-      "link": null
-    },
-    {
-      "id": "fri-wa-ritual",
-      "date": "2026-12-31",
-      "time": "17:30",
-      "platform": "whatsapp",
-      "kind": "Shareable guide",
-      "title": "The Friday ritual",
-      "hook": "Save this for tomorrow morning.",
-      "objective": "Useful content that gets forwarded",
-      "tags": false,
-      "caption": "Tomorrow is Jumu'ah. Five things to do, each with its source:\n\n1. Plan your morning tonight\n2. Take a bath (Sahih al-Bukhari 877)\n3. Go early (Sahih al-Bukhari 881)\n4. The angels write who arrives first (Sahih al-Bukhari 3211)\n5. Listen in silence (Sahih al-Bukhari 934)\n\nSave this, and forward it to someone you go with.",
-      "cta": null,
-      "assets": [
-        "/media/community/friday/ritual-1.png",
-        "/media/community/friday/ritual-2.png",
-        "/media/community/friday/ritual-3.png",
-        "/media/community/friday/ritual-4.png",
-        "/media/community/friday/ritual-5.png",
-        "/media/community/friday/ritual-6.png",
-        "/media/community/friday/ritual-7.png"
-      ],
-      "link": null
-    },
-    {
-      "id": "yq-ig-carousel",
-      "date": "2027-01-03",
-      "time": "18:00",
-      "platform": "instagram",
-      "kind": "Carousel (8 slides)",
-      "title": "Yaqeen: the word behind our name",
-      "hook": "The word behind our name.",
-      "objective": "Brand story, shareable, leads to the Channel",
-      "tags": true,
-      "ref": [
-        {
-          "ref": "Qur'an 102:5 (Sahih International)",
-          "arabic": "كَلَّا لَوْ تَعْلَمُونَ عِلْمَ ٱلْيَقِينِ",
-          "verified": true,
-          "grade": "Qur'an",
-          "urls": [
-            "https://quran.com/102/5"
-          ]
-        },
-        {
-          "ref": "Qur'an 102:7 (Sahih International)",
-          "arabic": "ثُمَّ لَتَرَوُنَّهَا عَيْنَ ٱلْيَقِينِ",
-          "verified": true,
-          "grade": "Qur'an",
-          "urls": [
-            "https://quran.com/102/7"
-          ]
-        },
-        {
-          "ref": "Qur'an 69:51 (Sahih International)",
-          "arabic": "وَإِنَّهُۥ لَحَقُّ ٱلْيَقِينِ",
-          "verified": true,
-          "grade": "Qur'an",
-          "urls": [
-            "https://quran.com/69/51"
-          ]
-        },
-        {
-          "ref": "Qur'an 32:24 (Sahih International)",
-          "arabic": "وَجَعَلْنَا مِنْهُمْ أَئِمَّةً يَهْدُونَ بِأَمْرِنَا لَمَّا صَبَرُوا۟ ۖ وَكَانُوا۟ بِـَٔايَـٰتِنَا يُوقِنُونَ",
-          "verified": true,
-          "grade": "Qur'an",
-          "urls": [
-            "https://quran.com/32/24"
-          ]
-        }
-      ],
-      "caption": "Yaqeen (certainty): the word behind our name.\n\nThe Qur'an names three levels of certainty: knowledge of certainty (102:5), the eye of certainty (102:7) and the truth of certainty (69:51). It also pairs certainty with patience (32:24).\n\nFollow the series on our WhatsApp Channel. Free, link in bio.",
-      "cta": "Link in bio",
-      "assets": [
-        "/media/community/series/yaqeen-1.png",
-        "/media/community/series/yaqeen-2.png",
-        "/media/community/series/yaqeen-3.png",
-        "/media/community/series/yaqeen-4.png",
-        "/media/community/series/yaqeen-5.png",
-        "/media/community/series/yaqeen-6.png",
-        "/media/community/series/yaqeen-7.png",
-        "/media/community/series/yaqeen-8.png"
-      ],
-      "link": null
-    },
-    {
-      "id": "yq-wa-1",
-      "date": "2027-01-03",
-      "time": "09:00",
-      "platform": "whatsapp",
-      "kind": "Series (1 of 2)",
-      "title": "Yaqeen, part 1: what it means",
-      "hook": "The word behind our name.",
-      "objective": "Brand story",
-      "tags": false,
-      "caption": "Yaqeen. The word behind our name.\n\nIt means certainty: conviction so firm that doubt cannot move it. We try to hold everything we make, and everything we say, to that standard.\n\nTomorrow's series post: the three levels of certainty the Qur'an names.",
-      "cta": null,
-      "assets": [
-        "/media/community/series/yaqeen-1.png",
-        "/media/community/series/yaqeen-2.png"
-      ],
-      "link": null
-    },
-    {
-      "id": "yq-wa-2",
-      "date": "2027-01-06",
-      "time": "09:00",
-      "platform": "whatsapp",
-      "kind": "Series (2 of 2)",
-      "title": "Yaqeen, part 2: three levels of certainty",
-      "hook": "The Qur'an names three levels of certainty.",
-      "objective": "Education",
-      "tags": false,
-      "ref": [
-        {
-          "ref": "Qur'an 102:5 (Sahih International)",
-          "arabic": "كَلَّا لَوْ تَعْلَمُونَ عِلْمَ ٱلْيَقِينِ",
-          "verified": true,
-          "grade": "Qur'an",
-          "urls": [
-            "https://quran.com/102/5"
-          ]
-        },
-        {
-          "ref": "Qur'an 102:7 (Sahih International)",
-          "arabic": "ثُمَّ لَتَرَوُنَّهَا عَيْنَ ٱلْيَقِينِ",
-          "verified": true,
-          "grade": "Qur'an",
-          "urls": [
-            "https://quran.com/102/7"
-          ]
-        },
-        {
-          "ref": "Qur'an 69:51 (Sahih International)",
-          "arabic": "وَإِنَّهُۥ لَحَقُّ ٱلْيَقِينِ",
-          "verified": true,
-          "grade": "Qur'an",
-          "urls": [
-            "https://quran.com/69/51"
-          ]
-        }
-      ],
-      "caption": "The Qur'an names three levels of certainty.\n\n1. Knowledge of certainty: \"No! If you only knew with knowledge of certainty...\" (Surah At-Takathur, Qur'an 102:5)\nكَلَّا لَوْ تَعْلَمُونَ عِلْمَ ٱلْيَقِينِ\n\n2. The eye of certainty: \"Then you will surely see it with the eye of certainty.\" (Surah At-Takathur, Qur'an 102:7)\nثُمَّ لَتَرَوُنَّهَا عَيْنَ ٱلْيَقِينِ\n\n3. The truth of certainty: \"And indeed, it is the truth of certainty.\" (Surah Al-Haqqah, Qur'an 69:51)\nوَإِنَّهُۥ لَحَقُّ ٱلْيَقِينِ\n\n(Sahih International, via quran.com.) Which level are you working towards?",
-      "cta": null,
-      "assets": [
-        "/media/community/series/yaqeen-4.png",
-        "/media/community/series/yaqeen-5.png",
-        "/media/community/series/yaqeen-6.png"
-      ],
-      "link": null
-    },
-    {
-      "id": "yq-tiktok-1",
-      "date": "2027-01-04",
-      "time": "18:00",
-      "platform": "tiktok",
-      "kind": "Script (20 s, kinetic text, no music)",
-      "title": "What does Yaqeen mean?",
-      "hook": "Our name has a meaning.",
-      "objective": "Brand story and reach",
-      "tags": true,
-      "caption": "On-screen text:\n1. Our name has a meaning.\n2. Yaqeen. (show يقين typeset in the edit app; never AI-generated Arabic)\n3. It means certainty.\n4. Conviction so firm that doubt cannot move it.\n5. The Qur'an even names three levels of it.\n6. We share them in our WhatsApp Channel. Link in bio.\n\nCaption: What does Yaqeen mean? The word behind our name. Link in bio.",
-      "cta": "Link in bio",
-      "assets": [],
-      "link": null
-    },
-    {
-      "id": "yq-tiktok-2",
-      "date": "2027-01-08",
-      "time": "18:00",
-      "platform": "tiktok",
-      "kind": "Script (20 s, kinetic text, no music)",
-      "title": "The three levels of certainty",
-      "hook": "There are three levels of certainty.",
-      "objective": "Education and reach",
-      "tags": true,
-      "caption": "On-screen text, show each Arabic term typeset in the edit app:\n1. There are three levels of certainty in the Qur'an.\n2. Knowing it. (علم اليقين, 102:5)\n3. Seeing it. (عين اليقين, 102:7)\n4. Living it. (حق اليقين, 69:51)\n5. Which one are you on?\n6. More in our WhatsApp Channel. Link in bio.\n\nCaption: Three levels of certainty. Sources in the Channel, link in bio.\nNote: the one-word labels (know, see, live) are our own plain summaries of the verses' wording, not a ruling; keep them as headings only.",
-      "cta": "Link in bio",
-      "assets": [],
-      "link": null
-    },
-    {
-      "id": "eb-wa-announce",
-      "date": "2026-12-31",
-      "time": "20:30",
-      "platform": "whatsapp",
-      "kind": "Challenge",
-      "title": "The Early Bird challenge",
-      "hook": "Arrive early, four Fridays in a row.",
-      "objective": "Engagement, habit, shares",
-      "tags": false,
-      "caption": "The Early Bird challenge starts tomorrow.\n\nArrive at Jumu'ah early on four Fridays in a row: 1, 8, 15 and 22 January. No prize, just the habit, and a place at the front of the angels' list (Sahih al-Bukhari 3211).\n\nEach Friday afternoon we will ask you to react ✅ if you made it. Screenshot the tracker and share it with the friend you are doing it with.",
-      "cta": null,
-      "assets": [
-        "/media/community/series/challenge-announce.png",
-        "/media/community/series/challenge-tracker.png"
-      ],
-      "link": null
-    },
-    {
-      "id": "eb-ig-story",
-      "date": "2026-12-31",
-      "time": "20:45",
-      "platform": "instagram",
-      "kind": "Story",
-      "title": "Story: the Early Bird challenge",
-      "hook": "Four Fridays. Arrive early.",
-      "objective": "Reach and shares",
-      "tags": false,
-      "caption": "Post challenge-announce as a story. Add a Link sticker to yaqeencollective.com/community?source=early-bird and a Poll sticker: \"In?\" Yes / Yes.",
-      "cta": "Link sticker",
-      "assets": [
-        "/media/community/series/challenge-announce.png"
-      ],
-      "link": null
-    },
-    {
-      "id": "eb-wa-2027-01-08",
-      "date": "2027-01-08",
-      "time": "14:30",
-      "platform": "whatsapp",
-      "kind": "Challenge check-in",
-      "title": "Early Bird: week 2",
-      "hook": "Week 2",
-      "objective": "Engagement",
-      "tags": false,
-      "caption": "Early Bird, week 2.\n\nDid you arrive early today? React ✅ if you did. If not, no worry: there are two Fridays left.",
-      "cta": null,
-      "assets": [
-        "/media/community/series/challenge-tracker.png"
-      ],
-      "link": null
-    },
-    {
-      "id": "eb-wa-2027-01-15",
-      "date": "2027-01-15",
-      "time": "14:30",
-      "platform": "whatsapp",
-      "kind": "Challenge check-in",
-      "title": "Early Bird: week 3",
-      "hook": "Week 3",
-      "objective": "Engagement",
-      "tags": false,
-      "caption": "Early Bird, week 3.\n\nDid you arrive early today? React ✅ if you did. One Friday left after this one.",
-      "cta": null,
-      "assets": [],
-      "link": null
-    },
-    {
-      "id": "eb-wa-2027-01-22",
-      "date": "2027-01-22",
-      "time": "14:30",
-      "platform": "whatsapp",
-      "kind": "Challenge check-in",
-      "title": "Early Bird: week 4",
-      "hook": "Week 4",
-      "objective": "Engagement",
-      "tags": false,
-      "caption": "Early Bird, final week.\n\nDid you arrive early today? React ✅ if you did. Four in a row is a habit.",
-      "cta": null,
-      "assets": [],
-      "link": null
-    },
-    {
-      "id": "eb-wa-2027-01-29",
-      "date": "2027-01-29",
-      "time": "14:30",
-      "platform": "whatsapp",
-      "kind": "Challenge check-in",
-      "title": "Early Bird: challenge complete",
-      "hook": "Challenge complete",
-      "objective": "Engagement",
-      "tags": false,
-      "caption": "The Early Bird challenge is complete.\n\nIf you arrived early four Fridays in a row, well done, and may Allah accept it from you. Want to keep going? We will keep sending the Friday reminder every week.",
-      "cta": null,
-      "assets": [],
-      "link": null
-    },
-    {
-      "id": "out-ig-story-inside",
-      "date": "2027-01-09",
-      "time": "12:30",
-      "platform": "instagram",
-      "kind": "Story (your screenshot)",
-      "title": "Story: this week in the Channel",
-      "hook": "This is what Channel followers got this week.",
-      "objective": "Show what is behind the link",
-      "tags": false,
-      "caption": "Screenshot the Channel on your phone, scrolled to show a Jumu'ah card, a daily reminder and the wallpapers post (crop out the status bar). Place it over the black panel in the story-missed template. Add a Link sticker to yaqeencollective.com/go/whatsapp/channel?source=story-inside. Channel followers are private, so no names show.",
-      "cta": "Link sticker",
-      "assets": [
-        "story-missed"
-      ],
-      "link": null
-    },
-    {
-      "id": "out-reel-inside",
-      "date": "2027-01-10",
-      "time": "18:00",
-      "platform": "instagram",
-      "kind": "Reel script (screen recording, 15 s, no music)",
-      "title": "Reel: what is inside the Channel",
-      "hook": "This is what you get in our WhatsApp Channel.",
-      "objective": "Make the Channel's value visible",
-      "tags": true,
-      "caption": "Screen-record your phone scrolling the Channel for 10 seconds (Jumu'ah card, a daily reminder, the wallpapers). Cream text on black over it:\n1. This is what you get in our WhatsApp Channel.\n2. A Jumu'ah reminder every Friday, with its source.\n3. A daily Deen reminder.\n4. Free wallpapers.\n5. First sight of new collections.\n6. Free. Link in bio.\n\nCaption: This is what is inside our WhatsApp Channel. Free, link in bio.",
-      "cta": "Link in bio",
-      "assets": [],
-      "link": null
-    },
-    {
-      "id": "out-wa-founder",
-      "date": "2027-01-04",
-      "time": "09:00",
-      "platform": "whatsapp",
-      "kind": "Founder note (edit in your own words)",
-      "title": "A note from us: why Yaqeen",
-      "hook": "Why we started.",
-      "objective": "Trust and a human voice",
-      "tags": false,
-      "caption": "A note from us.\n\nWe started Yaqeen to make clothing and gifts we would wear and give ourselves, and to build a place that shares what is beneficial first.\n\nThis Channel is that place. Thank you for being here.\n\n(Founder: change this into your own words, in the first person if you prefer, before approving. Add one true detail only you know, such as the first piece you made.)",
-      "cta": null,
-      "assets": [],
-      "link": null
-    },
-    {
-      "id": "share-wa-invite",
-      "date": "2026-12-30",
-      "time": "08:30",
-      "platform": "whatsapp",
-      "kind": "Invite to send people (status, groups, DMs)",
-      "title": "Invite card to send with the Channel link",
-      "hook": "Send this with your link.",
-      "objective": "Get friends, family and groups to follow",
-      "tags": false,
-      "caption": "Send the card, then this message:\n\nAssalamu alaykum! I've just launched my Yaqeen Collective WhatsApp Channel: a Jumu'ah reminder every Friday with its source, a thought every day, new releases first, and giveaways.\n\nWould really appreciate your support by joining and sharing! 💛\n\nhttps://whatsapp.com/channel/0029Vb8hLNR1NCraRvsw7R2L\n\nTip: post the card as your WhatsApp Status too, and ask close friends to forward it to one person.",
-      "cta": null,
-      "assets": [
-        "/media/community/share-invite.png"
-      ],
-      "link": null
-    },
-    {
-      "id": "launch-ig-carousel",
-      "date": "2026-12-30",
-      "time": "20:00",
-      "platform": "instagram",
-      "kind": "Carousel (2 slides). Pin it to your profile",
-      "title": "Launch: the Channel, and the first giveaway at 100",
-      "hook": "Be one of the first 100.",
-      "objective": "Channel followers",
-      "tags": false,
-      "caption": "Be one of the first 100.\n\nThe Yaqeen WhatsApp Channel is live: beneficial reminders with their sources, member offers and new releases, in one place. Free.\n\nOur first giveaway opens at 100 followers, insha'Allah. Follow, and share it with family and friends. Entry details to follow.\n\nLink in bio.",
-      "cta": "Link in bio",
-      "assets": [
-        "/media/community/share-invite.png",
-        "/media/community/milestone/feed-100.png"
-      ],
-      "link": null
-    },
-    {
-      "id": "launch-ig-story-1",
-      "date": "2026-12-30",
-      "time": "20:15",
-      "platform": "instagram",
-      "kind": "Story (also for Snapchat and a TikTok photo post)",
-      "title": "Launch story 1: the Channel",
-      "hook": "Reminders worth keeping.",
-      "objective": "Channel followers",
-      "tags": false,
-      "caption": "Add a Link sticker, wording \"Join the Yaqeen Channel\", to yaqeencollective.com/community?source=story-launch. Set the story background to match the card with the colour picker. Reuse the same image for Snapchat and as a TikTok photo post.",
-      "cta": "Link sticker",
-      "assets": [
-        "/media/community/share-invite-story.png"
-      ],
-      "link": null
-    },
-    {
-      "id": "launch-ig-story-2",
-      "date": "2026-12-30",
-      "time": "20:20",
-      "platform": "instagram",
-      "kind": "Story (also for Snapchat and a TikTok photo post)",
-      "title": "Launch story 2: 100 followers, our first giveaway",
-      "hook": "Be one of the first 100.",
-      "objective": "Shares and follows",
-      "tags": false,
-      "caption": "Add a Link sticker, wording \"Join the Yaqeen Channel\", to yaqeencollective.com/community?source=story-100. Text on the story: \"Be one of the first 100.\" Free to enter; details to follow. Not sponsored by Instagram.",
-      "cta": "Link sticker",
-      "assets": [
-        "/media/community/milestone/story-100.png"
-      ],
-      "link": null
-    },
-    {
-      "id": "launch-100-reached",
-      "date": "2027-01-20",
-      "time": "12:00",
-      "platform": "instagram",
-      "kind": "Post and story (only when it is true)",
-      "title": "100 strong: the giveaway begins",
-      "hook": "100 strong. Alhamdulillah.",
-      "objective": "Celebrate and open the giveaway",
-      "tags": false,
-      "caption": "Post ONLY when the Channel really has 100 followers (check the count in WhatsApp). Date is a placeholder; move it to the day it happens.\n\n100 strong. Alhamdulillah.\n\nOur first community milestone. The giveaway begins. Entry details are in the Channel. Link in bio.\n\nBefore you post: confirm the prize, stock and cost, and have the terms page ready.",
-      "cta": "Link in bio",
-      "assets": [
-        "/media/community/milestone/feed-100-reached.png",
-        "/media/community/milestone/story-100-reached.png"
-      ],
-      "link": null
+     "ref": "Qur'an 32:24 (Sahih International)",
+     "arabic": "وَجَعَلْنَا مِنْهُمْ أَئِمَّةً يَهْدُونَ بِأَمْرِنَا لَمَّا صَبَرُوا۟ ۖ وَكَانُوا۟ بِـَٔايَـٰتِنَا يُوقِنُونَ",
+     "verified": true,
+     "grade": "Qur'an",
+     "urls": [
+      "https://quran.com/32/24"
+     ]
     }
-  ]
+   ],
+   "caption": "Yaqeen (certainty): the word behind our name.\n\nThe Qur'an names three levels of certainty: knowledge of certainty (102:5), the eye of certainty (102:7) and the truth of certainty (69:51). It also pairs certainty with patience (32:24).\n\nFollow the series on our WhatsApp Channel. Free, link in bio.",
+   "cta": "Link in bio",
+   "assets": [
+    "/media/community/series/yaqeen-1.png",
+    "/media/community/series/yaqeen-2.png",
+    "/media/community/series/yaqeen-3.png",
+    "/media/community/series/yaqeen-4.png",
+    "/media/community/series/yaqeen-5.png",
+    "/media/community/series/yaqeen-6.png",
+    "/media/community/series/yaqeen-7.png",
+    "/media/community/series/yaqeen-8.png"
+   ],
+   "link": null
+  },
+  {
+   "id": "yq-wa-1",
+   "date": "2027-01-03",
+   "time": "09:00",
+   "platform": "whatsapp",
+   "kind": "Series (1 of 2)",
+   "title": "Yaqeen, part 1: what it means",
+   "hook": "The word behind our name.",
+   "objective": "Brand story",
+   "tags": false,
+   "caption": "Yaqeen. The word behind our name.\n\nIt means certainty: conviction so firm that doubt cannot move it. We try to hold everything we make, and everything we say, to that standard.\n\nTomorrow's series post: the three levels of certainty the Qur'an names.",
+   "cta": null,
+   "assets": [
+    "/media/community/series/yaqeen-1.png",
+    "/media/community/series/yaqeen-2.png"
+   ],
+   "link": null
+  },
+  {
+   "id": "yq-wa-2",
+   "date": "2027-01-06",
+   "time": "09:00",
+   "platform": "whatsapp",
+   "kind": "Series (2 of 2)",
+   "title": "Yaqeen, part 2: three levels of certainty",
+   "hook": "The Qur'an names three levels of certainty.",
+   "objective": "Education",
+   "tags": false,
+   "ref": [
+    {
+     "ref": "Qur'an 102:5 (Sahih International)",
+     "arabic": "كَلَّا لَوْ تَعْلَمُونَ عِلْمَ ٱلْيَقِينِ",
+     "verified": true,
+     "grade": "Qur'an",
+     "urls": [
+      "https://quran.com/102/5"
+     ]
+    },
+    {
+     "ref": "Qur'an 102:7 (Sahih International)",
+     "arabic": "ثُمَّ لَتَرَوُنَّهَا عَيْنَ ٱلْيَقِينِ",
+     "verified": true,
+     "grade": "Qur'an",
+     "urls": [
+      "https://quran.com/102/7"
+     ]
+    },
+    {
+     "ref": "Qur'an 69:51 (Sahih International)",
+     "arabic": "وَإِنَّهُۥ لَحَقُّ ٱلْيَقِينِ",
+     "verified": true,
+     "grade": "Qur'an",
+     "urls": [
+      "https://quran.com/69/51"
+     ]
+    }
+   ],
+   "caption": "The Qur'an names three levels of certainty.\n\n1. Knowledge of certainty: \"No! If you only knew with knowledge of certainty...\" (Surah At-Takathur, Qur'an 102:5)\nكَلَّا لَوْ تَعْلَمُونَ عِلْمَ ٱلْيَقِينِ\n\n2. The eye of certainty: \"Then you will surely see it with the eye of certainty.\" (Surah At-Takathur, Qur'an 102:7)\nثُمَّ لَتَرَوُنَّهَا عَيْنَ ٱلْيَقِينِ\n\n3. The truth of certainty: \"And indeed, it is the truth of certainty.\" (Surah Al-Haqqah, Qur'an 69:51)\nوَإِنَّهُۥ لَحَقُّ ٱلْيَقِينِ\n\n(Sahih International, via quran.com.) Which level are you working towards?",
+   "cta": null,
+   "assets": [
+    "/media/community/series/yaqeen-4.png",
+    "/media/community/series/yaqeen-5.png",
+    "/media/community/series/yaqeen-6.png"
+   ],
+   "link": null
+  },
+  {
+   "id": "yq-tiktok-1",
+   "date": "2027-01-04",
+   "time": "18:00",
+   "platform": "tiktok",
+   "kind": "Script (20 s, kinetic text, no music)",
+   "title": "What does Yaqeen mean?",
+   "hook": "Our name has a meaning.",
+   "objective": "Brand story and reach",
+   "tags": true,
+   "caption": "On-screen text:\n1. Our name has a meaning.\n2. Yaqeen. (show يقين typeset in the edit app; never AI-generated Arabic)\n3. It means certainty.\n4. Conviction so firm that doubt cannot move it.\n5. The Qur'an even names three levels of it.\n6. We share them in our WhatsApp Channel. Link in bio.\n\nCaption: What does Yaqeen mean? The word behind our name. Link in bio.",
+   "cta": "Link in bio",
+   "assets": [],
+   "link": null
+  },
+  {
+   "id": "yq-tiktok-2",
+   "date": "2027-01-08",
+   "time": "18:00",
+   "platform": "tiktok",
+   "kind": "Script (20 s, kinetic text, no music)",
+   "title": "The three levels of certainty",
+   "hook": "There are three levels of certainty.",
+   "objective": "Education and reach",
+   "tags": true,
+   "caption": "On-screen text, show each Arabic term typeset in the edit app:\n1. There are three levels of certainty in the Qur'an.\n2. Knowing it. (علم اليقين, 102:5)\n3. Seeing it. (عين اليقين, 102:7)\n4. Living it. (حق اليقين, 69:51)\n5. Which one are you on?\n6. More in our WhatsApp Channel. Link in bio.\n\nCaption: Three levels of certainty. Sources in the Channel, link in bio.\nNote: the one-word labels (know, see, live) are our own plain summaries of the verses' wording, not a ruling; keep them as headings only.",
+   "cta": "Link in bio",
+   "assets": [],
+   "link": null
+  },
+  {
+   "id": "eb-wa-announce",
+   "date": "2026-12-31",
+   "time": "20:30",
+   "platform": "whatsapp",
+   "kind": "Challenge",
+   "title": "The Early Bird challenge",
+   "hook": "Arrive early, four Fridays in a row.",
+   "objective": "Engagement, habit, shares",
+   "tags": false,
+   "caption": "The Early Bird challenge starts tomorrow.\n\nArrive at Jumu'ah early on four Fridays in a row: 1, 8, 15 and 22 January. No prize, just the habit, and a place at the front of the angels' list (Sahih al-Bukhari 3211).\n\nEach Friday afternoon we will ask you to react ✅ if you made it. Screenshot the tracker and share it with the friend you are doing it with.",
+   "cta": null,
+   "assets": [
+    "/media/community/series/challenge-announce.png",
+    "/media/community/series/challenge-tracker.png"
+   ],
+   "link": null
+  },
+  {
+   "id": "eb-ig-story",
+   "date": "2026-12-31",
+   "time": "20:45",
+   "platform": "instagram",
+   "kind": "Story",
+   "title": "Story: the Early Bird challenge",
+   "hook": "Four Fridays. Arrive early.",
+   "objective": "Reach and shares",
+   "tags": false,
+   "caption": "Post challenge-announce as a story. Add a Link sticker to yaqeencollective.com/community?source=early-bird and a Poll sticker: \"In?\" Yes / Yes.",
+   "cta": "Link sticker",
+   "assets": [
+    "/media/community/series/challenge-announce.png"
+   ],
+   "link": null
+  },
+  {
+   "id": "eb-wa-2027-01-08",
+   "date": "2027-01-08",
+   "time": "14:30",
+   "platform": "whatsapp",
+   "kind": "Challenge check-in",
+   "title": "Early Bird: week 2",
+   "hook": "Week 2",
+   "objective": "Engagement",
+   "tags": false,
+   "caption": "Early Bird, week 2.\n\nDid you arrive early today? React ✅ if you did. If not, no worry: there are two Fridays left.",
+   "cta": null,
+   "assets": [
+    "/media/community/series/challenge-tracker.png"
+   ],
+   "link": null
+  },
+  {
+   "id": "eb-wa-2027-01-15",
+   "date": "2027-01-15",
+   "time": "14:30",
+   "platform": "whatsapp",
+   "kind": "Challenge check-in",
+   "title": "Early Bird: week 3",
+   "hook": "Week 3",
+   "objective": "Engagement",
+   "tags": false,
+   "caption": "Early Bird, week 3.\n\nDid you arrive early today? React ✅ if you did. One Friday left after this one.",
+   "cta": null,
+   "assets": [],
+   "link": null
+  },
+  {
+   "id": "eb-wa-2027-01-22",
+   "date": "2027-01-22",
+   "time": "14:30",
+   "platform": "whatsapp",
+   "kind": "Challenge check-in",
+   "title": "Early Bird: week 4",
+   "hook": "Week 4",
+   "objective": "Engagement",
+   "tags": false,
+   "caption": "Early Bird, final week.\n\nDid you arrive early today? React ✅ if you did. Four in a row is a habit.",
+   "cta": null,
+   "assets": [],
+   "link": null
+  },
+  {
+   "id": "eb-wa-2027-01-29",
+   "date": "2027-01-29",
+   "time": "14:30",
+   "platform": "whatsapp",
+   "kind": "Challenge check-in",
+   "title": "Early Bird: challenge complete",
+   "hook": "Challenge complete",
+   "objective": "Engagement",
+   "tags": false,
+   "caption": "The Early Bird challenge is complete.\n\nIf you arrived early four Fridays in a row, well done, and may Allah accept it from you. Want to keep going? We will keep sending the Friday reminder every week.",
+   "cta": null,
+   "assets": [],
+   "link": null
+  },
+  {
+   "id": "out-ig-story-inside",
+   "date": "2027-01-09",
+   "time": "12:30",
+   "platform": "instagram",
+   "kind": "Story (your screenshot)",
+   "title": "Story: this week in the Channel",
+   "hook": "This is what Channel followers got this week.",
+   "objective": "Show what is behind the link",
+   "tags": false,
+   "caption": "Screenshot the Channel on your phone, scrolled to show a Jumu'ah card, a daily reminder and the wallpapers post (crop out the status bar). Place it over the black panel in the story-missed template. Add a Link sticker to yaqeencollective.com/go/whatsapp/channel?source=story-inside. Channel followers are private, so no names show.",
+   "cta": "Link sticker",
+   "assets": [
+    "story-missed"
+   ],
+   "link": null
+  },
+  {
+   "id": "out-reel-inside",
+   "date": "2027-01-10",
+   "time": "18:00",
+   "platform": "instagram",
+   "kind": "Reel script (screen recording, 15 s, no music)",
+   "title": "Reel: what is inside the Channel",
+   "hook": "This is what you get in our WhatsApp Channel.",
+   "objective": "Make the Channel's value visible",
+   "tags": true,
+   "caption": "Screen-record your phone scrolling the Channel for 10 seconds (Jumu'ah card, a daily reminder, the wallpapers). Cream text on black over it:\n1. This is what you get in our WhatsApp Channel.\n2. A Jumu'ah reminder every Friday, with its source.\n3. A daily Deen reminder.\n4. Free wallpapers.\n5. First sight of new collections.\n6. Free. Link in bio.\n\nCaption: This is what is inside our WhatsApp Channel. Free, link in bio.",
+   "cta": "Link in bio",
+   "assets": [],
+   "link": null
+  },
+  {
+   "id": "out-wa-founder",
+   "date": "2027-01-04",
+   "time": "09:00",
+   "platform": "whatsapp",
+   "kind": "Founder note (edit in your own words)",
+   "title": "A note from us: why Yaqeen",
+   "hook": "Why we started.",
+   "objective": "Trust and a human voice",
+   "tags": false,
+   "caption": "A note from us.\n\nWe started Yaqeen to make clothing and gifts we would wear and give ourselves, and to build a place that shares what is beneficial first.\n\nThis Channel is that place. Thank you for being here.\n\n(Founder: change this into your own words, in the first person if you prefer, before approving. Add one true detail only you know, such as the first piece you made.)",
+   "cta": null,
+   "assets": [],
+   "link": null
+  },
+  {
+   "id": "share-wa-invite",
+   "date": "2026-12-30",
+   "time": "08:30",
+   "platform": "whatsapp",
+   "kind": "Invite to send people (status, groups, DMs)",
+   "title": "Invite card to send with the Channel link",
+   "hook": "Send this with your link.",
+   "objective": "Get friends, family and groups to follow",
+   "tags": false,
+   "caption": "Send the card, then this message:\n\nAssalamu alaykum! I've just launched my Yaqeen Collective WhatsApp Channel: a Jumu'ah reminder every Friday with its source, a thought every day, new releases first, and giveaways.\n\nWould really appreciate your support by joining and sharing! 💛\n\nhttps://whatsapp.com/channel/0029Vb8hLNR1NCraRvsw7R2L\n\nTip: post the card as your WhatsApp Status too, and ask close friends to forward it to one person.",
+   "cta": null,
+   "assets": [
+    "/media/community/share-invite.png"
+   ],
+   "link": null
+  },
+  {
+   "id": "launch-ig-carousel",
+   "date": "2026-12-30",
+   "time": "20:00",
+   "platform": "instagram",
+   "kind": "Carousel (2 slides). Pin it to your profile",
+   "title": "Launch: the Channel, and the first giveaway at 100",
+   "hook": "Be one of the first 100.",
+   "objective": "Channel followers",
+   "tags": false,
+   "caption": "Be one of the first 100.\n\nThe Yaqeen WhatsApp Channel is live: beneficial reminders with their sources, member offers and new releases, in one place. Free.\n\nOur first giveaway opens at 100 followers, insha'Allah. Follow, and share it with family and friends. Entry details to follow.\n\nLink in bio.",
+   "cta": "Link in bio",
+   "assets": [
+    "/media/community/share-invite.png",
+    "/media/community/milestone/feed-100.png"
+   ],
+   "link": null
+  },
+  {
+   "id": "launch-ig-story-1",
+   "date": "2026-12-30",
+   "time": "20:15",
+   "platform": "instagram",
+   "kind": "Story (also for Snapchat and a TikTok photo post)",
+   "title": "Launch story 1: the Channel",
+   "hook": "Reminders worth keeping.",
+   "objective": "Channel followers",
+   "tags": false,
+   "caption": "Add a Link sticker, wording \"Join the Yaqeen Channel\", to yaqeencollective.com/community?source=story-launch. Set the story background to match the card with the colour picker. Reuse the same image for Snapchat and as a TikTok photo post.",
+   "cta": "Link sticker",
+   "assets": [
+    "/media/community/share-invite-story.png"
+   ],
+   "link": null
+  },
+  {
+   "id": "launch-ig-story-2",
+   "date": "2026-12-30",
+   "time": "20:20",
+   "platform": "instagram",
+   "kind": "Story (also for Snapchat and a TikTok photo post)",
+   "title": "Launch story 2: 100 followers, our first giveaway",
+   "hook": "Be one of the first 100.",
+   "objective": "Shares and follows",
+   "tags": false,
+   "caption": "Add a Link sticker, wording \"Join the Yaqeen Channel\", to yaqeencollective.com/community?source=story-100. Text on the story: \"Be one of the first 100.\" Free to enter; details to follow. Not sponsored by Instagram.",
+   "cta": "Link sticker",
+   "assets": [
+    "/media/community/milestone/story-100.png"
+   ],
+   "link": null
+  },
+  {
+   "id": "launch-100-reached",
+   "date": "2027-01-20",
+   "time": "12:00",
+   "platform": "instagram",
+   "kind": "Post and story (only when it is true)",
+   "title": "100 strong: the giveaway begins",
+   "hook": "100 strong. Alhamdulillah.",
+   "objective": "Celebrate and open the giveaway",
+   "tags": false,
+   "caption": "Post ONLY when the Channel really has 100 followers (check the count in WhatsApp). Date is a placeholder; move it to the day it happens.\n\n100 strong. Alhamdulillah.\n\nOur first community milestone. The giveaway begins. Entry details are in the Channel. Link in bio.\n\nBefore you post: confirm the prize, stock and cost, and have the terms page ready.",
+   "cta": "Link in bio",
+   "assets": [
+    "/media/community/milestone/feed-100-reached.png",
+    "/media/community/milestone/story-100-reached.png"
+   ],
+   "link": null
+  }
+ ]
 }
