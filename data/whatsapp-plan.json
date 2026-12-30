@@ -534,6 +534,30 @@
       "source": null,
       "sourceVerified": false,
       "status": "draft"
+    },
+    {
+      "date": "2026-12-30",
+      "time": "12:00",
+      "type": "reminder",
+      "title": "First reminder: with hardship comes ease",
+      "message": "A first reminder, for the start of the year.\n\n\"For indeed, with hardship [will be] ease [i.e., relief].\" (Qur'an 94:5, Sahih International)\n\nفَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا\n\nThe next verse repeats it: \"Indeed, with hardship [will be] ease.\" (94:6)\n\nإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا\n\nWhatever you are carrying into 2027, it comes with ease alongside it.",
+      "cta": "React with a 🤍 if this reached you",
+      "source": {
+        "kind": "quran",
+        "ref": "Qur'an 94:5-6",
+        "arabic": "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
+        "text": "For indeed, with hardship [will be] ease [i.e., relief]. Indeed, with hardship [will be] ease.",
+        "textType": "Direct quotation of a published translation",
+        "translator": "Sahih International",
+        "grade": "Qur'an",
+        "consulted": "quran.com API (api.quran.com), Arabic text_uthmani and translation, 30 Dec 2026",
+        "urls": [
+          "https://quran.com/94/5-6"
+        ],
+        "note": "The Arabic is in the post text, not set in an image."
+      },
+      "sourceVerified": true,
+      "status": "draft"
     }
   ],
   "cards": {
