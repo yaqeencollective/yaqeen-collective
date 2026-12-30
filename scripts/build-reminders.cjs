@@ -17,6 +17,16 @@ const LIB = [
   ["q", "65:3", "Reliance", "relies upon", "And whoever relies upon Allāh - then He is sufficient for him.", "tawakkul"], ["q", "3:139", "Do not weaken", "do not weaken", null, "resilience"], ["h", 5027, "The best of you", "learn the Qur'an and teach it", null, "quran"],
   ["q", "29:45", "What prayer does", "prayer prohibits", null, "prayer"], ["q", "2:152", "Remember Me", "remember Me", null, "dhikr"], ["h", 6064, "Beware of suspicion", "Beware of suspicion", "Beware of suspicion, for suspicion is the worst of false tales", "suspicion"],
   ["h", 13, "What you love for yourself", "wishes for his (Muslim) brother", null, "brotherhood"], ["q", "49:13", "The most righteous", "most righteous", "Indeed, the most noble of you in the sight of Allāh is the most righteous of you.", "righteousness"], ["h", 6412, "Two blessings", "health and free time", null, "time"],
+  // Added 30 Dec 2026: February to March. Ramadan 2027 is expected around 8 February (moon sighting), so the themed entries sit around 6 to 12 February.
+  ["q", "39:53", "Do not despair", "do not despair", "O My servants who have transgressed against themselves [by sinning], do not despair of the mercy of Allāh. Indeed, Allāh forgives all sins.", "hope in mercy"], ["q", "50:16", "Closer than the jugular vein", "jugular vein", null, "nearness"],
+  ["q", "2:183", "Fasting is prescribed", "fasting", "O you who have believed, decreed upon you is fasting as it was decreed upon those before you that you may become righteous", "ramadan"], ["h", 1899, "The gates are opened", "gates", null, "ramadan"], ["q", "97:1-3", "The Night of Decree", "better than a thousand months", null, "laylat al-qadr"],
+  ["h", 1923, "Take suhoor", "blessing", null, "ramadan"], ["q", "13:11", "Change begins within", "will not change", "Indeed, Allāh will not change the condition of a people until they change what is in themselves.", "self-change"], 
+  ["q", "16:97", "A good life", "good life", null, "good deeds"], ["h", 6011, "One body", "one body", "You see the believers as regards their being merciful among themselves and showing love among themselves and being kind, resembling one body", "brotherhood"], ["q", "3:159", "Decide, then rely", "rely upon", "And when you have decided, then rely upon Allāh. Indeed, Allāh loves those who rely [upon Him].", "tawakkul"],
+  ["h", 6416, "A stranger in this world", "stranger", "Be in this world as if you were a stranger or a traveler.", "dunya"], ["q", "33:41", "Remember Allah often", "much remembrance", null, "dhikr"], ["h", 6464, "Small and steady", "constant", null, "consistency"],
+  ["q", "31:19", "Lower your voice", "lower your voice", "And be moderate in your pace and lower your voice", "manners"], ["h", 3461, "Convey from me", "single sentence", "Convey (my teachings) to the people even if it were a single sentence", "knowledge"], ["q", "41:34", "Repel evil with good", "which is better", null, "character"],
+  ["q", "2:195", "Allah loves the doers of good", "loves the doers of good", "And do good; indeed, Allāh loves the doers of good.", "ihsan"], ["h", 6474, "Guard your tongue", "guarantee", null, "speech"], ["q", "3:134", "Restrain anger, pardon people", "restrain anger", null, "anger"],
+  ["q", "99:7-8", "An atom's weight", "atom", null, "accountability"], ["h", 6407, "Living and dead", "living", null, "dhikr"], ["q", "7:199", "Enjoin what is good", "enjoin what is good", null, "good conduct"],
+  ["q", "67:2", "Best in deed", "best in deed", "[He] who created death and life to test you [as to] which of you is best in deed", "purpose"], ["q", "55:60", "Is the reward for good anything but good", "reward for good", null, "ihsan"],
 ];
 const when = (start, i) => { const d = new Date(start + "T12:00:00Z"); let n = 0; while (true) { const day = d.getUTCDay(); if (day !== 5) { if (n === i) break; n++; } d.setUTCDate(d.getUTCDate() + 1); } return d.toISOString().slice(0, 10); };
 (async () => {
@@ -27,8 +37,10 @@ const when = (start, i) => { const d = new Date(start + "T12:00:00Z"); let n = 0
   const today = new Date().toISOString().slice(0, 10), items = [];
   const SURAHS = JSON.parse(fs.readFileSync("data/surahs.json", "utf8"));
   const strip = (h) => h.replace(/<[^>]+>/g, " ").replace(/&[a-z#0-9]+;/gi, " ").replace(/\s+/g, " ").trim();
+  const dropped = [];
   for (const [type, ref, title, expect, pick, theme] of LIB.slice(0, days)) {
     let it;
+    try {
     if (type === "q") {
       const keys = ref.includes("-") ? (() => { const [c, r] = ref.split(":"); const [a, b] = r.split("-").map(Number); return Array.from({ length: b - a + 1 }, (_, i) => `${c}:${a + i}`); })() : [ref];
       const vs = []; for (const k of keys) { const v = (await (await fetch(Q(k))).json()).verse; vs.push({ ar: v.text_uthmani, en: clean(v.translations[0].text) }); }
@@ -44,9 +56,11 @@ const when = (start, i) => { const d = new Date(start + "T12:00:00Z"); let n = 0
       else if (q.length > 240) throw new Error(`Bukhari ${ref}: too long to post whole (${q.length}); choose an excerpt`);
       it = { kind: "hadith", claims: ["direct quotation", "translation"], graderNote: "Included in Sahih al-Bukhari (graded Sahih by the collection's standard); no separate grading cited", ref: `Sahih al-Bukhari ${ref}`, quote: q, arabic: arab, translator: "Muhsin Khan (as published in the open hadith dataset fawazahmed0/hadith-api)", grade: "Sahih (Sahih al-Bukhari)", consulted: `Open hadith dataset via cdn.jsdelivr.net, ${today}. sunnah.com blocks automated access and was NOT consulted directly.`, url: `https://sunnah.com/bukhari:${ref}`, note };
     }
+    } catch (e) { if (!process.env.SKIP_FAILED) throw e; dropped.push(`${ref}: ${e.message}`); continue; }
     items.push({ ...it, title, theme, status: "Verified against cited sources (AI research check; not scholar review)" });
   }
   items.forEach((it, i) => { it.date = when(start, i); it.id = `daily-${it.date}`; it.time = "07:30"; it.asset = `/media/community/daily/${String(i + 1).padStart(2, "0")}.png`; });
   fs.writeFileSync("data/daily-reminders.json", JSON.stringify({ note: "Daily Deen reminders (Saturday to Thursday; Fridays have the Jumu'ah series). Built by scripts/build-reminders.cjs from quran.com and the open hadith dataset; every quotation is verified at build time. Add new references to the LIB list in that script.", items }, null, 1));
+  if (dropped.length) console.log("DROPPED (did not verify, not used):\n" + dropped.join("\n"));
   console.log("wrote", items.length, "reminders", items[0].date, "to", items.at(-1).date);
 })().catch((e) => { console.error("BUILD STOPPED:", e.message); process.exit(1); });

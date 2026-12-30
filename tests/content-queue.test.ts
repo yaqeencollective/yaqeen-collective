@@ -35,7 +35,7 @@ describe("community growth set", () => {
     const items = buildManifest().filter((i) => i.id.startsWith("join-"));
     expect(items.length).toBeGreaterThanOrEqual(10);
     for (const i of items) {
-      expect(i.defaultStatus).toBe("draft");
+      expect(["draft", "skipped"]).toContain(i.defaultStatus);
       if (i.needsReligiousCheck) { expect(i.refs.length).toBeGreaterThan(0); for (const r of i.refs) { expect(r.verified).toBe(true); expect(r.urls.length).toBeGreaterThan(0); } }
       for (const a of i.assets) expect(fs.existsSync(`public${a.src}`)).toBe(true);
       expect(i.caption).not.toMatch(/—|–/);

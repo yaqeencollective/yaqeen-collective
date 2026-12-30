@@ -3,6 +3,7 @@ import winter from "../../data/content-winter.json";
 import join from "../../data/content-join.json";
 import jumuahMail from "../../data/jumuah-emails.json";
 import daily from "../../data/daily-reminders.json";
+import cadence from "../../data/cadence.json";
 import carousels from "../../data/carousels.json";
 import surahs from "../../data/surahs.json";
 import tafsirCache from "../../data/tafsir-cache.json";
@@ -49,7 +50,7 @@ export function buildManifest(): Item[] {
   }));
   const dl: Item[] = daily.items.map((d) => ({
     id: d.id, platform: "whatsapp", kind: "Daily reminder", date: d.date, time: d.time, title: d.title, hook: d.quote,
-    caption: `Daily reminder.\n\n"${d.quote.replace(/\.$/, "")}."\n\n${d.arabic}\n\n${d.note ? `${d.note}\n\n` : ""}React with a 🤍 if this reached you today.\n\nSource\n${cite(d.ref)} · ${d.kind === "hadith" ? "Muhsin Khan" : "Sahih International"}\n${d.url.replace(/^https?:\/\//, "")}${(d as { tafsir?: { work: string; url: string } }).tafsir ? `\nTafsir: ${(d as { tafsir: { work: string } }).tafsir.work.replace(/, English, via quran.com.*$/, "")}\n${(d as { tafsir: { url: string } }).tafsir.url.replace(/^https?:\/\//, "")}` : ""}`,
+    caption: `Daily reminder.\n\n"${d.quote.replace(/\.$/, "")}${/[?!]$/.test(d.quote) ? "" : "."}"\n\n${d.arabic}\n\n${d.note ? `${d.note}\n\n` : ""}React with a 🤍 if this reached you today.\n\nSource\n${cite(d.ref)} · ${d.kind === "hadith" ? "Muhsin Khan" : "Sahih International"}\n${d.url.replace(/^https?:\/\//, "")}${(d as { tafsir?: { work: string; url: string } }).tafsir ? `\nTafsir: ${(d as { tafsir: { work: string } }).tafsir.work.replace(/, English, via quran.com.*$/, "")}\n${(d as { tafsir: { url: string } }).tafsir.url.replace(/^https?:\/\//, "")}` : ""}`,
     hashtags: [], cta: null, assets: [{ src: d.asset, label: d.title }], link: null, objective: "Daily Deen reminder",
     refs: [{ ref: d.ref, arabic: d.arabic ?? undefined, verified: true, grade: d.grade, urls: [d.url, ...(d.tafsir ? [d.tafsir.url] : [])], translator: d.translator, consulted: d.consulted, note: d.note || undefined, surahAr: (d as { surahAr?: string }).surahAr, tafsir: (d as { tafsir?: { work: string; scholar: string; url: string; excerpt: string } }).tafsir, claims: (d as { claims?: string[] }).claims, checkStatus: (d as { status?: string }).status }], defaultStatus: "draft", needsReligiousCheck: true,
   }));
@@ -57,7 +58,12 @@ export function buildManifest(): Item[] {
     id: c.id, platform: "instagram", kind: `Carousel (${c.slides.length} slides), format ${c.format}`, date: c.date, time: c.time, title: c.title, hook: c.slides[0].head.replace(/<br>/g, " "), caption: c.caption, hashtags: [], cta: "Link in bio",
     assets: c.slides.map((_, i) => ({ src: `/media/community/carousels/${c.id}-${i + 1}.png`, label: `Slide ${i + 1}` })), refs: [], link: null, objective: "Educational carousel: Qur'an, tafsir and Sunnah", defaultStatus: "draft", needsReligiousCheck: true,
   }));
-  return attachEvidence([...wa, ...ig, ...jn, ...em, ...dl, ...cr]).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  const moves = cadence.moves as Record<string, { date: string; time?: string }>, parked = cadence.parked as Record<string, string>;
+  const paced = [...wa, ...ig, ...jn, ...em, ...dl, ...cr].map((i) => {
+    const m = moves[i.id]; const moved = m ? { ...i, date: m.date, time: m.time ?? i.time } : i;
+    return parked[i.id] ? { ...moved, defaultStatus: "skipped" as Status, objective: `${parked[i.id]} ${moved.objective}` } : moved;
+  });
+  return attachEvidence(paced).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
 }
 
 /**
