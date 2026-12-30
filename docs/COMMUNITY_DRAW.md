@@ -21,7 +21,7 @@ WhatsApp does not show a Channel owner its followers, so a follow cannot be chec
 One sheet: Instagram name, email, date, screenshot seen (yes/no), notes. Check each email appears in the community list before confirming. Draw: number the valid entries, pick with a random number generator, screenshot the result, post the winner (with permission) on the Channel.
 
 ## Decide before approving anything (founder)
-1. **The prize.** The artwork says "a Yaqeen piece". Choose it, check stock and cost, and say it plainly in the posts once decided.
+1. **The prize.** The artwork says "a Yaqeen shemagh". Choose it, check stock and cost, and say it plainly in the posts once decided.
 2. **Terms.** A short public terms page is needed before promoting: promoter name and contact (UK rules expect the promoter to be identifiable, which needs a decision given the name was removed from the site), who can enter (age and UK residency), closing condition (100 followers; add a fallback date, for example "or 31 March 2027, whichever is first"), how the winner is chosen and contacted, prize is not exchangeable, Instagram disclaimer.
 3. **Email consent.** Joining the email list is the entry route. The sign-up form already records consent separately and people can unsubscribe at any time; keep that wording and never add anyone who did not tick the box. The existing giveaway terms on the site say joining is "never required"; either keep this draw separate from the monthly giveaways or amend that wording so they do not contradict.
 4. **Honour it.** The 100 followers promise is public once posted. Only post milestone numbers that are true.
