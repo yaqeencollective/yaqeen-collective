@@ -30,13 +30,13 @@ describe("content delivery queue", () => {
 });
 
 describe("community growth set", () => {
-  it("is all draft, every asset exists, and has no religious reference needing a check", async () => {
+  it("is all draft, every asset exists, and any religious reference is verified with a source", async () => {
     const fs = await import("node:fs");
     const items = buildManifest().filter((i) => i.id.startsWith("join-"));
     expect(items.length).toBeGreaterThanOrEqual(10);
     for (const i of items) {
       expect(i.defaultStatus).toBe("draft");
-      expect(i.needsReligiousCheck).toBe(false);
+      if (i.needsReligiousCheck) { expect(i.refs.length).toBeGreaterThan(0); for (const r of i.refs) { expect(r.verified).toBe(true); expect(r.urls.length).toBeGreaterThan(0); } }
       for (const a of i.assets) expect(fs.existsSync(`public${a.src}`)).toBe(true);
       expect(i.caption).not.toMatch(/—|–/);
     }

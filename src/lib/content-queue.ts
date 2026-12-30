@@ -30,10 +30,10 @@ export function buildManifest(): Item[] {
     hashtags: /^Add a Link sticker/.test(w.caption) ? [] : winter.tags, cta: w.cta, assets: w.assets.map((a) => ({ src: `${WINTER_DIR}/${a}.png`, label: a.replace(/^(feed|story)-\d-?/, "$1 ").replace(/-/g, " ") })),
     refs: [], link: winter.link, objective: w.objective, defaultStatus: "ready", needsReligiousCheck: false,
   }));
-  const jn: Item[] = join.items.map((w) => ({
+  const jn: Item[] = (join.items as unknown as (Omit<(typeof join.items)[number], "assets"> & { assets: string[]; ref?: Item["refs"][number] })[]).map((w) => ({
     id: w.id, platform: w.platform as Platform, kind: w.kind, date: w.date, time: w.time, title: w.title, hook: w.hook, caption: w.caption, hashtags: w.tags ? join.tags : [], cta: w.cta,
-    assets: w.assets.map((a) => ({ src: `${join.dir}/${a}.png`, label: a.replace(/-/g, " ") })), refs: [], link: w.link ? (join.links as Record<string, string>)[w.link] ?? null : null,
-    objective: w.objective, defaultStatus: "draft", needsReligiousCheck: false,
+    assets: w.assets.map((a) => ({ src: a.startsWith("/") ? a : `${join.dir}/${a}.png`, label: a.replace(/^.*\//, "").replace(/\.png$/, "").replace(/-/g, " ") })), refs: w.ref ? [w.ref] : [], link: w.link ? (join.links as Record<string, string>)[w.link] ?? null : null,
+    objective: w.objective, defaultStatus: "draft", needsReligiousCheck: Boolean(w.ref),
   }));
   return [...wa, ...ig, ...jn].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
 }

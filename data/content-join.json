@@ -155,14 +155,14 @@
       "time": "09:00",
       "platform": "whatsapp",
       "kind": "Pinned post",
-      "title": "What this Channel is",
+      "title": "Start here: welcome to the Channel",
       "hook": "Welcome to the Yaqeen Channel.",
       "objective": "Set expectations",
       "tags": false,
-      "caption": "Welcome to the Yaqeen Channel.\n\nHere you will find:\n• Short, beneficial reminders\n• New collections before they are public, where we can offer it\n• Restocks, so a favourite does not sell out unseen\n• The first giveaway opens when this Channel reaches 100 followers. Free to enter\n\nNo spam. We post only when it is worth your time. You can mute or leave whenever you like.",
+      "caption": "Assalamu alaykum, and welcome to the Yaqeen Channel.\n\nHere is what you will find here:\n• New collections before they are public, where we can offer it\n• A message when a favourite is back in stock\n• Short, beneficial reminders, always with their source\n• The first giveaway opens when this Channel reaches 100 followers. Free to enter\n\nNo spam. We post only when it is worth your time. You can mute or leave whenever you like.\n\nTip: pin this post if your WhatsApp offers it.",
       "cta": null,
       "assets": [
-        "feed-1-closer"
+        "feed-0-start"
       ],
       "link": null
     },
@@ -251,6 +251,85 @@
         "story-progress50",
         "story-progress75"
       ],
+      "link": null
+    },
+    {
+      "id": "join-wa-meaning",
+      "date": "2026-12-31",
+      "time": "09:00",
+      "platform": "whatsapp",
+      "kind": "Post (verified Qur'an)",
+      "title": "Why we are called Yaqeen",
+      "hook": "Yaqeen means certainty.",
+      "objective": "Brand story and trust",
+      "tags": false,
+      "caption": "Why are we called Yaqeen?\n\nيقين means certainty: firm, settled conviction. It is the standard we try to hold everything to, from how we choose what we sell to how we speak to you.\n\nThe Qur'an pairs it with patience:\n\nوَجَعَلْنَا مِنْهُمْ أَئِمَّةً يَهْدُونَ بِأَمْرِنَا لَمَّا صَبَرُوا۟ ۖ وَكَانُوا۟ بِـَٔايَـٰتِنَا يُوقِنُونَ\n\n\"And We made from among them leaders guiding by Our command when they were patient and [when] they were certain of Our signs.\" (Qur'an 32:24, Sahih International)\n\nA small reminder that certainty and patience go together.",
+      "cta": null,
+      "assets": [
+        "feed-meaning",
+        "feed-verse"
+      ],
+      "link": null,
+      "ref": {
+        "ref": "Qur'an 32:24 (Sahih International)",
+        "arabic": "وَجَعَلْنَا مِنْهُمْ أَئِمَّةً يَهْدُونَ بِأَمْرِنَا لَمَّا صَبَرُوا۟ ۖ وَكَانُوا۟ بِـَٔايَـٰتِنَا يُوقِنُونَ",
+        "verified": true,
+        "grade": "Qur'an",
+        "urls": [
+          "https://quran.com/32/24"
+        ]
+      }
+    },
+    {
+      "id": "join-wa-winter",
+      "date": "2026-12-31",
+      "time": "18:30",
+      "platform": "whatsapp",
+      "kind": "Channel-first preview",
+      "title": "Winter first look, for the Channel",
+      "hook": "A first look, before it goes everywhere else.",
+      "objective": "Pre-orders and Channel value",
+      "tags": false,
+      "caption": "A first look for Channel followers.\n\nThe Winter Collection: Moroccan hooded djellabas in Black, Navy Blue and Grey. Pre-order is open for our first, very limited batch, £54.99.\n\nSwipe through every angle. Pre-order: https://yaqeencollective.com/winter-drop?source=channel\n\nImages are design visualisations. Final photography to follow.",
+      "cta": null,
+      "assets": [
+        "/media/community/winter-ig/feed-1-hood.png",
+        "/media/community/winter-ig/feed-2-panel.png",
+        "/media/community/winter-ig/feed-5-colours.png",
+        "/media/community/winter-ig/feed-6-preorder.png"
+      ],
+      "link": null
+    },
+    {
+      "id": "join-wa-shemagh",
+      "date": "2027-01-04",
+      "time": "09:00",
+      "platform": "whatsapp",
+      "kind": "Useful guide",
+      "title": "Three ways to wear a shemagh",
+      "hook": "Three ways to wear a shemagh.",
+      "objective": "Useful content that gets forwarded",
+      "tags": false,
+      "caption": "Three ways to wear a shemagh:\n\n1. The drape. Folded into a triangle, over the head, ends hanging free.\n2. The neck wrap. Worn like a scarf when it is cold.\n3. The head wrap. Wound around the head and tucked in place.\n\nWhich do you wear? Reply or react below. (Founder: before posting, check these match how you wear it, and consider a 15 second clip of each.)",
+      "cta": null,
+      "assets": [
+        "feed-shemagh"
+      ],
+      "link": null
+    },
+    {
+      "id": "join-wa-week",
+      "date": "2027-01-01",
+      "time": "17:30",
+      "platform": "whatsapp",
+      "kind": "Post",
+      "title": "What is coming in the Channel",
+      "hook": "What you can expect here.",
+      "objective": "Retention",
+      "tags": false,
+      "caption": "What is coming in the Channel:\n\n• Fridays: a short Jumu'ah reminder, with its source\n• A look behind the scenes at how we choose and make things\n• Polls where you decide what we make next\n• First sight of new collections\n\nSee something you want more of? Reply and tell us.",
+      "cta": null,
+      "assets": [],
       "link": null
     }
   ]

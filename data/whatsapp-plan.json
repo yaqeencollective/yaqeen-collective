@@ -3,10 +3,10 @@
   "note": "Draft. Nothing is posted automatically. Quran translations verified against quran.com; hadith wording against the open hadith dataset (sunnah.com blocks automated checks). Muslim 1907 could not be verified and is not cited. Ramadan 2027 is expected around 8 February, subject to moon sighting.",
   "posts": [
     {
-      "date": "2026-12-30",
+      "date": "2027-01-02",
       "type": "engagement",
-      "title": "Welcome",
-      "message": "Assalamu alaykum and welcome to the Yaqeen Channel.\n\nHere you will hear first about new collections, restocks and offers, with the occasional reminder and a look behind the scenes.\n\nTo start: which colour do you reach for most? Black, grey or navy? React below.",
+      "title": "Poll: your colour",
+      "message": "Quick one for you.\n\nWhich colour do you reach for most? Black, grey or navy? React below and we will share the result.",
       "cta": "React to tell us",
       "asset": "/media/community/card-welcome.png",
       "source": null,
@@ -306,7 +306,7 @@
   ],
   "cards": {
     "card-welcome": {
-      "label": "WELCOME",
+      "label": "QUICK QUESTION",
       "headline": "Which colour do you reach for most?",
       "source": null,
       "dir": "E"
