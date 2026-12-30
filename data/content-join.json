@@ -916,6 +916,76 @@
         "/media/community/share-invite.png"
       ],
       "link": null
+    },
+    {
+      "id": "launch-ig-carousel",
+      "date": "2026-12-30",
+      "time": "20:00",
+      "platform": "instagram",
+      "kind": "Carousel (2 slides). Pin it to your profile",
+      "title": "Launch: the Channel, and the first giveaway at 100",
+      "hook": "Something bigger than clothing.",
+      "objective": "Channel followers",
+      "tags": false,
+      "caption": "Something bigger than clothing.\n\nBeneficial reminders with their sources, member offers and new releases, in one place. Free.\n\nOur first giveaway opens at 100 WhatsApp followers, insha'Allah. Join, and share it with family and friends. Entry details to follow.\n\nLink in bio.",
+      "cta": "Link in bio",
+      "assets": [
+        "/media/community/share-invite.png",
+        "/media/community/milestone/feed-100.png"
+      ],
+      "link": null
+    },
+    {
+      "id": "launch-ig-story-1",
+      "date": "2026-12-30",
+      "time": "20:15",
+      "platform": "instagram",
+      "kind": "Story (also for Snapchat and a TikTok photo post)",
+      "title": "Launch story 1: the Channel",
+      "hook": "Reminders worth keeping.",
+      "objective": "Channel followers",
+      "tags": false,
+      "caption": "Add a Link sticker, wording \"Join the Yaqeen Channel\", to yaqeencollective.com/community?source=story-launch. Set the story background to match the card with the colour picker. Reuse the same image for Snapchat and as a TikTok photo post.",
+      "cta": "Link sticker",
+      "assets": [
+        "/media/community/share-invite-story.png"
+      ],
+      "link": null
+    },
+    {
+      "id": "launch-ig-story-2",
+      "date": "2026-12-30",
+      "time": "20:20",
+      "platform": "instagram",
+      "kind": "Story (also for Snapchat and a TikTok photo post)",
+      "title": "Launch story 2: 100 followers, our first giveaway",
+      "hook": "100 followers. Our first giveaway.",
+      "objective": "Shares and follows",
+      "tags": false,
+      "caption": "Add a Link sticker, wording \"Join the Yaqeen Channel\", to yaqeencollective.com/community?source=story-100. Text on the story: \"Help us reach our first 100.\" Free to enter; details to follow. Not sponsored by Instagram.",
+      "cta": "Link sticker",
+      "assets": [
+        "/media/community/milestone/story-100.png"
+      ],
+      "link": null
+    },
+    {
+      "id": "launch-100-reached",
+      "date": "2027-01-20",
+      "time": "12:00",
+      "platform": "instagram",
+      "kind": "Post and story (only when it is true)",
+      "title": "100 strong: the giveaway begins",
+      "hook": "100 strong. Alhamdulillah.",
+      "objective": "Celebrate and open the giveaway",
+      "tags": false,
+      "caption": "Post ONLY when the Channel really has 100 followers (check the count in WhatsApp). Date is a placeholder; move it to the day it happens.\n\n100 strong. Alhamdulillah.\n\nOur first community milestone. The giveaway begins. Entry details are in the Channel. Link in bio.\n\nBefore you post: confirm the prize, stock and cost, and have the terms page ready.",
+      "cta": "Link in bio",
+      "assets": [
+        "/media/community/milestone/feed-100-reached.png",
+        "/media/community/milestone/story-100-reached.png"
+      ],
+      "link": null
     }
   ]
 }
