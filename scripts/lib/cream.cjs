@@ -33,4 +33,7 @@ const foot = (bottom, l, r) => `<div class=foot style="bottom:${bottom}px"><span
 const row = (t, sm) => `<div class=rule></div><div class=r>${t}<small>${sm}</small></div>`;
 /** Screenshot helper shared by the render scripts: applies the light theme when the html asks for it. */
 const shot = async (b, out, name, h, html) => { const p = await b.newPage({ viewport: { width: 1080, height: h } }); await p.setContent(`<!doctype html><meta charset=utf-8><style>${BASE}body{width:1080px;height:${h}px}</style>${foil(html)}`); if (html.includes("<!--light-->")) await p.evaluate(() => document.body.classList.add("light")); if (html.includes("<!--stone-->")) await p.evaluate(() => document.body.classList.add("stone")); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(200); await p.screenshot({ path: `${out}/${name}.png` }); await p.close(); };
-module.exports = { fs, chromium, BASE, top, foot, row, mark, foil, shot };
+/** "Qur'an 13:28" or "Surah As-Sajdah 32:24, Sahih International" -> "Surah Ar-Ra'd 13:28" (surah name, then surah number and ayah). Hadith references pass through unchanged. */
+const SURAHS = JSON.parse(fs.readFileSync("data/surahs.json", "utf8"));
+const surahCite = (ref) => ref.replace(/(?:Surah [A-Za-z'’\- ]+ |Qur'an )(\d+):(\d+(?:-\d+)?)/, (m, c, v) => `Surah ${SURAHS[c].name} ${c}:${v}`);
+module.exports = { surahCite, fs, chromium, BASE, top, foot, row, mark, foil, shot };

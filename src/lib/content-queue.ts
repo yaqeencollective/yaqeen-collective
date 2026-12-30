@@ -3,6 +3,8 @@ import winter from "../../data/content-winter.json";
 import join from "../../data/content-join.json";
 import jumuahMail from "../../data/jumuah-emails.json";
 import daily from "../../data/daily-reminders.json";
+import surahs from "../../data/surahs.json";
+const cite = (ref: string) => ref.replace(/Qur'an (\d+):/, (_m, c: string) => `Surah ${(surahs as Record<string, { name: string }>)[c]?.name ?? ""}, Qur'an ${c}:`);
 
 /**
  * The content delivery queue: every scheduled post with its finished asset(s), caption, hook, hashtags, call to action, UK time, sources, link and status.
@@ -45,7 +47,7 @@ export function buildManifest(): Item[] {
   }));
   const dl: Item[] = daily.items.map((d) => ({
     id: d.id, platform: "whatsapp", kind: "Daily reminder", date: d.date, time: d.time, title: d.title, hook: d.quote,
-    caption: `Daily reminder.\n\n"${d.quote.replace(/\.$/, "")}." (${d.ref}${d.kind === "hadith" ? ", as translated by Muhsin Khan" : ", Sahih International"})\n\nThe Arabic: ${d.arabic}\n\n${d.note ? `${d.note}\n\n` : ""}React with a 🤍 if this reached you today.`,
+    caption: `Daily reminder.\n\n"${d.quote.replace(/\.$/, "")}." (${cite(d.ref)}${d.kind === "hadith" ? ", as translated by Muhsin Khan" : ", Sahih International"})\n\nThe Arabic: ${d.arabic}\n\n${d.note ? `${d.note}\n\n` : ""}React with a 🤍 if this reached you today.`,
     hashtags: [], cta: null, assets: [{ src: d.asset, label: d.title }], link: null, objective: "Daily Deen reminder",
     refs: [{ ref: d.ref, arabic: d.arabic ?? undefined, verified: true, grade: d.grade, urls: [d.url], translator: d.translator, consulted: d.consulted, note: d.note || undefined }], defaultStatus: "draft", needsReligiousCheck: true,
   }));

@@ -20,5 +20,5 @@ const wp = (kick, head, src, ar) => `<div style="position:absolute;left:110px;ri
   const W = async (name, html) => { const p = await b.newPage({ viewport: { width: 1170, height: 2532 } }); const { BASE, foil } = require("./lib/cream.cjs"); await p.setContent(`<!doctype html><meta charset=utf-8><style>${BASE}body{width:1170px;height:2532px}</style>${foil(html)}`); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(200); await p.screenshot({ path: `${out}/${name}.png` }); await p.close(); };
   await W("wallpaper-angels", wp("Jumu'ah", "Arrive early.<br>The angels<br>are writing.", "Sahih al-Bukhari 3211"));
   await W("wallpaper-yaqeen", wp("The name", "Yaqeen.<br>Certainty.", "", "يقين"));
-  await W("wallpaper-call", wp("Qur'an 62:9", "When the call<br>is made, go.", "Surah Al-Jumu'ah"));
+  await W("wallpaper-call", wp("Surah Al-Jumu'ah 62:9", "When the call<br>is made, go.", "Surah Al-Jumu'ah"));
   await b.close(); console.log("done"); })();
