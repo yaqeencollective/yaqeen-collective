@@ -7,7 +7,7 @@ export const TERMS_TEMPLATE = `1. Promoter. This free prize draw is run by Yaqee
 3. No purchase necessary. Entry is free. Buying anything does not improve your chances.
 4. How to enter. Enter on the giveaway page at yaqeencollective.com/giveaway/[key] with your email address, OR send the direct message JOINED YAQEEN COMMUNITY to @[instagram handle] on Instagram. Joining our email community or WhatsApp Channel is welcome but is NOT required and does not affect your entry. One entry per person.
 5. Opening and closing. The draw opens on [opening date and time, UK time] and closes on [closing date and time, UK time]. Entries received after closing are not counted.
-6. Prize. [Prize description, colour and size, subject to availability]. One prize. No cash alternative. The prize cannot be transferred. Delivery within the UK is free.
+6. Prize. [Prize description, colour and size, subject to availability]. One prize per winner. No cash alternative. The prize cannot be transferred. Delivery within the UK is free.
 7. Winner selection. One winner will be chosen at random from all valid entries within [number] days of closing, using a recorded random draw. Our decision is final.
 8. Notification. The winner will be contacted by email (or by Instagram direct message for Instagram entries) and has 7 days to reply and confirm a UK delivery address. If we do not hear back, we may choose another winner.
 9. Winner's name. On request after the draw, we will tell you the winner's first name and county or the first letter of their surname.

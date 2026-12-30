@@ -4,7 +4,7 @@ const slides = [
   { k: "1-closer", n: 1, kick: "The Yaqeen community", head: "Closer to<br>what<br>matters.", sub: "Free to join. You choose how you hear from us." },
   { k: "2-first", n: 2, kick: "Early access", head: "First to<br>know.", sub: "New collections reach members before the public, wherever we can." },
   { k: "3-restock", n: 3, kick: "Restocks", head: "Never miss<br>a restock.", sub: "A message the moment a favourite returns." },
-  { k: "4-giveaway", n: 4, kick: "The first giveaway", head: "A shemagh,<br>on us.", sub: "It opens when the Channel reaches 100 followers. Free to enter, no purchase needed." },
+  { k: "4-giveaway", n: 4, kick: "The first giveaway", head: "A shemagh<br>and a kufi.", sub: "Two winners. Entries close 17 January. Free to enter, no purchase needed." },
   { k: "5-vote", n: 5, kick: "Your say", head: "You decide<br>what we<br>make next.", sub: "Vote on colours and on the products we make." },
   { k: "6-join", n: 6, kick: "Join in a minute", head: "Help us<br>get to 100.", sub: "Follow the Channel or join by email. Free, and you can leave whenever you like.", pill: "Link in bio" },
 ];
@@ -19,7 +19,7 @@ const cards = {
   "feed-shemagh": `${top()}<div style="position:absolute;left:96px;right:96px;top:280px"><div class=k>Style guide</div><div class=h style="font-size:112px;margin-top:30px">Three ways to<br>wear a shemagh.</div><div class=rc style="margin-top:44px">${row("01  The drape", "Folded into a triangle, over the head, ends hanging free")}${row("02  The neck wrap", "Worn like a scarf when it is cold")}${row("03  The head wrap", "Wound around the head and tucked in place")}<div class=rule></div></div></div>${foot(70, "Yaqeen Collective", "yaqeencollective.com")}`,
 };
 const stories = {
-  reasons: story("Why follow", "Three<br>reasons.", "", "Follow the Channel", `<div style="margin-top:56px">${row("First to know", "New collections before the public, where we can")}${row("Restocks", "A message when a favourite returns")}${row("First giveaway at 100", "When the Channel reaches 100 followers")}<div class=rule></div></div>`),
+  reasons: story("Why follow", "Three<br>reasons.", "", "Follow the Channel", `<div style="margin-top:56px">${row("First to know", "New collections before the public, where we can")}${row("Restocks", "A message when a favourite returns")}${row("First giveaway", "Two winners, entries close 17 January")}<div class=rule></div></div>`),
   poll: story("Quick question", "Where should<br>we tell you<br>first?", "WhatsApp or email.<br>Vote below.", ""),
   email: story("The Yaqeen community", "Prefer<br>your inbox?", "The same early access and giveaways, by email. Free, and you choose what you hear.", "Join by email"),
   next: story("Your say", "What should<br>we make<br>next?", "Ask below. The best ideas go to the community vote.", ""),

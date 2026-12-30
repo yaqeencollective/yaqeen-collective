@@ -3,12 +3,12 @@ const { fs, chromium, top, foot, row, shot } = require("./lib/cream.cjs");
 const tick = `<svg viewBox="0 0 24 24" style="width:.7em;height:.7em;vertical-align:-.04em;margin-left:.12em"><path d="M4 12.8l5.2 5.2L20 6.4" stroke="#C2A15B" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const NOTE = "Not sponsored, endorsed or administered by Instagram.";
 const slides = [
-  { kick: "The Community Draw", head: "Win a<br>Yaqeen shemagh.", sub: "Join the community. Send one message. You are in." },
+  { kick: "The Community Draw", head: "Win a shemagh<br>or a kufi.", sub: "Join the community. Send one message. You are in." },
   { kick: "Step 1", head: "Follow the<br>Channel.", sub: "WhatsApp. One tap from the link in our bio." },
   { kick: "Step 2", head: "Join by<br>email.", sub: "Same link. You choose what you hear from us." },
   { kick: "Step 3", head: `Message us<br><em>community</em>${tick}`, sub: "Include the email you used and a screenshot of the Channel." },
-  { kick: "The draw", head: "One winner.<br>Chosen at 100.", sub: "It happens when the Channel reaches 100 followers. We announce the winner there." },
-  { kick: "The details", head: "Entry is<br>free.", rows: [["No purchase necessary", "Ever."], ["One entry per person", "The winner is chosen at random."], ["Leave whenever you like", "Either list, at any time."]] },
+  { kick: "The draw", head: "Two winners.<br>Drawn 18 January.", sub: "Entries close Sunday 17 January at 21:00. We announce both winners on the Channel." },
+  { kick: "The details", head: "Entry is<br>free.", rows: [["No purchase necessary", "Ever."], ["One entry per person", "Both winners are chosen at random."], ["Leave whenever you like", "Either list, at any time."]] },
 ];
 const N = slides.length;
 const dots = (n) => `<div class=dots style="bottom:128px">${slides.map((_, i) => `<i class="${i + 1 === n ? "on" : ""}"></i>`).join("")}</div>`;
@@ -16,13 +16,13 @@ const feed = (s, n) => `${top(`<span class=no>0${n} / 0${N}</span>`)}<div style=
 const story = (kick, head, sub, extra, size) => `${top()}<div style="position:absolute;left:96px;right:96px;top:470px"><div class=k>${kick}</div><div class=h style="font-size:${size || 150}px;margin-top:40px">${head}</div>${sub ? `<div class=s>${sub}</div>` : ""}${extra || ""}</div>${foot(96, "Yaqeen Collective", "Link in bio")}`;
 const steps = `<div class=rc style="margin-top:52px">${row("01  Follow the Channel", "Link in bio")}${row("02  Join the email community", "Same link")}${row(`03  DM us community${tick}`, "With your email and a screenshot")}<div class=rule></div></div>`;
 const stories = {
-  announce: story("The Community Draw", "Win a<br>Yaqeen shemagh.", "Join the community and enter the draw. Free.", `<div class=pill>See how</div>`, 124),
+  announce: story("The Community Draw", "Win a shemagh<br>or a kufi.", "Two winners. Join the community and enter the draw. Free.", `<div class=pill>See how</div>`, 124),
   steps: story("How to enter", "Three steps.", "", steps, 150),
   dm: story("Last step", `DM us<br><em>community</em>${tick}`, "Send it with the email you used and a screenshot showing you follow the Channel.", "", 160),
-  reminder: story("Reminder", "Have you<br>sent your DM?", "Join both, then message us community. The draw is at 100 Channel followers.", `<div class=pill>Join the Channel</div>`, 150),
+  reminder: story("Reminder", "Have you<br>sent your DM?", "Join both, then message us community. Entries close 17 January.", `<div class=pill>Join the Channel</div>`, 150),
 };
 const wa = {
-  "feed-draw": `${top("The Community Draw")}<div style="position:absolute;left:96px;right:96px;top:280px"><div class=k>Free to enter</div><div class=h style="font-size:122px;margin-top:34px">Win a<br>Yaqeen shemagh.</div><div class=rc style="margin-top:46px">${row("01  You are here", "Follow the Channel")}${row("02  Join the email community", "yaqeencollective.com/community")}${row(`03  DM us community${tick}`, "On Instagram, with your email")}<div class=rule></div></div></div>${foot(70, "Draw at 100 Channel followers", "yaqeencollective.com")}`,
+  "feed-draw": `${top("The Community Draw")}<div style="position:absolute;left:96px;right:96px;top:280px"><div class=k>Free to enter</div><div class=h style="font-size:122px;margin-top:34px">Win a shemagh<br>or a kufi.</div><div class=rc style="margin-top:46px">${row("01  You are here", "Follow the Channel")}${row("02  Join the email community", "yaqeencollective.com/community")}${row(`03  DM us community${tick}`, "On Instagram, with your email")}<div class=rule></div></div></div>${foot(70, "Entries close 17 January", "yaqeencollective.com")}`,
 };
 (async () => { const b = await chromium.launch(); const out = "public/media/community/draw"; fs.mkdirSync(out, { recursive: true });
   const shoot = (name, h, html) => shot(b, out, name, h, html);
