@@ -14,10 +14,10 @@
       "status": "draft"
     },
     {
-      "date": "2027-01-01",
+      "date": "2026-12-31",
       "type": "reminder",
-      "title": "Jumu'ah: before you go",
-      "message": "Jumu'ah mubarak.\n\nBefore Jumu'ah, the Prophet ﷺ said:\n\n\"Anyone of you attending the Friday (prayers) should take a bath.\" (Sahih al-Bukhari 877)\n\nScholars differ on whether this ghusl is obligatory or strongly recommended. Either way, it is something the Prophet ﷺ taught, and a good way to begin the day.",
+      "title": "Tomorrow is Jumu'ah",
+      "message": "Tomorrow is Jumu'ah, and the first Jumu'ah of 2027.\n\nTonight: lay out your clothes, set an alarm, and decide what time you will leave. Check your mosque's Jumu'ah time.\n\nThe Prophet ﷺ said:\n\n\"Anyone of you attending the Friday (prayers) should take a bath.\" (Sahih al-Bukhari 877)\n\nScholars differ on whether this ghusl is obligatory or strongly recommended. Either way, it is something the Prophet ﷺ taught, and a good way to begin the day.",
       "cta": "",
       "asset": "/media/community/card-jumuah-1.png",
       "source": {
@@ -35,7 +35,8 @@
         "note": "Narrated by Abdullah ibn Umar. Scholars differ on whether the ghusl is wajib or mustahabb; the post says so and issues no ruling."
       },
       "sourceVerified": true,
-      "status": "draft"
+      "status": "draft",
+      "time": "19:00"
     },
     {
       "date": "2027-01-03",
@@ -106,7 +107,8 @@
         "note": "Narrated by Abu Hurairah. Excerpt: the first part of a longer hadith. Scholars differ on how the 'hours' are counted; the post does not specify."
       },
       "sourceVerified": true,
-      "status": "draft"
+      "status": "draft",
+      "time": "09:30"
     },
     {
       "date": "2027-01-10",
@@ -176,7 +178,8 @@
         "note": "Narrated by Abu Hurairah. The Arabic word is laghawta (you have spoken idly); the published English renders it 'done an evil act'."
       },
       "sourceVerified": true,
-      "status": "draft"
+      "status": "draft",
+      "time": "09:30"
     },
     {
       "date": "2027-01-17",
@@ -246,7 +249,8 @@
         "note": "The surah is named for this day. The bracketed word in the translation is the translator's."
       },
       "sourceVerified": true,
-      "status": "draft"
+      "status": "draft",
+      "time": "09:30"
     },
     {
       "date": "2027-01-24",
@@ -301,6 +305,199 @@
       "asset": "/media/community/card-giveaway-2.png",
       "source": null,
       "sourceVerified": false,
+      "status": "draft"
+    },
+    {
+      "date": "2027-01-01",
+      "time": "09:30",
+      "type": "reminder",
+      "title": "Jumu'ah: the angels at the gate",
+      "message": "Jumu'ah mubarak, and the first Jumu'ah of 2027.\n\nToday, the angels take their stand at the gates of the mosque and write down those who come, in the order they arrive.\n\nThe Prophet ﷺ said:\n\n\"On every Friday the angels take their stand at every gate of the mosque to write the names of the people chronologically (i.e. according to the time of their arrival for the Friday prayer) and when the Imam sits (on the pulpit) they fold up their scrolls and get ready to listen to the sermon.\" (Sahih al-Bukhari 3211, as translated by Muhsin Khan)\n\nThe Arabic: إِذَا كَانَ يَوْمُ الْجُمُعَةِ كَانَ عَلَى كُلِّ باب مِنْ أَبْوَابِ الْمَسْجِدِ الْمَلاَئِكَةُ، يَكْتُبُونَ الأَوَّلَ فَالأَوَّلَ\n\nWhen will you be there? Check your mosque's time, and reply with the time you plan to leave.",
+      "cta": "Reply with your leaving time",
+      "source": {
+        "kind": "hadith",
+        "ref": "Sahih al-Bukhari 3211",
+        "arabic": "إِذَا كَانَ يَوْمُ الْجُمُعَةِ كَانَ عَلَى كُلِّ باب مِنْ أَبْوَابِ الْمَسْجِدِ الْمَلاَئِكَةُ، يَكْتُبُونَ الأَوَّلَ فَالأَوَّلَ",
+        "text": "On every Friday the angels take their stand at every gate of the mosque to write the names of the people chronologically (i.e. according to the time of their arrival for the Friday prayer) and when the Imam sits (on the pulpit) they fold up their scrolls and get ready to listen to the sermon",
+        "textType": "Direct quotation of a published translation",
+        "translator": "Muhsin Khan translation, as published in the open hadith dataset (fawazahmed0/hadith-api) mirroring sunnah.com",
+        "grade": "Sahih (Sahih al-Bukhari)",
+        "consulted": "Open hadith dataset via cdn.jsdelivr.net, Arabic and English, 30 Dec 2026. sunnah.com itself blocks automated access and was NOT consulted directly.",
+        "urls": [
+          "https://sunnah.com/bukhari:3211"
+        ],
+        "note": "Narrated by Abu Hurairah. The Arabic says the angels write 'the first, then the first'; the published English adds 'the names of the people'. Our wording follows the published translation and does not add detail."
+      },
+      "sourceVerified": true,
+      "status": "draft",
+      "asset": "/media/community/card-jumuah-angels.png"
+    },
+    {
+      "date": "2027-01-01",
+      "time": "11:45",
+      "type": "reminder",
+      "title": "Jumu'ah: leave now",
+      "message": "A short one, if you are still at home or at your desk:\n\nThe angels at the gate write people down in the order they arrive, and when the Imam sits they fold their scrolls (Sahih al-Bukhari 3211).\n\nCheck your mosque's time. If you can leave now, leave now. Jumu'ah mubarak.",
+      "cta": null,
+      "source": {
+        "kind": "hadith",
+        "ref": "Sahih al-Bukhari 3211",
+        "arabic": "إِذَا كَانَ يَوْمُ الْجُمُعَةِ كَانَ عَلَى كُلِّ باب مِنْ أَبْوَابِ الْمَسْجِدِ الْمَلاَئِكَةُ، يَكْتُبُونَ الأَوَّلَ فَالأَوَّلَ",
+        "text": "On every Friday the angels take their stand at every gate of the mosque to write the names of the people chronologically (i.e. according to the time of their arrival for the Friday prayer) and when the Imam sits (on the pulpit) they fold up their scrolls and get ready to listen to the sermon",
+        "textType": "Direct quotation of a published translation",
+        "translator": "Muhsin Khan translation, as published in the open hadith dataset (fawazahmed0/hadith-api) mirroring sunnah.com",
+        "grade": "Sahih (Sahih al-Bukhari)",
+        "consulted": "Open hadith dataset via cdn.jsdelivr.net, Arabic and English, 30 Dec 2026. sunnah.com itself blocks automated access and was NOT consulted directly.",
+        "urls": [
+          "https://sunnah.com/bukhari:3211"
+        ],
+        "note": "Narrated by Abu Hurairah. The Arabic says the angels write 'the first, then the first'; the published English adds 'the names of the people'. Our wording follows the published translation and does not add detail."
+      },
+      "sourceVerified": true,
+      "status": "draft"
+    },
+    {
+      "date": "2027-01-07",
+      "time": "19:00",
+      "type": "reminder",
+      "title": "Tomorrow is Jumu'ah",
+      "message": "Tomorrow is Jumu'ah.\n\nTonight: lay out your clothes and set an alarm. Decide the hour you want to arrive in, and plan backwards from it. Check your mosque's time.\n\nA reminder of what the Prophet ﷺ taught: \"Anyone of you attending the Friday (prayers) should take a bath.\" (Sahih al-Bukhari 877)",
+      "cta": null,
+      "source": {
+        "kind": "hadith",
+        "ref": "Sahih al-Bukhari 877",
+        "arabic": "إِذَا جَاءَ أَحَدُكُمُ الْجُمُعَةَ فَلْيَغْتَسِلْ",
+        "text": "Anyone of you attending the Friday (prayers) should take a bath",
+        "textType": "Direct quotation of a published translation",
+        "translator": "Muhsin Khan translation, as published in the open hadith dataset (fawazahmed0/hadith-api) mirroring sunnah.com",
+        "grade": "Sahih (Sahih al-Bukhari)",
+        "consulted": "Open hadith dataset via cdn.jsdelivr.net, Arabic and English, 30 Dec 2026. sunnah.com itself blocks automated access and was NOT consulted directly.",
+        "urls": [
+          "https://sunnah.com/bukhari:877"
+        ],
+        "note": "Narrated by Abdullah ibn Umar. Scholars differ on whether the ghusl is wajib or mustahabb; the post says so and issues no ruling."
+      },
+      "sourceVerified": true,
+      "status": "draft"
+    },
+    {
+      "date": "2027-01-08",
+      "time": "11:45",
+      "type": "reminder",
+      "title": "Jumu'ah: which hour?",
+      "message": "Which hour will you arrive in today?\n\nThe Prophet ﷺ described a greater reward for those who go earlier (Sahih al-Bukhari 881, quoted this morning).\n\nCheck your mosque's time and leave with room to spare. Jumu'ah mubarak.",
+      "cta": null,
+      "source": {
+        "kind": "hadith",
+        "ref": "Sahih al-Bukhari 881",
+        "arabic": "مَنِ اغْتَسَلَ يَوْمَ الْجُمُعَةِ غُسْلَ الْجَنَابَةِ ثُمَّ رَاحَ فَكَأَنَّمَا قَرَّبَ بَدَنَةً",
+        "text": "Any person who takes a bath on Friday like the bath of Janaba and then goes for the prayer (in the first hour i.e. early), it is as if he had sacrificed a camel (in Allah's cause)",
+        "textType": "Direct quotation of a published translation",
+        "translator": "Muhsin Khan translation, as published in the open hadith dataset (fawazahmed0/hadith-api) mirroring sunnah.com",
+        "grade": "Sahih (Sahih al-Bukhari)",
+        "consulted": "Open hadith dataset via cdn.jsdelivr.net, Arabic and English, 30 Dec 2026. sunnah.com itself blocks automated access and was NOT consulted directly.",
+        "urls": [
+          "https://sunnah.com/bukhari:881"
+        ],
+        "note": "Narrated by Abu Hurairah. Excerpt: the first part of a longer hadith. Scholars differ on how the 'hours' are counted; the post does not specify."
+      },
+      "sourceVerified": true,
+      "status": "draft"
+    },
+    {
+      "date": "2027-01-14",
+      "time": "19:00",
+      "type": "reminder",
+      "title": "Tomorrow is Jumu'ah",
+      "message": "Tomorrow is Jumu'ah.\n\nBefore you sleep: clothes ready, alarm set, and a plan for when you leave. When you arrive, turn your phone to silent.\n\nThe Prophet ﷺ said: \"Anyone of you attending the Friday (prayers) should take a bath.\" (Sahih al-Bukhari 877)",
+      "cta": null,
+      "source": {
+        "kind": "hadith",
+        "ref": "Sahih al-Bukhari 877",
+        "arabic": "إِذَا جَاءَ أَحَدُكُمُ الْجُمُعَةَ فَلْيَغْتَسِلْ",
+        "text": "Anyone of you attending the Friday (prayers) should take a bath",
+        "textType": "Direct quotation of a published translation",
+        "translator": "Muhsin Khan translation, as published in the open hadith dataset (fawazahmed0/hadith-api) mirroring sunnah.com",
+        "grade": "Sahih (Sahih al-Bukhari)",
+        "consulted": "Open hadith dataset via cdn.jsdelivr.net, Arabic and English, 30 Dec 2026. sunnah.com itself blocks automated access and was NOT consulted directly.",
+        "urls": [
+          "https://sunnah.com/bukhari:877"
+        ],
+        "note": "Narrated by Abdullah ibn Umar. Scholars differ on whether the ghusl is wajib or mustahabb; the post says so and issues no ruling."
+      },
+      "sourceVerified": true,
+      "status": "draft"
+    },
+    {
+      "date": "2027-01-15",
+      "time": "11:45",
+      "type": "reminder",
+      "title": "Jumu'ah: phone on silent",
+      "message": "As you head to the mosque: phone on silent before you sit.\n\nWhen the Imam is speaking, the Prophet ﷺ warned even against telling a neighbour to be quiet (Sahih al-Bukhari 934, quoted this morning). Give the khutbah your full attention.\n\nJumu'ah mubarak.",
+      "cta": null,
+      "source": {
+        "kind": "hadith",
+        "ref": "Sahih al-Bukhari 934",
+        "arabic": "إِذَا قُلْتَ لِصَاحِبِكَ يَوْمَ الْجُمُعَةِ أَنْصِتْ وَالإِمَامُ يَخْطُبُ فَقَدْ لَغَوْتَ",
+        "text": "When the Imam is delivering the Khutba, and you ask your companion to keep quiet and listen, then no doubt you have done an evil act",
+        "textType": "Direct quotation of a published translation",
+        "translator": "Muhsin Khan translation, as published in the open hadith dataset (fawazahmed0/hadith-api) mirroring sunnah.com",
+        "grade": "Sahih (Sahih al-Bukhari)",
+        "consulted": "Open hadith dataset via cdn.jsdelivr.net, Arabic and English, 30 Dec 2026. sunnah.com itself blocks automated access and was NOT consulted directly.",
+        "urls": [
+          "https://sunnah.com/bukhari:934"
+        ],
+        "note": "Narrated by Abu Hurairah. The Arabic word is laghawta (you have spoken idly); the published English renders it 'done an evil act'."
+      },
+      "sourceVerified": true,
+      "status": "draft"
+    },
+    {
+      "date": "2027-01-21",
+      "time": "19:00",
+      "type": "reminder",
+      "title": "Tomorrow is Jumu'ah",
+      "message": "Tomorrow is Jumu'ah.\n\nClothes ready, alarm set, work finished or handed over so you can go when you are called. Check your mosque's time.\n\nThe Prophet ﷺ said: \"Anyone of you attending the Friday (prayers) should take a bath.\" (Sahih al-Bukhari 877)",
+      "cta": null,
+      "source": {
+        "kind": "hadith",
+        "ref": "Sahih al-Bukhari 877",
+        "arabic": "إِذَا جَاءَ أَحَدُكُمُ الْجُمُعَةَ فَلْيَغْتَسِلْ",
+        "text": "Anyone of you attending the Friday (prayers) should take a bath",
+        "textType": "Direct quotation of a published translation",
+        "translator": "Muhsin Khan translation, as published in the open hadith dataset (fawazahmed0/hadith-api) mirroring sunnah.com",
+        "grade": "Sahih (Sahih al-Bukhari)",
+        "consulted": "Open hadith dataset via cdn.jsdelivr.net, Arabic and English, 30 Dec 2026. sunnah.com itself blocks automated access and was NOT consulted directly.",
+        "urls": [
+          "https://sunnah.com/bukhari:877"
+        ],
+        "note": "Narrated by Abdullah ibn Umar. Scholars differ on whether the ghusl is wajib or mustahabb; the post says so and issues no ruling."
+      },
+      "sourceVerified": true,
+      "status": "draft"
+    },
+    {
+      "date": "2027-01-22",
+      "time": "11:45",
+      "type": "reminder",
+      "title": "Jumu'ah: the call is the signal",
+      "message": "When the call to prayer is made, it is the signal to go. Allah tells us to leave off business and proceed to the remembrance of Allah (Qur'an 62:9, quoted this morning).\n\nJumu'ah mubarak.",
+      "cta": null,
+      "source": {
+        "kind": "quran",
+        "ref": "Qur'an 62:9",
+        "arabic": "يَـٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوٓا۟ إِذَا نُودِىَ لِلصَّلَوٰةِ مِن يَوْمِ ٱلْجُمُعَةِ فَٱسْعَوْا۟ إِلَىٰ ذِكْرِ ٱللَّهِ وَذَرُوا۟ ٱلْبَيْعَ ۚ ذَٰلِكُمْ خَيْرٌۭ لَّكُمْ إِن كُنتُمْ تَعْلَمُونَ",
+        "text": "O believers! When the call to prayer is made on Friday, then proceed ˹diligently˺ to the remembrance of Allah and leave off ˹your˺ business. That is best for you, if only you knew.",
+        "textType": "Direct quotation of a published translation",
+        "translator": "Dr Mustafa Khattab, The Clear Quran",
+        "grade": "Not applicable (Qur'an)",
+        "consulted": "quran.com page fetched 30 Dec 2026 (Arabic and translation)",
+        "urls": [
+          "https://quran.com/62/9"
+        ],
+        "note": "The surah is named for this day. The bracketed word in the translation is the translator's."
+      },
+      "sourceVerified": true,
       "status": "draft"
     }
   ],
@@ -460,6 +657,12 @@
       "headline": "When the call is made on Friday, proceed to the remembrance of Allah.",
       "source": "Qur'an 62:9",
       "arabic": "يَـٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوٓا۟ إِذَا نُودِىَ لِلصَّلَوٰةِ مِن يَوْمِ ٱلْجُمُعَةِ فَٱسْعَوْا۟ إِلَىٰ ذِكْرِ ٱللَّهِ وَذَرُوا۟ ٱلْبَيْعَ ۚ ذَٰلِكُمْ خَيْرٌۭ لَّكُمْ إِن كُنتُمْ تَعْلَمُونَ",
+      "dir": "A"
+    },
+    "card-jumuah-angels": {
+      "label": "JUMU'AH · TODAY",
+      "headline": "The angels stand at the gate, writing who arrives first.",
+      "source": "Sahih al-Bukhari 3211",
       "dir": "A"
     }
   },

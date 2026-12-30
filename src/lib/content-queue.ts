@@ -17,10 +17,10 @@ const PLATFORM_LABEL: Record<Platform, string> = { whatsapp: "WhatsApp", instagr
 export const platformLabel = (p: Platform) => PLATFORM_LABEL[p];
 const WINTER_DIR = "/media/community/winter-ig";
 
-type PlanPost = { date: string; type: string; title: string; message: string; cta?: string; asset?: string; source?: { ref?: string; arabic?: string; grade?: string; urls?: string[] } | null; sourceVerified?: boolean; status?: string };
+type PlanPost = { date: string; time?: string; type: string; title: string; message: string; cta?: string; asset?: string; source?: { ref?: string; arabic?: string; grade?: string; urls?: string[] } | null; sourceVerified?: boolean; status?: string };
 export function buildManifest(): Item[] {
   const wa: Item[] = (plan.posts as PlanPost[]).map((p, i) => ({
-    id: `wa-${p.date}-${i}`, platform: "whatsapp", kind: p.type, date: p.date, time: "08:00", title: p.title, hook: p.message.split("\n").find((l) => l.trim())?.slice(0, 120) ?? null,
+    id: `wa-${p.date}-${i}`, platform: "whatsapp", kind: p.type, date: p.date, time: p.time ?? "08:00", title: p.title, hook: p.message.split("\n").find((l) => l.trim())?.slice(0, 120) ?? null,
     caption: p.message, hashtags: [], cta: p.cta || null, assets: p.asset ? [{ src: p.asset, label: "Card" }] : [], link: null, objective: p.type,
     refs: p.source?.ref ? [{ ref: p.source.ref, arabic: p.source.arabic, verified: p.sourceVerified === true, grade: p.source.grade, urls: p.source.urls ?? [] }] : [],
     defaultStatus: "draft", needsReligiousCheck: Boolean(p.source?.ref),

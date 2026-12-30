@@ -1,32 +1,35 @@
-/* Community growth artwork: black, brushed-gold foil and cream. Inter (optical size axis), gold hairline frame, fine grain, cream plates for lists. Arabic is typeset (Amiri), never generated.
+/* Community growth artwork: flat black, flat cream and one flat gold. No gradients, glows, grain, frames or shadows; type and hairline rules only. Inter with its optical-size axis. Arabic is typeset (Amiri), never generated.
+   A card is light when its html contains <!--light-->.
    Feed 1080x1350, Story 1080x1920. Run: node scripts/render-join.cjs, scripts/render-draw.cjs */
 const fs = require("fs"), { chromium } = require("playwright");
 const b64 = (f) => fs.readFileSync(f).toString("base64");
 const inter = b64("node_modules/@fontsource-variable/inter/files/inter-latin-opsz-normal.woff2");
 const amiri = b64("node_modules/@fontsource/amiri/files/amiri-arabic-400-normal.woff2");
-const mark = "data:image/png;base64," + b64("public/brand/mark-email-gold.png");
-const grain = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/></filter><rect width='300' height='300' filter='url(#n)'/></svg>`);
-const FOIL = "linear-gradient(118deg,#F6E7B8 0%,#D9BC72 28%,#B8954A 52%,#E2C77F 74%,#9C7B3B 100%)";
+const markGold = "data:image/png;base64," + b64("public/brand/mark-email-gold.png");
+const markDark = "data:image/png;base64," + b64("public/brand/mark-email-dark.png");
+const mark = markGold;
 const BASE = `@font-face{font-family:Inter;src:url(data:font/woff2;base64,${inter});font-weight:100 900}@font-face{font-family:Amiri;src:url(data:font/woff2;base64,${amiri})}*{margin:0;box-sizing:border-box}
-body{position:relative;overflow:hidden;font-family:Inter,-apple-system,sans-serif;font-optical-sizing:auto;color:#EFE6D2;-webkit-font-smoothing:antialiased;font-feature-settings:"ss01","cv11","calt";background:radial-gradient(90% 60% at 82% 6%,#2a2216 0%,#14110c 46%,#080706 100%)}
-body:before{content:"";position:absolute;inset:0;background:url("${grain}");opacity:.07;mix-blend-mode:screen}
-body:after{content:"";position:absolute;inset:34px;border:1px solid transparent;border-radius:6px;background:${FOIL} border-box;-webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.55;pointer-events:none}
-.top{position:absolute;left:96px;right:96px;top:84px;display:flex;justify-content:space-between;align-items:center}.top img{height:92px}.top span{font-size:20px;letter-spacing:.34em;text-transform:uppercase;color:#bdae88;font-weight:500}
-.k{display:flex;align-items:center;gap:22px;font-size:21px;letter-spacing:.34em;text-transform:uppercase;color:#D3B56D;font-weight:600}.k:before{content:"";width:56px;height:2px;background:${FOIL}}
-.h{font-weight:600;letter-spacing:-.05em;line-height:.94;color:#F3EBD8;text-wrap:balance}.h em{font-style:normal;background:${FOIL};-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.04em}
-.s{font-size:38px;line-height:1.4;color:#bfb49a;margin-top:44px;letter-spacing:-.012em;font-weight:400;max-width:800px;text-wrap:pretty}
-.pill{display:inline-flex;align-items:center;gap:16px;height:84px;padding:0 50px;border-radius:999px;background:${FOIL};color:#14110c;font-size:28px;font-weight:600;margin-top:60px;letter-spacing:-.01em}
-.dots{position:absolute;left:96px;display:flex;gap:12px}.dots i{width:12px;height:12px;border-radius:50%;background:rgba(211,181,109,.28)}.dots i.on{background:${FOIL};width:36px;border-radius:6px}
-.foot{position:absolute;left:96px;right:96px;display:flex;justify-content:space-between;align-items:center;font-size:20px;letter-spacing:.2em;text-transform:uppercase;color:#a99c7b}
-.rule{height:1px;background:rgba(211,181,109,.28);margin:0}.r{font-size:50px;font-weight:560;letter-spacing:-.035em;color:#F3EBD8;padding:36px 0}.r small{display:block;font-size:30px;font-weight:400;color:#a99c7b;margin-top:10px;letter-spacing:-.01em}
-.rc .r{padding:24px 0;font-size:44px}.rc .r small{font-size:27px;margin-top:6px}
-.plate{background:linear-gradient(160deg,#F6EFDC 0%,#E9DCB8 100%);border-radius:6px;padding:10px 48px;box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.4)}.plate .rule:first-child,.plate .rule:last-child{display:none}.plate .rule{background:rgba(13,13,13,.18)}.plate .r{color:#0D0D0D}.plate .r small{color:#4a4333}
-.ar{font-family:Amiri,serif;direction:rtl;color:#F3EBD8;text-wrap:balance}
-.top:after{content:"";position:absolute;left:0;right:0;bottom:-40px;height:1px;background:rgba(211,181,109,.3)}.foot:before{content:"";position:absolute;left:0;right:0;top:-28px;height:1px;background:rgba(211,181,109,.3)}
+body{position:relative;overflow:hidden;font-family:Inter,-apple-system,sans-serif;font-optical-sizing:auto;color:#EFE6D2;-webkit-font-smoothing:antialiased;background:#0B0A09}
+.m-l{display:none}body.light .m-d{display:none}body.light .m-l{display:block}
+body.light{background:#EDE3CC;color:#0D0D0D}
+.top{position:absolute;left:96px;right:96px;top:84px;display:flex;justify-content:space-between;align-items:center}.top img{height:84px}.top span{font-size:20px;letter-spacing:.3em;text-transform:uppercase;color:#a99c7b;font-weight:500}body.light .top span{color:#5b5240}
+.k{font-size:21px;letter-spacing:.3em;text-transform:uppercase;color:#C2A15B;font-weight:600}body.light .k{color:#7a5c22}
+.h{font-weight:560;letter-spacing:-.05em;line-height:.95;color:#F1E8D3;text-wrap:balance}.h em{font-style:normal;color:#C2A15B}body.light .h{color:#0D0D0D}body.light .h em{color:#7a5c22}
+.s{font-size:36px;line-height:1.42;color:#b3a88f;margin-top:44px;letter-spacing:-.01em;font-weight:400;max-width:780px;text-wrap:pretty}body.light .s{color:#3c3526}
+.pill{display:inline-flex;align-items:center;height:80px;padding:0 48px;border-radius:999px;background:#EFE6D2;color:#0B0A09;font-size:27px;font-weight:560;margin-top:60px;letter-spacing:-.01em}body.light .pill{background:#0B0A09;color:#EFE6D2}
+.dots{position:absolute;left:96px;display:flex;gap:12px}.dots i{width:10px;height:10px;border-radius:50%;background:rgba(239,230,210,.25)}.dots i.on{background:#C2A15B}body.light .dots i{background:rgba(13,13,13,.2)}body.light .dots i.on{background:#0D0D0D}
+.foot{position:absolute;left:96px;right:96px;display:flex;justify-content:space-between;align-items:center;font-size:19px;letter-spacing:.2em;text-transform:uppercase;color:#8f8468}body.light .foot{color:#5b5240}
+.rule{height:1px;background:rgba(239,230,210,.2);margin:0}body.light .rule{background:rgba(13,13,13,.25)}
+.r{font-size:48px;font-weight:540;letter-spacing:-.035em;color:#F1E8D3;padding:34px 0}.r small{display:block;font-size:29px;font-weight:400;color:#a99c7b;margin-top:10px;letter-spacing:-.01em}body.light .r{color:#0D0D0D}body.light .r small{color:#4a4333}
+.rc .r{padding:24px 0;font-size:43px}.rc .r small{font-size:27px;margin-top:6px}
+.ar{font-family:Amiri,serif;direction:rtl;color:#F1E8D3;text-wrap:balance}body.light .ar{color:#0D0D0D}
+.top:after{content:"";position:absolute;left:0;right:0;bottom:-40px;height:1px;background:rgba(239,230,210,.2)}.foot:before{content:"";position:absolute;left:0;right:0;top:-28px;height:1px;background:rgba(239,230,210,.2)}body.light .top:after,body.light .foot:before{background:rgba(13,13,13,.25)}
 .no{font-variant-numeric:tabular-nums}`;
 /** Gives the last line of every headline the gold foil, the way a printed foil highlight would be used. */
 const foil = (html) => html.replace(/(<div class=h[^>]*>)([^<]*(?:<br>[^<]*)+)(<\/div>)/g, (m, a, b, c) => { const i = b.lastIndexOf("<br>"); return `${a}${b.slice(0, i + 4)}<em>${b.slice(i + 4)}</em>${c}`; });
-const top = (l) => `<div class=top><img src="${mark}"><span>${l || "Yaqeen Collective"}</span></div>`;
+const top = (l) => `<div class=top><span style="display:contents"><img class=m-d src="${markGold}"><img class=m-l src="${markDark}"></span><span>${l || "Yaqeen Collective"}</span></div>`;
 const foot = (bottom, l, r) => `<div class=foot style="bottom:${bottom}px"><span>${l}</span><span>${r}</span></div>`;
 const row = (t, sm) => `<div class=rule></div><div class=r>${t}<small>${sm}</small></div>`;
-module.exports = { fs, chromium, BASE, top, foot, row, mark, foil };
+/** Screenshot helper shared by the render scripts: applies the light theme when the html asks for it. */
+const shot = async (b, out, name, h, html) => { const p = await b.newPage({ viewport: { width: 1080, height: h } }); await p.setContent(`<!doctype html><meta charset=utf-8><style>${BASE}body{width:1080px;height:${h}px}</style>${foil(html)}`); if (html.includes("<!--light-->")) await p.evaluate(() => document.body.classList.add("light")); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(200); await p.screenshot({ path: `${out}/${name}.png` }); await p.close(); };
+module.exports = { fs, chromium, BASE, top, foot, row, mark, foil, shot };
