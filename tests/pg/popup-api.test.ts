@@ -16,7 +16,7 @@ describe.skipIf(!hasPg)("Pop-up admin (PostgreSQL)", () => {
 
   it("needs an admin", async () => { signedIn = false; expect((await get()).status).toBe(401); expect((await put({ status: "live" })).status).toBe(401); signedIn = true; });
   it("starts as a hidden draft with the agreed copy", async () => {
-    const g = await get(); expect(g.status).toBe(200); expect(g.body.config).toMatchObject({ status: "draft", headline: "Win a shemagh.\nAnd a kufi.", delaySeconds: 5, dismissDays: 7 });
+    const g = await get(); expect(g.status).toBe(200); expect(g.body.config).toMatchObject({ status: "draft", headline: "100 followers.\nTwo winners.", delaySeconds: 5, dismissDays: 7 });
     expect(g.body.channelSet).toBe(false); expect(g.body.followers).toMatchObject({ count: null, reached: false });
   });
   it("will not go live without the Channel link, or before the giveaway prizes are confirmed", async () => {
@@ -42,6 +42,7 @@ describe.skipIf(!hasPg)("Pop-up admin (PostgreSQL)", () => {
     const ev = (kind: string, source: string | null, campaign = "first-giveaway") => testDb.q("insert into community_events (kind, source, campaign) values ($1,$2,$3)", [kind, source, campaign]);
     for (let i = 0; i < 10; i++) await ev("popup_impression", "instagram"); for (let i = 0; i < 6; i++) await ev("popup_dismiss", "instagram"); await ev("popup_details_click", "tiktok");
     for (let i = 0; i < 3; i++) await ev("whatsapp_channel_click", "popup"); await ev("whatsapp_channel_click", "instagram");        // not from the pop-up
+    await ev("popup_impression", "internal-test"); await ev("popup_impression", "test"); await ev("whatsapp_channel_click", "internal-test");   // our own checks never count
     await ev("popup_impression", "direct", "other-campaign"); await ev("whatsapp_channel_click", "popup", "other-campaign");       // another campaign
     const gid = (await testDb.one<{ id: string }>("select id from giveaways where key='community-draw-1'")).id;
     for (const [i, st] of ["pending", "confirmed", "duplicate", "missing_info"].entries()) await testDb.q("insert into giveaway_entries (giveaway_id,reference,email,draw_status,email_key,ig_key,community_match,whatsapp_verified) values ($1,$2,$3,$4,$5,$6,$7,$7)", [gid, `YQ-POP${i}XXX`, `e${i}@x.co`, st, st === "missing_info" ? null : `e${i}@x.co`, st === "missing_info" ? null : `h${i}`, st === "confirmed"]);

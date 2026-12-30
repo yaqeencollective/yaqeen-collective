@@ -4,6 +4,9 @@ import { audit, bad, withAdmin } from "@/lib/admin-route";
 import { DEFAULT_POPUP, POPUP_PRESETS, parsePopupConfig, popupRates, type PopupConfig, type PopupStats } from "@/lib/popup";
 import { parseCommunityConfig } from "@/lib/community";
 
+/** Sources used for our own checks. They are excluded from every figure. */
+const isTestSource = (s: string | null) => s === "test" || s === "internal-test";
+
 const day = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString();
 type Ev = { kind: string; source: string | null; campaign: string | null; created_at: string };
 
@@ -13,7 +16,7 @@ export async function GET(req: Request) {
     const [{ data: row }, { data: cm }] = await Promise.all([db.from("site_content").select("value").eq("key", "config.popup").maybeSingle(), db.from("site_content").select("value").eq("key", "config.community").maybeSingle()]);
     const cfg = parsePopupConfig(row?.value ?? {}); const comm = parseCommunityConfig(cm?.value ?? {}); const community = comm.ok ? comm.value : { whatsappChannelUrl: null, whatsappFollowers: null, whatsappFollowersAt: null };
     const { data: ev } = await db.from("community_events").select("kind,source,campaign,created_at").eq("campaign", cfg.campaign).limit(100000);
-    const E = (ev ?? []) as Ev[];
+    const E = ((ev ?? []) as Ev[]).filter((e) => !isTestSource(e.source));   // internal test events never count towards performance
     const count = (pred: (e: Ev) => boolean, since?: string) => E.filter((e) => pred(e) && (!since || e.created_at >= since)).length;
     const stat = (since?: string): PopupStats => ({ impressions: count((e) => e.kind === "popup_impression", since), dismissals: count((e) => e.kind === "popup_dismiss", since), detailsClicks: count((e) => e.kind === "popup_details_click", since), whatsappLinkClicks: count((e) => e.kind === "whatsapp_channel_click" && e.source === "popup", since), entries: null });
     let gw: { status: string; prize_confirmed: boolean } | null = null; let entries: { total: number; confirmed: number } | null = null;

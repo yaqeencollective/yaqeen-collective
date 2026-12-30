@@ -3,6 +3,7 @@ import { withAdmin, type AdminDb } from "@/lib/admin-route";
 import { buildManifest, platformLabel, stageOf, withStatus, type StatusRow } from "@/lib/content-queue";
 import { loadRows, rowsToQueue } from "@/lib/editorial-store";
 import { checkClaims } from "@/lib/claims-check";
+import { drawAlerts, loadDrawState } from "@/lib/draw-alerts";
 import { LIVE_ORDERS_FILTER } from "@/lib/orders-filter";
 import { loadFinance } from "@/lib/finance/data";
 import { parseJourneyConfig } from "@/lib/journeys";
@@ -58,7 +59,9 @@ export async function GET(req: Request) {
     const upcoming = giveaways.filter((g) => g.status !== "closed" && g.status !== "drawn");
     const ramadanDays = Math.ceil((Date.UTC(2027, 1, 8) - now.getTime()) / 86_400_000);
 
+    const drawCards = drawAlerts(await loadDrawState(db).catch(() => ({ followers: null, milestone: 100, giveaway: null, counts: [], entries: [], draws: [] })), now);
     const priorities: Card[] = [
+      ...drawCards.map((a) => ({ key: a.key, title: "Giveaway", headline: a.title, detail: a.body, tone: a.kind === "due" || a.kind === "count" || a.kind === "winners" ? ("warn" as const) : undefined, next: { label: "Open the giveaway", href: "#giveaway" } })),
       ...claimFlags.filter((f) => f.level === "warn").map((f) => ({ key: `claim-${f.key}`, title: "Check before posting", headline: f.title, detail: f.detail, tone: "warn" as const, next: { label: f.label, href: f.href } })),
       ...(artwork ? [{ key: "artwork", title: "Artwork queue", headline: `${artwork} imported item${artwork === 1 ? "" : "s"} need artwork`, detail: "Ask Claude: Produce this week's artwork. Nothing is published or approved by producing it.", next: { label: "Open the queue", href: "#content" } }] : []),
       ...(verifyPending ? [{ key: "verify", title: "Religious sources", headline: `${verifyPending} imported item${verifyPending === 1 ? "" : "s"} awaiting source verification`, tone: "warn" as const, next: { label: "Review sources", href: "#content" } }] : []),

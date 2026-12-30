@@ -23,8 +23,8 @@ export type PopupConfig = {
 const PRESET_BASE = { laterLabel: "Maybe later", detailsLabel: "Giveaway details" };
 export const DEFAULT_POPUP: PopupConfig = {
   ...PRESET_BASE, status: "draft", kind: "giveaway", campaign: "first-giveaway", phase: "milestone",
-  headline: "Win a shemagh.\nAnd a kufi.", unlockLine: "Unlocks at {milestone} WhatsApp followers.", supportLine: "Beneficial reminders. Exclusive offers. Early access.",
-  ctaLabel: "Join the WhatsApp Channel", giveawayHeadline: "Win a shemagh.\nAnd a kufi.", giveawayUnlockLine: "The giveaway is open. Free to enter.", giveawayCtaLabel: "See how to enter",
+  headline: "100 followers.\nTwo winners.", unlockLine: "A premium shemagh. A kufi.", supportLine: "Beneficial reminders. Exclusive offers. Early access.",
+  ctaLabel: "Join the WhatsApp Channel", giveawayHeadline: "Two winners.\nOne giveaway.", giveawayUnlockLine: "A premium shemagh. A kufi. Free to enter.", giveawayCtaLabel: "See how to enter",
   milestone: 100, giveawayKey: "community-draw-1", detailsHref: "/giveaway/community-draw-1", ctaTarget: "whatsapp_channel", ctaHref: "",
   delaySeconds: 5, scrollPercent: 30, dismissDays: 7, clickedDays: 30,
   quietPaths: ["/checkout", "/cart", "/admin", "/r/", "/giveaway", "/community", "/whatsapp", "/links", "/account", "/orders", "/api"],

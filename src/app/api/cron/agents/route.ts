@@ -9,6 +9,7 @@ import { purgeGiveawayEntries } from "@/lib/giveaway-retention";
 import { proposeJourneys, sendApprovedJourneys } from "@/lib/journey-run";
 import { proposeJumuah, sendApprovedJumuah } from "@/lib/jumuah-run";
 import { sendWeeklyReadiness } from "@/lib/daily-briefing";
+import { runDrawAlerts } from "@/lib/draw-alerts";
 import { sendDailyBriefing } from "@/lib/daily-briefing";
 
 const safeEqual = (a: string, b: string) => { const x = Buffer.from(a); const y = Buffer.from(b); return x.length === y.length && timingSafeEqual(x, y); };
@@ -43,7 +44,8 @@ export async function GET(req: Request) {
     let weekly: { sent: boolean; reason?: string } = { sent: false }; try { weekly = await sendWeeklyReadiness(db, now); } catch { /* retried on the next wake-up */ }
     let jumuah: { proposed: boolean; sent: number } = { proposed: false, sent: 0 };
     try { const p = await proposeJumuah(db, now); const d = await sendApprovedJumuah(db, now); jumuah = { proposed: p.proposed, sent: d.sent }; } catch { /* retried on the next wake-up */ }
-    const result = { queued, worked, missed: missedRuns(sched, last, now), retention, journeys, jumuah, weekly, briefing };
+    let drawAlerts: { sent: string[] } = { sent: [] }; try { drawAlerts = await runDrawAlerts(db, now); } catch { /* retried on the next wake-up */ }
+    const result = { drawAlerts, queued, worked, missed: missedRuns(sched, last, now), retention, journeys, jumuah, weekly, briefing };
     return NextResponse.json(result, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "Run failed." }, { status: 500 });

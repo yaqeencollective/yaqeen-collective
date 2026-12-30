@@ -11,6 +11,7 @@ import { ContentQueue } from "./content-queue";
 import { Today } from "./today";
 import { NotifyPanel } from "./notify-panel";
 import { PopupManager } from "./popup-manager";
+import { CommunityDraw } from "./community-draw";
 import { DEFAULT_REFERRAL } from "@/lib/customer-referral";
 
 type Approval = { id: string; agent: string; title: string; type: string; hash: string; reason: string | null; benefit: string | null; risk: string; createdAt: string; view: { headline: string; fields: { label: string; value: string }[] } };
@@ -20,7 +21,7 @@ type Product = { handle: string; title: string; pricePence: number; costKnown: b
 type Hub = { approvals: Approval[]; referrals: { config: typeof DEFAULT_REFERRAL; codes: number; rewards: Reward[] }; journeys: Record<string, string | number>; partners: Partner[]; products: Product[]; missingTables: string[] };
 type Commercial = { community: { subscribed: number; pending: number; newLast30: number; bySource: Record<string, number> }; whatsappClicks30d: Record<string, number>; giveawayEntries30d: number; sales30d: { orders: number; netPence: number }; referrals: { live: boolean }; notTracked: string[] };
 
-const TABS = [["today", "Today"], ["content", "Content"], ["approvals", "Approvals"], ["promotions", "Promotions"], ["referrals", "Referrals"], ["emails", "Emails and journeys"], ["partners", "Partners"], ["popup", "Pop-up"], ["calendar", "Creators and calendar"]] as const;
+const TABS = [["today", "Today"], ["content", "Content"], ["approvals", "Approvals"], ["promotions", "Promotions"], ["referrals", "Referrals"], ["emails", "Emails and journeys"], ["partners", "Partners"], ["giveaway", "Giveaway"], ["popup", "Pop-up"], ["calendar", "Creators and calendar"]] as const;
 type Tab = (typeof TABS)[number][0];
 const gbp = (p: number) => `£${(p / 100).toFixed(2)}`;
 
@@ -41,6 +42,7 @@ function Hub({ token }: { token: string }) {
         {TABS.map(([k, label]) => <button key={k} onClick={() => pick(k)} aria-current={tab === k ? "page" : undefined} className={`press inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 text-meta font-medium ${tab === k ? "bg-white text-black" : "text-silver hover:text-white"}`}>{label}{k === "approvals" && pending > 0 && <span className="rounded-full bg-gold px-2 text-fine text-black">{pending}</span>}</button>)}
       </nav>
       {tab === "today" && <Today token={token} go={(t) => pick(t as Tab)} notifyTest={<NotifyPanel token={token} />} />}
+      {tab === "giveaway" && <CommunityDraw token={token} />}
       {tab === "popup" && <PopupManager token={token} />}
       {tab === "content" && <ContentQueue token={token} initialShare={typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("url") ?? new URLSearchParams(window.location.search).get("text") ?? undefined : undefined} />}
       <Async loading={hub.loading} error={hub.error} retry={hub.reload}>

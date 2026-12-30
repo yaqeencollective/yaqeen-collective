@@ -78,7 +78,8 @@ export function closeSummary(r: ReturnType<typeof resolveClose>, rule: CloseRule
 export const entriesOpen = (closesAt: string, now = new Date()) => now.getTime() < Date.parse(closesAt);
 
 // ── the two-prize draw ──
-export const PRIZES = [{ key: "shemagh", label: "Yaqeen shemagh" }, { key: "kufi", label: "Yaqeen kufi" }] as const;
+/** First prize and second prize. Two separate winners. */
+export const PRIZES = [{ key: "shemagh", label: "Premium Yaqeen shemagh", place: "First prize" }, { key: "kufi", label: "Yaqeen kufi", place: "Second prize" }] as const;
 export type Drawable = { id: string; draw_status: string; email_key: string | null; ig_key: string | null; community_match: boolean; whatsapp_verified: boolean };
 /** Only confirmed entries that still satisfy every rule are eligible. One entry per person is guaranteed by the unique keys, and the check here is repeated defensively. */
 export function eligibleForDraw<T extends Drawable>(entries: T[]): T[] {
@@ -101,14 +102,14 @@ export const COMMUNITY_DRAW_TERMS = `1. Promoter. This free prize draw is run by
 2. Eligibility. Open to UK residents aged 18 or over. Not open to anyone connected with running the draw.
 3. How to enter. Entry is free and no purchase is necessary. Follow the Yaqeen WhatsApp Channel, join the Yaqeen email community, and send us a direct message on Instagram with the word "community" and the email address you used. One entry per person; we use your email address and Instagram username to check this.
 4. Closing date. Entries close on Sunday 17 January 2027 at 21:00 UK time if the Yaqeen WhatsApp Channel has reached 100 followers by then. If it has not, entries stay open until Sunday 24 January 2027 at 21:00 UK time, which is the final closing date. Entries received after closing are not counted.
-5. Prizes. Two prizes: one Yaqeen shemagh and one Yaqeen kufi, each won by a different person. There is no cash alternative and prizes cannot be transferred. Delivery within the UK is free.
-6. Winner selection. After entries close, two different eligible entrants are chosen at random: the first draw chooses the shemagh winner and the second draw chooses the kufi winner. Entries are checked before the draw: your Instagram username and email must be complete, your email must match our community list, and your WhatsApp Channel follow must be verified. Incomplete or duplicate entries are not eligible.
+5. Prizes. Two separate prizes, each won by a different person. First prize: one premium Yaqeen shemagh. Second prize: one Yaqeen kufi. There is no cash alternative and prizes cannot be transferred. Delivery within the UK is free.
+6. Winner selection. After entries close, two different eligible entrants are chosen at random: the first draw chooses the first prize (shemagh) winner and the second draw chooses the second prize (kufi) winner. Entries are checked before the draw: your Instagram username and email must be complete, your email must match our community list, and your WhatsApp Channel follow must be verified. Incomplete or duplicate entries are not eligible.
 7. Winners. We will announce the winners on the Yaqeen WhatsApp Channel and contact them by Instagram direct message. If a winner does not reply within 7 days, we may choose another eligible entrant for that prize.
 8. Your information. We use your details only to run this draw, contact the winners and keep a record of it. Entry does not sign you up to anything beyond the community list you have already joined. Details are kept for up to 3 months after the draw and then erased. See our privacy notice.
 9. Not affiliated. This draw is not sponsored, endorsed or administered by Instagram, Meta or WhatsApp.
 10. General. We may amend these terms only to fix errors or comply with law, and will say so publicly. Nothing here affects your statutory rights.`;
 export const COMMUNITY_DRAW_RECORD = {
-  key: "community-draw-1", name: "Yaqeen Community Draw: first giveaway", prize: "One Yaqeen shemagh and one Yaqeen kufi (two winners)", prize_confirmed: false,
+  key: "community-draw-1", name: "Yaqeen Community Draw: first giveaway", prize: "First prize: one premium Yaqeen shemagh. Second prize: one Yaqeen kufi. Two winners.", prize_confirmed: false,
   eligibility: "UK residents aged 18 or over.", instructions: "Follow the Yaqeen WhatsApp Channel, join the email community, then send us the word community on Instagram with your email address. Free to enter.",
   terms: COMMUNITY_DRAW_TERMS, opens_at: "2026-12-30T09:00:00Z", closes_at: COMMUNITY_DRAW_RULE.primaryClose, entry_limit: 1, keyword: "community", entry_mode: "admin" as const,
   prizes: PRIZES.map((p) => ({ key: p.key, label: p.label })), close_rule: COMMUNITY_DRAW_RULE,

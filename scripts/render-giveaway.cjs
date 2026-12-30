@@ -39,4 +39,26 @@ const rules = (h) => { const s = h > 1500; const L = ["Free to enter. No purchas
 const two = (h) => { const s = h > 1500; const row = (n, t, sub) => `<div style="border-top:2px solid rgba(239,230,210,.24);padding:${s ? 44 : 30}px 0;display:flex;align-items:baseline;gap:34px"><span style="font-size:34px;color:#C2A15B;font-weight:700;width:60px">${n}</span><div><div class=h style="font-weight:700;letter-spacing:-.06em;font-size:${s ? 196 : 170}px;line-height:.9">${t}</div><div style="font-size:${s ? 34 : 29}px;color:#b3a88f;margin-top:10px;letter-spacing:-.01em">${sub}</div></div></div>`;
   return `<!--stone-->${top("The first giveaway")}<div style="position:absolute;left:84px;right:84px;top:${s ? 235 : 190}px"><div class=h style="font-weight:700;letter-spacing:-.055em;font-size:${s ? 150 : 124}px;line-height:.94;margin-bottom:${s ? 70 : 44}px">Two winners.<br><em>Two gifts.</em></div>${row("01", "Shemagh", "A Yaqeen shemagh")}${row("02", "Kufi", "A Yaqeen kufi")}<div style="border-top:2px solid rgba(239,230,210,.24);padding-top:30px;font-size:${s ? 32 : 27}px;color:#b3a88f;letter-spacing:-.01em">Free to enter. ${CLOSE}. Link in bio.</div></div>`; };
 
-(async () => { const b = await chromium.launch(); for (const [tag, h] of [["feed", 1350], ["story", 1920]]) { await shot(b, out, `${tag}-100`, h, hook(h)); await shot(b, out, `${tag}-100-how`, h, how(h)); await shot(b, out, `${tag}-100-rules`, h, rules(h)); } await b.close(); console.log("done"); })();
+// 4. Countdown and notice posters: one idea each, one colourway each. Winners graphics are made after the real draw: node scripts/render-giveaway.cjs --winners "First winner|Second winner".
+const countdown = ({ theme = "", big, line, close, dark = true, size = 1 }) => (h) => { const s = h > 1500; const ink = dark ? "#F1E8D3" : "#0B0A09", gold = dark ? "#C2A15B" : "#0B0A09", mute = dark ? "#b3a88f" : "#5b5240";
+  return `${theme}${top("The first giveaway")}<div style="position:absolute;left:84px;right:84px;top:${s ? 560 : 330}px"><div class=h style="font-weight:700;letter-spacing:-.075em;font-size:${Math.round((s ? 400 : 330) * size)}px;line-height:.82;color:${gold}">${big}</div>
+<div class=h style="font-weight:700;letter-spacing:-.055em;font-size:${s ? 128 : 104}px;line-height:.95;margin-top:${s ? 40 : 28}px;color:${ink}">${line}</div>
+<div style="font-size:${s ? 40 : 34}px;font-weight:600;letter-spacing:-.035em;color:${mute};margin-top:${s ? 56 : 36}px;line-height:1.15">A premium shemagh. A kufi.</div></div>
+<div style="position:absolute;left:84px;right:84px;bottom:${s ? 96 : 56}px;display:flex;justify-content:space-between;font-size:${s ? 28 : 24}px;color:${mute};letter-spacing:-.01em;border-top:1px solid ${dark ? "rgba(239,230,210,.2)" : "rgba(11,10,9,.25)"};padding-top:24px"><span>${close}</span><span>Link in bio</span></div>`; };
+const NOTICES = {
+  "count-3": countdown({ big: "3", line: "days left to enter.", close: "Free to enter · Closes 17 Jan · 21:00 UK" }),
+  "count-last": countdown({ theme: "<!--light-->", dark: false, big: "Last", size: 1, line: "day to enter.", close: "Free to enter · Closes tomorrow, 21:00 UK" }),
+  "count-tonight": countdown({ theme: "<!--stone-->", big: "Tonight", size: .74, line: "at 21:00 UK.", close: "Free to enter · Last chance" }),
+  "extended": countdown({ big: "24 Jan", size: .86, line: "is the new date.", close: "Final date · Closes 21:00 UK" }),
+};
+const winnersPoster = (names) => (h) => { const s = h > 1500; const [a, b] = names; const row = (n, prize, who) => `<div style="border-top:2px solid rgba(239,230,210,.24);padding:${s ? 44 : 30}px 0"><div style="font-size:${s ? 34 : 28}px;color:#C2A15B;font-weight:650">${n}</div><div class=h style="font-weight:700;letter-spacing:-.05em;font-size:${s ? 120 : 92}px;line-height:1;margin-top:10px">${who}</div><div style="font-size:${s ? 36 : 30}px;color:#b3a88f;margin-top:8px;letter-spacing:-.01em">${prize}</div></div>`;
+  return `<!--stone-->${top("The first giveaway")}<div style="position:absolute;left:84px;right:84px;top:${s ? 300 : 215}px"><div class=h style="font-weight:700;letter-spacing:-.06em;font-size:${s ? 170 : 126}px;line-height:.94;margin-bottom:${s ? 70 : 44}px">Our two<br><em>winners.</em></div>${row("First prize", "A premium Yaqeen shemagh", a)}${row("Second prize", "A Yaqeen kufi", b)}<div style="border-top:2px solid rgba(239,230,210,.24)"></div></div>
+<div style="position:absolute;left:84px;right:84px;bottom:${s ? 96 : 56}px;font-size:${s ? 30 : 25}px;color:#b3a88f;letter-spacing:-.01em">Chosen at random. Thank you to everyone who entered.</div>`; };
+const winArg = process.argv.indexOf("--winners") > -1 ? String(process.argv[process.argv.indexOf("--winners") + 1] || "").split("|").map((x) => x.trim()).filter(Boolean) : null;
+
+(async () => { const b = await chromium.launch();
+  for (const [tag, h] of [["feed", 1350], ["story", 1920]]) {
+    if (winArg) { if (winArg.length !== 2) throw new Error('Give exactly two names: --winners "First winner|Second winner"'); await shot(b, out, `${tag}-winners`, h, winnersPoster(winArg)(h)); continue; }
+    await shot(b, out, `${tag}-100`, h, hook(h)); await shot(b, out, `${tag}-100-how`, h, how(h)); await shot(b, out, `${tag}-100-rules`, h, rules(h));
+    for (const [k, f] of Object.entries(NOTICES)) await shot(b, out, `${tag}-${k}`, h, f(h));
+  } await b.close(); console.log("done"); })();

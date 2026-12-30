@@ -3,7 +3,7 @@ import { DEFAULT_POPUP, POPUP_PRESETS, parsePopupConfig, popupBlockedPath, popup
 
 describe("pop-up settings", () => {
   it("defaults to a hidden draft with the agreed copy, a 5 second delay and a 7 day pause after closing", () => {
-    const d = parsePopupConfig({}); expect(d.status).toBe("draft"); expect(d.headline).toBe("Win a shemagh.\nAnd a kufi."); expect(d.unlockLine).toBe("Unlocks at {milestone} WhatsApp followers.");
+    const d = parsePopupConfig({}); expect(d.status).toBe("draft"); expect(d.headline).toBe("100 followers.\nTwo winners."); expect(d.unlockLine).toBe("A premium shemagh. A kufi.");
     expect(d.supportLine).toBe("Beneficial reminders. Exclusive offers. Early access."); expect(d.ctaLabel).toBe("Join the WhatsApp Channel"); expect(d.delaySeconds).toBe(5); expect(d.dismissDays).toBe(7); expect(d.milestone).toBe(100);
     expect("images" in d).toBe(false);
   });
@@ -34,8 +34,8 @@ describe("not repeating", () => {
 });
 describe("copy and links", () => {
   it("asks for the follow first and promotes the giveaway only after the phase is switched", () => {
-    expect(popupCopy(DEFAULT_POPUP)).toMatchObject({ headline: DEFAULT_POPUP.headline, unlock: "Unlocks at 100 WhatsApp followers.", ctaKind: "primary" });
-    expect(popupCopy({ ...DEFAULT_POPUP, milestone: 250 }).unlock).toBe("Unlocks at 250 WhatsApp followers.");
+    expect(popupCopy(DEFAULT_POPUP)).toMatchObject({ headline: DEFAULT_POPUP.headline, unlock: "A premium shemagh. A kufi.", ctaKind: "primary" });
+    expect(popupCopy({ ...DEFAULT_POPUP, unlockLine: "Unlocks at {milestone}.", milestone: 250 }).unlock).toBe("Unlocks at 250.");
     expect(popupCopy({ ...DEFAULT_POPUP, phase: "giveaway" })).toMatchObject({ headline: DEFAULT_POPUP.giveawayHeadline, ctaKind: "details" });
     expect(popupCopy({ ...DEFAULT_POPUP, phase: "giveaway", kind: "ramadan" }).ctaKind).toBe("primary");
   });

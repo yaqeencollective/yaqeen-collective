@@ -1033,6 +1033,123 @@
    "cta": null,
    "assets": [],
    "link": null
+  },
+  {
+   "id": "draw-ig-feed-count3",
+   "date": "2027-01-14",
+   "time": "18:00",
+   "platform": "instagram",
+   "kind": "Post",
+   "title": "Giveaway: 3 days left",
+   "hook": "3 days left to enter.",
+   "objective": "First giveaway countdown",
+   "tags": false,
+   "caption": "3 days left to enter our first giveaway.\n\nA premium shemagh. A kufi. Two winners.\n\n1. Follow the WhatsApp Channel (link in bio)\n2. Join the email list (link in bio)\n3. Send us a DM with the word community and your email\n\nEntries close Sunday 17 January at 21:00 UK if the Channel has reached 100 followers. If not, they stay open until Sunday 24 January at 21:00, the final date.\n\nFree to enter. Two winners: a premium Yaqeen shemagh and a Yaqeen kufi. One entry per person. Not sponsored or endorsed by Instagram.",
+   "cta": "Link in bio",
+   "assets": [
+    "/media/community/giveaway/feed-count-3.png"
+   ],
+   "link": null
+  },
+  {
+   "id": "draw-ig-story-count3",
+   "date": "2027-01-14",
+   "time": "12:30",
+   "platform": "instagram",
+   "kind": "Story",
+   "title": "Story: 3 days left",
+   "hook": "3 days left.",
+   "objective": "First giveaway countdown",
+   "tags": false,
+   "caption": "Add a Link sticker, wording \"Join the Channel\", to yaqeencollective.com/go/whatsapp/channel?source=instagram-story&campaign=first-giveaway. Free to enter. Not sponsored by Instagram.",
+   "cta": null,
+   "assets": [
+    "/media/community/giveaway/story-count-3.png"
+   ],
+   "link": null
+  },
+  {
+   "id": "draw-ig-story-lastday",
+   "date": "2027-01-16",
+   "time": "12:30",
+   "platform": "instagram",
+   "kind": "Story",
+   "title": "Story: last day to enter",
+   "hook": "Last day.",
+   "objective": "First giveaway countdown",
+   "tags": false,
+   "caption": "Add a Link sticker, wording \"Enter now\", to yaqeencollective.com/community?source=story-lastday. Say in the story text that entries close tomorrow at 21:00 UK (or 24 January if the Channel is under 100). Not sponsored by Instagram.",
+   "cta": null,
+   "assets": [
+    "/media/community/giveaway/story-count-last.png"
+   ],
+   "link": null
+  },
+  {
+   "id": "draw-ig-story-tonight",
+   "date": "2027-01-17",
+   "time": "12:30",
+   "platform": "instagram",
+   "kind": "Story",
+   "title": "Story: closes tonight",
+   "hook": "Tonight at 21:00.",
+   "objective": "First giveaway countdown",
+   "tags": false,
+   "caption": "POST ONLY IF the Channel has 100 followers by 21:00 tonight (check the count in WhatsApp and record it in the Giveaway tab). If it is under 100, do not post this: use the extension Story tomorrow instead. Add a Link sticker, wording \"Enter now\", to yaqeencollective.com/community?source=story-tonight.",
+   "cta": null,
+   "assets": [
+    "/media/community/giveaway/story-count-tonight.png"
+   ],
+   "link": null
+  },
+  {
+   "id": "draw-ig-feed-tonight",
+   "date": "2027-01-17",
+   "time": "18:00",
+   "platform": "instagram",
+   "kind": "Post",
+   "title": "Giveaway closes tonight",
+   "hook": "Tonight at 21:00 UK.",
+   "objective": "First giveaway countdown",
+   "tags": false,
+   "caption": "Our first giveaway closes tonight at 21:00 UK time.\n\nA premium shemagh. A kufi. Two winners.\n\nFollow the Channel, join the email list, send us a DM with the word community and your email. Link in bio.\n\nFree to enter. Two winners: a premium Yaqeen shemagh and a Yaqeen kufi. One entry per person. Not sponsored or endorsed by Instagram.\n\n(Post only if the Channel has reached 100 followers. Otherwise post the extension notice tomorrow.)",
+   "cta": "Link in bio",
+   "assets": [
+    "/media/community/giveaway/feed-count-tonight.png"
+   ],
+   "link": null
+  },
+  {
+   "id": "draw-ig-story-extended",
+   "date": "2027-01-18",
+   "time": "12:30",
+   "platform": "instagram",
+   "kind": "Story: CONDITIONAL, post only if the Channel was under 100 followers at 21:00 on 17 January",
+   "title": "Story: entries extended to 24 January",
+   "hook": "24 Jan is the new date.",
+   "objective": "First giveaway countdown",
+   "tags": false,
+   "caption": "Add a Link sticker to yaqeencollective.com/community?source=story-extended. Text: \"Entries are extended to Sunday 24 January, 21:00 UK. This is the final date.\" Not sponsored by Instagram.",
+   "cta": null,
+   "assets": [
+    "/media/community/giveaway/story-extended.png"
+   ],
+   "link": null
+  },
+  {
+   "id": "draw-ig-feed-winners",
+   "date": "2027-01-19",
+   "time": "18:00",
+   "platform": "instagram",
+   "kind": "Template: post ONLY after the real draw",
+   "title": "Giveaway winners",
+   "hook": "Our two winners.",
+   "objective": "First giveaway countdown",
+   "tags": false,
+   "caption": "Ask Claude: \"Make the winners graphic for [first winner] and [second winner].\" It renders the winners poster with the real names (node scripts/render-giveaway.cjs --winners \"First|Second\"). Caption: Our first giveaway is drawn. Thank you to everyone who entered. Our two winners, chosen at random: first prize, a premium Yaqeen shemagh; second prize, a Yaqeen kufi. We have messaged them both. Next giveaway: watch this space. Do not post until the winners are confirmed and contacted.",
+   "cta": "Link in bio",
+   "assets": [],
+   "link": null
   }
  ]
 }
