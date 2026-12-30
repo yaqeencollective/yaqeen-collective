@@ -4,11 +4,12 @@ import { getShippingConfig, getIntlPublic } from "@/lib/shipping-settings";
 import { intlPolicySections } from "@/lib/intl-shipping";
 import type { Metadata } from "next";
 import Link from "next/link";
+import QRCode from "qrcode";
 import { notFound } from "next/navigation";
 import { IconPlus } from "@/components/ui/icons";
 import { SmartImage } from "@/components/ui/smart-image";
-import { Mark } from "@/components/logo";
 import { Reveal } from "@/components/ui/reveal";
+import { WovenMark } from "@/components/ui/woven-mark";
 import { ProductRail } from "@/components/product-card";
 import { getCollection } from "@/lib/commerce";
 import { cardImage } from "@/lib/media-roles";
@@ -118,6 +119,12 @@ export default async function ContentPageView({ params }: PageProps<"/pages/[slu
   );
 }
 
+/** Goes through our own tracked link, so the Channel address stays editable in the dashboard and an unset one lands on /community. */
+const channelCode = (() => {
+  const { modules } = QRCode.create("https://yaqeencollective.com/go/whatsapp/channel?source=our-story-qr", { errorCorrectionLevel: "M" });
+  return { size: modules.size, cells: Array.from(modules.data, (d) => (d ? "1" : "0")).join("") };
+})();
+
 /** Our story — only the brand's own words, set large, over the brand film's first frame. */
 async function About() {
   const best = await getCollection("bestsellers");
@@ -158,12 +165,20 @@ async function About() {
         </ul>
       </section>
 
-      <section className="flex flex-col items-center justify-center border-t border-line px-[var(--pad)] py-[clamp(4rem,9vw,7rem)] text-center">
-        <Reveal className="flex flex-col items-center">
-          <Mark metal className="h-[clamp(5rem,12vw,8rem)]" />
-          <p className="t-sub mt-8 max-w-[24ch]">Designed with intention. Worn with Yaqeen.</p>
-        </Reveal>
-      </section>
+      <WovenMark
+        code={channelCode}
+        action={
+          <>
+            <p className="t-sub hidden md:mt-8 md:block">Scan to follow Yaqeen on WhatsApp</p>
+            <p className="t-small mt-2 max-w-[34ch]">Announcements, reminders and previews, and nobody sees your number.</p>
+            {/* A plain link on purpose: it is a tracked redirect, so it must never be prefetched. */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            <a href="/go/whatsapp/channel?source=our-story" className="press mt-6 inline-flex min-h-12 items-center rounded-full bg-white px-7 text-ui font-medium text-black">Follow on WhatsApp</a>
+          </>
+        }
+      >
+        <p className="t-sub max-w-[24ch]">Designed with intention. Worn with Yaqeen.</p>
+      </WovenMark>
 
       {best && best.products.length > 0 && (
         <section className="wrap pb-24">
