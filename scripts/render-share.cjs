@@ -13,8 +13,8 @@ const img = (f) => "data:image/png;base64," + fs.readFileSync(f).toString("base6
   for (const [k, h] of Object.entries(tiles)) await shot(b, "public/media/community/share", k.replace("share-", ""), 1350, h);
   const t = ["tile-reminder", "tile-offers", "tile-winter"].map((n) => img(`public/media/community/share/${n}.png`));
   const labels = ["A reminder", "Offers", "New releases"];
-  const page = (story) => `${top("Yaqeen Collective")}<div style="position:absolute;left:96px;right:96px;top:${story ? 420 : 290}px"><div class=k>The Yaqeen Channel</div><div class=h style="font-size:${story ? 128 : 108}px;margin-top:30px">Reminders<br>worth keeping.</div><div class=s style="font-size:${story ? 38 : 34}px;margin-top:30px">A reminder, member offers and new releases, in one place. Free.</div></div>
+  const page = (story) => `${top("Yaqeen Collective")}<div style="position:absolute;left:96px;right:96px;top:${story ? 420 : 290}px"><div class=k>The Yaqeen WhatsApp Channel</div><div class=h style="font-size:${story ? 128 : 108}px;margin-top:30px">Reminders<br>worth keeping.</div><div class=s style="font-size:${story ? 38 : 34}px;margin-top:30px">A reminder, member offers and new releases, in one place. Free.</div></div>
 <div style="position:absolute;left:96px;right:96px;top:${story ? 1130 : 790}px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px">${t.map((x, i) => `<div><img src="${x}" style="width:100%;border:1px solid rgba(239,230,210,.22);display:block"><div style="font-size:${story ? 28 : 24}px;color:#bfb49a;margin-top:16px;font-weight:500">${labels[i]}</div></div>`).join("")}</div>
-<div class=foot style="bottom:${story ? 96 : 70}px"><span>Yaqeen Collective</span><span>Follow the Channel</span></div>`;
+<div class=foot style="bottom:${story ? 96 : 70}px"><span>Yaqeen Collective</span><span>Follow the WhatsApp Channel</span></div>`;
   fs.mkdirSync("public/media/community/share", { recursive: true });
   await shot(b, out, "share-invite", 1350, page(false)); await shot(b, out, "share-invite-story", 1920, page(true)); await b.close(); console.log("done"); })();
