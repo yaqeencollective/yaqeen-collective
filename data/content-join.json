@@ -301,23 +301,6 @@
       "link": null
     },
     {
-      "id": "join-wa-shemagh",
-      "date": "2027-01-04",
-      "time": "09:00",
-      "platform": "whatsapp",
-      "kind": "Useful guide",
-      "title": "Three ways to wear a shemagh",
-      "hook": "Three ways to wear a shemagh.",
-      "objective": "Useful content that gets forwarded",
-      "tags": false,
-      "caption": "Three ways to wear a shemagh:\n\n1. The drape. Folded into a triangle, over the head, ends hanging free.\n2. The neck wrap. Worn like a scarf when it is cold.\n3. The head wrap. Wound around the head and tucked in place.\n\nWhich do you wear? Reply or react below. (Founder: before posting, check these match how you wear it, and consider a 15 second clip of each.)",
-      "cta": null,
-      "assets": [
-        "feed-shemagh"
-      ],
-      "link": null
-    },
-    {
       "id": "join-wa-week",
       "date": "2027-01-01",
       "time": "17:30",
@@ -327,7 +310,7 @@
       "hook": "What you can expect here.",
       "objective": "Retention",
       "tags": false,
-      "caption": "What is coming in the Channel:\n\n• Fridays: a short Jumu'ah reminder, with its source\n• A look behind the scenes at how we choose and make things\n• Polls where you decide what we make next\n• First sight of new collections\n\nSee something you want more of? Reply and tell us.",
+      "caption": "What is coming in the Channel:\n\n• Fridays: a short Jumu'ah reminder, with its source\n• A look behind the scenes at how we choose and make things\n• Polls where you decide what we make next\n• First sight of new collections\n\nSee something you want more of? Tell us in our Instagram DMs.",
       "cta": null,
       "assets": [],
       "link": null
@@ -613,6 +596,308 @@
         "/media/community/friday/ritual-6.png",
         "/media/community/friday/ritual-7.png"
       ],
+      "link": null
+    },
+    {
+      "id": "yq-ig-carousel",
+      "date": "2027-01-03",
+      "time": "18:00",
+      "platform": "instagram",
+      "kind": "Carousel (8 slides)",
+      "title": "Yaqeen: the word behind our name",
+      "hook": "The word behind our name.",
+      "objective": "Brand story, shareable, leads to the Channel",
+      "tags": true,
+      "ref": [
+        {
+          "ref": "Qur'an 102:5 (Sahih International)",
+          "arabic": "كَلَّا لَوْ تَعْلَمُونَ عِلْمَ ٱلْيَقِينِ",
+          "verified": true,
+          "grade": "Qur'an",
+          "urls": [
+            "https://quran.com/102/5"
+          ]
+        },
+        {
+          "ref": "Qur'an 102:7 (Sahih International)",
+          "arabic": "ثُمَّ لَتَرَوُنَّهَا عَيْنَ ٱلْيَقِينِ",
+          "verified": true,
+          "grade": "Qur'an",
+          "urls": [
+            "https://quran.com/102/7"
+          ]
+        },
+        {
+          "ref": "Qur'an 69:51 (Sahih International)",
+          "arabic": "وَإِنَّهُۥ لَحَقُّ ٱلْيَقِينِ",
+          "verified": true,
+          "grade": "Qur'an",
+          "urls": [
+            "https://quran.com/69/51"
+          ]
+        },
+        {
+          "ref": "Qur'an 32:24 (Sahih International)",
+          "arabic": "وَجَعَلْنَا مِنْهُمْ أَئِمَّةً يَهْدُونَ بِأَمْرِنَا لَمَّا صَبَرُوا۟ ۖ وَكَانُوا۟ بِـَٔايَـٰتِنَا يُوقِنُونَ",
+          "verified": true,
+          "grade": "Qur'an",
+          "urls": [
+            "https://quran.com/32/24"
+          ]
+        }
+      ],
+      "caption": "Yaqeen (certainty): the word behind our name.\n\nThe Qur'an names three levels of certainty: knowledge of certainty (102:5), the eye of certainty (102:7) and the truth of certainty (69:51). It also pairs certainty with patience (32:24).\n\nFollow the series on our WhatsApp Channel. Free, link in bio.",
+      "cta": "Link in bio",
+      "assets": [
+        "/media/community/series/yaqeen-1.png",
+        "/media/community/series/yaqeen-2.png",
+        "/media/community/series/yaqeen-3.png",
+        "/media/community/series/yaqeen-4.png",
+        "/media/community/series/yaqeen-5.png",
+        "/media/community/series/yaqeen-6.png",
+        "/media/community/series/yaqeen-7.png",
+        "/media/community/series/yaqeen-8.png"
+      ],
+      "link": null
+    },
+    {
+      "id": "yq-wa-1",
+      "date": "2027-01-03",
+      "time": "09:00",
+      "platform": "whatsapp",
+      "kind": "Series (1 of 2)",
+      "title": "Yaqeen, part 1: what it means",
+      "hook": "The word behind our name.",
+      "objective": "Brand story",
+      "tags": false,
+      "caption": "Yaqeen. The word behind our name.\n\nIt means certainty: conviction so firm that doubt cannot move it. We try to hold everything we make, and everything we say, to that standard.\n\nTomorrow's series post: the three levels of certainty the Qur'an names.",
+      "cta": null,
+      "assets": [
+        "/media/community/series/yaqeen-1.png",
+        "/media/community/series/yaqeen-2.png"
+      ],
+      "link": null
+    },
+    {
+      "id": "yq-wa-2",
+      "date": "2027-01-06",
+      "time": "09:00",
+      "platform": "whatsapp",
+      "kind": "Series (2 of 2)",
+      "title": "Yaqeen, part 2: three levels of certainty",
+      "hook": "The Qur'an names three levels of certainty.",
+      "objective": "Education",
+      "tags": false,
+      "ref": [
+        {
+          "ref": "Qur'an 102:5 (Sahih International)",
+          "arabic": "كَلَّا لَوْ تَعْلَمُونَ عِلْمَ ٱلْيَقِينِ",
+          "verified": true,
+          "grade": "Qur'an",
+          "urls": [
+            "https://quran.com/102/5"
+          ]
+        },
+        {
+          "ref": "Qur'an 102:7 (Sahih International)",
+          "arabic": "ثُمَّ لَتَرَوُنَّهَا عَيْنَ ٱلْيَقِينِ",
+          "verified": true,
+          "grade": "Qur'an",
+          "urls": [
+            "https://quran.com/102/7"
+          ]
+        },
+        {
+          "ref": "Qur'an 69:51 (Sahih International)",
+          "arabic": "وَإِنَّهُۥ لَحَقُّ ٱلْيَقِينِ",
+          "verified": true,
+          "grade": "Qur'an",
+          "urls": [
+            "https://quran.com/69/51"
+          ]
+        }
+      ],
+      "caption": "The Qur'an names three levels of certainty.\n\n1. Knowledge of certainty: \"No! If you only knew with knowledge of certainty...\" (Qur'an 102:5)\nكَلَّا لَوْ تَعْلَمُونَ عِلْمَ ٱلْيَقِينِ\n\n2. The eye of certainty: \"Then you will surely see it with the eye of certainty.\" (Qur'an 102:7)\nثُمَّ لَتَرَوُنَّهَا عَيْنَ ٱلْيَقِينِ\n\n3. The truth of certainty: \"And indeed, it is the truth of certainty.\" (Qur'an 69:51)\nوَإِنَّهُۥ لَحَقُّ ٱلْيَقِينِ\n\n(Sahih International, via quran.com.) Which level are you working towards?",
+      "cta": null,
+      "assets": [
+        "/media/community/series/yaqeen-4.png",
+        "/media/community/series/yaqeen-5.png",
+        "/media/community/series/yaqeen-6.png"
+      ],
+      "link": null
+    },
+    {
+      "id": "yq-tiktok-1",
+      "date": "2027-01-04",
+      "time": "18:00",
+      "platform": "tiktok",
+      "kind": "Script (20 s, kinetic text, no music)",
+      "title": "What does Yaqeen mean?",
+      "hook": "Our name has a meaning.",
+      "objective": "Brand story and reach",
+      "tags": true,
+      "caption": "On-screen text:\n1. Our name has a meaning.\n2. Yaqeen. (show يقين typeset in the edit app; never AI-generated Arabic)\n3. It means certainty.\n4. Conviction so firm that doubt cannot move it.\n5. The Qur'an even names three levels of it.\n6. We share them in our WhatsApp Channel. Link in bio.\n\nCaption: What does Yaqeen mean? The word behind our name. Link in bio.",
+      "cta": "Link in bio",
+      "assets": [],
+      "link": null
+    },
+    {
+      "id": "yq-tiktok-2",
+      "date": "2027-01-08",
+      "time": "18:00",
+      "platform": "tiktok",
+      "kind": "Script (20 s, kinetic text, no music)",
+      "title": "The three levels of certainty",
+      "hook": "There are three levels of certainty.",
+      "objective": "Education and reach",
+      "tags": true,
+      "caption": "On-screen text, show each Arabic term typeset in the edit app:\n1. There are three levels of certainty in the Qur'an.\n2. Knowing it. (علم اليقين, 102:5)\n3. Seeing it. (عين اليقين, 102:7)\n4. Living it. (حق اليقين, 69:51)\n5. Which one are you on?\n6. More in our WhatsApp Channel. Link in bio.\n\nCaption: Three levels of certainty. Sources in the Channel, link in bio.\nNote: the one-word labels (know, see, live) are our own plain summaries of the verses' wording, not a ruling; keep them as headings only.",
+      "cta": "Link in bio",
+      "assets": [],
+      "link": null
+    },
+    {
+      "id": "eb-wa-announce",
+      "date": "2026-12-31",
+      "time": "20:30",
+      "platform": "whatsapp",
+      "kind": "Challenge",
+      "title": "The Early Bird challenge",
+      "hook": "Arrive early, four Fridays in a row.",
+      "objective": "Engagement, habit, shares",
+      "tags": false,
+      "caption": "The Early Bird challenge starts tomorrow.\n\nArrive at Jumu'ah early on four Fridays in a row: 1, 8, 15 and 22 January. No prize, just the habit, and a place at the front of the angels' list (Sahih al-Bukhari 3211).\n\nEach Friday afternoon we will ask you to react ✅ if you made it. Screenshot the tracker and share it with the friend you are doing it with.",
+      "cta": null,
+      "assets": [
+        "/media/community/series/challenge-announce.png",
+        "/media/community/series/challenge-tracker.png"
+      ],
+      "link": null
+    },
+    {
+      "id": "eb-ig-story",
+      "date": "2026-12-31",
+      "time": "20:45",
+      "platform": "instagram",
+      "kind": "Story",
+      "title": "Story: the Early Bird challenge",
+      "hook": "Four Fridays. Arrive early.",
+      "objective": "Reach and shares",
+      "tags": false,
+      "caption": "Post challenge-announce as a story. Add a Link sticker to yaqeencollective.com/community?source=early-bird and a Poll sticker: \"In?\" Yes / Yes.",
+      "cta": "Link sticker",
+      "assets": [
+        "/media/community/series/challenge-announce.png"
+      ],
+      "link": null
+    },
+    {
+      "id": "eb-wa-2027-01-08",
+      "date": "2027-01-08",
+      "time": "14:30",
+      "platform": "whatsapp",
+      "kind": "Challenge check-in",
+      "title": "Early Bird: week 2",
+      "hook": "Week 2",
+      "objective": "Engagement",
+      "tags": false,
+      "caption": "Early Bird, week 2.\n\nDid you arrive early today? React ✅ if you did. If not, no worry: there are two Fridays left.",
+      "cta": null,
+      "assets": [
+        "/media/community/series/challenge-tracker.png"
+      ],
+      "link": null
+    },
+    {
+      "id": "eb-wa-2027-01-15",
+      "date": "2027-01-15",
+      "time": "14:30",
+      "platform": "whatsapp",
+      "kind": "Challenge check-in",
+      "title": "Early Bird: week 3",
+      "hook": "Week 3",
+      "objective": "Engagement",
+      "tags": false,
+      "caption": "Early Bird, week 3.\n\nDid you arrive early today? React ✅ if you did. One Friday left after this one.",
+      "cta": null,
+      "assets": [],
+      "link": null
+    },
+    {
+      "id": "eb-wa-2027-01-22",
+      "date": "2027-01-22",
+      "time": "14:30",
+      "platform": "whatsapp",
+      "kind": "Challenge check-in",
+      "title": "Early Bird: week 4",
+      "hook": "Week 4",
+      "objective": "Engagement",
+      "tags": false,
+      "caption": "Early Bird, final week.\n\nDid you arrive early today? React ✅ if you did. Four in a row is a habit.",
+      "cta": null,
+      "assets": [],
+      "link": null
+    },
+    {
+      "id": "eb-wa-2027-01-29",
+      "date": "2027-01-29",
+      "time": "14:30",
+      "platform": "whatsapp",
+      "kind": "Challenge check-in",
+      "title": "Early Bird: challenge complete",
+      "hook": "Challenge complete",
+      "objective": "Engagement",
+      "tags": false,
+      "caption": "The Early Bird challenge is complete.\n\nIf you arrived early four Fridays in a row, well done, and may Allah accept it from you. Want to keep going? We will keep sending the Friday reminder every week.",
+      "cta": null,
+      "assets": [],
+      "link": null
+    },
+    {
+      "id": "out-ig-story-inside",
+      "date": "2027-01-09",
+      "time": "12:30",
+      "platform": "instagram",
+      "kind": "Story (your screenshot)",
+      "title": "Story: this week in the Channel",
+      "hook": "This is what Channel followers got this week.",
+      "objective": "Show what is behind the link",
+      "tags": false,
+      "caption": "Screenshot the Channel on your phone, scrolled to show a Jumu'ah card, a daily reminder and the wallpapers post (crop out the status bar). Place it over the black panel in the story-missed template. Add a Link sticker to yaqeencollective.com/go/whatsapp/channel?source=story-inside. Channel followers are private, so no names show.",
+      "cta": "Link sticker",
+      "assets": [
+        "story-missed"
+      ],
+      "link": null
+    },
+    {
+      "id": "out-reel-inside",
+      "date": "2027-01-10",
+      "time": "18:00",
+      "platform": "instagram",
+      "kind": "Reel script (screen recording, 15 s, no music)",
+      "title": "Reel: what is inside the Channel",
+      "hook": "This is what you get in our WhatsApp Channel.",
+      "objective": "Make the Channel's value visible",
+      "tags": true,
+      "caption": "Screen-record your phone scrolling the Channel for 10 seconds (Jumu'ah card, a daily reminder, the wallpapers). Cream text on black over it:\n1. This is what you get in our WhatsApp Channel.\n2. A Jumu'ah reminder every Friday, with its source.\n3. A daily Deen reminder.\n4. Free wallpapers.\n5. First sight of new collections.\n6. Free. Link in bio.\n\nCaption: This is what is inside our WhatsApp Channel. Free, link in bio.",
+      "cta": "Link in bio",
+      "assets": [],
+      "link": null
+    },
+    {
+      "id": "out-wa-founder",
+      "date": "2027-01-04",
+      "time": "09:00",
+      "platform": "whatsapp",
+      "kind": "Founder note (edit in your own words)",
+      "title": "A note from us: why Yaqeen",
+      "hook": "Why we started.",
+      "objective": "Trust and a human voice",
+      "tags": false,
+      "caption": "A note from us.\n\nWe started Yaqeen to make clothing and gifts we would wear and give ourselves, and to build a place that shares what is beneficial first.\n\nThis Channel is that place. Thank you for being here.\n\n(Founder: change this into your own words, in the first person if you prefer, before approving. Add one true detail only you know, such as the first piece you made.)",
+      "cta": null,
+      "assets": [],
       "link": null
     }
   ]

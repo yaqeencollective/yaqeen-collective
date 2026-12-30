@@ -312,8 +312,8 @@
       "time": "09:30",
       "type": "reminder",
       "title": "Jumu'ah: the angels at the gate",
-      "message": "Jumu'ah mubarak, and the first Jumu'ah of 2027.\n\nToday, the angels take their stand at the gates of the mosque and write down those who come, in the order they arrive.\n\nThe Prophet ﷺ said:\n\n\"On every Friday the angels take their stand at every gate of the mosque to write the names of the people chronologically (i.e. according to the time of their arrival for the Friday prayer) and when the Imam sits (on the pulpit) they fold up their scrolls and get ready to listen to the sermon.\" (Sahih al-Bukhari 3211, as translated by Muhsin Khan)\n\nThe Arabic: إِذَا كَانَ يَوْمُ الْجُمُعَةِ كَانَ عَلَى كُلِّ باب مِنْ أَبْوَابِ الْمَسْجِدِ الْمَلاَئِكَةُ، يَكْتُبُونَ الأَوَّلَ فَالأَوَّلَ\n\nWhen will you be there? Check your mosque's time, and reply with the time you plan to leave.",
-      "cta": "Reply with your leaving time",
+      "message": "Jumu'ah mubarak, and the first Jumu'ah of 2027.\n\nToday, the angels take their stand at the gates of the mosque and write down those who come, in the order they arrive.\n\nThe Prophet ﷺ said:\n\n\"On every Friday the angels take their stand at every gate of the mosque to write the names of the people chronologically (i.e. according to the time of their arrival for the Friday prayer) and when the Imam sits (on the pulpit) they fold up their scrolls and get ready to listen to the sermon.\" (Sahih al-Bukhari 3211, as translated by Muhsin Khan)\n\nThe Arabic: إِذَا كَانَ يَوْمُ الْجُمُعَةِ كَانَ عَلَى كُلِّ باب مِنْ أَبْوَابِ الْمَسْجِدِ الْمَلاَئِكَةُ، يَكْتُبُونَ الأَوَّلَ فَالأَوَّلَ\n\nWhen will you be there? Check your mosque's time, and react with 👍 once you are on your way.",
+      "cta": "React with 👍 when you set off",
       "source": {
         "kind": "hadith",
         "ref": "Sahih al-Bukhari 3211",
@@ -506,7 +506,7 @@
       "type": "reminder",
       "title": "Jumu'ah: an hour worth asking in",
       "message": "Jumu'ah mubarak.\n\nThe Prophet ﷺ talked about Friday and said:\n\n\"There is an hour (opportune time) on Friday and if a Muslim gets it while praying and asks something from Allah, then Allah will definitely meet his demand.\" (Sahih al-Bukhari 935, as translated by Muhsin Khan)\n\nThe Arabic: فِيهِ سَاعَةٌ لاَ يُوَافِقُهَا عَبْدٌ مُسْلِمٌ، وَهْوَ قَائِمٌ يُصَلِّي، يَسْأَلُ اللَّهَ تَعَالَى شَيْئًا إِلاَّ أَعْطَاهُ إِيَّاهُ\n\nScholars differ on which hour it is, so we name no time. Use the whole day. What will you ask for today?",
-      "cta": "Reply with a du'a for someone else",
+      "cta": "React with 🤲 once you have made your du'a",
       "source": {
         "kind": "hadith",
         "ref": "Sahih al-Bukhari 935",
@@ -529,7 +529,7 @@
       "time": "10:30",
       "type": "engagement",
       "title": "Poll: when do you arrive?",
-      "message": "A quick one, from this morning's reminder.\n\nWhen do you usually arrive for Jumu'ah?\n\n1. More than 30 minutes before the khutbah\n2. 15 to 30 minutes before\n3. Just before the khutbah\n4. After it has started\n\nReact with the number. No judgement: this is just for us to understand how Fridays look for you.",
+      "message": "A quick one, from this morning's reminder.\n\nWhen do you usually arrive for Jumu'ah?\n\n1. More than 30 minutes before the khutbah\n2. 15 to 30 minutes before\n3. Just before the khutbah\n4. After it has started\n\nCreate this as a Channel poll (Channels allow polls; followers cannot reply, only react and vote). No judgement: this is just for us to understand how Fridays look for you.",
       "cta": "React with a number",
       "source": null,
       "sourceVerified": false,

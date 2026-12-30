@@ -2,6 +2,7 @@ import plan from "../../data/whatsapp-plan.json";
 import winter from "../../data/content-winter.json";
 import join from "../../data/content-join.json";
 import jumuahMail from "../../data/jumuah-emails.json";
+import daily from "../../data/daily-reminders.json";
 
 /**
  * The content delivery queue: every scheduled post with its finished asset(s), caption, hook, hashtags, call to action, UK time, sources, link and status.
@@ -31,9 +32,9 @@ export function buildManifest(): Item[] {
     hashtags: /^Add a Link sticker/.test(w.caption) ? [] : winter.tags, cta: w.cta, assets: w.assets.map((a) => ({ src: `${WINTER_DIR}/${a}.png`, label: a.replace(/^(feed|story)-\d-?/, "$1 ").replace(/-/g, " ") })),
     refs: [], link: winter.link, objective: w.objective, defaultStatus: "ready", needsReligiousCheck: false,
   }));
-  const jn: Item[] = (join.items as unknown as (Omit<(typeof join.items)[number], "assets"> & { assets: string[]; ref?: Item["refs"][number] })[]).map((w) => ({
+  const jn: Item[] = (join.items as unknown as (Omit<(typeof join.items)[number], "assets"> & { assets: string[]; ref?: Item["refs"][number] | Item["refs"] })[]).map((w) => ({
     id: w.id, platform: w.platform as Platform, kind: w.kind, date: w.date, time: w.time, title: w.title, hook: w.hook, caption: w.caption, hashtags: w.tags ? join.tags : [], cta: w.cta,
-    assets: w.assets.map((a) => ({ src: a.startsWith("/") ? a : `${join.dir}/${a}.png`, label: a.replace(/^.*\//, "").replace(/\.png$/, "").replace(/-/g, " ") })), refs: w.ref ? [w.ref] : [], link: w.link ? (join.links as Record<string, string>)[w.link] ?? null : null,
+    assets: w.assets.map((a) => ({ src: a.startsWith("/") ? a : `${join.dir}/${a}.png`, label: a.replace(/^.*\//, "").replace(/\.png$/, "").replace(/-/g, " ") })), refs: Array.isArray(w.ref) ? w.ref : w.ref ? [w.ref] : [], link: w.link ? (join.links as Record<string, string>)[w.link] ?? null : null,
     objective: w.objective, defaultStatus: "draft", needsReligiousCheck: Boolean(w.ref),
   }));
   const em: Item[] = jumuahMail.items.map((e) => ({
@@ -42,7 +43,13 @@ export function buildManifest(): Item[] {
     objective: "Weekly Jumu'ah email to the email community. Proposed automatically from Wednesday; sent only after you approve it. Use Send me a test to preview it.",
     refs: [{ ref: e.quote.ref, verified: true, urls: [] }], defaultStatus: "draft", needsReligiousCheck: true,
   }));
-  return [...wa, ...ig, ...jn, ...em].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  const dl: Item[] = daily.items.map((d) => ({
+    id: d.id, platform: "whatsapp", kind: "Daily reminder", date: d.date, time: d.time, title: d.title, hook: d.quote,
+    caption: `Daily reminder.\n\n"${d.quote.replace(/\.$/, "")}." (${d.ref}${d.kind === "hadith" ? ", as translated by Muhsin Khan" : ", Sahih International"})\n\nThe Arabic: ${d.arabic}\n\n${d.note ? `${d.note}\n\n` : ""}React with a 🤍 if this reached you today.`,
+    hashtags: [], cta: null, assets: [{ src: d.asset, label: d.title }], link: null, objective: "Daily Deen reminder",
+    refs: [{ ref: d.ref, arabic: d.arabic ?? undefined, verified: true, grade: d.grade, urls: [d.url] }], defaultStatus: "draft", needsReligiousCheck: true,
+  }));
+  return [...wa, ...ig, ...jn, ...em, ...dl].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
 }
 
 export type StatusRow = { item_id: string; status: Status; published_url: string | null };
