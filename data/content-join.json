@@ -1,33 +1,257 @@
 {
   "note": "Community growth set: why to join the WhatsApp Channel, the email community and the Yaqeen socials. Evergreen, original copy, nothing invented. Artwork in public/media/community/join. Regenerate: node scripts/render-join.cjs",
   "dir": "/media/community/join",
-  "tags": ["#YaqeenCollective", "#ModestFashion", "#MuslimCommunity", "#IslamicReminders"],
+  "tags": [
+    "#YaqeenCollective",
+    "#ModestFashion",
+    "#MuslimCommunity",
+    "#IslamicReminders"
+  ],
   "links": {
     "community": "https://yaqeencollective.com/community?source=instagram",
     "channel": "https://yaqeencollective.com/go/whatsapp/channel?source=instagram"
   },
   "items": [
-    { "id": "join-ig-carousel", "date": "2027-01-02", "time": "18:00", "platform": "instagram", "kind": "Carousel (6 slides)", "title": "Why join the Yaqeen community", "hook": "Closer to what matters.", "objective": "Community growth", "tags": true,
-      "caption": "Closer to what matters.\n\nThe Yaqeen community hears first: new collections, restocks, giveaways and what we make next.\n\nFree to join. You choose how you hear from us: WhatsApp Channel or email.\n\nLink in bio.", "cta": "Link in bio", "assets": ["feed-1-closer", "feed-2-first", "feed-3-restock", "feed-4-giveaway", "feed-5-vote", "feed-6-join"], "link": "community" },
-    { "id": "join-ig-story-reasons", "date": "2027-01-02", "time": "18:15", "platform": "instagram", "kind": "Story", "title": "Story: three reasons to join", "hook": "Three reasons to join.", "objective": "Community growth", "tags": false,
-      "caption": "Add a Link sticker to yaqeencollective.com/community", "cta": "Link sticker", "assets": ["story-reasons"], "link": "community" },
-    { "id": "join-ig-story-poll", "date": "2027-01-04", "time": "12:30", "platform": "instagram", "kind": "Story (poll)", "title": "Story: WhatsApp or email?", "hook": "Where should we tell you first?", "objective": "Engagement and list growth", "tags": false,
-      "caption": "Add a Poll sticker: WhatsApp / Email. Then reply to the answers with the matching join link (Channel or community page). Do not send unrequested links.", "cta": "Poll sticker", "assets": ["story-poll"], "link": null },
-    { "id": "join-ig-story-email", "date": "2027-01-06", "time": "12:30", "platform": "instagram", "kind": "Story", "title": "Story: join by email", "hook": "Prefer your inbox?", "objective": "Email list growth", "tags": false,
-      "caption": "Add a Link sticker to yaqeencollective.com/community", "cta": "Link sticker", "assets": ["story-email"], "link": "community" },
-    { "id": "join-ig-story-question", "date": "2027-01-08", "time": "12:30", "platform": "instagram", "kind": "Story (question box)", "title": "Story: what should we make next?", "hook": "You decide what we make next.", "objective": "Engagement", "tags": false,
-      "caption": "Add a Questions sticker. Save the best answers and use them in the community vote. Do not promise any product will be made.", "cta": "Questions sticker", "assets": ["story-next"], "link": null },
-    { "id": "join-ig-story-friend", "date": "2027-01-10", "time": "12:30", "platform": "instagram", "kind": "Story", "title": "Story: send this to one person", "hook": "Know someone who would want this?", "objective": "Word of mouth", "tags": false,
-      "caption": "Add a Link sticker to yaqeencollective.com/community", "cta": "Link sticker", "assets": ["story-friend"], "link": "community" },
-    { "id": "join-short-why", "date": "2027-01-05", "time": "18:00", "platform": "tiktok", "kind": "Script (15 to 20 s, kinetic text, no music)", "title": "Why we made a community", "hook": "Most brands only talk when they want you to buy.", "objective": "Community growth", "tags": true,
-      "caption": "On-screen text, one line at a time, white on black, no music:\n1. Most brands only talk when they want you to buy.\n2. We wanted somewhere to share what is beneficial first.\n3. Reminders. New collections before the public, where we can.\n4. One giveaway a month. Free to enter.\n5. Join the Yaqeen community. Link in bio.\n\nCaption: A community, not a sales list. Free to join. Link in bio.\n\nReuse the same cut for Instagram Reels and YouTube Shorts. Producible now with the text-only template; no footage needed.", "cta": "Link in bio", "assets": [], "link": "community" },
-    { "id": "join-short-three", "date": "2027-01-09", "time": "18:00", "platform": "youtube", "kind": "Script (15 s, kinetic text, no music)", "title": "Three things members get", "hook": "Three things you get for joining.", "objective": "Community growth", "tags": true,
-      "caption": "On-screen text:\n1. First to know about new collections.\n2. A message when a favourite is back in stock.\n3. A monthly giveaway, free to enter.\nJoin the Yaqeen community. Link in bio.\n\nCaption: Free to join, you choose how you hear from us.", "cta": "Link in bio", "assets": [], "link": "community" },
-    { "id": "join-wa-what", "date": "2027-01-03", "time": "09:00", "platform": "whatsapp", "kind": "Pinned post", "title": "What this Channel is", "hook": "Welcome to the Yaqeen Channel.", "objective": "Set expectations", "tags": false,
-      "caption": "Welcome to the Yaqeen Channel.\n\nHere you will find:\n• Short, beneficial reminders\n• New collections before they are public, where we can offer it\n• Restocks, so a favourite does not sell out unseen\n• A giveaway each month, free to enter\n\nNo spam. We post only when it is worth your time. You can mute or leave whenever you like.", "cta": null, "assets": ["feed-1-closer"], "link": null },
-    { "id": "join-wa-forward", "date": "2027-01-07", "time": "09:00", "platform": "whatsapp", "kind": "Forwardable message", "title": "Share the Channel with one person", "hook": "Send this to one person.", "objective": "Word of mouth", "tags": false,
-      "caption": "Know someone who would benefit from short, beneficial reminders and first access to what we make?\n\nForward this to one person. They can follow the Yaqeen Channel here:\nhttps://yaqeencollective.com/go/whatsapp/channel?source=forward\n\nFree, and they can leave any time.", "cta": null, "assets": ["feed-6-join"], "link": null },
-    { "id": "join-wa-email", "date": "2027-01-11", "time": "09:00", "platform": "whatsapp", "kind": "Post", "title": "Prefer email as well?", "hook": "Get it in your inbox too.", "objective": "Email list growth", "tags": false,
-      "caption": "Prefer to have it in your inbox as well?\n\nThe Yaqeen community by email gets the same early access and giveaways. Free, and you choose what you hear:\nhttps://yaqeencollective.com/community?source=whatsapp", "cta": null, "assets": ["story-email"], "link": null }
+    {
+      "id": "join-ig-carousel",
+      "date": "2027-01-02",
+      "time": "18:00",
+      "platform": "instagram",
+      "kind": "Carousel (6 slides)",
+      "title": "Why join the Yaqeen community",
+      "hook": "Closer to what matters.",
+      "objective": "Community growth",
+      "tags": true,
+      "caption": "Closer to what matters.\n\nThe Yaqeen community hears first: new collections, restocks and what we make next.\n\nWhen our WhatsApp Channel reaches 100 followers, the first giveaway opens. Free to enter, no purchase needed.\n\nFollow the Channel or join by email. Link in bio.",
+      "cta": "Link in bio",
+      "assets": [
+        "feed-1-closer",
+        "feed-2-first",
+        "feed-3-restock",
+        "feed-4-giveaway",
+        "feed-5-vote",
+        "feed-6-join"
+      ],
+      "link": "community"
+    },
+    {
+      "id": "join-ig-story-reasons",
+      "date": "2027-01-02",
+      "time": "18:15",
+      "platform": "instagram",
+      "kind": "Story",
+      "title": "Story: three reasons to join",
+      "hook": "Three reasons to follow.",
+      "objective": "Community growth",
+      "tags": false,
+      "caption": "Add a Link sticker to yaqeencollective.com/community",
+      "cta": "Link sticker",
+      "assets": [
+        "story-reasons"
+      ],
+      "link": "community"
+    },
+    {
+      "id": "join-ig-story-poll",
+      "date": "2027-01-04",
+      "time": "12:30",
+      "platform": "instagram",
+      "kind": "Story (poll)",
+      "title": "Story: WhatsApp or email?",
+      "hook": "Where should we tell you first?",
+      "objective": "Engagement and list growth",
+      "tags": false,
+      "caption": "Add a Poll sticker: WhatsApp / Email. Then reply to the answers with the matching join link (Channel or community page). Do not send unrequested links.",
+      "cta": "Poll sticker",
+      "assets": [
+        "story-poll"
+      ],
+      "link": null
+    },
+    {
+      "id": "join-ig-story-email",
+      "date": "2027-01-06",
+      "time": "12:30",
+      "platform": "instagram",
+      "kind": "Story",
+      "title": "Story: join by email",
+      "hook": "Prefer your inbox?",
+      "objective": "Email list growth",
+      "tags": false,
+      "caption": "Add a Link sticker to yaqeencollective.com/community",
+      "cta": "Link sticker",
+      "assets": [
+        "story-email"
+      ],
+      "link": "community"
+    },
+    {
+      "id": "join-ig-story-question",
+      "date": "2027-01-08",
+      "time": "12:30",
+      "platform": "instagram",
+      "kind": "Story (question box)",
+      "title": "Story: what should we make next?",
+      "hook": "You decide what we make next.",
+      "objective": "Engagement",
+      "tags": false,
+      "caption": "Add a Questions sticker. Save the best answers and use them in the community vote. Do not promise any product will be made.",
+      "cta": "Questions sticker",
+      "assets": [
+        "story-next"
+      ],
+      "link": null
+    },
+    {
+      "id": "join-ig-story-friend",
+      "date": "2027-01-10",
+      "time": "12:30",
+      "platform": "instagram",
+      "kind": "Story",
+      "title": "Story: send this to one person",
+      "hook": "Know someone who would want this?",
+      "objective": "Word of mouth",
+      "tags": false,
+      "caption": "Add a Link sticker to yaqeencollective.com/community",
+      "cta": "Link sticker",
+      "assets": [
+        "story-friend"
+      ],
+      "link": "community"
+    },
+    {
+      "id": "join-short-why",
+      "date": "2027-01-05",
+      "time": "18:00",
+      "platform": "tiktok",
+      "kind": "Script (15 to 20 s, kinetic text, no music)",
+      "title": "Why we made a community",
+      "hook": "Most brands only talk when they want you to buy.",
+      "objective": "Community growth",
+      "tags": true,
+      "caption": "On-screen text, one line at a time, white on black, no music:\n1. Most brands only talk when they want you to buy.\n2. We wanted somewhere to share what is beneficial first.\n3. Reminders. New collections before the public, where we can.\n4. One giveaway a month. Free to enter.\n5. Join the Yaqeen community. Link in bio.\n\nCaption: A community, not a sales list. Free to join. Link in bio.\n\nReuse the same cut for Instagram Reels and YouTube Shorts. Producible now with the text-only template; no footage needed.",
+      "cta": "Link in bio",
+      "assets": [],
+      "link": "community"
+    },
+    {
+      "id": "join-short-three",
+      "date": "2027-01-09",
+      "time": "18:00",
+      "platform": "youtube",
+      "kind": "Script (15 s, kinetic text, no music)",
+      "title": "Three things members get",
+      "hook": "Three things you get for joining.",
+      "objective": "Community growth",
+      "tags": true,
+      "caption": "On-screen text:\n1. First to know about new collections.\n2. A message when a favourite is back in stock.\n3. A monthly giveaway, free to enter.\nJoin the Yaqeen community. Link in bio.\n\nCaption: Free to join, you choose how you hear from us.",
+      "cta": "Link in bio",
+      "assets": [],
+      "link": "community"
+    },
+    {
+      "id": "join-wa-what",
+      "date": "2026-12-30",
+      "time": "09:00",
+      "platform": "whatsapp",
+      "kind": "Pinned post",
+      "title": "What this Channel is",
+      "hook": "Welcome to the Yaqeen Channel.",
+      "objective": "Set expectations",
+      "tags": false,
+      "caption": "Welcome to the Yaqeen Channel.\n\nHere you will find:\n• Short, beneficial reminders\n• New collections before they are public, where we can offer it\n• Restocks, so a favourite does not sell out unseen\n• The first giveaway opens when this Channel reaches 100 followers. Free to enter\n\nNo spam. We post only when it is worth your time. You can mute or leave whenever you like.",
+      "cta": null,
+      "assets": [
+        "feed-1-closer"
+      ],
+      "link": null
+    },
+    {
+      "id": "join-wa-forward",
+      "date": "2027-01-07",
+      "time": "09:00",
+      "platform": "whatsapp",
+      "kind": "Forwardable message",
+      "title": "Share the Channel with one person",
+      "hook": "Send this to one person.",
+      "objective": "Word of mouth",
+      "tags": false,
+      "caption": "Know someone who would benefit from short, beneficial reminders and first access to what we make?\n\nForward this to one person. They can follow the Yaqeen Channel here:\nhttps://yaqeencollective.com/go/whatsapp/channel?source=forward\n\nFree, and they can leave any time.",
+      "cta": null,
+      "assets": [
+        "feed-6-join"
+      ],
+      "link": null
+    },
+    {
+      "id": "join-wa-email",
+      "date": "2027-01-11",
+      "time": "09:00",
+      "platform": "whatsapp",
+      "kind": "Post",
+      "title": "Prefer email as well?",
+      "hook": "Get it in your inbox too.",
+      "objective": "Email list growth",
+      "tags": false,
+      "caption": "Prefer to have it in your inbox as well?\n\nThe Yaqeen community by email gets the same early access and giveaways. Free, and you choose what you hear:\nhttps://yaqeencollective.com/community?source=whatsapp",
+      "cta": null,
+      "assets": [
+        "story-email"
+      ],
+      "link": null
+    },
+    {
+      "id": "join-wa-milestone",
+      "date": "2026-12-30",
+      "time": "09:10",
+      "platform": "whatsapp",
+      "kind": "Post",
+      "title": "First giveaway at 100 followers",
+      "hook": "The first giveaway opens at 100 followers.",
+      "objective": "Channel growth",
+      "tags": false,
+      "caption": "When this Channel reaches 100 followers, we open the first giveaway for followers. Free to enter, no purchase needed.\n\nHelp us get there: forward this to one person who would want it.\nhttps://yaqeencollective.com/go/whatsapp/channel?source=forward",
+      "cta": null,
+      "assets": [
+        "feed-4-giveaway"
+      ],
+      "link": null
+    },
+    {
+      "id": "join-ig-story-missed",
+      "date": "2027-01-03",
+      "time": "12:30",
+      "platform": "instagram",
+      "kind": "Story (your screenshot)",
+      "title": "Story: what you missed in the Channel",
+      "hook": "This is what Channel followers got this week.",
+      "objective": "Channel growth",
+      "tags": false,
+      "caption": "Screenshot a real Channel post on your phone (crop out the status bar). In the Instagram story editor, put the screenshot over the black panel, add a Link sticker to yaqeencollective.com/go/whatsapp/channel?source=story-missed. Channel followers are private, so no names show. If you ever screenshot a group chat instead, hide every name and number first.",
+      "cta": "Link sticker",
+      "assets": [
+        "story-missed"
+      ],
+      "link": null
+    },
+    {
+      "id": "join-ig-story-progress",
+      "date": "2027-01-12",
+      "time": "12:30",
+      "platform": "instagram",
+      "kind": "Story set (milestones)",
+      "title": "Stories: progress to 100 followers",
+      "hook": "How close are we to the first giveaway?",
+      "objective": "Channel growth",
+      "tags": false,
+      "caption": "Three templates: 25, 50 and 75 of 100. Post each ONLY when the Channel genuinely has that many followers (check the Channel's follower count in WhatsApp). Never post a number that is not true. Add a Link sticker to yaqeencollective.com/go/whatsapp/channel?source=progress.",
+      "cta": "Link sticker",
+      "assets": [
+        "story-progress25",
+        "story-progress50",
+        "story-progress75"
+      ],
+      "link": null
+    }
   ]
 }
