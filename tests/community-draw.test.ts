@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COMMUNITY_DRAW_RECORD, COMMUNITY_DRAW_RULE, baseStatus, closeSummary, confirmBlockers, drawTwo, eligibleForDraw, entriesOpen, findDuplicate, matchCommunity, normaliseEmail, normaliseHandle, resolveClose } from "../src/lib/community-draw";
+import { COMMUNITY_DRAW_RECORD, COMMUNITY_DRAW_RULE, baseStatus, closeLine, closeSummary, communityLookup, confirmBlockers, drawTwo, eligibleForDraw, entriesOpen, findDuplicate, normaliseEmail, normaliseHandle, parseDm, replyFor, resolveClose } from "../src/lib/community-draw";
 import { approvalBlockers } from "../src/lib/community";
 
 describe("normalisation", () => {
@@ -15,11 +15,13 @@ describe("normalisation", () => {
     for (const bad of ["", "a b", "x".repeat(31), "..", "@", ".lead", "trail.", "bad!", null]) expect(normaliseHandle(bad)).toBeNull();
   });
 });
-describe("community matching", () => {
-  const subs = [{ email: "aisha.khan@gmail.com", status: "subscribed" }, { email: "omar@example.com", status: "bounced" }, { email: "Zayd@Example.com", status: "pending" }];
-  it("matches by normalised email, ignores bounced addresses", () => {
-    expect(matchCommunity("aishakhan@gmail.com", subs)).toBe(true); expect(matchCommunity("zayd@example.com", subs)).toBe(true);
-    expect(matchCommunity("omar@example.com", subs)).toBe(false); expect(matchCommunity("nobody@example.com", subs)).toBe(false); expect(matchCommunity(null, subs)).toBe(false);
+describe("community list lookup (information only)", () => {
+  const subs = [{ email: "aisha.k@gmail.com", status: "subscribed" }, { email: "omar@example.com", status: "bounced" }, { email: "Zayd@Example.com", status: "pending" }, { email: "zayd@example.com", status: "unsubscribed" }, { email: "nour@example.com", status: "unsubscribed" }];
+  it("matches by normalised email and reports whether the address is confirmed", () => {
+    expect(communityLookup("aishakhan@gmail.com", subs)).toEqual({ onList: false, status: null }); expect(communityLookup("aishak@gmail.com", subs)).toEqual({ onList: true, status: "subscribed" });
+    expect(communityLookup("zayd@example.com", subs)).toEqual({ onList: true, status: "pending" });   // the strongest record wins
+    expect(communityLookup("omar@example.com", subs)).toEqual({ onList: false, status: "bounced" }); expect(communityLookup("nour@example.com", subs)).toEqual({ onList: true, status: "unsubscribed" });
+    expect(communityLookup("nobody@example.com", subs)).toEqual({ onList: false, status: null }); expect(communityLookup(null, subs)).toEqual({ onList: false, status: null });
   });
 });
 describe("statuses and duplicates", () => {
@@ -27,15 +29,15 @@ describe("statuses and duplicates", () => {
     expect(baseStatus({ emailKey: "a@b.co", igKey: null })).toBe("missing_info"); expect(baseStatus({ emailKey: null, igKey: "x" })).toBe("missing_info"); expect(baseStatus({ emailKey: "a@b.co", igKey: "x" })).toBe("pending");
   });
   const ex = [{ id: "1", reference: "YQ-AAA", email_key: "a@b.co", ig_key: "ann", draw_status: "pending" }, { id: "2", reference: "YQ-BBB", email_key: "dup@b.co", ig_key: "bob", draw_status: "duplicate" }];
-  it("finds a duplicate by either key, never against a duplicate row or itself", () => {
-    expect(findDuplicate({ emailKey: "a@b.co", igKey: "zed" }, ex)?.reference).toBe("YQ-AAA"); expect(findDuplicate({ emailKey: "z@b.co", igKey: "ann" }, ex)?.reference).toBe("YQ-AAA");
+  it("finds a duplicate by either key and says which, never against a duplicate row or itself", () => {
+    expect(findDuplicate({ emailKey: "a@b.co", igKey: "zed" }, ex)).toMatchObject({ reference: "YQ-AAA", reason: "email" }); expect(findDuplicate({ emailKey: "z@b.co", igKey: "ann" }, ex)).toMatchObject({ reference: "YQ-AAA", reason: "username" }); expect(findDuplicate({ emailKey: "a@b.co", igKey: "ann" }, ex)?.reason).toBe("both");
     expect(findDuplicate({ emailKey: "dup@b.co", igKey: "bob" }, ex)).toBeNull(); expect(findDuplicate({ emailKey: "a@b.co", igKey: "ann" }, ex, "1")).toBeNull();
     expect(findDuplicate({ emailKey: null, igKey: null }, ex)).toBeNull();
   });
-  it("cannot be confirmed without both details, a community match and a WhatsApp check", () => {
-    const ok = { emailKey: "a@b.co", igKey: "ann", communityMatch: true, whatsappVerified: true }; expect(confirmBlockers(ok)).toEqual([]);
-    expect(confirmBlockers({ ...ok, whatsappVerified: false })).toHaveLength(1); expect(confirmBlockers({ ...ok, communityMatch: false })).toHaveLength(1);
-    expect(confirmBlockers({ ...ok, igKey: null })).toHaveLength(1); expect(confirmBlockers({ emailKey: null, igKey: null, communityMatch: false, whatsappVerified: false }).length).toBe(3);
+  it("needs only both details and the WhatsApp check: being on the email list is NOT required", () => {
+    const ok = { emailKey: "a@b.co", igKey: "ann", whatsappVerified: true }; expect(confirmBlockers(ok)).toEqual([]); expect(confirmBlockers({ ...ok, communityMatch: false })).toEqual([]);
+    expect(confirmBlockers({ ...ok, whatsappVerified: false })).toHaveLength(1);
+    expect(confirmBlockers({ ...ok, igKey: null })).toHaveLength(1); expect(confirmBlockers({ emailKey: null, igKey: null, whatsappVerified: false }).length).toBe(3);
   });
 });
 describe("conditional closing date", () => {
@@ -59,10 +61,10 @@ describe("conditional closing date", () => {
   });
 });
 describe("the two-prize draw", () => {
-  const mk = (i: number, over: Record<string, unknown> = {}) => ({ id: `e${i}`, draw_status: "confirmed", email_key: `p${i}@x.co`, ig_key: `p${i}`, community_match: true, whatsapp_verified: true, ...over });
-  it("only confirmed, complete, verified entries are eligible", () => {
+  const mk = (i: number, over: Record<string, unknown> = {}) => ({ id: `e${i}`, draw_status: "confirmed", email_key: `p${i}@x.co`, ig_key: `p${i}`, whatsapp_verified: true, ...over });
+  it("only confirmed, complete, verified entries are eligible (the email list does not matter)", () => {
     const all = [mk(1), mk(2, { draw_status: "pending" }), mk(3, { whatsapp_verified: false }), mk(4, { community_match: false }), mk(5, { draw_status: "duplicate" }), mk(6, { email_key: null }), mk(7, { draw_status: "missing_info" }), mk(8)];
-    expect(eligibleForDraw(all).map((e) => e.id)).toEqual(["e1", "e8"]);
+    expect(eligibleForDraw(all).map((e) => e.id)).toEqual(["e1", "e4", "e8"]);
   });
   it("needs two entrants, and picks two distinct people: shemagh first, kufi second", () => {
     expect(drawTwo([mk(1)])).toBeNull();
@@ -80,6 +82,24 @@ describe("the Community Draw record", () => {
     expect(COMMUNITY_DRAW_RULE).toEqual({ threshold: 100, primaryClose: "2027-01-17T21:00:00Z", fallbackClose: "2027-01-24T21:00:00Z" });
     expect(approvalBlockers({ ...COMMUNITY_DRAW_RECORD, prize_confirmed: false })).toEqual(["Confirm the prize is available."]);
     expect(approvalBlockers({ ...COMMUNITY_DRAW_RECORD, prize_confirmed: true })).toEqual([]);
+    expect(COMMUNITY_DRAW_RECORD.terms).toMatch(/Joining the Yaqeen email community is optional and is never needed to enter/); expect(COMMUNITY_DRAW_RECORD.terms).not.toMatch(/must match our community list/);
     expect(COMMUNITY_DRAW_RECORD.terms).toMatch(/17 January 2027 at 21:00 UK time if the Yaqeen WhatsApp Channel has reached 100 followers/); expect(COMMUNITY_DRAW_RECORD.terms).toMatch(/24 January 2027 at 21:00/);
+  });
+});
+
+describe("pasting a DM and replying", () => {
+  it("picks the email and the username out of pasted text, whatever the capitals", () => {
+    expect(parseDm("COMMUNITY SHERZADSAHEBZADA09@GMAIL.COM")).toEqual({ email: "SHERZADSAHEBZADA09@GMAIL.COM", handle: "" });
+    expect(parseDm("community @Shz_doo aisha+x@Gmail.com")).toEqual({ email: "aisha+x@Gmail.com", handle: "shz_doo" });
+    expect(parseDm("https://www.instagram.com/some.user/ me@example.co.uk")).toEqual({ email: "me@example.co.uk", handle: "some.user" });
+    expect(parseDm("shzdoo me@example.com")).toEqual({ email: "me@example.com", handle: "shzdoo" }); expect(parseDm("hi salam please enter me")).toEqual({ email: "", handle: "" }); expect(parseDm("")).toEqual({ email: "", handle: "" });
+  });
+  const e = (o: Record<string, unknown>) => ({ draw_status: "pending", ig_handle: "aisha", email_key: "a@b.co", whatsapp_verified: false, ...o });
+  it("has a ready reply for each status, and never makes the email list a condition", () => {
+    expect(replyFor(e({}), null).text).toMatch(/follow our WhatsApp Channel and send a screenshot/); expect(replyFor(e({ draw_status: "confirmed" }), "condition_met").text).toMatch(/officially entered.*close Sunday 17 January at 21:00/);
+    expect(replyFor(e({ draw_status: "confirmed" }), "extended").text).toMatch(/Sunday 24 January.*final date/); expect(replyFor(e({ draw_status: "duplicate", duplicate_reason: "email" })).text).toMatch(/email address is already on an entry/);
+    expect(replyFor(e({ draw_status: "missing_info", email_key: null })).text).toMatch(/email address we can contact you on.*optional and is not needed/); expect(replyFor(e({ draw_status: "missing_info", ig_handle: null })).text).toMatch(/Instagram username/);
+    for (const st of ["pending", "confirmed", "duplicate", "missing_info"]) expect(replyFor(e({ draw_status: st })).text).not.toMatch(/must join|need to join|required to join/i);
+    expect(closeLine(null)).toMatch(/if the Channel has reached 100 followers by then, otherwise.*24 January/);
   });
 });

@@ -35,7 +35,7 @@ describe.skipIf(!hasPg)("Community Draw API (PostgreSQL)", () => {
     expect(row).toMatchObject({ ig_key: "aisha_k", email_key: "aishak@gmail.com", draw_status: "pending", route: "instagram", community_match: true, whatsapp_verified: false, status: "pending" });
   });
   it("records the same person again as a duplicate: same email, or same username, in any spelling", async () => {
-    const a = await post({ action: "entry_add", handle: "someone_else", email: "AISHA.K@googlemail.com" }); expect(a.body).toMatchObject({ status: "duplicate" }); expect(a.body.duplicateOf).toMatch(/^YQ-/);
+    const a = await post({ action: "entry_add", handle: "someone_else", email: "AISHA.K@googlemail.com" }); expect(a.body).toMatchObject({ status: "duplicate", duplicateReason: "email" }); expect(a.body.duplicateOf).toMatch(/^YQ-/);
     const b = await post({ action: "entry_add", handle: "https://instagram.com/AISHA_K", email: "other@example.com" }); expect(b.body.status).toBe("duplicate");
     const c = (await get()).body; expect(c.counts).toMatchObject({ total: 3, pending: 1, duplicate: 2 });
     expect((await post({ action: "entry_confirm", id: c.entries.find((e: any) => e.draw_status === "duplicate").id })).status).toBe(409);
@@ -51,14 +51,27 @@ describe.skipIf(!hasPg)("Community Draw API (PostgreSQL)", () => {
   it("rejects nonsense input and empty entries", async () => {
     expect((await post({ action: "entry_add" })).status).toBe(400); expect((await post({ action: "entry_add", handle: "bad name!", email: "a@b.co" })).status).toBe(400); expect((await post({ action: "entry_add", handle: "ok", email: "nope" })).status).toBe(400);
   });
-  it("confirms only after the community match and the WhatsApp check; an unmatched email is not eligible until it joins the list", async () => {
+  it("reports whether the email is on the community list and confirmed, as information only", async () => {
+    await sub("pend@example.com", "pending"); await sub("unsub@example.com", "unsubscribed");
+    const a = await post({ action: "entry_add", handle: "pendy", email: "pend@example.com" }); expect(a.body).toMatchObject({ status: "pending", communityMatch: true, communityStatus: "pending" });
+    const b = await post({ action: "entry_add", handle: "gone", email: "unsub@example.com" }); expect(b.body).toMatchObject({ communityMatch: true, communityStatus: "unsubscribed" });
+    const c = await post({ action: "entry_check", handle: "fresh", email: "FRESH.person@Example.com" }); expect(c.body).toMatchObject({ ok: true, duplicate: null, community: { onList: false, status: null }, missing: [] });
+    const d = await post({ action: "entry_check", handle: "PENDY", email: "someone.else@example.com" }); expect(d.body.duplicate).toMatchObject({ reason: "username" }); const e = await post({ action: "entry_check", email: "Pend@Example.com" }); expect(e.body).toMatchObject({ duplicate: { reason: "email" }, missing: ["Instagram username"] });
+    expect(await testDb.one("select count(*)::int n from giveaway_entries where ig_key='fresh'")).toMatchObject({ n: 0 });   // checking never saves
+  });
+  it("one tap: ticking the WhatsApp box confirms a complete entry, whether or not the email is on the list; unticking returns it to pending", async () => {
     await post({ action: "entry_add", handle: "newcomer", email: "newcomer@example.com" }); const id = await ref("newcomer");
-    await post({ action: "entry_whatsapp", id, verified: true, note: "screenshot ok" });
-    let r = await post({ action: "entry_confirm", id }); expect(r.status).toBe(409); expect(r.body.blockers).toEqual(["This email is not on the community list yet."]);
-    await sub("newcomer@example.com"); expect((await post({ action: "entry_recheck", id })).status).toBe(200);
-    r = await post({ action: "entry_confirm", id }); expect(r.status).toBe(200);
-    expect(await testDb.one("select draw_status, status, confirmed_at is not null as c from giveaway_entries where id=$1", [id])).toMatchObject({ draw_status: "confirmed", status: "valid", c: true });
+    expect((await testDb.one<{ community_match: boolean }>("select community_match from giveaway_entries where id=$1", [id])).community_match).toBe(false);
+    expect((await post({ action: "entry_confirm", id })).body.blockers).toEqual(["Tick the box once you have checked they follow the WhatsApp Channel."]);
+    expect((await post({ action: "entry_whatsapp", id, verified: true, note: "checked" })).status).toBe(200);
+    expect(await testDb.one("select draw_status, status, whatsapp_verified, confirmed_at is not null as c from giveaway_entries where id=$1", [id])).toMatchObject({ draw_status: "confirmed", status: "valid", whatsapp_verified: true, c: true });
     await post({ action: "entry_whatsapp", id, verified: false }); expect((await testDb.one<{ draw_status: string }>("select draw_status from giveaway_entries where id=$1", [id])).draw_status).toBe("pending");
+    await post({ action: "entry_whatsapp", id, verified: true });   // back to confirmed for the draw tests below
+  });
+  it("ticking the box on an incomplete entry verifies but does not confirm it", async () => {
+    await post({ action: "entry_add", handle: "noemail" }); const id = await ref("noemail"); await post({ action: "entry_whatsapp", id, verified: true });
+    expect(await testDb.one("select draw_status, whatsapp_verified from giveaway_entries where id=$1", [id])).toMatchObject({ draw_status: "missing_info", whatsapp_verified: true });
+    await post({ action: "entry_update", id, email: "noemail@example.com" }); expect((await post({ action: "entry_confirm", id })).status).toBe(200);
   });
   it("cannot be drawn until approved, and approval needs the prizes confirmed", async () => {
     expect((await post({ action: "draw" })).status).toBe(409); let r = await post({ action: "approve" }); expect(r.status).toBe(409); expect(r.body.blockers).toEqual(["Confirm the prize is available."]);
@@ -83,9 +96,9 @@ describe.skipIf(!hasPg)("Community Draw API (PostgreSQL)", () => {
     expect((await post({ action: "entry_add", handle: "backdated", email: "back@example.com", enteredAt: "2026-01-10T12:00:00Z" })).status).toBe(200);
   });
   it("draws two different confirmed entrants, one per prize, once only", async () => {
-    expect((await post({ action: "draw" })).body.error).toMatch(/Two confirmed/);   // only one is confirmed so far
+    const confirmedBefore = Number((await testDb.one<{ n: string }>("select count(*)::text n from giveaway_entries where draw_status='confirmed'")).n);
     await confirmed("zayd", "zayd@example.com"); await confirmed("maryam", "maryam@example.com"); await confirmed("yusuf", "yusuf@example.com");
-    const d = await post({ action: "draw" }); expect(d.status).toBe(200); expect(d.body.eligible).toBe(3);
+    const d = await post({ action: "draw" }); expect(d.status).toBe(200); expect(d.body.eligible).toBe(confirmedBefore + 3);
     const rows = await testDb.q<{ prize_key: string; winner_entry_id: string; eligible_count: number }>("select prize_key, winner_entry_id, eligible_count from giveaway_draws where giveaway_id=(select id from giveaways where key='community-draw-1') order by prize_key");
     expect(rows.map((r) => r.prize_key)).toEqual(["kufi", "shemagh"]); expect(new Set(rows.map((r) => r.winner_entry_id)).size).toBe(2);
     const won = await testDb.q<{ draw_status: string }>("select draw_status from giveaway_entries where id = any($1)", [rows.map((r) => r.winner_entry_id)]); expect(won.every((w) => w.draw_status === "confirmed")).toBe(true);

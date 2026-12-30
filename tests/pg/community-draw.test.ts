@@ -30,16 +30,16 @@ describe.skipIf(!hasPg)("Community Draw (PostgreSQL)", () => {
     await entry({ email_key: null, ig_key: "onlyhandle2", draw_status: "missing_info", email: "m2@missing.invalid" });
     await entry({ email_key: "onlyemail1@x.co", ig_key: null, ig_handle: null, draw_status: "missing_info" }); await entry({ email_key: "onlyemail2@x.co", ig_key: null, ig_handle: null, draw_status: "missing_info" });
   });
-  it("refuses to store a confirmed entry that is incomplete, unmatched or not WhatsApp-verified", async () => {
+  it("refuses to store a confirmed entry that is incomplete or not WhatsApp-verified, but does not need the email list", async () => {
     await expect(entry({ draw_status: "confirmed" })).rejects.toThrow(/confirmed_complete/);
     await expect(entry({ draw_status: "confirmed", community_match: true })).rejects.toThrow(/confirmed_complete/);
-    await expect(entry({ draw_status: "confirmed", whatsapp_verified: true })).rejects.toThrow(/confirmed_complete/);
-    await expect(entry({ draw_status: "confirmed", community_match: true, whatsapp_verified: true, ig_key: null })).rejects.toThrow(/confirmed_complete/);
-    await entry({ draw_status: "confirmed", community_match: true, whatsapp_verified: true });
+    await expect(entry({ draw_status: "confirmed", whatsapp_verified: true, ig_key: null })).rejects.toThrow(/confirmed_complete/);
+    await expect(entry({ draw_status: "confirmed", whatsapp_verified: true, email_key: null })).rejects.toThrow(/confirmed_complete/);
+    await entry({ draw_status: "confirmed", whatsapp_verified: true, community_match: false });   // marketing consent is separate from eligibility
   });
   it("rejects unknown statuses", async () => { await expect(entry({ draw_status: "winner" })).rejects.toThrow(/draw_status_check/); });
   it("allows one winner per prize and no more", async () => {
-    const [a, b] = [await entry({ draw_status: "confirmed", community_match: true, whatsapp_verified: true }), await entry({ draw_status: "confirmed", community_match: true, whatsapp_verified: true })];
+    const [a, b] = [await entry({ draw_status: "confirmed", whatsapp_verified: true }), await entry({ draw_status: "confirmed", whatsapp_verified: true })];
     const ins = (e: string, p: string) => db.q("insert into giveaway_draws (giveaway_id,eligible_count,winner_entry_id,prize_key,randomness) values ($1,2,$2,$3,'test')", [gid, e, p]);
     await ins((a[0] as { id: string }).id, "shemagh"); await ins((b[0] as { id: string }).id, "kufi");
     await expect(ins((b[0] as { id: string }).id, "shemagh")).rejects.toThrow(/giveaway_draws_prize_uq/);

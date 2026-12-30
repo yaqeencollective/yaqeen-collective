@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { audit, bad, withAdmin } from "@/lib/admin-route";
 import { approvalBlockers, cleanText, newEntryReference, parseCommunityConfig } from "@/lib/community";
 import {
-  COMMUNITY_DRAW_RECORD, PRIZES, baseStatus, closeSummary, confirmBlockers, drawTwo, entriesOpen, findDuplicate, matchCommunity, normaliseEmail, normaliseHandle, resolveClose,
+  COMMUNITY_DRAW_RECORD, PRIZES, baseStatus, closeSummary, communityLookup, confirmBlockers, drawTwo, entriesOpen, findDuplicate, normaliseEmail, normaliseHandle, resolveClose,
   type CloseRule, type FollowerRecord,
 } from "@/lib/community-draw";
 
@@ -10,8 +10,8 @@ import {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const LEGACY: Record<string, string> = { confirmed: "valid", pending: "pending", missing_info: "pending", duplicate: "invalid" };
 type G = { id: string; key: string; status: string; entry_mode: string; close_rule: CloseRule | null; closes_at: string | null; prize_confirmed: boolean; approved_at: string | null };
-type EntryRow = { id: string; reference: string; email: string; ig_handle: string | null; email_key: string | null; ig_key: string | null; draw_status: string; duplicate_of: string | null; community_match: boolean; community_matched_at: string | null; whatsapp_verified: boolean; whatsapp_verified_at: string | null; whatsapp_note: string | null; note: string | null; entered_at: string; confirmed_at: string | null; created_at: string };
-const ENTRY_COLS = "id,reference,email,ig_handle,email_key,ig_key,draw_status,duplicate_of,community_match,community_matched_at,whatsapp_verified,whatsapp_verified_at,whatsapp_note,note,entered_at,confirmed_at,created_at";
+type EntryRow = { id: string; reference: string; email: string; ig_handle: string | null; email_key: string | null; ig_key: string | null; draw_status: string; duplicate_of: string | null; community_match: boolean; community_status: string | null; duplicate_reason: string | null; community_matched_at: string | null; whatsapp_verified: boolean; whatsapp_verified_at: string | null; whatsapp_note: string | null; note: string | null; entered_at: string; confirmed_at: string | null; created_at: string };
+const ENTRY_COLS = "id,reference,email,ig_handle,email_key,ig_key,draw_status,duplicate_of,duplicate_reason,community_status,community_match,community_matched_at,whatsapp_verified,whatsapp_verified_at,whatsapp_note,note,entered_at,confirmed_at,created_at";
 
 async function load(db: Parameters<Parameters<typeof withAdmin>[1]>[0]["db"], key: string) {
   const { data: g } = await db.from("giveaways").select("id,key,name,status,entry_mode,close_rule,closes_at,opens_at,prize,prize_confirmed,approved_at,prizes").eq("key", key).maybeSingle();
@@ -73,6 +73,14 @@ export async function POST(req: Request) {
       await audit(db, userId, "community_draw.followers", key, { followers }); return NextResponse.json({ ok: true });
     }
 
+    if (b.action === "entry_check") {
+      // Dry run for the add form: what we would find, before anything is saved. Never writes.
+      const handleRaw = typeof b.handle === "string" ? b.handle.trim() : "", emailRaw = typeof b.email === "string" ? b.email.trim() : "";
+      const igKey = handleRaw ? normaliseHandle(handleRaw) : null, emailKey = emailRaw ? normaliseEmail(emailRaw) : null;
+      const { data: ex } = await db.from("giveaway_entries").select("id,reference,email_key,ig_key,draw_status").eq("giveaway_id", g.id).limit(5000);
+      const dup = findDuplicate({ emailKey, igKey }, (ex ?? []) as never); const look = communityLookup(emailKey, emailKey ? await subscribers(db) : []);
+      return NextResponse.json({ ok: true, handleValid: handleRaw ? Boolean(igKey) : null, emailValid: emailRaw ? Boolean(emailKey) : null, missing: [!igKey && "Instagram username", !emailKey && "email address"].filter(Boolean), duplicate: dup ? { reference: dup.reference, reason: dup.reason, status: dup.draw_status } : null, community: { onList: look.onList, status: look.status } });
+    }
     if (b.action === "entry_add") {
       if (!["draft", "approved"].includes(g.status)) return bad("Entries can no longer be added to this giveaway.", 409);
       const handleRaw = typeof b.handle === "string" ? b.handle.trim() : "", emailRaw = typeof b.email === "string" ? b.email.trim() : "";
@@ -83,12 +91,12 @@ export async function POST(req: Request) {
       if (L.close && enteredAt.getTime() >= Date.parse(L.close.closesAt)) return bad("Entries are closed, so this one cannot be added.", 409);
       const { data: ex } = await db.from("giveaway_entries").select("id,reference,email_key,ig_key,draw_status").eq("giveaway_id", g.id).limit(5000);
       const dup = findDuplicate({ emailKey, igKey }, (ex ?? []) as never);
-      const matched = emailKey ? matchCommunity(emailKey, await subscribers(db)) : false;
+      const look = communityLookup(emailKey, emailKey ? await subscribers(db) : []); const matched = look.onList;
       const reference = newEntryReference();
       const row = (status: string, dupOf: string | null) => ({
         giveaway_id: g.id, reference, route: "instagram", ig_handle: igKey, ig_key: igKey, email_key: emailKey,
         email: dupOf ? `${reference.toLowerCase()}@duplicate.invalid` : emailKey ?? `${reference.toLowerCase()}@missing.invalid`,
-        draw_status: status, duplicate_of: dupOf, status: LEGACY[status], community_match: matched, community_matched_at: matched ? new Date().toISOString() : null,
+        draw_status: status, duplicate_of: dupOf, duplicate_reason: dupOf ? (dup?.reason ?? null) : null, community_status: look.status, status: LEGACY[status], community_match: matched, community_matched_at: matched ? new Date().toISOString() : null,
         note: cleanText(b.note, 300), entered_at: enteredAt.toISOString(),
       });
       let status = dup ? "duplicate" : baseStatus({ emailKey, igKey }); let ins = await db.from("giveaway_entries").insert(row(status, dup?.reference ?? null)).select("reference").maybeSingle();
@@ -97,7 +105,7 @@ export async function POST(req: Request) {
         const d2 = findDuplicate({ emailKey, igKey }, (again ?? []) as never); status = "duplicate"; ins = await db.from("giveaway_entries").insert(row(status, d2?.reference ?? null)).select("reference").maybeSingle();
       }
       if (ins.error) return bad("Could not record the entry.", 500);
-      await audit(db, userId, "community_draw.entry_add", key, { reference, status }); return NextResponse.json({ ok: true, reference, status, duplicateOf: dup?.reference ?? null, communityMatch: matched });
+      await audit(db, userId, "community_draw.entry_add", key, { reference, status }); return NextResponse.json({ ok: true, reference, status, duplicateOf: dup?.reference ?? null, duplicateReason: dup?.reason ?? null, communityMatch: matched, communityStatus: look.status });
     }
 
     const eid = typeof b.id === "string" && UUID.test(b.id) ? b.id : null;
@@ -116,18 +124,19 @@ export async function POST(req: Request) {
         const emailKey = emailRaw ? normaliseEmail(emailRaw) : null; if (emailRaw && !emailKey) return bad("That does not look like an email address.");
         const { data: ex } = await db.from("giveaway_entries").select("id,reference,email_key,ig_key,draw_status").eq("giveaway_id", g.id).limit(5000);
         const dup = findDuplicate({ emailKey, igKey }, (ex ?? []) as never, e.id); if (dup) return bad(`That matches an existing entry (${dup.reference}), so it would be a duplicate.`, 409);
-        const matched = emailKey ? matchCommunity(emailKey, await subscribers(db)) : false;
-        Object.assign(patch, { ig_handle: igKey, ig_key: igKey, email_key: emailKey, email: emailKey ?? `${e.reference.toLowerCase()}@missing.invalid`, community_match: matched, community_matched_at: matched ? new Date().toISOString() : null });
+        const look = communityLookup(emailKey, emailKey ? await subscribers(db) : []); const matched = look.onList;
+        Object.assign(patch, { ig_handle: igKey, ig_key: igKey, email_key: emailKey, email: emailKey ?? `${e.reference.toLowerCase()}@missing.invalid`, community_status: look.status, community_match: matched, community_matched_at: matched ? new Date().toISOString() : null });
         if (typeof b.note === "string") patch.note = cleanText(b.note, 300);
         setStatus(baseStatus({ emailKey, igKey }));
       } else if (b.action === "entry_recheck") {
-        const matched = e.email_key ? matchCommunity(e.email_key, await subscribers(db)) : false; Object.assign(patch, { community_match: matched, community_matched_at: matched ? new Date().toISOString() : null });
-        if (!matched && e.draw_status === "confirmed") setStatus("pending");
+        const look = communityLookup(e.email_key, e.email_key ? await subscribers(db) : []); Object.assign(patch, { community_match: look.onList, community_status: look.status, community_matched_at: look.onList ? new Date().toISOString() : null });
       } else if (b.action === "entry_whatsapp") {
         const v = b.verified === true; Object.assign(patch, { whatsapp_verified: v, whatsapp_verified_at: v ? new Date().toISOString() : null, whatsapp_note: cleanText(b.note, 300) });
         if (!v && e.draw_status === "confirmed") setStatus("pending");
+        // One tap: ticking the box on an otherwise complete entry confirms it. Unticking takes it back to pending.
+        if (v && (e.draw_status === "pending") && !locked && !confirmBlockers({ emailKey: e.email_key, igKey: e.ig_key, whatsappVerified: true }).length) { setStatus("confirmed"); patch.confirmed_at = new Date().toISOString(); }
       } else if (b.action === "entry_confirm") {
-        const blockers = confirmBlockers({ emailKey: e.email_key, igKey: e.ig_key, communityMatch: e.community_match, whatsappVerified: e.whatsapp_verified });
+        const blockers = confirmBlockers({ emailKey: e.email_key, igKey: e.ig_key, whatsappVerified: e.whatsapp_verified });
         if (blockers.length) return NextResponse.json({ ok: false, blockers }, { status: 409 });
         if (locked) return bad("Entries are locked.", 409); setStatus("confirmed"); patch.confirmed_at = new Date().toISOString();
       } else if (b.action === "entry_unconfirm") setStatus(baseStatus({ emailKey: e.email_key, igKey: e.ig_key }));
