@@ -24,6 +24,7 @@ export function NewsletterPrompt({ config, view }: { config: NewsletterConfig; v
 
   useEffect(() => {
     if (!enabled || !config.enabled || blocked) return;
+    if (document.documentElement.dataset.welcomePopup === "on") return;   // the welcome pop-up asks first; never two prompts
     let last: number | null = null;
     try { last = Number(localStorage.getItem(KEY)) || null; } catch { /* storage unavailable */ }
     if (!promptDue(last, Date.now(), cooldownDays)) return;

@@ -10,6 +10,8 @@ import { BrandLockup } from "@/components/logo";
 import { BagProvider } from "@/context/bag-context";
 import { NewsletterForm } from "@/components/newsletter-form";
 import { NewsletterPrompt } from "@/components/newsletter-prompt";
+import { WelcomePopup } from "@/components/welcome-popup";
+import { loadPublicPopup } from "@/lib/popup-config";
 import { Analytics } from "@/components/analytics";
 import { ReferralCapture } from "@/components/referral-capture";
 import { HideOn } from "@/components/hide-on";
@@ -222,6 +224,12 @@ async function PromptGate() {
   return <NewsletterPrompt config={newsletter} view={resolveSignup(newsletter, issuanceReady())} />;
 }
 
+/** The welcome pop-up (Admin > Growth > Pop-up). Renders nothing unless the founder has set it live. */
+async function PopupGate() {
+  const cfg = await loadPublicPopup();
+  return cfg ? <WelcomePopup config={cfg} /> : null;
+}
+
 async function AnnouncementSpacer() {
   const { announcement } = await getConfig();
   const on = announcement.enabled && announcement.text.trim() !== "";
@@ -255,6 +263,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </Suspense>
           <Suspense><BagGate /></Suspense>
           <Suspense><PromptGate /></Suspense>
+          <Suspense><PopupGate /></Suspense>
           <Suspense><Analytics /></Suspense>
           <ReferralCapture />
           <main id="main">{children}</main>
