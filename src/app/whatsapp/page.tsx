@@ -4,6 +4,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { loadCommunityConfig } from "@/lib/community-config";
 import { ScrollList } from "@/components/scroll-list";
+import { WovenMark } from "@/components/ui/woven-mark";
+import QRCode from "qrcode";
 
 export const metadata: Metadata = {
   openGraph: { images: [{ url: "/og/whatsapp.png", width: 1200, height: 630, alt: "Yaqeen on WhatsApp" }] }, twitter: { card: "summary_large_image", images: ["/og/whatsapp.png"] },
@@ -11,6 +13,8 @@ export const metadata: Metadata = {
   description: "The official Yaqeen Collective WhatsApp Channel: collection previews, restocks, polls, giveaways and beneficial reminders.",
   alternates: { canonical: "/whatsapp" },
 };
+const channelCode = (() => { const { modules } = QRCode.create("https://yaqeencollective.com/go/whatsapp/channel?source=whatsapp-page-qr", { errorCorrectionLevel: "M" }); return { size: modules.size, cells: Array.from(modules.data, (d) => (d ? "1" : "0")).join("") }; })();
+
 const INDEX = [
   { title: "Collection previews", text: "The first look at what we are making." },
   { title: "Reminders", text: "Short, sourced and beneficial. The reference is always shown." },
@@ -37,8 +41,21 @@ async function Body() {
       <section className="wrap pb-24 lg:pb-36">
         <figure className="max-w-sm"><Image src="/media/community/card-reminder-1.png" alt="A typical reminder from the Channel: Qur'an 94:5-6, with the Arabic, translation and reference." width={540} height={675} className="w-full" /><figcaption className="mt-4 text-[0.8rem] text-[#6a6a6a]">A typical Friday reminder.</figcaption></figure>
       </section>
-      <footer className="wrap flex justify-center py-24"><Image src="/brand/mark-email-gold.png" alt="Yaqeen Collective" width={96} height={125} className="h-[4.5rem] w-auto opacity-90" /></footer>
+      <WovenMark
+        code={channelCode}
+        action={
+          <>
+            <p className="t-sub hidden md:mt-8 md:block">Scan to follow Yaqeen on WhatsApp</p>
+            <p className="t-small mt-2 max-w-[34ch]">Announcements, reminders and previews, and nobody sees your number.</p>
+            {/* A plain link on purpose: it is a tracked redirect, so it must never be prefetched. */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            <a href="/go/whatsapp/channel?source=whatsapp-page" className="press mt-6 inline-flex min-h-12 items-center rounded-full bg-white px-7 text-ui font-medium text-black">Follow on WhatsApp</a>
+          </>
+        }
+      >
+        <p className="t-sub max-w-[24ch]">The Yaqeen Channel.</p>
+      </WovenMark>
     </main>
   );
 }
-export default function Page() { return <div className="top-pad"><Suspense fallback={null}><Body /></Suspense></div>; }
+export default function Page() { return <div className="top-pad"><Suspense fallback={<div className="min-h-[100svh]" aria-hidden />}><Body /></Suspense></div>; }

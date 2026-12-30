@@ -1,458 +1,486 @@
 {
- "generated": "2026-12-29",
- "note": "Draft. Nothing is posted automatically. Quran translations verified against quran.com; hadith wording against the open hadith dataset (sunnah.com blocks automated checks). Muslim 1907 could not be verified and is not cited. Ramadan 2027 is expected around 8 February, subject to moon sighting.",
- "posts": [
-  {
-   "date": "2026-12-30",
-   "type": "engagement",
-   "title": "Welcome",
-   "message": "Assalamu alaykum and welcome to the Yaqeen Channel.\n\nHere you will hear first about new collections, restocks and offers, with the occasional reminder and a look behind the scenes.\n\nTo start: which colour do you reach for most? Black, grey or navy? React below.",
-   "cta": "React to tell us",
-   "asset": "/media/community/card-welcome.png",
-   "source": null,
-   "sourceVerified": false,
-   "status": "draft"
+  "generated": "2026-12-29",
+  "note": "Draft. Nothing is posted automatically. Quran translations verified against quran.com; hadith wording against the open hadith dataset (sunnah.com blocks automated checks). Muslim 1907 could not be verified and is not cited. Ramadan 2027 is expected around 8 February, subject to moon sighting.",
+  "posts": [
+    {
+      "date": "2026-12-30",
+      "type": "engagement",
+      "title": "Welcome",
+      "message": "Assalamu alaykum and welcome to the Yaqeen Channel.\n\nHere you will hear first about new collections, restocks and offers, with the occasional reminder and a look behind the scenes.\n\nTo start: which colour do you reach for most? Black, grey or navy? React below.",
+      "cta": "React to tell us",
+      "asset": "/media/community/card-welcome.png",
+      "source": null,
+      "sourceVerified": false,
+      "status": "draft"
+    },
+    {
+      "date": "2027-01-01",
+      "type": "reminder",
+      "title": "Jumu'ah: before you go",
+      "message": "Jumu'ah mubarak.\n\nBefore Jumu'ah, the Prophet ﷺ said:\n\n\"Anyone of you attending the Friday (prayers) should take a bath.\" (Sahih al-Bukhari 877)\n\nScholars differ on whether this ghusl is obligatory or strongly recommended. Either way, it is something the Prophet ﷺ taught, and a good way to begin the day.",
+      "cta": "",
+      "asset": "/media/community/card-jumuah-1.png",
+      "source": {
+        "kind": "hadith",
+        "ref": "Sahih al-Bukhari 877",
+        "arabic": "إِذَا جَاءَ أَحَدُكُمُ الْجُمُعَةَ فَلْيَغْتَسِلْ",
+        "text": "Anyone of you attending the Friday (prayers) should take a bath",
+        "textType": "Direct quotation of a published translation",
+        "translator": "Muhsin Khan translation, as published in the open hadith dataset (fawazahmed0/hadith-api) mirroring sunnah.com",
+        "grade": "Sahih (Sahih al-Bukhari)",
+        "consulted": "Open hadith dataset via cdn.jsdelivr.net, Arabic and English, 30 Dec 2026. sunnah.com itself blocks automated access and was NOT consulted directly.",
+        "urls": [
+          "https://sunnah.com/bukhari:877"
+        ],
+        "note": "Narrated by Abdullah ibn Umar. Scholars differ on whether the ghusl is wajib or mustahabb; the post says so and issues no ruling."
+      },
+      "sourceVerified": true,
+      "status": "draft"
+    },
+    {
+      "date": "2027-01-03",
+      "type": "education",
+      "title": "How we choose",
+      "message": "How do we decide what Yaqeen sells?\n\nThree questions before anything goes on the site: Would we wear it ourselves? Does it feel good in the hand? Is the price fair for what it is?\n\nIf you could ask the person choosing one thing about a piece, what would it be? Reply with a reaction and we will answer in the next update.",
+      "cta": "",
+      "asset": "/media/community/card-education-1.png",
+      "source": null,
+      "sourceVerified": false,
+      "status": "draft",
+      "founderToConfirm": "Three questions before anything goes on the site. [Founder: confirm these three questions are yours.]"
+    },
+    {
+      "date": "2027-01-05",
+      "type": "engagement",
+      "title": "Poll: next product",
+      "message": "Quick poll. What should Yaqeen make more of this year?\n\n1. Shemaghs\n2. Kufis\n3. Prayer mats\n4. Thobes\n\nVote with the poll below. We read every result.",
+      "cta": "Vote in the poll",
+      "asset": "/media/community/card-poll-1.png",
+      "source": null,
+      "sourceVerified": false,
+      "status": "draft"
+    },
+    {
+      "date": "2027-01-06",
+      "type": "reminder",
+      "title": "Intentions",
+      "message": "A small reminder at the start of the year.\n\n\"The reward of deeds depends upon the intentions.\" (Sahih al-Bukhari 1, as translated by Muhsin Khan)\n\nBefore the busy weeks begin, what is one thing you want to do with a clear intention?",
+      "cta": "",
+      "asset": "/media/community/card-reminder-2.png",
+      "source": {
+        "kind": "hadith",
+        "ref": "Sahih al-Bukhari 1",
+        "arabic": "إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى",
+        "text": "The reward of deeds depends upon the intentions and every person will get the reward according to what he has intended.",
+        "textType": "Direct quotation of a published translation",
+        "translator": "Muhsin Khan (as in the open hadith dataset)",
+        "grade": "Included in Sahih al-Bukhari (no separate grading)",
+        "consulted": "Open hadith dataset by fawazahmed0 via cdn.jsdelivr.net, 29 Dec 2026. sunnah.com blocked automated access (Cloudflare challenge), so it was NOT consulted.",
+        "urls": [
+          "https://sunnah.com/bukhari:1"
+        ],
+        "note": "The Arabic 'innama al-a'malu bin-niyyat' is often rendered 'actions are judged by intentions'; the Khan wording above is one published translation. Also reported in Sahih Muslim (commonly cited as 1907); not verified, so not cited."
+      },
+      "sourceVerified": true,
+      "status": "draft"
+    },
+    {
+      "date": "2027-01-08",
+      "type": "reminder",
+      "title": "Jumu'ah: going early",
+      "message": "Jumu'ah mubarak.\n\nThe Prophet ﷺ said:\n\n\"Any person who takes a bath on Friday like the bath of Janaba and then goes for the prayer (in the first hour i.e. early), it is as if he had sacrificed a camel (in Allah's cause).\" (Sahih al-Bukhari 881)\n\nThe hadith continues with the later hours, each a smaller reward. The earlier you arrive, the more you gain.",
+      "cta": "",
+      "asset": "/media/community/card-jumuah-2.png",
+      "source": {
+        "kind": "hadith",
+        "ref": "Sahih al-Bukhari 881",
+        "arabic": "مَنِ اغْتَسَلَ يَوْمَ الْجُمُعَةِ غُسْلَ الْجَنَابَةِ ثُمَّ رَاحَ فَكَأَنَّمَا قَرَّبَ بَدَنَةً",
+        "text": "Any person who takes a bath on Friday like the bath of Janaba and then goes for the prayer (in the first hour i.e. early), it is as if he had sacrificed a camel (in Allah's cause)",
+        "textType": "Direct quotation of a published translation",
+        "translator": "Muhsin Khan translation, as published in the open hadith dataset (fawazahmed0/hadith-api) mirroring sunnah.com",
+        "grade": "Sahih (Sahih al-Bukhari)",
+        "consulted": "Open hadith dataset via cdn.jsdelivr.net, Arabic and English, 30 Dec 2026. sunnah.com itself blocks automated access and was NOT consulted directly.",
+        "urls": [
+          "https://sunnah.com/bukhari:881"
+        ],
+        "note": "Narrated by Abu Hurairah. Excerpt: the first part of a longer hadith. Scholars differ on how the 'hours' are counted; the post does not specify."
+      },
+      "sourceVerified": true,
+      "status": "draft"
+    },
+    {
+      "date": "2027-01-10",
+      "type": "engagement",
+      "title": "Community question",
+      "message": "What is one habit that made your Ramadan better last year?\n\nIt can be small. Share it with a reaction below and we will collect the best ideas into a post before Ramadan.",
+      "cta": "React",
+      "asset": "/media/community/card-engage-1.png",
+      "source": null,
+      "sourceVerified": false,
+      "status": "draft"
+    },
+    {
+      "date": "2027-01-11",
+      "type": "education",
+      "title": "Behind the scenes: parcels",
+      "message": "Behind the scenes: what happens after you order.\n\nWe will share a look at how parcels are packed this week.\n\nWhat matters most to you when a parcel arrives?",
+      "cta": "",
+      "asset": "/media/community/card-education-2.png",
+      "source": null,
+      "sourceVerified": false,
+      "status": "draft",
+      "founderToConfirm": "A look at how parcels are packed. [Founder: add a real photo or video of your packing.]"
+    },
+    {
+      "date": "2027-01-12",
+      "type": "offers",
+      "title": "Early access, explained",
+      "message": "How early access works at Yaqeen.\n\nMembers of the Yaqeen email community hear about new collections and restocks before they are announced publicly, where we can offer it.\n\nIt is free, you choose what you hear about, and you can leave at any time.\n\nJoin here: https://yaqeencollective.com/community?source=whatsapp&campaign=early-access",
+      "cta": "Join the community",
+      "asset": "/media/community/card-offers-1.png",
+      "source": null,
+      "sourceVerified": false,
+      "status": "draft"
+    },
+    {
+      "date": "2027-01-13",
+      "type": "education",
+      "title": "Care and wear",
+      "message": "A simple rule for looking after anything you buy from Yaqeen: follow the care label first.\n\nThen: wash less often than you think, dry flat or in shade, and store folded.\n\nWhat is the one item you wish you had looked after better?",
+      "cta": "",
+      "asset": "/media/community/card-education-3.png",
+      "source": null,
+      "sourceVerified": false,
+      "status": "draft",
+      "founderToConfirm": "Follow the care label first. [Founder: confirm against each product's care label.]"
+    },
+    {
+      "date": "2027-01-15",
+      "type": "reminder",
+      "title": "Jumu'ah: the khutbah",
+      "message": "Jumu'ah mubarak.\n\nOn listening during the khutbah, the Prophet ﷺ said:\n\n\"When the Imam is delivering the Khutba, and you ask your companion to keep quiet and listen, then no doubt you have done an evil act.\" (Sahih al-Bukhari 934)\n\nIf even \"be quiet\" is too much, the point is clear: give the khutbah your full attention.",
+      "cta": "",
+      "asset": "/media/community/card-jumuah-3.png",
+      "source": {
+        "kind": "hadith",
+        "ref": "Sahih al-Bukhari 934",
+        "arabic": "إِذَا قُلْتَ لِصَاحِبِكَ يَوْمَ الْجُمُعَةِ أَنْصِتْ وَالإِمَامُ يَخْطُبُ فَقَدْ لَغَوْتَ",
+        "text": "When the Imam is delivering the Khutba, and you ask your companion to keep quiet and listen, then no doubt you have done an evil act",
+        "textType": "Direct quotation of a published translation",
+        "translator": "Muhsin Khan translation, as published in the open hadith dataset (fawazahmed0/hadith-api) mirroring sunnah.com",
+        "grade": "Sahih (Sahih al-Bukhari)",
+        "consulted": "Open hadith dataset via cdn.jsdelivr.net, Arabic and English, 30 Dec 2026. sunnah.com itself blocks automated access and was NOT consulted directly.",
+        "urls": [
+          "https://sunnah.com/bukhari:934"
+        ],
+        "note": "Narrated by Abu Hurairah. The Arabic word is laghawta (you have spoken idly); the published English renders it 'done an evil act'."
+      },
+      "sourceVerified": true,
+      "status": "draft"
+    },
+    {
+      "date": "2027-01-17",
+      "type": "engagement",
+      "title": "Poll: Ramadan gifts",
+      "message": "Poll: when do you start planning Ramadan and Eid gifts?\n\n1. Before Shaban\n2. During Shaban\n3. In the last week\n4. I never plan, I improvise\n\nVote below. It helps us decide what to prepare.",
+      "cta": "Vote in the poll",
+      "asset": "/media/community/card-poll-2.png",
+      "source": null,
+      "sourceVerified": false,
+      "status": "draft"
+    },
+    {
+      "date": "2027-01-19",
+      "type": "reminder",
+      "title": "Ramadan is close",
+      "message": "Ramadan is expected around 8 February, subject to the moon being sighted. That is about three weeks away.\n\nThree small things to do now:\n1. Choose one habit to build, not five.\n2. Decide your Qur'an goal and put it in your calendar.\n3. Tell your family your plans for the first week.\n\nWhat will you start this week?",
+      "cta": "",
+      "asset": "/media/community/card-ramadan-1.png",
+      "source": null,
+      "sourceVerified": false,
+      "status": "draft"
+    },
+    {
+      "date": "2027-01-20",
+      "type": "reminder",
+      "title": "Capacity",
+      "message": "A kind reminder for anyone feeling stretched.\n\n\"Allah does not require of any soul more than what it can afford.\" (Qur'an 2:286)\n\nDo what you can, consistently. That is enough to begin with.",
+      "cta": "",
+      "asset": "/media/community/card-reminder-5.png",
+      "source": {
+        "kind": "quran",
+        "ref": "Qur'an 2:286",
+        "arabic": "لَا يُكَلِّفُ ٱللَّهُ نَفْسًا إِلَّا وُسْعَهَا",
+        "text": "Allah does not require of any soul more than what it can afford.",
+        "textType": "Direct quotation (opening clause of the verse) of a published translation",
+        "translator": "Dr Mustafa Khattab, The Clear Quran",
+        "grade": "Not applicable (Qur'an)",
+        "consulted": "quran.com page fetched 29 Dec 2026 (Arabic and translation)",
+        "urls": [
+          "https://quran.com/al-baqarah/286"
+        ],
+        "note": "The verse continues with the believers' supplication; context preserved by citing the verse number."
+      },
+      "sourceVerified": true,
+      "status": "draft"
+    },
+    {
+      "date": "2027-01-22",
+      "type": "reminder",
+      "title": "Jumu'ah: the call to prayer",
+      "message": "Jumu'ah mubarak.\n\nAllah says in Surah Al-Jumu'ah:\n\n\"O believers! When the call to prayer is made on Friday, then proceed diligently to the remembrance of Allah and leave off your business. That is best for you, if only you knew.\" (Qur'an 62:9)",
+      "cta": "",
+      "asset": "/media/community/card-jumuah-4.png",
+      "source": {
+        "kind": "quran",
+        "ref": "Qur'an 62:9",
+        "arabic": "يَـٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوٓا۟ إِذَا نُودِىَ لِلصَّلَوٰةِ مِن يَوْمِ ٱلْجُمُعَةِ فَٱسْعَوْا۟ إِلَىٰ ذِكْرِ ٱللَّهِ وَذَرُوا۟ ٱلْبَيْعَ ۚ ذَٰلِكُمْ خَيْرٌۭ لَّكُمْ إِن كُنتُمْ تَعْلَمُونَ",
+        "text": "O believers! When the call to prayer is made on Friday, then proceed ˹diligently˺ to the remembrance of Allah and leave off ˹your˺ business. That is best for you, if only you knew.",
+        "textType": "Direct quotation of a published translation",
+        "translator": "Dr Mustafa Khattab, The Clear Quran",
+        "grade": "Not applicable (Qur'an)",
+        "consulted": "quran.com page fetched 30 Dec 2026 (Arabic and translation)",
+        "urls": [
+          "https://quran.com/62/9"
+        ],
+        "note": "The surah is named for this day. The bracketed word in the translation is the translator's."
+      },
+      "sourceVerified": true,
+      "status": "draft"
+    },
+    {
+      "date": "2027-01-24",
+      "type": "offers",
+      "title": "Winter registration",
+      "message": "The Winter Collection is on its way.\n\nIf you would like to hear first, register your interest. It is free, it does not reserve stock and you do not pay anything.\n\nRegister: https://yaqeencollective.com/winter-drop?source=whatsapp&campaign=winter-registration",
+      "cta": "Register interest",
+      "asset": "/media/community/card-offers-2.png",
+      "source": null,
+      "sourceVerified": false,
+      "status": "draft"
+    },
+    {
+      "date": "2027-01-25",
+      "type": "giveaway",
+      "title": "Giveaway teaser 1",
+      "message": "Something is coming this Friday.\n\nIn the run-up to Ramadan, we are giving away one premium Yaqeen shemagh to someone in this community. Free to enter, no purchase needed.\n\nDetails on Friday, after Jumu'ah. Keep notifications on for this Channel.",
+      "cta": "Turn on notifications",
+      "asset": "/media/community/card-giveaway-1.png",
+      "source": null,
+      "sourceVerified": false,
+      "status": "draft"
+    },
+    {
+      "date": "2027-01-26",
+      "type": "engagement",
+      "title": "Poll: Ramadan preparation",
+      "message": "What would help you most to prepare for Ramadan?\n\n1. A daily reminder\n2. Gift ideas\n3. A planner\n4. Something else (tell us)\n\nVote below.",
+      "cta": "Vote in the poll",
+      "asset": "/media/community/card-poll-3.png",
+      "source": null,
+      "sourceVerified": false,
+      "status": "draft"
+    },
+    {
+      "date": "2027-01-27",
+      "type": "education",
+      "title": "Shemagh: three ways to wear",
+      "message": "Three ways to wear a shemagh.\n\n1. Loosely folded over the shoulders for everyday.\n2. Folded in a triangle and draped, for cold mornings.\n3. Wrapped once around the neck and tucked, for the wind.\n\nWhich do you use? Reply with a reaction: 1, 2 or 3.",
+      "cta": "",
+      "asset": "/media/community/card-education-4.png",
+      "source": null,
+      "sourceVerified": false,
+      "status": "draft"
+    },
+    {
+      "date": "2027-01-28",
+      "type": "giveaway",
+      "title": "Giveaway teaser 2",
+      "message": "Tomorrow, after Jumu'ah: our Ramadan community giveaway opens.\n\nPrize: one premium Yaqeen shemagh (worth £24.99), with free UK delivery. You choose the colour.\n\nEntry is free and does not need an email subscription. Know someone who would like it? Forward this message.",
+      "cta": "Forward to a friend",
+      "asset": "/media/community/card-giveaway-2.png",
+      "source": null,
+      "sourceVerified": false,
+      "status": "draft"
+    }
+  ],
+  "cards": {
+    "card-welcome": {
+      "label": "WELCOME",
+      "headline": "Which colour do you reach for most?",
+      "source": null,
+      "dir": "E"
+    },
+    "card-reminder-1": {
+      "label": "JUMU'AH REMINDER",
+      "headline": "So, surely with hardship comes ease.",
+      "source": "Qur'an 94:5-6",
+      "arabic": "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
+      "dir": "A"
+    },
+    "card-reminder-2": {
+      "label": "REMINDER",
+      "headline": "The reward of deeds depends upon the intentions.",
+      "source": "Sahih al-Bukhari 1",
+      "arabic": "إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى",
+      "dir": "B"
+    },
+    "card-reminder-3": {
+      "label": "JUMU'AH REMINDER",
+      "headline": "Surely in the remembrance of Allah do hearts find comfort.",
+      "source": "Qur'an 13:28",
+      "arabic": "ٱلَّذِينَ ءَامَنُواْ وَتَطْمَئِنُّ قُلُوبُهُم بِذِكْرِ ٱللَّهِ ۗ أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ",
+      "dir": "C"
+    },
+    "card-reminder-4": {
+      "label": "JUMU'AH REMINDER",
+      "headline": "Your smiling in the face of your brother is charity.",
+      "source": "Jami' at-Tirmidhi 1956 · Sahih",
+      "arabic": "تَبَسُّمُكَ فِي وَجْهِ أَخِيكَ لَكَ صَدَقَةٌ",
+      "dir": "D"
+    },
+    "card-reminder-5": {
+      "label": "REMINDER",
+      "headline": "Allah does not require of any soul more than what it can afford.",
+      "source": "Qur'an 2:286",
+      "arabic": "لَا يُكَلِّفُ ٱللَّهُ نَفْسًا إِلَّا وُسْعَهَا",
+      "dir": "E"
+    },
+    "card-reminder-6": {
+      "label": "JUMU'AH REMINDER",
+      "headline": "The best of you is the best to his wives, and I am the best of you to my wives.",
+      "source": "Jami' at-Tirmidhi 3895 · Sahih",
+      "arabic": "خَيْرُكُمْ خَيْرُكُمْ لِأَهْلِهِ وَأَنَا خَيْرُكُمْ لِأَهْلِي",
+      "note": "Ahl means family or household.",
+      "dir": "Adusk"
+    },
+    "card-education-1": {
+      "label": "HOW WE CHOOSE",
+      "headline": "Would we wear it ourselves?",
+      "source": null,
+      "dir": "D"
+    },
+    "card-education-2": {
+      "label": "BEHIND THE SCENES",
+      "headline": "What happens after you order.",
+      "source": null,
+      "dir": "B"
+    },
+    "card-education-3": {
+      "label": "CARE AND WEAR",
+      "headline": "Follow the care label first.",
+      "source": null,
+      "dir": "E"
+    },
+    "card-education-4": {
+      "label": "SHEMAGH",
+      "headline": "Three ways to wear a shemagh.",
+      "source": null,
+      "dir": "P",
+      "photo": "shemagh-qafsah.jpg"
+    },
+    "card-poll-1": {
+      "label": "POLL",
+      "headline": "What should Yaqeen make more of this year?",
+      "source": null,
+      "dir": "D"
+    },
+    "card-poll-2": {
+      "label": "POLL",
+      "headline": "When do you plan Ramadan and Eid gifts?",
+      "source": null,
+      "dir": "B"
+    },
+    "card-poll-3": {
+      "label": "POLL",
+      "headline": "What would help you prepare for Ramadan?",
+      "source": null,
+      "dir": "Adusk"
+    },
+    "card-engage-1": {
+      "label": "COMMUNITY",
+      "headline": "What is one habit that made your Ramadan better?",
+      "source": null,
+      "dir": "C"
+    },
+    "card-offers-1": {
+      "label": "EARLY ACCESS",
+      "headline": "Hear first, for free.",
+      "source": null,
+      "dir": "B"
+    },
+    "card-offers-2": {
+      "label": "THE WINTER COLLECTION",
+      "headline": "Register your interest.",
+      "source": null,
+      "dir": "E"
+    },
+    "card-ramadan-1": {
+      "label": "RAMADAN",
+      "headline": "About three weeks away.",
+      "source": null,
+      "dir": "C"
+    },
+    "card-giveaway-1": {
+      "label": "COMING FRIDAY",
+      "headline": "A Yaqeen community giveaway.",
+      "source": null,
+      "dir": "G"
+    },
+    "card-giveaway-2": {
+      "label": "GIVEAWAY",
+      "headline": "One premium shemagh. Free to enter.",
+      "source": null,
+      "dir": "P",
+      "photo": "shemagh-sayyani.jpg"
+    },
+    "card-jumuah-1": {
+      "label": "JUMU'AH",
+      "headline": "Anyone of you attending the Friday prayers should take a bath.",
+      "source": "Sahih al-Bukhari 877",
+      "arabic": "إِذَا جَاءَ أَحَدُكُمُ الْجُمُعَةَ فَلْيَغْتَسِلْ",
+      "dir": "A"
+    },
+    "card-jumuah-2": {
+      "label": "JUMU'AH",
+      "headline": "Going early to Jumu'ah: the first hour is like offering a camel.",
+      "source": "Sahih al-Bukhari 881",
+      "arabic": "مَنِ اغْتَسَلَ يَوْمَ الْجُمُعَةِ غُسْلَ الْجَنَابَةِ ثُمَّ رَاحَ فَكَأَنَّمَا قَرَّبَ بَدَنَةً",
+      "dir": "B"
+    },
+    "card-jumuah-3": {
+      "label": "JUMU'AH",
+      "headline": "Give the khutbah your full attention.",
+      "source": "Sahih al-Bukhari 934",
+      "arabic": "إِذَا قُلْتَ لِصَاحِبِكَ يَوْمَ الْجُمُعَةِ أَنْصِتْ وَالإِمَامُ يَخْطُبُ فَقَدْ لَغَوْتَ",
+      "dir": "D"
+    },
+    "card-jumuah-4": {
+      "label": "JUMU'AH",
+      "headline": "When the call is made on Friday, proceed to the remembrance of Allah.",
+      "source": "Qur'an 62:9",
+      "arabic": "يَـٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوٓا۟ إِذَا نُودِىَ لِلصَّلَوٰةِ مِن يَوْمِ ٱلْجُمُعَةِ فَٱسْعَوْا۟ إِلَىٰ ذِكْرِ ٱللَّهِ وَذَرُوا۟ ٱلْبَيْعَ ۚ ذَٰلِكُمْ خَيْرٌۭ لَّكُمْ إِن كُنتُمْ تَعْلَمُونَ",
+      "dir": "A"
+    }
   },
-  {
-   "date": "2027-01-01",
-   "type": "reminder",
-   "title": "Jumu'ah reminder",
-   "message": "Jumu'ah mubarak.\n\nA reminder for the first Friday of the year:\n\n\"So, surely with hardship comes ease.\" (Qur'an 94:5-6)\n\nWhatever is heavy this week, it is not the end of the sentence.",
-   "cta": "",
-   "asset": "/media/community/card-reminder-1.png",
-   "source": {
-    "kind": "quran",
-    "ref": "Qur'an 94:5-6",
-    "arabic": "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
-    "text": "So, surely with hardship comes ease.",
-    "textType": "Direct quotation of a published translation",
-    "translator": "Dr Mustafa Khattab, The Clear Quran",
-    "grade": "Not applicable (Qur'an)",
-    "consulted": "quran.com page fetched 29 Dec 2026 (Arabic and translation)",
-    "urls": [
-     "https://quran.com/94/5-6"
-    ],
-    "note": "94:5 and 94:6 repeat the same statement."
-   },
-   "sourceVerified": true,
-   "status": "draft"
-  },
-  {
-   "date": "2027-01-03",
-   "type": "education",
-   "title": "How we choose",
-   "message": "How do we decide what Yaqeen sells?\n\nThree questions before anything goes on the site: Would we wear it ourselves? Does it feel good in the hand? Is the price fair for what it is?\n\nIf you could ask the person choosing one thing about a piece, what would it be? Reply with a reaction and we will answer in the next update.",
-   "cta": "",
-   "asset": "/media/community/card-education-1.png",
-   "source": null,
-   "sourceVerified": false,
-   "status": "draft",
-   "founderToConfirm": "Three questions before anything goes on the site. [Founder: confirm these three questions are yours.]"
-  },
-  {
-   "date": "2027-01-05",
-   "type": "engagement",
-   "title": "Poll: next product",
-   "message": "Quick poll. What should Yaqeen make more of this year?\n\n1. Shemaghs\n2. Kufis\n3. Prayer mats\n4. Thobes\n\nVote with the poll below. We read every result.",
-   "cta": "Vote in the poll",
-   "asset": "/media/community/card-poll-1.png",
-   "source": null,
-   "sourceVerified": false,
-   "status": "draft"
-  },
-  {
-   "date": "2027-01-06",
-   "type": "reminder",
-   "title": "Intentions",
-   "message": "A small reminder at the start of the year.\n\n\"The reward of deeds depends upon the intentions.\" (Sahih al-Bukhari 1, as translated by Muhsin Khan)\n\nBefore the busy weeks begin, what is one thing you want to do with a clear intention?",
-   "cta": "",
-   "asset": "/media/community/card-reminder-2.png",
-   "source": {
-    "kind": "hadith",
-    "ref": "Sahih al-Bukhari 1",
-    "arabic": "إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى",
-    "text": "The reward of deeds depends upon the intentions and every person will get the reward according to what he has intended.",
-    "textType": "Direct quotation of a published translation",
-    "translator": "Muhsin Khan (as in the open hadith dataset)",
-    "grade": "Included in Sahih al-Bukhari (no separate grading)",
-    "consulted": "Open hadith dataset by fawazahmed0 via cdn.jsdelivr.net, 29 Dec 2026. sunnah.com blocked automated access (Cloudflare challenge), so it was NOT consulted.",
-    "urls": [
-     "https://sunnah.com/bukhari:1"
-    ],
-    "note": "The Arabic 'innama al-a'malu bin-niyyat' is often rendered 'actions are judged by intentions'; the Khan wording above is one published translation. Also reported in Sahih Muslim (commonly cited as 1907); not verified, so not cited."
-   },
-   "sourceVerified": true,
-   "status": "draft"
-  },
-  {
-   "date": "2027-01-08",
-   "type": "reminder",
-   "title": "Jumu'ah reminder",
-   "message": "Jumu'ah mubarak.\n\n\"Surely in the remembrance of Allah do hearts find comfort.\" (Qur'an 13:28)\n\nTen quiet minutes of dhikr after Jumu'ah is a good place to start.",
-   "cta": "",
-   "asset": "/media/community/card-reminder-3.png",
-   "source": {
-    "kind": "quran",
-    "ref": "Qur'an 13:28",
-    "arabic": "ٱلَّذِينَ ءَامَنُواْ وَتَطْمَئِنُّ قُلُوبُهُم بِذِكْرِ ٱللَّهِ ۗ أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ",
-    "text": "Surely in the remembrance of Allah do hearts find comfort.",
-    "textType": "Direct quotation (second sentence of the verse) of a published translation",
-    "translator": "Dr Mustafa Khattab, The Clear Quran",
-    "grade": "Not applicable (Qur'an)",
-    "consulted": "quran.com page fetched 29 Dec 2026 (Arabic and translation)",
-    "urls": [
-     "https://quran.com/ar-rad/28"
-    ],
-    "note": "The first part of the verse describes those who believe and whose hearts find comfort."
-   },
-   "sourceVerified": true,
-   "status": "draft"
-  },
-  {
-   "date": "2027-01-10",
-   "type": "engagement",
-   "title": "Community question",
-   "message": "What is one habit that made your Ramadan better last year?\n\nIt can be small. Share it with a reaction below and we will collect the best ideas into a post before Ramadan.",
-   "cta": "React",
-   "asset": "/media/community/card-engage-1.png",
-   "source": null,
-   "sourceVerified": false,
-   "status": "draft"
-  },
-  {
-   "date": "2027-01-11",
-   "type": "education",
-   "title": "Behind the scenes: parcels",
-   "message": "Behind the scenes: what happens after you order.\n\nWe will share a look at how parcels are packed this week.\n\nWhat matters most to you when a parcel arrives?",
-   "cta": "",
-   "asset": "/media/community/card-education-2.png",
-   "source": null,
-   "sourceVerified": false,
-   "status": "draft",
-   "founderToConfirm": "A look at how parcels are packed. [Founder: add a real photo or video of your packing.]"
-  },
-  {
-   "date": "2027-01-12",
-   "type": "offers",
-   "title": "Early access, explained",
-   "message": "How early access works at Yaqeen.\n\nMembers of the Yaqeen email community hear about new collections and restocks before they are announced publicly, where we can offer it.\n\nIt is free, you choose what you hear about, and you can leave at any time.\n\nJoin here: https://yaqeencollective.com/community?source=whatsapp&campaign=early-access",
-   "cta": "Join the community",
-   "asset": "/media/community/card-offers-1.png",
-   "source": null,
-   "sourceVerified": false,
-   "status": "draft"
-  },
-  {
-   "date": "2027-01-13",
-   "type": "education",
-   "title": "Care and wear",
-   "message": "A simple rule for looking after anything you buy from Yaqeen: follow the care label first.\n\nThen: wash less often than you think, dry flat or in shade, and store folded.\n\nWhat is the one item you wish you had looked after better?",
-   "cta": "",
-   "asset": "/media/community/card-education-3.png",
-   "source": null,
-   "sourceVerified": false,
-   "status": "draft",
-   "founderToConfirm": "Follow the care label first. [Founder: confirm against each product's care label.]"
-  },
-  {
-   "date": "2027-01-15",
-   "type": "reminder",
-   "title": "Jumu'ah reminder",
-   "message": "Jumu'ah mubarak.\n\n\"Your smiling in the face of your brother is charity.\" (Jami' at-Tirmidhi 1956)\n\nOne easy charity today: greet someone at the masjid first.",
-   "cta": "",
-   "asset": "/media/community/card-reminder-4.png",
-   "source": {
-    "kind": "hadith",
-    "ref": "Jami' at-Tirmidhi 1956",
-    "arabic": "تَبَسُّمُكَ فِي وَجْهِ أَخِيكَ لَكَ صَدَقَةٌ",
-    "text": "Your smiling in the face of your brother is charity.",
-    "textType": "Direct quotation of a published translation (first sentence of a longer hadith)",
-    "translator": "Darussalam (as in the open hadith dataset)",
-    "grade": "Sahih (al-Albani, Ahmad Shakir); isnad hasan (Zubair Ali Za'i)",
-    "consulted": "Open hadith dataset via cdn.jsdelivr.net, 29 Dec 2026; sunnah.com blocked, not consulted.",
-    "urls": [
-     "https://sunnah.com/tirmidhi:1956"
-    ],
-    "note": "The full hadith continues with other acts of charity."
-   },
-   "sourceVerified": true,
-   "status": "draft"
-  },
-  {
-   "date": "2027-01-17",
-   "type": "engagement",
-   "title": "Poll: Ramadan gifts",
-   "message": "Poll: when do you start planning Ramadan and Eid gifts?\n\n1. Before Shaban\n2. During Shaban\n3. In the last week\n4. I never plan, I improvise\n\nVote below. It helps us decide what to prepare.",
-   "cta": "Vote in the poll",
-   "asset": "/media/community/card-poll-2.png",
-   "source": null,
-   "sourceVerified": false,
-   "status": "draft"
-  },
-  {
-   "date": "2027-01-19",
-   "type": "reminder",
-   "title": "Ramadan is close",
-   "message": "Ramadan is expected around 8 February, subject to the moon being sighted. That is about three weeks away.\n\nThree small things to do now:\n1. Choose one habit to build, not five.\n2. Decide your Qur'an goal and put it in your calendar.\n3. Tell your family your plans for the first week.\n\nWhat will you start this week?",
-   "cta": "",
-   "asset": "/media/community/card-ramadan-1.png",
-   "source": null,
-   "sourceVerified": false,
-   "status": "draft"
-  },
-  {
-   "date": "2027-01-20",
-   "type": "reminder",
-   "title": "Capacity",
-   "message": "A kind reminder for anyone feeling stretched.\n\n\"Allah does not require of any soul more than what it can afford.\" (Qur'an 2:286)\n\nDo what you can, consistently. That is enough to begin with.",
-   "cta": "",
-   "asset": "/media/community/card-reminder-5.png",
-   "source": {
-    "kind": "quran",
-    "ref": "Qur'an 2:286",
-    "arabic": "لَا يُكَلِّفُ ٱللَّهُ نَفْسًا إِلَّا وُسْعَهَا",
-    "text": "Allah does not require of any soul more than what it can afford.",
-    "textType": "Direct quotation (opening clause of the verse) of a published translation",
-    "translator": "Dr Mustafa Khattab, The Clear Quran",
-    "grade": "Not applicable (Qur'an)",
-    "consulted": "quran.com page fetched 29 Dec 2026 (Arabic and translation)",
-    "urls": [
-     "https://quran.com/al-baqarah/286"
-    ],
-    "note": "The verse continues with the believers' supplication; context preserved by citing the verse number."
-   },
-   "sourceVerified": true,
-   "status": "draft"
-  },
-  {
-   "date": "2027-01-22",
-   "type": "reminder",
-   "title": "Jumu'ah reminder",
-   "message": "Jumu'ah mubarak.\n\n\"The best of you is the best to his wives, and I am the best of you to my wives.\" (Jami' at-Tirmidhi 3895, graded Sahih)\n\nA note on the wording: the Arabic word ahl means one's family or household, and some English translations render it \"wives\". Either way, the measure is how we treat the people at home. Do one thoughtful thing for your household today.",
-   "cta": "",
-   "asset": "/media/community/card-reminder-6.png",
-   "source": {
-    "kind": "hadith",
-    "ref": "Jami' at-Tirmidhi 3895",
-    "arabic": "خَيْرُكُمْ خَيْرُكُمْ لِأَهْلِهِ وَأَنَا خَيْرُكُمْ لِأَهْلِي",
-    "text": "The best of you is the best to his wives, and I am the best of you to my wives.",
-    "textType": "Direct quotation of a published translation",
-    "translator": "Darussalam (as in the open hadith dataset)",
-    "grade": "Sahih (al-Albani, Ahmad Shakir); hasan sahih (Bashar Awad Ma'ruf); hasan (Zubair Ali Za'i). At-Tirmidhi: hasan gharib sahih.",
-    "consulted": "Open hadith dataset via cdn.jsdelivr.net, 29 Dec 2026; sunnah.com blocked, not consulted.",
-    "urls": [
-     "https://sunnah.com/tirmidhi:3895"
-    ],
-    "note": "The Arabic word 'ahl' (لأهله) means one's family or household. Some English translations, including this one, render it 'wives'. The post states this."
-   },
-   "sourceVerified": true,
-   "status": "draft"
-  },
-  {
-   "date": "2027-01-24",
-   "type": "offers",
-   "title": "Winter registration",
-   "message": "The Winter Collection is on its way.\n\nIf you would like to hear first, register your interest. It is free, it does not reserve stock and you do not pay anything.\n\nRegister: https://yaqeencollective.com/winter-drop?source=whatsapp&campaign=winter-registration",
-   "cta": "Register interest",
-   "asset": "/media/community/card-offers-2.png",
-   "source": null,
-   "sourceVerified": false,
-   "status": "draft"
-  },
-  {
-   "date": "2027-01-25",
-   "type": "giveaway",
-   "title": "Giveaway teaser 1",
-   "message": "Something is coming this Friday.\n\nIn the run-up to Ramadan, we are giving away one premium Yaqeen shemagh to someone in this community. Free to enter, no purchase needed.\n\nDetails on Friday, after Jumu'ah. Keep notifications on for this Channel.",
-   "cta": "Turn on notifications",
-   "asset": "/media/community/card-giveaway-1.png",
-   "source": null,
-   "sourceVerified": false,
-   "status": "draft"
-  },
-  {
-   "date": "2027-01-26",
-   "type": "engagement",
-   "title": "Poll: Ramadan preparation",
-   "message": "What would help you most to prepare for Ramadan?\n\n1. A daily reminder\n2. Gift ideas\n3. A planner\n4. Something else (tell us)\n\nVote below.",
-   "cta": "Vote in the poll",
-   "asset": "/media/community/card-poll-3.png",
-   "source": null,
-   "sourceVerified": false,
-   "status": "draft"
-  },
-  {
-   "date": "2027-01-27",
-   "type": "education",
-   "title": "Shemagh: three ways to wear",
-   "message": "Three ways to wear a shemagh.\n\n1. Loosely folded over the shoulders for everyday.\n2. Folded in a triangle and draped, for cold mornings.\n3. Wrapped once around the neck and tucked, for the wind.\n\nWhich do you use? Reply with a reaction: 1, 2 or 3.",
-   "cta": "",
-   "asset": "/media/community/card-education-4.png",
-   "source": null,
-   "sourceVerified": false,
-   "status": "draft"
-  },
-  {
-   "date": "2027-01-28",
-   "type": "giveaway",
-   "title": "Giveaway teaser 2",
-   "message": "Tomorrow, after Jumu'ah: our Ramadan community giveaway opens.\n\nPrize: one premium Yaqeen shemagh (worth £24.99), with free UK delivery. You choose the colour.\n\nEntry is free and does not need an email subscription. Know someone who would like it? Forward this message.",
-   "cta": "Forward to a friend",
-   "asset": "/media/community/card-giveaway-2.png",
-   "source": null,
-   "sourceVerified": false,
-   "status": "draft"
+  "stories": {
+    "story-community": {
+      "label": "YOU'RE INVITED",
+      "headline": "Join the Yaqeen community.",
+      "sub": "Early access, member offers and giveaways. Free to join.",
+      "cta": "yaqeencollective.com/community"
+    },
+    "story-whatsapp": {
+      "label": "WHATSAPP CHANNEL",
+      "headline": "Follow Yaqeen on WhatsApp.",
+      "sub": "New collections, restocks, polls and reminders.",
+      "cta": "Link in bio"
+    },
+    "post-community": {
+      "label": "YAQEEN COMMUNITY",
+      "headline": "You're invited.",
+      "sub": "Early access. Member offers. Giveaways.",
+      "cta": "yaqeencollective.com/community"
+    }
   }
- ],
- "cards": {
-  "card-welcome": {
-   "label": "WELCOME",
-   "headline": "Which colour do you reach for most?",
-   "source": null,
-   "dir": "E"
-  },
-  "card-reminder-1": {
-   "label": "JUMU'AH REMINDER",
-   "headline": "So, surely with hardship comes ease.",
-   "source": "Qur'an 94:5-6",
-   "arabic": "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
-   "dir": "A"
-  },
-  "card-reminder-2": {
-   "label": "REMINDER",
-   "headline": "The reward of deeds depends upon the intentions.",
-   "source": "Sahih al-Bukhari 1",
-   "arabic": "إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى",
-   "dir": "B"
-  },
-  "card-reminder-3": {
-   "label": "JUMU'AH REMINDER",
-   "headline": "Surely in the remembrance of Allah do hearts find comfort.",
-   "source": "Qur'an 13:28",
-   "arabic": "ٱلَّذِينَ ءَامَنُواْ وَتَطْمَئِنُّ قُلُوبُهُم بِذِكْرِ ٱللَّهِ ۗ أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ",
-   "dir": "C"
-  },
-  "card-reminder-4": {
-   "label": "JUMU'AH REMINDER",
-   "headline": "Your smiling in the face of your brother is charity.",
-   "source": "Jami' at-Tirmidhi 1956 · Sahih",
-   "arabic": "تَبَسُّمُكَ فِي وَجْهِ أَخِيكَ لَكَ صَدَقَةٌ",
-   "dir": "D"
-  },
-  "card-reminder-5": {
-   "label": "REMINDER",
-   "headline": "Allah does not require of any soul more than what it can afford.",
-   "source": "Qur'an 2:286",
-   "arabic": "لَا يُكَلِّفُ ٱللَّهُ نَفْسًا إِلَّا وُسْعَهَا",
-   "dir": "E"
-  },
-  "card-reminder-6": {
-   "label": "JUMU'AH REMINDER",
-   "headline": "The best of you is the best to his wives, and I am the best of you to my wives.",
-   "source": "Jami' at-Tirmidhi 3895 · Sahih",
-   "arabic": "خَيْرُكُمْ خَيْرُكُمْ لِأَهْلِهِ وَأَنَا خَيْرُكُمْ لِأَهْلِي",
-   "note": "Ahl means family or household.",
-   "dir": "Adusk"
-  },
-  "card-education-1": {
-   "label": "HOW WE CHOOSE",
-   "headline": "Would we wear it ourselves?",
-   "source": null,
-   "dir": "D"
-  },
-  "card-education-2": {
-   "label": "BEHIND THE SCENES",
-   "headline": "What happens after you order.",
-   "source": null,
-   "dir": "B"
-  },
-  "card-education-3": {
-   "label": "CARE AND WEAR",
-   "headline": "Follow the care label first.",
-   "source": null,
-   "dir": "E"
-  },
-  "card-education-4": {
-   "label": "SHEMAGH",
-   "headline": "Three ways to wear a shemagh.",
-   "source": null,
-   "dir": "P",
-   "photo": "shemagh-qafsah.jpg"
-  },
-  "card-poll-1": {
-   "label": "POLL",
-   "headline": "What should Yaqeen make more of this year?",
-   "source": null,
-   "dir": "D"
-  },
-  "card-poll-2": {
-   "label": "POLL",
-   "headline": "When do you plan Ramadan and Eid gifts?",
-   "source": null,
-   "dir": "B"
-  },
-  "card-poll-3": {
-   "label": "POLL",
-   "headline": "What would help you prepare for Ramadan?",
-   "source": null,
-   "dir": "Adusk"
-  },
-  "card-engage-1": {
-   "label": "COMMUNITY",
-   "headline": "What is one habit that made your Ramadan better?",
-   "source": null,
-   "dir": "C"
-  },
-  "card-offers-1": {
-   "label": "EARLY ACCESS",
-   "headline": "Hear first, for free.",
-   "source": null,
-   "dir": "B"
-  },
-  "card-offers-2": {
-   "label": "THE WINTER COLLECTION",
-   "headline": "Register your interest.",
-   "source": null,
-   "dir": "E"
-  },
-  "card-ramadan-1": {
-   "label": "RAMADAN",
-   "headline": "About three weeks away.",
-   "source": null,
-   "dir": "C"
-  },
-  "card-giveaway-1": {
-   "label": "COMING FRIDAY",
-   "headline": "A Yaqeen community giveaway.",
-   "source": null,
-   "dir": "G"
-  },
-  "card-giveaway-2": {
-   "label": "GIVEAWAY",
-   "headline": "One premium shemagh. Free to enter.",
-   "source": null,
-   "dir": "P",
-   "photo": "shemagh-sayyani.jpg"
-  }
- },
- "stories": {
-  "story-community": {
-   "label": "YOU'RE INVITED",
-   "headline": "Join the Yaqeen community.",
-   "sub": "Early access, member offers and giveaways. Free to join.",
-   "cta": "yaqeencollective.com/community"
-  },
-  "story-whatsapp": {
-   "label": "WHATSAPP CHANNEL",
-   "headline": "Follow Yaqeen on WhatsApp.",
-   "sub": "New collections, restocks, polls and reminders.",
-   "cta": "Link in bio"
-  },
-  "post-community": {
-   "label": "YAQEEN COMMUNITY",
-   "headline": "You're invited.",
-   "sub": "Early access. Member offers. Giveaways.",
-   "cta": "yaqeencollective.com/community"
-  }
- }
 }

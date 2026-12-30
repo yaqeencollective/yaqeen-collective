@@ -8,6 +8,8 @@ import { adminFetch } from "./api";
 import { Field, Stat, Table, Td, field, money } from "./ui";
 import { GrowthScreen } from "./growth";
 import { ContentQueue } from "./content-queue";
+import { Today } from "./today";
+import { NotifyPanel } from "./notify-panel";
 import { DEFAULT_REFERRAL } from "@/lib/customer-referral";
 
 type Approval = { id: string; agent: string; title: string; type: string; hash: string; reason: string | null; benefit: string | null; risk: string; createdAt: string; view: { headline: string; fields: { label: string; value: string }[] } };
@@ -17,7 +19,7 @@ type Product = { handle: string; title: string; pricePence: number; costKnown: b
 type Hub = { approvals: Approval[]; referrals: { config: typeof DEFAULT_REFERRAL; codes: number; rewards: Reward[] }; journeys: Record<string, string | number>; partners: Partner[]; products: Product[]; missingTables: string[] };
 type Commercial = { community: { subscribed: number; pending: number; newLast30: number; bySource: Record<string, number> }; whatsappClicks30d: Record<string, number>; giveawayEntries30d: number; sales30d: { orders: number; netPence: number }; referrals: { live: boolean }; notTracked: string[] };
 
-const TABS = [["content", "Content"], ["overview", "Overview"], ["approvals", "Approvals"], ["promotions", "Promotions"], ["referrals", "Referrals"], ["emails", "Emails and journeys"], ["partners", "Partners"], ["calendar", "Creators and calendar"]] as const;
+const TABS = [["today", "Today"], ["content", "Content"], ["approvals", "Approvals"], ["promotions", "Promotions"], ["referrals", "Referrals"], ["emails", "Emails and journeys"], ["partners", "Partners"], ["calendar", "Creators and calendar"]] as const;
 type Tab = (typeof TABS)[number][0];
 const gbp = (p: number) => `£${(p / 100).toFixed(2)}`;
 
@@ -26,7 +28,7 @@ export function GrowthHubApp({ configured }: { configured: boolean }) {
 }
 
 function Hub({ token }: { token: string }) {
-  const [tab, setTab] = useState<Tab>("content");
+  const [tab, setTab] = useState<Tab>("today");
   useEffect(() => { const h = window.location.hash.slice(1) as Tab; if (TABS.some(([k]) => k === h)) setTab(h); }, []);
   const pick = (t: Tab) => { setTab(t); history.replaceState(null, "", `#${t}`); };
   const hub = useAdminGet<Hub>(token, "/api/admin/growth-hub");
@@ -37,9 +39,10 @@ function Hub({ token }: { token: string }) {
       <nav aria-label="Growth sections" className="-mx-1 flex gap-1 overflow-x-auto pb-1">
         {TABS.map(([k, label]) => <button key={k} onClick={() => pick(k)} aria-current={tab === k ? "page" : undefined} className={`press inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 text-meta font-medium ${tab === k ? "bg-white text-black" : "text-silver hover:text-white"}`}>{label}{k === "approvals" && pending > 0 && <span className="rounded-full bg-gold px-2 text-fine text-black">{pending}</span>}</button>)}
       </nav>
+      {tab === "today" && <Today token={token} go={(t) => pick(t as Tab)} notifyTest={<NotifyPanel token={token} />} />}
       {tab === "content" && <ContentQueue token={token} initialShare={typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("url") ?? new URLSearchParams(window.location.search).get("text") ?? undefined : undefined} />}
       <Async loading={hub.loading} error={hub.error} retry={hub.reload}>
-        {hub.data && tab === "overview" && <Overview hub={hub.data} com={com.data} pick={pick} />}
+        
         {hub.data && tab === "approvals" && <Approvals token={token} rows={hub.data.approvals} reload={hub.reload} />}
         {hub.data && tab === "promotions" && <Promotions token={token} products={hub.data.products} />}
         {hub.data && tab === "referrals" && <Referrals token={token} data={hub.data.referrals} reload={hub.reload} />}
@@ -47,38 +50,6 @@ function Hub({ token }: { token: string }) {
         {hub.data && tab === "partners" && <Partners token={token} rows={hub.data.partners} reload={hub.reload} />}
         {tab === "calendar" && <GrowthScreen token={token} />}
       </Async>
-    </div>
-  );
-}
-
-function Overview({ hub, com, pick }: { hub: Hub; com?: Commercial | null; pick: (t: Tab) => void }) {
-  const unknownCost = hub.products.filter((p) => !p.costKnown).length;
-  const todo: [string, string, string, string][] = [
-    [`${hub.approvals.length} item${hub.approvals.length === 1 ? "" : "s"} waiting for your approval`, "Everything agents and journeys prepare lands here first.", "#approvals", hub.approvals.length ? "Review" : ""],
-    [unknownCost ? `${unknownCost} product${unknownCost === 1 ? " has" : "s have"} no recorded cost` : "", "Promotions and commissions refuse to run on unknown costs.", "/admin/finance", unknownCost ? "Enter costs" : ""],
-    [hub.referrals.config.enabled && hub.referrals.config.approved ? "" : "Referral programme is off", "Switch on after the margin check passes.", "#referrals", hub.referrals.config.enabled && hub.referrals.config.approved ? "" : "Set up"],
-    [hub.journeys.welcome === "off" && hub.journeys.post_purchase === "off" && hub.journeys.winback === "off" ? "Email journeys are off" : "", "Turn on proposals so welcome and review emails are prepared for you.", "#emails", "Set up"],
-  ];
-  return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-14">
-      <section className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4">
-        <Stat label="Subscribers" value={com?.community.subscribed ?? "–"} sub={`${com?.community.pending ?? 0} unconfirmed, ${com?.community.newLast30 ?? 0} new in 30 days`} />
-        <Stat label="WhatsApp clicks, 30 days" value={Object.values(com?.whatsappClicks30d ?? {}).reduce((a, b) => a + b, 0)} sub="Clicks are not followers" />
-        <Stat label="Giveaway entries, 30 days" value={com?.giveawayEntries30d ?? "–"} />
-        <Stat label="Net sales, 30 days" value={money(com?.sales30d.netPence ?? 0)} sub={`${com?.sales30d.orders ?? 0} orders`} />
-      </section>
-      <section>
-        <h2 className="t-h3 text-white">What needs you</h2>
-        <ul className="mt-4 border-t border-line">
-          {todo.filter((t) => t[0]).map(([a, b, href, cta]) => <li key={a} className="flex items-center justify-between gap-6 border-b border-line py-4"><span><span className="block text-row text-white">{a}</span><span className="text-meta text-silver">{b}</span></span>{cta && (href.startsWith("#") ? <button className={btn("outline", "md")} onClick={() => pick(href.slice(1) as Tab)}>{cta}</button> : <Link className={btn("outline", "md")} href={href}>{cta}</Link>)}</li>)}
-          {todo.every((t) => !t[0]) && <li className="py-6 text-meta text-ash">Nothing is waiting for you.</li>}
-        </ul>
-      </section>
-      <section className="grid gap-3 text-meta text-silver">
-        <h2 className="t-h3 text-white">Other places</h2>
-        <p><Link href="/admin/community" className="underline">Community, WhatsApp and giveaways</Link> · <Link href="/admin/emails" className="underline">Email studio (previews, test sends)</Link> · <Link href="/admin/agents" className="underline">Agents</Link> · <Link href="/admin/finance" className="underline">Finance and product costs</Link></p>
-        {com?.notTracked.map((n) => <p key={n} className="text-ash">{n}</p>)}
-      </section>
     </div>
   );
 }

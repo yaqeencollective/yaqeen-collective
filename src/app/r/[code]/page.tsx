@@ -39,4 +39,4 @@ async function Body({ params }: { params: Promise<{ code: string }> }) {
     </main>
   );
 }
-export default function Page(props: { params: Promise<{ code: string }> }) { return <div className="top-pad"><Suspense fallback={null}><Body params={props.params} /></Suspense></div>; }
+export default function Page(props: { params: Promise<{ code: string }> }) { return <div className="top-pad"><Suspense fallback={<div className="min-h-[100svh]" aria-hidden />}><Body params={props.params} /></Suspense></div>; }

@@ -12,7 +12,6 @@ import { Reveal } from "@/components/ui/reveal";
 import { WovenMark } from "@/components/ui/woven-mark";
 import { ProductRail } from "@/components/product-card";
 import { getCollection } from "@/lib/commerce";
-import { cardImage } from "@/lib/media-roles";
 import { legalPage, NEW_PAGES } from "@/lib/legal";
 import site from "../../../../data/site.json";
 
@@ -128,43 +127,22 @@ const channelCode = (() => {
 /** Our story — only the brand's own words, set large, over the brand film's first frame. */
 async function About() {
   const best = await getCollection("bestsellers");
-  const pillarRows = await Promise.all(PILLARS.map(async (pl) => { const c = await getCollection(pl.handle); return { ...pl, empty: !c, image: cardImage(c?.products[0]?.images ?? []) }; }));
+  const pillarRows = await Promise.all(PILLARS.map(async (pl) => ({ ...pl, empty: !(await getCollection(pl.handle)) })));
   // A pillar whose range has nothing public in it (for example its only product is private) keeps its place but links to the shop, not an empty page.
-  const pillars = pillarRows.map((p) => (p.empty ? { ...p, href: "/shop", image: best?.products[0] ? cardImage(best.products[0].images) : p.image } : p));
+  const pillars = pillarRows.map((p) => (p.empty ? { ...p, href: "/shop" } : p));
   return (
     <article>
-      <header className="relative isolate flex min-h-[78svh] items-end overflow-hidden bg-black">
+      <header className="relative isolate flex min-h-[46svh] items-end overflow-hidden bg-black md:min-h-[52svh]">
         <div className="absolute inset-0 -z-10">
           <SmartImage src="/media/hero/hero-poster.jpg" alt="" fill priority quality={85} sizes="100vw" className="object-cover [object-position:50%_45%]" />
           <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/30" />
         </div>
-        <div className="wrap w-full pb-12 pt-40 md:pb-16">
+        <div className="wrap w-full pb-10 pt-32 md:pb-14">
           <h1 className="t-hero animate-rise max-w-[12ch]">Our story</h1>
         </div>
       </header>
 
-      <section className="wrap section-y">
-        <Reveal>
-          <p className="t-display max-w-[26ch]">{site.brand.about[0]}</p>
-          <p className="t-lead mt-8 max-w-xl">{site.brand.about[1]}</p>
-        </Reveal>
-        <ul className="mt-16 grid gap-x-5 gap-y-10 md:mt-24 md:grid-cols-3">
-          {pillars.map((pl) => (
-            <li key={pl.t}>
-              <Link href={pl.href} className="group block">
-                <span className="relative block aspect-square w-full overflow-hidden bg-obsidian">
-                  <SmartImage src={pl.image?.url} alt="" fill sizes="(min-width:768px) 30vw, 100vw" className="object-cover transition-transform duration-[var(--dur-panel)] ease-[var(--ease-out)] group-hover:scale-[1.02]" />
-                </span>
-                <span className="mt-5 flex items-center justify-between gap-4 border-b border-line pb-4">
-                  <span className="t-title">{pl.t}</span>
-                  <span aria-hidden className="text-ash transition-colors group-hover:text-white">→</span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-
+      {/* The artwork comes first: the dust forms the mark, then the Channel code. */}
       <WovenMark
         code={channelCode}
         action={
@@ -179,6 +157,23 @@ async function About() {
       >
         <p className="t-sub max-w-[24ch]">Designed with intention. Worn with Yaqeen.</p>
       </WovenMark>
+
+      <section className="wrap section-y">
+        <Reveal>
+          <p className="t-display max-w-[26ch]">{site.brand.about[0]}</p>
+          <p className="t-lead mt-8 max-w-xl">{site.brand.about[1]}</p>
+        </Reveal>
+        <ul className="mt-16 border-t border-line md:mt-24">
+          {pillars.map((pl) => (
+            <li key={pl.t} className="border-b border-line">
+              <Link href={pl.href} className="group flex items-baseline justify-between gap-6 py-[clamp(1.5rem,5vw,3rem)]">
+                <span className="text-[clamp(2.6rem,9vw,7rem)] font-medium leading-[0.95] tracking-[-0.055em] text-white transition-opacity duration-[var(--dur-hover)] group-hover:opacity-70">{pl.t}</span>
+                <span aria-hidden className="text-[clamp(1.5rem,4vw,2.5rem)] text-ash transition-transform duration-[var(--dur-hover)] group-hover:translate-x-1 group-hover:text-white">→</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       {best && best.products.length > 0 && (
         <section className="wrap pb-24">

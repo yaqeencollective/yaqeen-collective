@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { loadCommunityConfig } from "@/lib/community-config";
 import { CommunityJoin } from "@/components/community-join";
 import { ScrollList } from "@/components/scroll-list";
+import { WovenMark } from "@/components/ui/woven-mark";
+import QRCode from "qrcode";
 
 export const metadata: Metadata = {
   openGraph: { images: [{ url: "/og/community.png", width: 1200, height: 630, alt: "Yaqeen community" }] }, twitter: { card: "summary_large_image", images: ["/og/community.png"] },
@@ -12,6 +13,9 @@ export const metadata: Metadata = {
   description: "Early access to new collections, member offers, giveaways and a first look at what is coming next from Yaqeen Collective.",
   alternates: { canonical: "/community" },
 };
+/** Desktop visitors scan this to continue joining on their phone. */
+const joinCode = (() => { const { modules } = QRCode.create("https://yaqeencollective.com/community?source=qr", { errorCorrectionLevel: "M" }); return { size: modules.size, cells: Array.from(modules.data, (d) => (d ? "1" : "0")).join("") }; })();
+
 const INDEX = [
   { title: "Early access", text: "New collections reach members before the public, wherever we can offer it." },
   { title: "Restocks", text: "A message when a favourite returns, so it does not sell out unseen." },
@@ -23,7 +27,7 @@ const INDEX = [
 async function Body() {
   const cfg = await loadCommunityConfig();
   return (
-    <main className="font-apple bg-black text-white">
+    <main id="top" className="font-apple bg-black text-white">
       <section className="wrap grid grid-cols-[minmax(0,1fr)] gap-14 pb-20 pt-16 lg:grid-cols-[1.25fr_1fr] lg:gap-24 lg:pb-32 lg:pt-28">
         <h1 className="text-[clamp(3.6rem,14.5vw,9.5rem)] font-medium leading-[0.9] tracking-[-0.06em]">Closer to<br />what<br />matters.</h1>
         <div className="flex flex-col justify-end lg:pb-3">
@@ -33,11 +37,19 @@ async function Body() {
       </section>
       <ScrollList label="What members receive" items={INDEX} />
       {cfg.whatsappChannelUrl && <div className="wrap pb-24"><a href="/go/whatsapp/channel?source=community" className="press inline-flex items-center border-b border-white/40 pb-1 text-[1.02rem] hover:border-white">Prefer WhatsApp? Follow the Channel</a></div>}
-      <footer className="wrap flex flex-col items-center pb-24 pt-24 text-center">
-        <Image src="/brand/mark-email-gold.png" alt="Yaqeen Collective" width={96} height={125} className="h-[4.5rem] w-auto opacity-90" />
-        <p className="mt-6 max-w-xs text-[0.82rem] leading-relaxed text-[#6a6a6a]">Joining is free and never needs a purchase. See our <Link href="/pages/privacy" className="underline underline-offset-4">privacy notice</Link>.</p>
-      </footer>
+      <WovenMark
+        code={joinCode}
+        action={
+          <>
+            <p className="t-sub hidden md:mt-8 md:block">Scan to join from your phone</p>
+            <p className="t-small mt-2 max-w-[34ch]">Free to join and never needs a purchase. See our <Link href="/pages/privacy" className="underline underline-offset-4">privacy notice</Link>.</p>
+            <a href="#top" className="press mt-6 inline-flex min-h-12 items-center rounded-full bg-white px-7 text-ui font-medium text-black">Join with your email</a>
+          </>
+        }
+      >
+        <p className="t-sub max-w-[24ch]">Closer to what matters.</p>
+      </WovenMark>
     </main>
   );
 }
-export default function CommunityPage() { return <div className="top-pad"><Suspense fallback={null}><Body /></Suspense></div>; }
+export default function CommunityPage() { return <div className="top-pad"><Suspense fallback={<div className="min-h-[100svh]" aria-hidden />}><Body /></Suspense></div>; }
