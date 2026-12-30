@@ -10,7 +10,7 @@ Day-by-day items with their evidence are in `docs/WEEKLY_PLAN.md` (generated fro
 | Wed 6 | Qur'anic story | The prayer of Yunus, plus Yaqeen series part 2 (09:00) | Surah Al-Anbiya 21:87; 102:5, 102:7, 69:51 |
 | Thu 7 | Jumu'ah preparation | Speak well (07:30); "Tomorrow is Jumu'ah" (19:00, practical, no new citation) | Sahih al-Bukhari 6018 |
 | Fri 8 | Jumu'ah: khutbah etiquette | 09:30 post and 11:45 "phone on silent"; Friday email (approval needed) | Sahih al-Bukhari 934 |
-| Sat 9 | Character | Reliance on Allah | Surah At-Talaq 65:3 |
+| Sat 9 | Character | Real strength (controlling anger) | Sahih al-Bukhari 6114 |
 | Sun 10 | Reflection and hope | Your Lord has not left you | Surah Ad-Duha 93:3-5 |
 Friday topics rotate: 1 Jan arriving early (3211), 8 Jan khutbah etiquette (934), 15 Jan a du'a from Surah Al-Kahf (18:10 with tafsir), 22 Jan the call to prayer (62:9), 29 Jan the hour on Friday (935). The hadith about reading Surah Al-Kahf on Fridays is not used: its grading was not verified, so it stays "Requires further religious research".
 
