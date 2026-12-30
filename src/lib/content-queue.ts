@@ -100,12 +100,25 @@ export function withStatus(items: Item[], rows: StatusRow[], now: Date): View[] 
 }
 
 /** What to tell the founder this morning. Null when there is nothing to post or approve (no email is sent). */
+/** Where an item really is, in plain words: imported research, artwork, approval, or ready. Never says "ready" before it is approved with artwork done. */
+export function stageOf(v: View): string {
+  const w = v.workflow;
+  if (w) {
+    if (v.status === "published") return "Published"; if (v.status === "skipped") return "Skipped";
+    if (w.religious && w.verification !== "verified") return `Imported research: ${w.verificationLabel.toLowerCase()}`;
+    if (w.creative === "not_started") return "Imported: artwork not started"; if (w.creative === "in_production") return "Artwork in production, not yet checked";
+    if (w.approval === "revision_requested") return "Changes requested by you"; if (w.approval === "rejected") return "Rejected";
+    if (w.approval !== "approved") return "Artwork finished: awaiting your approval"; return "Approved: ready to publish";
+  }
+  return v.status === "ready" ? "Ready to publish" : v.status === "published" ? "Published" : v.status === "skipped" ? "Skipped" : "Draft: awaiting your approval";
+}
+const GROUP = (p: Platform) => (p === "whatsapp" ? "WhatsApp" : p === "email" ? "Email" : "Instagram & TikTok");
 export function dailyBriefing(views: View[], pendingApprovals: number) {
   const post = views.filter((v) => v.today && v.status === "ready" && !v.blocked);
   const toApprove = views.filter((v) => (v.today || v.overdue) && v.status === "draft");
   if (!post.length && !toApprove.length && !pendingApprovals) return null;
   const platforms = [...new Set(post.map((p) => p.platform))];
-  const names = platforms.map(platformLabel);
-  const subject = post.length ? `Post these today — ${names.length > 2 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names.join(" + ")}` : "Yaqeen — Approval required";
+  const groups = [...new Set(platforms.map(GROUP))];
+  const subject = post.length ? `Post these today — ${groups.join(", ")}` : "Yaqeen — Content awaiting approval";
   return { subject, post, toApprove, pendingApprovals, platforms };
 }

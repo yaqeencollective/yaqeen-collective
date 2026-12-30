@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { withAdmin, type AdminDb } from "@/lib/admin-route";
-import { buildManifest, platformLabel, withStatus, type StatusRow } from "@/lib/content-queue";
+import { buildManifest, platformLabel, stageOf, withStatus, type StatusRow } from "@/lib/content-queue";
+import { loadRows, rowsToQueue } from "@/lib/editorial-store";
+import { checkClaims } from "@/lib/claims-check";
 import { LIVE_ORDERS_FILTER } from "@/lib/orders-filter";
 import { loadFinance } from "@/lib/finance/data";
 import { parseJourneyConfig } from "@/lib/journeys";
@@ -31,8 +33,14 @@ export async function GET(req: Request) {
       soft<{ action: string; subject: string | null; created_at: string; actor: string | null }>(db.from("audit_log").select("action,subject,created_at,actor").order("created_at", { ascending: false }).limit(15)),
       loadFinance(db, since(120)),
     ]);
-    const views = withStatus(buildManifest(), status, now);
+    const imported = rowsToQueue(await loadRows(db));
+    const views = withStatus([...buildManifest(), ...imported.items], [...status.filter((r) => !(r.item_id in imported.workflow)), ...imported.statuses], now).map((v) => { const w = imported.workflow[v.id]; return w ? { ...v, workflow: w, blocked: w.religious && w.verification !== "verified" ? w.verificationLabel : w.creative !== "done" ? "Artwork not finished" : null } : v; });
+    const [cfgRows] = await Promise.all([soft<{ key: string; value: Record<string, unknown> }>(db.from("site_content").select("key,value").in("key", ["config.campaigns", "config.winter_inventory", "config.community"]))]);
+    const cfgMap = new Map(cfgRows.map((r) => [r.key, r.value])); const winter = (cfgMap.get("config.campaigns") as Record<string, { state?: string; public?: boolean }> | undefined)?.["winter-drop"]; const inv = (cfgMap.get("config.winter_inventory") ?? {}) as { supplierCapacityNote?: string; colours?: Record<string, { customerOrdered?: number }> }; const com = (cfgMap.get("config.community") ?? {}) as { whatsappFollowers?: number | null; whatsappFollowersAt?: string | null };
+    const claimFlags = checkClaims({ winterState: winter?.state ?? null, winterPublic: Boolean(winter?.public), supplierCapacityNote: inv.supplierCapacityNote ?? "", customerUnitsOrdered: Object.values(inv.colours ?? {}).reduce((a, c) => a + (c.customerOrdered ?? 0), 0), whatsappFollowers: com.whatsappFollowers ?? null, whatsappFollowersAt: com.whatsappFollowersAt ?? null, giveaways, corpus: views.filter((v) => v.status !== "published" && v.status !== "skipped").map((v) => ({ id: v.id, title: v.title, text: `${v.caption} ${v.hook ?? ""}`, date: v.date })) });
+    const artwork = Object.values(imported.workflow).filter((w) => w.creative !== "done" && w.publishing === "unpublished").length; const verifyPending = Object.values(imported.workflow).filter((w) => w.religious && w.verification !== "verified" && w.publishing === "unpublished").length;
     const todayPosts = views.filter((v) => v.today && v.status === "ready" && !v.blocked);
+    const todayAll = views.filter((v) => v.today && v.status !== "published" && v.status !== "skipped");
     const needApproval = views.filter((v) => (v.today || v.overdue) && v.status === "draft");
     const overdue = views.filter((v) => v.overdue);
     const paid = orders.filter((o) => o.payment_status === "paid");
@@ -48,6 +56,9 @@ export async function GET(req: Request) {
     const ramadanDays = Math.ceil((Date.UTC(2027, 1, 8) - now.getTime()) / 86_400_000);
 
     const priorities: Card[] = [
+      ...claimFlags.filter((f) => f.level === "warn").map((f) => ({ key: `claim-${f.key}`, title: "Check before posting", headline: f.title, detail: f.detail, tone: "warn" as const, next: { label: f.label, href: f.href } })),
+      ...(artwork ? [{ key: "artwork", title: "Artwork queue", headline: `${artwork} imported item${artwork === 1 ? "" : "s"} need artwork`, detail: "Ask Claude: Produce this week's artwork. Nothing is published or approved by producing it.", next: { label: "Open the queue", href: "#content" } }] : []),
+      ...(verifyPending ? [{ key: "verify", title: "Religious sources", headline: `${verifyPending} imported item${verifyPending === 1 ? "" : "s"} awaiting source verification`, tone: "warn" as const, next: { label: "Review sources", href: "#content" } }] : []),
       ...(todayPosts.length ? [{ key: "post", title: "Post today", headline: `${todayPosts.length} ready: ${[...new Set(todayPosts.map((p) => platformLabel(p.platform)))].join(", ")}`, detail: todayPosts.map((p) => `${p.time} ${p.title}`).slice(0, 4).join(" · "), next: { label: "Open content", href: "#content" } }] : []),
       ...(approvals.length + needApproval.length ? [{ key: "approve", title: "Approvals", headline: `${approvals.length + needApproval.length} waiting for you`, detail: [...needApproval.map((n) => n.title), ...approvals.map((a) => a.title)].slice(0, 3).join(" · "), tone: "warn" as const, next: { label: "Review", href: approvals.length ? "#approvals" : "#content" } }] : []),
       ...(overdue.length ? [{ key: "overdue", title: "Overdue posts", headline: `${overdue.length} past their date and not published`, tone: "warn" as const, next: { label: "Catch up", href: "#content" } }] : []),
@@ -69,7 +80,7 @@ export async function GET(req: Request) {
       { key: "photos", title: "Winter photography", headline: "Final product campaigns wait for real photos", detail: "Posts use labelled design visualisations until then." },
     ];
     return NextResponse.json({
-      generatedAt: now.toISOString(), priorities, cards, dependencies,
+      generatedAt: now.toISOString(), today: todayAll.map((v) => ({ id: v.id, title: v.title, platform: v.platform, time: v.time, stage: stageOf(v) })), claims: claimFlags, priorities, cards, dependencies,
       outcomes: audit.map((a) => ({ at: a.created_at, what: a.action.replace(/[._]/g, " "), subject: a.subject })),
     });
   });

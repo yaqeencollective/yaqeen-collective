@@ -57,3 +57,13 @@ Fields: id, date (YYYY-MM-DD), time (UK), platform (whatsapp, instagram, tiktok,
 
 ## Honest status
 Built and tested: parsing, validation, duplicate and 90-day detection, revisions, religious-change handling, the four statuses, approval gates, admin-only storage (real PostgreSQL tests). Not yet exercised: the screens while signed in as you, a real import from your phone, and email delivery. Outstanding: video generation, performance analytics from Instagram, TikTok or WhatsApp (no API access yet), scholar-clip research (done by the ChatGPT project, imported as items with sharing status).
+
+## Artwork production (imported items to finished images)
+
+The website does not generate images. A Claude work session does, and nothing it produces is approved or published automatically.
+
+1. Ask Claude: "Produce this week's artwork." It exports imported items with creative status not done.
+2. `node scripts/produce-artwork.cjs items.json out/` renders each item in the three colourways (black, ivory, charcoal), picks a composition by category, and writes `qc.json` (footer overlap, safe margin, minimum font size, exact-text presence), `contact-sheet.png` and `updates.sql`.
+3. Inspect the contact sheet. Commit passing images to `public/media/editorial/<package>/`.
+4. Apply `updates.sql` (UPDATE with WHERE only): sets the assets and creative status to in production. Mark creative done after visual QC in the Workflow panel.
+5. Approval stays a separate founder step; Today shows an Artwork queue count until artwork is done.

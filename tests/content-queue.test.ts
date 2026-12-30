@@ -24,7 +24,7 @@ describe("content delivery queue", () => {
     const now = new Date("2026-12-30T07:00:00Z");
     const rows = items.filter((i) => i.date === "2026-12-30" && i.platform === "instagram").map((i) => ({ item_id: i.id, status: "published" as const, published_url: null }));
     const b = dailyBriefing(withStatus(items, rows, now), 0);
-    expect(b?.post ?? []).toHaveLength(0); expect(b?.subject).toMatch(/Approval required/);   // the WhatsApp welcome draft awaits approval
+    expect(b?.post ?? []).toHaveLength(0); expect(b?.subject).toMatch(/awaiting approval/);   // the WhatsApp welcome draft awaits approval
   });
   it("uses the UK date", () => { expect(ukDate(new Date("2026-12-30T23:30:00Z"))).toBe("2026-12-30"); expect(ukDate(new Date("2026-06-30T23:30:00Z"))).toBe("2026-07-01"); });
 });
