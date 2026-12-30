@@ -12,6 +12,7 @@ const BASE = `@font-face{font-family:Inter;src:url(data:font/woff2;base64,${inte
 body{position:relative;overflow:hidden;font-family:Inter,-apple-system,sans-serif;font-optical-sizing:auto;color:#EFE6D2;-webkit-font-smoothing:antialiased;background:#0B0A09}
 .m-l{display:none}body.light .m-d{display:none}body.light .m-l{display:block}
 body.light{background:#EDE3CC;color:#0D0D0D}
+body.stone{background:#242320}body.stone .k,body.stone .h em{color:#D3B56D}
 .top{position:absolute;left:96px;right:96px;top:84px;display:flex;justify-content:space-between;align-items:center}.top img{height:84px}.top span{font-size:24px;letter-spacing:-.005em;color:#a99c7b;font-weight:500}body.light .top span{color:#5b5240}
 .k{font-size:32px;letter-spacing:-.005em;color:#C2A15B;font-weight:600}body.light .k{color:#7a5c22}
 .h{font-weight:600;letter-spacing:-.055em;line-height:.96;color:#F1E8D3;text-wrap:balance}.h em{font-style:normal;color:#C2A15B}body.light .h{color:#0D0D0D}body.light .h em{color:#7a5c22}
@@ -22,7 +23,7 @@ body.light{background:#EDE3CC;color:#0D0D0D}
 .rule{height:1px;background:rgba(239,230,210,.2);margin:0}body.light .rule{background:rgba(13,13,13,.25)}
 .r{font-size:48px;font-weight:540;letter-spacing:-.035em;color:#F1E8D3;padding:34px 0}.r small{display:block;font-size:29px;font-weight:400;color:#a99c7b;margin-top:10px;letter-spacing:-.01em}body.light .r{color:#0D0D0D}body.light .r small{color:#4a4333}
 .rc .r{padding:24px 0;font-size:43px}.rc .r small{font-size:27px;margin-top:6px}
-.ar{font-family:Amiri,serif;direction:rtl;color:#F1E8D3;text-wrap:balance}body.light .ar{color:#0D0D0D}
+.ar{font-family:'Noto Naskh Arabic','DejaVu Sans',serif;direction:rtl;color:#F1E8D3;text-wrap:balance}body.light .ar{color:#0D0D0D}
 .top:after{content:"";position:absolute;left:0;right:0;bottom:-40px;height:1px;background:rgba(239,230,210,.2)}.foot:before{content:"";position:absolute;left:0;right:0;top:-28px;height:1px;background:rgba(239,230,210,.2)}body.light .top:after,body.light .foot:before{background:rgba(13,13,13,.25)}
 .no{font-variant-numeric:tabular-nums}`;
 /** Gives the last line of every headline the gold foil, the way a printed foil highlight would be used. */
@@ -31,5 +32,5 @@ const top = (l) => `<div class=top><span style="display:contents"><img class=m-d
 const foot = (bottom, l, r) => `<div class=foot style="bottom:${bottom}px"><span>${l}</span><span>${r}</span></div>`;
 const row = (t, sm) => `<div class=rule></div><div class=r>${t}<small>${sm}</small></div>`;
 /** Screenshot helper shared by the render scripts: applies the light theme when the html asks for it. */
-const shot = async (b, out, name, h, html) => { const p = await b.newPage({ viewport: { width: 1080, height: h } }); await p.setContent(`<!doctype html><meta charset=utf-8><style>${BASE}body{width:1080px;height:${h}px}</style>${foil(html)}`); if (html.includes("<!--light-->")) await p.evaluate(() => document.body.classList.add("light")); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(200); await p.screenshot({ path: `${out}/${name}.png` }); await p.close(); };
+const shot = async (b, out, name, h, html) => { const p = await b.newPage({ viewport: { width: 1080, height: h } }); await p.setContent(`<!doctype html><meta charset=utf-8><style>${BASE}body{width:1080px;height:${h}px}</style>${foil(html)}`); if (html.includes("<!--light-->")) await p.evaluate(() => document.body.classList.add("light")); if (html.includes("<!--stone-->")) await p.evaluate(() => document.body.classList.add("stone")); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(200); await p.screenshot({ path: `${out}/${name}.png` }); await p.close(); };
 module.exports = { fs, chromium, BASE, top, foot, row, mark, foil, shot };

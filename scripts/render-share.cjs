@@ -1,11 +1,12 @@
 /* The invite card to send with the Channel link: three real example posts (a reminder, offers, a new release) so people see what the Channel is. Flat black, cream and gold. Run: node scripts/render-share.cjs */
 const { fs, chromium, top, foot, shot } = require("./lib/cream.cjs");
 const out = "public/media/community";
-const tile = (kick, head, sub, src) => `${top(kick)}<div style="position:absolute;left:96px;right:96px;top:300px"><div class=k>${kick}</div><div class=h style="font-size:${head.length > 60 ? 80 : 108}px;margin-top:44px">${head}</div>${sub ? `<div class=s style="font-size:36px">${sub}</div>` : ""}</div>${foot(70, src, "Follow the Channel")}`;
+const tile = (kick, head, sub, src, mark = "", extra = "") => `${mark}${top(kick)}<div style="position:absolute;left:96px;right:96px;top:300px"><div class=k>${kick}</div><div class=h style="font-size:${head.length > 60 ? 70 : 108}px;margin-top:44px">${head}</div>${extra}${sub ? `<div class=s style="font-size:36px">${sub}</div>` : ""}</div>${foot(70, src, "Follow the Channel")}`;
+const AR = `<div style="font-family:'Noto Naskh Arabic','DejaVu Sans',serif;direction:rtl;font-size:92px;line-height:1.7;color:#C2A15B;margin-top:40px;text-align:right">فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا</div>`;
 const tiles = {
-  "share-tile-reminder": tile("Reminder", "For indeed, with hardship [will be] ease.", "", "Qur'an 94:5, Sahih International"),
-  "share-tile-offers": tile("Offers", "Members<br>hear first.", "Early access and member-only offers, as they come.", "Yaqeen Collective"),
-  "share-tile-winter": tile("New release", "The Winter<br>Collection.", "Moroccan hooded djellabas. Pre-order is open.", "Yaqeen Collective"),
+  "share-tile-reminder": tile("Reminder", "For indeed, with hardship [will be] ease.", "", "Surah Ash-Sharh 94:5, Sahih International", "", AR),
+  "share-tile-offers": tile("Offers", "Members<br>hear first.", "Early access and member-only offers, as they come.", "Yaqeen Collective", "<!--light-->"),
+  "share-tile-winter": tile("New release", "The Winter<br>Collection.", "Moroccan hooded djellabas. Pre-order is open.", "Yaqeen Collective", "<!--stone-->"),
 };
 const img = (f) => "data:image/png;base64," + fs.readFileSync(f).toString("base64");
 (async () => { const b = await chromium.launch();

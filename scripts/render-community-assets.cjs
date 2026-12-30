@@ -8,7 +8,7 @@ const inter = b64("node_modules/@fontsource-variable/inter/files/inter-latin-sta
 const mark = "data:image/png;base64," + b64("public/brand/mark-email-gold.png");
 const img = (n) => `data:image/jpeg;base64,${b64("scripts/assets/" + n)}`;
 const esc = (s) => String(s ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
-const BASE = `@font-face{font-family:Inter;src:url(data:font/woff2;base64,${inter});font-weight:100 900}@font-face{font-family:Amiri;src:url(data:font/woff2;base64,${amiri})}*{margin:0;box-sizing:border-box}body{font-family:Inter,sans-serif;position:relative;overflow:hidden;-webkit-font-smoothing:antialiased}.ar{font-family:Amiri,serif;direction:rtl;text-wrap:balance}h,.h{text-wrap:balance;overflow-wrap:anywhere}.mk{display:block}`;
+const BASE = `@font-face{font-family:Inter;src:url(data:font/woff2;base64,${inter});font-weight:100 900}@font-face{font-family:Amiri;src:url(data:font/woff2;base64,${amiri})}*{margin:0;box-sizing:border-box}body{font-family:Inter,sans-serif;position:relative;overflow:hidden;-webkit-font-smoothing:antialiased}.ar{font-family:'Noto Naskh Arabic','DejaVu Sans',serif;direction:rtl;text-wrap:balance}h,.h{text-wrap:balance;overflow-wrap:anywhere}.mk{display:block}`;
 const doc = (w, h, css, body) => `<!doctype html><meta charset=utf-8><style>${BASE}body{width:${w}px;height:${h}px}${css}</style>${body}`;
 const hl = (t, s) => (s ? s : t.length > 70 ? 56 : t.length > 46 ? 68 : t.length > 28 ? 82 : 100);
 
@@ -72,7 +72,8 @@ function giveawayJobs() {
 }
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ deviceScaleFactor: 1 }); const out = "public/media/community"; fs.mkdirSync(out, { recursive: true });
-  const jobs = [...Object.entries(plan.cards).map(([k, c]) => [k, 1080, 1350, renderCard(c, 1080, 1350)]),
+  const risky = /[\u06D6-\u06ED\u08D3-\u08FF\u06DD]/; const noMarks = (c) => (c.arabic && risky.test(c.arabic) ? { ...c, arabic: undefined } : c); // Quranic annotation marks are missing from the system font: those cards carry English only
+  const jobs = [...Object.entries(plan.cards).filter(([, c]) => c.dir === "E").map(([k, c]) => [k, 1080, 1350, renderCard(noMarks(c), 1080, 1350)]),
     ["story-community", 1080, 1920, B({ label: "YOU'RE INVITED", headline: "Closer to what matters.", sub: "Join the Yaqeen community. Early access, member offers and giveaways. Free.", source: "yaqeencollective.com/community" }, 1080, 1920)],
     ["story-whatsapp", 1080, 1920, E({ label: "THE OFFICIAL CHANNEL", headline: "Yaqeen, in your pocket.", source: "Link in bio" }, 1080, 1920)],
     ["post-community", 1080, 1350, E({ label: "THE YAQEEN COMMUNITY", headline: "Closer to what matters.", source: "yaqeencollective.com/community" }, 1080, 1350)],
