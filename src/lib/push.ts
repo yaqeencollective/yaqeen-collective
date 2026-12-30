@@ -1,5 +1,5 @@
 import "server-only";
-import webpush from "web-push";
+import * as webpush from "web-push";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Db = any;
