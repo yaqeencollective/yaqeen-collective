@@ -29,7 +29,9 @@ body.stone{background:#242320}body.stone .k,body.stone .h em{color:#D3B56D}
 /** Gives the last line of every headline the gold foil, the way a printed foil highlight would be used. */
 const foil = (html) => html.replace(/(<div class=h[^>]*>)([^<]*(?:<br>[^<]*)+)(<\/div>)/g, (m, a, b, c) => { const i = b.lastIndexOf("<br>"); return `${a}${b.slice(0, i + 4)}<em>${b.slice(i + 4)}</em>${c}`; });
 const top = (l) => `<div class=top><span style="display:contents"><img class=m-d src="${markGold}"><img class=m-l src="${markDark}"></span><span>${l || "Yaqeen Collective"}</span></div>`;
-const foot = (bottom, l, r) => `<div class=foot style="bottom:${bottom}px"><span>${l}</span><span>${r}</span></div>`;
+/** Adds the Arabic name of the Surah after any "Surah Name 94:5" in a footer: Surah Ash-Sharh 94:5 · سورة الشرح */
+const withArabic = (t) => t.replace(/Surah [A-Za-z'’\- ]+? (\d+):(\d+(?:-\d+)?)/, (m, c) => SURAHS[c]?.ar ? `${m} · <span style="font-family:'Noto Naskh Arabic','DejaVu Sans',serif;font-size:1.25em;direction:rtl;unicode-bidi:isolate">سورة ${SURAHS[c].ar}</span>` : m);
+const foot = (bottom, l, r) => `<div class=foot style="bottom:${bottom}px"><span>${withArabic(l)}</span><span>${r}</span></div>`;
 const row = (t, sm) => `<div class=rule></div><div class=r>${t}<small>${sm}</small></div>`;
 /** Screenshot helper shared by the render scripts: applies the light theme when the html asks for it. */
 const shot = async (b, out, name, h, html) => { const p = await b.newPage({ viewport: { width: 1080, height: h } }); await p.setContent(`<!doctype html><meta charset=utf-8><style>${BASE}body{width:1080px;height:${h}px}</style>${foil(html)}`); if (html.includes("<!--light-->")) await p.evaluate(() => document.body.classList.add("light")); if (html.includes("<!--stone-->")) await p.evaluate(() => document.body.classList.add("stone")); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(200); await p.screenshot({ path: `${out}/${name}.png` }); await p.close(); };

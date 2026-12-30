@@ -4,7 +4,7 @@ import join from "../../data/content-join.json";
 import jumuahMail from "../../data/jumuah-emails.json";
 import daily from "../../data/daily-reminders.json";
 import surahs from "../../data/surahs.json";
-const cite = (ref: string) => ref.replace(/Qur'an (\d+):/, (_m, c: string) => `Surah ${(surahs as Record<string, { name: string }>)[c]?.name ?? ""}, Qur'an ${c}:`);
+const cite = (ref: string) => ref.replace(/Qur'an (\d+):/, (_m, c: string) => `Surah ${(surahs as Record<string, { name: string; ar: string }>)[c]?.name ?? ""} (سورة ${(surahs as Record<string, { ar: string }>)[c]?.ar ?? ""}), Qur'an ${c}:`);
 
 /**
  * The content delivery queue: every scheduled post with its finished asset(s), caption, hook, hashtags, call to action, UK time, sources, link and status.
