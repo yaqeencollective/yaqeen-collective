@@ -39,21 +39,22 @@ export function AdminGate({ configured, children }: { configured: boolean; child
     return (
       <form className="grid max-w-sm gap-4" onSubmit={async (e) => {
         e.preventDefault(); setErr("");
-        const { createClient } = await import("@/lib/supabase/client");
-        const { error } = await createClient().auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: magicLinkTarget(location.origin) } });
-        if (error) setErr("Could not send the link. Check the address and try again."); else setSent(true);
+        const r = await fetch("/api/admin-auth/code", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) });
+        if (r.status === 429) setErr("Too many requests. Wait a few minutes and try again."); else if (!r.ok) setErr("Could not send the code. Try again."); else setSent(true);
       }}>
         <h2 className="t-sub">Sign in</h2>
         <label className="grid gap-1.5 text-meta text-silver">Email<input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={field} /></label>
         <button type="submit" className={btn("primary", "md")}>{sent ? "Send a new code" : "Email me a sign-in code"}</button>
-        <p role="status" className="text-meta text-silver">{sent ? "Check your inbox. Type the code here (best in the installed app), or tap the link." : err}</p>
+        <p role="status" className="text-meta text-silver">{sent ? "If this address is an administrator, a 6-digit code is on its way. Type it below. Do not tap any link: type the code here so you stay signed in in this app." : err}</p>
         {sent && (
           <div className="grid gap-3 border-t border-line pt-4">
             <label className="grid gap-1.5 text-meta text-silver">Code from the email<input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]*" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 10))} className={field} /></label>
             <button type="button" disabled={code.length < 6} className={btn("primary", "md")} onClick={async () => {
               setErr("");
               const { createClient } = await import("@/lib/supabase/client");
-              const { error } = await createClient().auth.verifyOtp({ email, token: code, type: "email" });
+              const sb = createClient();
+              let { error } = await sb.auth.verifyOtp({ email, token: code, type: "email" });
+              if (error) ({ error } = await sb.auth.verifyOtp({ email, token: code, type: "magiclink" }));
               if (error) setErr("That code did not work. Request a new one and try again.");
             }}>Sign in with code</button>
             {err && <p role="alert" className="text-meta text-gold">{err}</p>}
