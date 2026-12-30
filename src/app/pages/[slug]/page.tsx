@@ -132,19 +132,8 @@ async function About() {
   return (
     <article>
       <h1 className="sr-only">Our story</h1>
-      {/* The artwork is the opening: the dust forms the mark, then the Channel code. */}
-      <WovenMark
-        code={channelCode}
-        action={
-          <>
-            <p className="t-sub hidden md:mt-8 md:block">Scan to follow Yaqeen on WhatsApp</p>
-            <p className="t-small mt-2 max-w-[34ch]">Announcements, reminders and previews, and nobody sees your number.</p>
-            {/* A plain link on purpose: it is a tracked redirect, so it must never be prefetched. */}
-            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-            <a href="/go/whatsapp/channel?source=our-story" className="press mt-6 inline-flex min-h-12 items-center rounded-full bg-white px-7 text-ui font-medium text-black">Follow on WhatsApp</a>
-          </>
-        }
-      >
+      {/* The artwork is the opening: the dust forms the mark and stays; the QR codes live on Community and WhatsApp. */}
+      <WovenMark code={channelCode} mode="mark">
         <p className="t-sub max-w-[24ch]">Designed with intention. Worn with Yaqeen.</p>
       </WovenMark>
 

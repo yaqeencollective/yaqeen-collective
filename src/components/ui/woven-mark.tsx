@@ -125,7 +125,8 @@ function setup(gl: WebGLRenderingContext, marks: Float32Array, codes: Float32Arr
   return (name: string) => gl.getUniformLocation(program, name);
 }
 
-export function WovenMark({ code, children, action }: { code: QrCode; children: React.ReactNode; action: React.ReactNode }) {
+/** `code` (default): the dust forms the mark, then a working QR. `mark`: the dust forms the mark and stays, for pages that tell a story rather than ask for an action. */
+export function WovenMark({ code, children, action, mode = "code" }: { code: QrCode; children: React.ReactNode; action?: React.ReactNode; mode?: "code" | "mark" }) {
   const section = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const mark = useRef<HTMLDivElement>(null);
@@ -173,7 +174,7 @@ export function WovenMark({ code, children, action }: { code: QrCode; children: 
         const through = -s.top / Math.max(1, s.height - box.height);
         const two = wide.matches;
         const toMark = two ? ramp(through, 0.02, 0.38) : ramp(through, 0.02, 0.74);
-        const toCode = two ? ramp(through, 0.54, 0.88) : 0;
+        const toCode = two && mode === "code" ? ramp(through, 0.54, 0.88) : 0;
         form = form < 0 ? toMark : form + (toMark - form) * 0.14;
         turn = turn < 0 ? toCode : turn + (toCode - turn) * 0.14;
         mk.style.opacity = String(ramp(form, 0.93, 0.99) * (1 - ramp(turn, 0, 0.05)));
@@ -224,7 +225,7 @@ export function WovenMark({ code, children, action }: { code: QrCode; children: 
       reduce.removeEventListener("change", settle);
       plain();
     };
-  }, [code]);
+  }, [code, mode]);
 
   /** Keyboard users who tab to the button are taken to the moment it belongs to. */
   const reach = () => {
@@ -238,14 +239,14 @@ export function WovenMark({ code, children, action }: { code: QrCode; children: 
   const layer = live ? "md:absolute md:inset-0" : "";
 
   return (
-    <section ref={section} className={`border-t border-line ${live ? "h-[190svh] md:h-[320svh]" : ""}`}>
+    <section ref={section} className={`border-t border-line ${live ? (mode === "code" ? "h-[190svh] md:h-[320svh]" : "h-[170svh] md:h-[220svh]") : ""}`}>
       <div className={`flex flex-col items-center justify-center px-[var(--pad)] text-center ${live ? "sticky top-0 h-svh overflow-hidden" : "relative py-[clamp(4rem,9vw,7rem)]"}`}>
         <canvas ref={canvas} aria-hidden="true" className={`pointer-events-none absolute inset-0 size-full ${live ? "" : "invisible"}`} />
         <div className={`relative flex flex-col items-center justify-center ${layer}`}>
           <div ref={mark} className="flex"><Mark metal className="h-[clamp(11rem,34svh,20rem)]" /></div>
           <div ref={story} className="mt-8">{children}</div>
         </div>
-        <div ref={invite} onFocus={reach} className={`relative mt-8 flex flex-col items-center justify-center ${live ? "md:mt-0" : "md:mt-20"} ${layer}`}>
+        <div ref={invite} onFocus={reach} className={`${mode === "mark" ? "hidden " : ""}relative mt-8 flex flex-col items-center justify-center ${live ? "md:mt-0" : "md:mt-20"} ${layer}`}>
           <div ref={tile} className="hidden size-[clamp(14rem,38svh,20rem)] md:block">
             <svg viewBox={`0 0 ${side} ${side}`} role="img" aria-label="QR code for the Yaqeen WhatsApp Channel" shapeRendering="crispEdges" className="size-full">
               <rect width={side} height={side} fill="#fff" />
