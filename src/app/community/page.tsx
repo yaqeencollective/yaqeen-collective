@@ -44,12 +44,19 @@ async function Body() {
           <>
             <p className="t-sub hidden md:mt-8 md:block">Scan to join from your phone</p>
             <p className="t-small mt-2 max-w-[34ch]">Free to join and never needs a purchase. See our <Link href="/pages/privacy" className="underline underline-offset-4">privacy notice</Link>.</p>
-            <a href="#top" className="press mt-6 inline-flex min-h-12 items-center rounded-full bg-white px-7 text-ui font-medium text-black">Join with your email</a>
+            <a href="#join" className="press mt-6 inline-flex min-h-12 items-center rounded-full bg-white px-7 text-ui font-medium text-black">Join with your email</a>
           </>
         }
       >
         <p className="t-sub max-w-[24ch]">Closer to what matters.</p>
       </WovenMark>
+      <section id="join" className="wrap grid scroll-mt-24 grid-cols-[minmax(0,1fr)] gap-10 pb-28 pt-12 lg:grid-cols-[1.25fr_1fr] lg:gap-24 lg:pb-40">
+        <h2 className="text-[clamp(2.6rem,9vw,6rem)] font-medium leading-[0.95] tracking-[-0.05em]">Join the<br />community.</h2>
+        <div className="flex flex-col justify-end lg:pb-2">
+          <p className="max-w-[22rem] text-[1.05rem] leading-[1.55] text-[#a1a1a1]">Free, never needs a purchase, and you choose what you hear.</p>
+          <div className="mt-10 max-w-[26rem]"><CommunityJoin whatsappChannel={Boolean(cfg.whatsappChannelUrl)} /></div>
+        </div>
+      </section>
     </main>
   );
 }

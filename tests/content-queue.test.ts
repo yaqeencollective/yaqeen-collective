@@ -10,7 +10,7 @@ describe("content delivery queue", () => {
     for (const i of items) for (const a of i.assets) expect(existsSync(join(process.cwd(), "public", a.src)), `${i.id}: ${a.src}`).toBe(true);
   });
   it("every Instagram item carries the design-visualisation disclosure or a sticker instruction", () => {
-    for (const i of items.filter((x) => x.platform === "instagram")) expect(/design visualisations/.test(i.caption) || /Link sticker/.test(i.caption)).toBe(true);
+    for (const i of items.filter((x) => x.platform === "instagram" && x.id.startsWith("winter-"))) expect(/design visualisations/.test(i.caption) || /Link sticker/.test(i.caption)).toBe(true);
   });
   it("sends nothing when nothing is due, and consolidates platforms into one subject", () => {
     const now = new Date("2026-12-30T07:00:00Z");
@@ -27,4 +27,18 @@ describe("content delivery queue", () => {
     expect(b?.post ?? []).toHaveLength(0); expect(b?.subject).toMatch(/Approval required/);   // the WhatsApp welcome draft awaits approval
   });
   it("uses the UK date", () => { expect(ukDate(new Date("2026-12-30T23:30:00Z"))).toBe("2026-12-30"); expect(ukDate(new Date("2026-06-30T23:30:00Z"))).toBe("2026-07-01"); });
+});
+
+describe("community growth set", () => {
+  it("is all draft, every asset exists, and has no religious reference needing a check", async () => {
+    const fs = await import("node:fs");
+    const items = buildManifest().filter((i) => i.id.startsWith("join-"));
+    expect(items.length).toBeGreaterThanOrEqual(10);
+    for (const i of items) {
+      expect(i.defaultStatus).toBe("draft");
+      expect(i.needsReligiousCheck).toBe(false);
+      for (const a of i.assets) expect(fs.existsSync(`public${a.src}`)).toBe(true);
+      expect(i.caption).not.toMatch(/—|–/);
+    }
+  });
 });

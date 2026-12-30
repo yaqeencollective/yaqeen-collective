@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { btn } from "../ui/button";
 import { Async, Empty, useAdminGet } from "./admin-frame";
 import { adminFetch } from "./api";
@@ -27,9 +27,13 @@ async function saveAsset(src: string, name: string) {
 
 export function ContentQueue({ token, initialShare }: { token: string; initialShare?: string }) {
   const { data, loading, error, reload } = useAdminGet<Data>(token, "/api/admin/content");
-  const [filter, setFilter] = useState("upcoming"); const [platform, setPlatform] = useState("all"); const [msg, setMsg] = useState(""); const [sub, setSub] = useState<"queue" | "inspiration">(initialShare ? "inspiration" : "queue");
+  const [filter, setFilter] = useState("upcoming"); const [platform, setPlatform] = useState("all"); const [msg, setMsg] = useState(""); const [mode, setMode] = useState<"flick" | "list">("flick"); const [at, setAt] = useState(0); const touch = useRef<number | null>(null); const [sub, setSub] = useState<"queue" | "inspiration">(initialShare ? "inspiration" : "queue");
   const shown = useMemo(() => (data?.items ?? []).filter((i) => (platform === "all" || i.platform === platform) && (filter === "all" ? true : filter === "today" ? i.today : filter === "upcoming" ? i.status !== "published" && i.status !== "skipped" : i.status === filter)), [data, filter, platform]);
   const groups = useMemo(() => { const g = new Map<string, View[]>(); for (const i of shown) g.set(i.date, [...(g.get(i.date) ?? []), i]); return [...g.entries()]; }, [shown]);
+  const last = Math.max(0, shown.length - 1); const cur = Math.min(at, last);
+  const go = (d: number) => setAt((n) => Math.min(last, Math.max(0, Math.min(n, last) + d)));
+  useEffect(() => { if (mode !== "flick" || sub !== "queue") return; const k = (e: KeyboardEvent) => { if ((e.target as HTMLElement)?.closest("input,textarea,select")) return; if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); });
+  const counts = useMemo(() => { const c: Record<string, number> = { all: 0 }; for (const i of data?.items ?? []) if (i.status !== "published" && i.status !== "skipped") { c.all++; c[i.platform] = (c[i.platform] ?? 0) + 1; } return c; }, [data]);
   const set = async (id: string, status: string, url?: string) => { setMsg("Saving…"); const r = await adminFetch(token, "/api/admin/content", { method: "POST", body: { op: "set_status", id, status, url } }); setMsg(r.ok ? "Saved." : r.data.error ?? "Could not save."); if (r.ok) reload(); };
   return (
     <div className="grid gap-8">
@@ -37,11 +41,18 @@ export function ContentQueue({ token, initialShare }: { token: string; initialSh
       <Async loading={loading} error={error} retry={reload}>
         {data && sub === "queue" && (
           <>
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Filter">{[["upcoming", "To do"], ["today", "Today"], ["draft", "Needs approval"], ["published", "Published"], ["all", "Everything"]].map(([k, l]) => <button key={k} onClick={() => setFilter(k)} className={`press min-h-10 rounded-full border px-4 text-meta ${filter === k ? "border-white text-white" : "border-line text-silver"}`}>{l}</button>)}
-              <select aria-label="Platform" className={`${field} !h-10 !w-auto`} value={platform} onChange={(e) => setPlatform(e.target.value)}><option value="all">All platforms</option>{Object.entries(PL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
+            <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Platform">{[["all", "All"], ...Object.entries(PL)].map(([k, l]) => <button key={k} onClick={() => { setPlatform(k); setAt(0); }} className={`press min-h-11 shrink-0 rounded-full px-4 text-meta font-medium ${platform === k ? "bg-white text-black" : "border border-line text-silver"}`}>{l}{counts[k] ? ` · ${counts[k]}` : ""}</button>)}</div>
+            <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter">{[["upcoming", "To do"], ["today", "Today"], ["draft", "Needs approval"], ["published", "Published"], ["all", "Everything"]].map(([k, l]) => <button key={k} onClick={() => { setFilter(k); setAt(0); }} className={`press min-h-10 rounded-full border px-4 text-meta ${filter === k ? "border-white text-white" : "border-line text-silver"}`}>{l}</button>)}
+              <span className="ml-auto flex gap-1 text-meta"><button onClick={() => setMode("flick")} className={`press min-h-10 px-3 ${mode === "flick" ? "text-white underline underline-offset-4" : "text-silver"}`}>Flick through</button><button onClick={() => setMode("list")} className={`press min-h-10 px-3 ${mode === "list" ? "text-white underline underline-offset-4" : "text-silver"}`}>List</button></span></div>
             <p role="status" className="text-meta text-silver">Times are UK. Prepared is not published: mark an item published only after you have posted it. {msg}</p>
-            {!groups.length && <Empty>Nothing here.</Empty>}
-            {groups.map(([d, list]) => <section key={d}><h3 className="t-h3 text-white">{day(d)}{list[0].today && <span className="ml-3 text-meta text-gold">Today</span>}</h3><ul className="mt-4 grid gap-6">{list.map((i) => <Card key={i.id} i={i} set={set} />)}</ul></section>)}
+            {!shown.length && <Empty>Nothing here.</Empty>}
+            {mode === "flick" && shown.length > 0 && (
+              <div style={{ touchAction: "pan-y" }} onPointerDown={(e) => { touch.current = e.clientX; }} onPointerUp={(e) => { if (touch.current === null) return; const d = e.clientX - touch.current; touch.current = null; if (Math.abs(d) > 70) go(d < 0 ? 1 : -1); }}>
+                <div className="mb-4 flex items-center justify-between gap-3"><button className={btn("outline", "md")} disabled={cur === 0} onClick={() => go(-1)} aria-label="Previous post">Back</button><div className="text-center text-meta text-silver"><p className="text-white">{cur + 1} of {shown.length}</p><p>{day(shown[cur].date)}{shown[cur].today ? " · Today" : ""}</p></div><button className={btn("primary", "md")} disabled={cur === last} onClick={() => go(1)} aria-label="Next post">Next</button></div>
+                <ul><Card key={shown[cur].id} i={shown[cur]} set={set} /></ul>
+              </div>
+            )}
+            {mode === "list" && groups.map(([d, list]) => <section key={d}><h3 className="t-h3 text-white">{day(d)}{list[0].today && <span className="ml-3 text-meta text-gold">Today</span>}</h3><ul className="mt-4 grid gap-6">{list.map((i) => <Card key={i.id} i={i} set={set} />)}</ul></section>)}
           </>
         )}
         {data && sub === "inspiration" && <Inspiration token={token} data={data} reload={reload} initialShare={initialShare} />}

@@ -1,5 +1,6 @@
 import plan from "../../data/whatsapp-plan.json";
 import winter from "../../data/content-winter.json";
+import join from "../../data/content-join.json";
 
 /**
  * The content delivery queue: every scheduled post with its finished asset(s), caption, hook, hashtags, call to action, UK time, sources, link and status.
@@ -29,7 +30,12 @@ export function buildManifest(): Item[] {
     hashtags: /^Add a Link sticker/.test(w.caption) ? [] : winter.tags, cta: w.cta, assets: w.assets.map((a) => ({ src: `${WINTER_DIR}/${a}.png`, label: a.replace(/^(feed|story)-\d-?/, "$1 ").replace(/-/g, " ") })),
     refs: [], link: winter.link, objective: w.objective, defaultStatus: "ready", needsReligiousCheck: false,
   }));
-  return [...wa, ...ig].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  const jn: Item[] = join.items.map((w) => ({
+    id: w.id, platform: w.platform as Platform, kind: w.kind, date: w.date, time: w.time, title: w.title, hook: w.hook, caption: w.caption, hashtags: w.tags ? join.tags : [], cta: w.cta,
+    assets: w.assets.map((a) => ({ src: `${join.dir}/${a}.png`, label: a.replace(/-/g, " ") })), refs: [], link: w.link ? (join.links as Record<string, string>)[w.link] ?? null : null,
+    objective: w.objective, defaultStatus: "draft", needsReligiousCheck: false,
+  }));
+  return [...wa, ...ig, ...jn].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
 }
 
 export type StatusRow = { item_id: string; status: Status; published_url: string | null };
