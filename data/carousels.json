@@ -1,0 +1,112 @@
+{
+ "note": "Educational carousels (editorial formats C and D). Text is final; religious wording changes must go back through verification. Render: node scripts/render-carousels.cjs",
+ "carousels": [
+  {
+   "id": "car-quran-25-63",
+   "date": "2027-01-05",
+   "time": "18:00",
+   "format": "C",
+   "title": "Humility is how you walk",
+   "ref": "Qur'an 25:63",
+   "slides": [
+    {
+     "kick": "Qur'an and tafsir",
+     "head": "Humility is<br>how you walk.",
+     "sub": "A description of the servants of the Most Merciful."
+    },
+    {
+     "kick": "The ayah",
+     "head": "“And the servants of the Most Merciful are those who walk upon the earth easily, and when the ignorant address them [harshly], they say [words of] peace.”",
+     "src": "Surah Al-Furqan 25:63, Sahih International",
+     "small": true
+    },
+    {
+     "kick": "Context",
+     "head": "A passage that<br>describes character.",
+     "sub": "Ibn Kathir (Abridged) introduces this passage under the heading “Attributes of the Servants of the Most Gracious”."
+    },
+    {
+     "kick": "Tafsir",
+     "head": "“They walk with dignity and humility, not with arrogance and pride.”",
+     "src": "Tafsir Ibn Kathir (Abridged), on 25:63",
+     "small": true
+    },
+    {
+     "kick": "A reflection",
+     "head": "Dignity in how<br>we carry ourselves.<br>Peace in how<br>we answer.",
+     "sub": "Our reflection, not a ruling."
+    },
+    {
+     "kick": "Sources",
+     "head": "Where this is from.",
+     "rows": [
+      [
+       "Qur'an 25:63",
+       "quran.com/25/63"
+      ],
+      [
+       "Translation",
+       "Sahih International"
+      ],
+      [
+       "Tafsir",
+       "Ibn Kathir (Abridged), via quran.com"
+      ]
+     ]
+    }
+   ],
+   "caption": "Humility is how you walk.\n\n\"And the servants of the Most Merciful are those who walk upon the earth easily, and when the ignorant address them [harshly], they say [words of] peace.\" (Surah Al-Furqan, Qur'an 25:63, Sahih International)\n\nوَعِبَادُ ٱلرَّحْمَـٰنِ ٱلَّذِينَ يَمْشُونَ عَلَى ٱلْأَرْضِ هَوْنًا وَإِذَا خَاطَبَهُمُ ٱلْجَـٰهِلُونَ قَالُوا۟ سَلَـٰمًا\n\nIbn Kathir (Abridged) explains that they walk with dignity and humility, not with arrogance and pride. (Tafsir, paraphrased.)\n\nOur reflection, not a ruling: dignity in how we carry ourselves, and peace in how we answer.\n\nA reminder with its source every day on our WhatsApp Channel. Free. Link in bio.\n\nSource\nSurah Al-Furqan (سورة الفرقان), Qur'an 25:63 · Sahih International\nquran.com/25/63\nTafsir: Ibn Kathir (Abridged)\nquran.com/25/63/tafsirs/en-tafisr-ibn-kathir"
+  },
+  {
+   "id": "car-sunnah-6406",
+   "date": "2027-01-04",
+   "time": "18:00",
+   "format": "D",
+   "title": "Two words, light to say",
+   "ref": "Sahih al-Bukhari 6406",
+   "slides": [
+    {
+     "kick": "Authentic Sunnah",
+     "head": "Light to say.<br>Heavy on<br>the scale.",
+     "sub": "Two short phrases the Prophet ﷺ described."
+    },
+    {
+     "kick": "The hadith",
+     "head": "“There are two expressions which are very easy for the tongue to say, but they are very heavy in the balance and are very dear to The Beneficent (Allah), and they are...”",
+     "src": "Sahih al-Bukhari 6406, narrated by Abu Huraira",
+     "small": true
+    },
+    {
+     "kick": "The two phrases",
+     "head": "Subhan Allah<br>al-Azim.<br>Subhan Allah<br>wa bihamdihi.",
+     "sub": "In the order the narration gives them.",
+     "ar": "سُبْحَانَ اللَّهِ الْعَظِيمِ، سُبْحَانَ اللَّهِ وَبِحَمْدِهِ"
+    },
+    {
+     "kick": "A practical suggestion",
+     "head": "Attach it to<br>something you<br>already do.",
+     "sub": "Our suggestion, not a ruling: the commute, the kettle, the walk to the car."
+    },
+    {
+     "kick": "Sources",
+     "head": "Where this is from.",
+     "rows": [
+      [
+       "Sahih al-Bukhari 6406",
+       "sunnah.com/bukhari:6406"
+      ],
+      [
+       "Translation",
+       "Muhsin Khan, via the open hadith dataset"
+      ],
+      [
+       "Grade",
+       "Sahih (Sahih al-Bukhari)"
+      ]
+     ]
+    }
+   ],
+   "caption": "Light to say. Heavy on the scale.\n\n\"There are two expressions which are very easy for the tongue to say, but they are very heavy in the balance and are very dear to The Beneficent (Allah), and they are, 'Subhan Allah Al- `Azim and 'Subhan Allah wa bihamdihi...\" (Sahih al-Bukhari 6406, as translated by Muhsin Khan)\n\nكَلِمَتَانِ خَفِيفَتَانِ عَلَى اللِّسَانِ، ثَقِيلَتَانِ فِي الْمِيزَانِ، حَبِيبَتَانِ إِلَى الرَّحْمَنِ، سُبْحَانَ اللَّهِ الْعَظِيمِ، سُبْحَانَ اللَّهِ وَبِحَمْدِهِ\n\nOur suggestion, not a ruling: attach it to something you already do.\n\nA reminder with its source every day on our WhatsApp Channel. Free. Link in bio.\n\nSource\nSahih al-Bukhari 6406 · Muhsin Khan\nsunnah.com/bukhari:6406"
+  }
+ ]
+}

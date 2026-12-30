@@ -1,0 +1,34 @@
+{
+  "package": { "id": "week-2027-01-11", "weekStart": "2027-01-11", "generatedBy": "ChatGPT project: Yaqeen Islamic Editorial and Creative Intelligence", "notes": "Example only. Replace with the real weekly package." },
+  "items": [
+    {
+      "id": "2027-01-12-wa-quran-tafsir",
+      "date": "2027-01-12", "time": "07:30", "platform": "whatsapp", "format": "A: WhatsApp reminder", "category": "Qur'an and tafsir",
+      "title": "Lessons about speech from Surah Al-Hujurat",
+      "relevance": "Why this subject is relevant this week (events, calendar, community questions).",
+      "hook": "Before you reply to that message...",
+      "graphicText": "Exact text for the artwork",
+      "whatsappMessage": "The complete, ready-to-copy WhatsApp message.\n\nSource\nSurah Al-Hujurat, Qur'an 49:11\nquran.com/49/11",
+      "caption": "The Instagram or TikTok caption, if different.",
+      "reference": "Qur'an 49:11",
+      "surahAr": "سورة الحجرات",
+      "arabic": "The exact Arabic from quran.com, with its marks.",
+      "translation": "The exact English translation.",
+      "translator": "Sahih International",
+      "tafsir": { "work": "Tafsir Ibn Kathir (Abridged)", "scholar": "Hafiz Ibn Kathir", "url": "https://quran.com/49/11/tafsirs/en-tafisr-ibn-kathir", "excerpt": "The relevant lines consulted." },
+      "grade": "",
+      "sources": ["https://quran.com/49/11"],
+      "claimTypes": ["direct quotation", "translation", "scholarly explanation", "practical reflection"],
+      "verificationStatus": "Verified against cited sources: ready for founder approval (AI check, not scholar review)",
+      "visualDirection": "Ivory plate, restrained gold, architectural framing.",
+      "productionInstructions": "1080x1350 PNG. Do not alter the Arabic or translation.",
+      "productPlacement": "None",
+      "cta": "",
+      "hashtags": [],
+      "objective": "Saves and shares",
+      "permissions": "None needed",
+      "dependencies": "None",
+      "assets": []
+    }
+  ]
+}

@@ -62,55 +62,6 @@
       "status": "draft"
     },
     {
-      "date": "2027-01-06",
-      "type": "reminder",
-      "title": "Intentions",
-      "message": "A small reminder at the start of the year.\n\n\"The reward of deeds depends upon the intentions.\" (Sahih al-Bukhari 1, as translated by Muhsin Khan)\n\nBefore the busy weeks begin, what is one thing you want to do with a clear intention?",
-      "cta": "",
-      "asset": "/media/community/card-reminder-2.png",
-      "source": {
-        "kind": "hadith",
-        "ref": "Sahih al-Bukhari 1",
-        "arabic": "إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى",
-        "text": "The reward of deeds depends upon the intentions and every person will get the reward according to what he has intended.",
-        "textType": "Direct quotation of a published translation",
-        "translator": "Muhsin Khan (as in the open hadith dataset)",
-        "grade": "Included in Sahih al-Bukhari (no separate grading)",
-        "consulted": "Open hadith dataset by fawazahmed0 via cdn.jsdelivr.net, 29 Dec 2026. sunnah.com blocked automated access (Cloudflare challenge), so it was NOT consulted.",
-        "urls": [
-          "https://sunnah.com/bukhari:1"
-        ],
-        "note": "The Arabic 'innama al-a'malu bin-niyyat' is often rendered 'actions are judged by intentions'; the Khan wording above is one published translation. Also reported in Sahih Muslim (commonly cited as 1907); not verified, so not cited."
-      },
-      "sourceVerified": true,
-      "status": "draft"
-    },
-    {
-      "date": "2027-01-08",
-      "type": "reminder",
-      "title": "Jumu'ah: going early",
-      "message": "Jumu'ah mubarak.\n\nThe Prophet ﷺ said:\n\n\"Any person who takes a bath on Friday like the bath of Janaba and then goes for the prayer (in the first hour i.e. early), it is as if he had sacrificed a camel (in Allah's cause).\" (Sahih al-Bukhari 881)\n\nThe hadith continues with the later hours, each a smaller reward. The earlier you arrive, the more you gain.",
-      "cta": "",
-      "asset": "/media/community/card-jumuah-2.png",
-      "source": {
-        "kind": "hadith",
-        "ref": "Sahih al-Bukhari 881",
-        "arabic": "مَنِ اغْتَسَلَ يَوْمَ الْجُمُعَةِ غُسْلَ الْجَنَابَةِ ثُمَّ رَاحَ فَكَأَنَّمَا قَرَّبَ بَدَنَةً",
-        "text": "Any person who takes a bath on Friday like the bath of Janaba and then goes for the prayer (in the first hour i.e. early), it is as if he had sacrificed a camel (in Allah's cause)",
-        "textType": "Direct quotation of a published translation",
-        "translator": "Muhsin Khan translation, as published in the open hadith dataset (fawazahmed0/hadith-api) mirroring sunnah.com",
-        "grade": "Sahih (Sahih al-Bukhari)",
-        "consulted": "Open hadith dataset via cdn.jsdelivr.net, Arabic and English, 30 Dec 2026. sunnah.com itself blocks automated access and was NOT consulted directly.",
-        "urls": [
-          "https://sunnah.com/bukhari:881"
-        ],
-        "note": "Narrated by Abu Hurairah. Excerpt: the first part of a longer hadith. Scholars differ on how the 'hours' are counted; the post does not specify."
-      },
-      "sourceVerified": true,
-      "status": "draft",
-      "time": "09:30"
-    },
-    {
       "date": "2027-01-10",
       "type": "engagement",
       "title": "Community question",
@@ -157,7 +108,7 @@
       "founderToConfirm": "Follow the care label first. [Founder: confirm against each product's care label.]"
     },
     {
-      "date": "2027-01-15",
+      "date": "2027-01-08",
       "type": "reminder",
       "title": "Jumu'ah: the khutbah",
       "message": "Jumu'ah mubarak.\n\nOn listening during the khutbah, the Prophet ﷺ said:\n\n\"When the Imam is delivering the Khutba, and you ask your companion to keep quiet and listen, then no doubt you have done an evil act.\" (Sahih al-Bukhari 934)\n\nIf even \"be quiet\" is too much, the point is clear: give the khutbah your full attention.",
@@ -201,30 +152,6 @@
       "asset": "/media/community/card-ramadan-1.png",
       "source": null,
       "sourceVerified": false,
-      "status": "draft"
-    },
-    {
-      "date": "2027-01-20",
-      "type": "reminder",
-      "title": "Capacity",
-      "message": "A kind reminder for anyone feeling stretched.\n\n\"Allah does not require of any soul more than what it can afford.\" (Surah Al-Baqarah, Qur'an 2:286)\n\nDo what you can, consistently. That is enough to begin with.",
-      "cta": "",
-      "asset": "/media/community/card-reminder-5.png",
-      "source": {
-        "kind": "quran",
-        "ref": "Qur'an 2:286",
-        "arabic": "لَا يُكَلِّفُ ٱللَّهُ نَفْسًا إِلَّا وُسْعَهَا",
-        "text": "Allah does not require of any soul more than what it can afford.",
-        "textType": "Direct quotation (opening clause of the verse) of a published translation",
-        "translator": "Dr Mustafa Khattab, The Clear Quran",
-        "grade": "Not applicable (Qur'an)",
-        "consulted": "quran.com page fetched 29 Dec 2026 (Arabic and translation)",
-        "urls": [
-          "https://quran.com/al-baqarah/286"
-        ],
-        "note": "The verse continues with the believers' supplication; context preserved by citing the verse number."
-      },
-      "sourceVerified": true,
       "status": "draft"
     },
     {
@@ -361,47 +288,10 @@
       "time": "19:00",
       "type": "reminder",
       "title": "Tomorrow is Jumu'ah",
-      "message": "Tomorrow is Jumu'ah.\n\nTonight: lay out your clothes and set an alarm. Decide the hour you want to arrive in, and plan backwards from it. Check your mosque's time.\n\nA reminder of what the Prophet ﷺ taught: \"Anyone of you attending the Friday (prayers) should take a bath.\" (Sahih al-Bukhari 877)",
+      "message": "Tomorrow is Jumu'ah.\n\nChoose the hour you want to arrive in, then plan backwards from it: alarm, clothes, travel time. Check your mosque's time.\n\n(Practical suggestion from us, not a religious ruling.)",
       "cta": null,
-      "source": {
-        "kind": "hadith",
-        "ref": "Sahih al-Bukhari 877",
-        "arabic": "إِذَا جَاءَ أَحَدُكُمُ الْجُمُعَةَ فَلْيَغْتَسِلْ",
-        "text": "Anyone of you attending the Friday (prayers) should take a bath",
-        "textType": "Direct quotation of a published translation",
-        "translator": "Muhsin Khan translation, as published in the open hadith dataset (fawazahmed0/hadith-api) mirroring sunnah.com",
-        "grade": "Sahih (Sahih al-Bukhari)",
-        "consulted": "Open hadith dataset via cdn.jsdelivr.net, Arabic and English, 30 Dec 2026. sunnah.com itself blocks automated access and was NOT consulted directly.",
-        "urls": [
-          "https://sunnah.com/bukhari:877"
-        ],
-        "note": "Narrated by Abdullah ibn Umar. Scholars differ on whether the ghusl is wajib or mustahabb; the post says so and issues no ruling."
-      },
-      "sourceVerified": true,
-      "status": "draft"
-    },
-    {
-      "date": "2027-01-08",
-      "time": "11:45",
-      "type": "reminder",
-      "title": "Jumu'ah: which hour?",
-      "message": "Which hour will you arrive in today?\n\nThe Prophet ﷺ described a greater reward for those who go earlier (Sahih al-Bukhari 881, quoted this morning).\n\nCheck your mosque's time and leave with room to spare. Jumu'ah mubarak.",
-      "cta": null,
-      "source": {
-        "kind": "hadith",
-        "ref": "Sahih al-Bukhari 881",
-        "arabic": "مَنِ اغْتَسَلَ يَوْمَ الْجُمُعَةِ غُسْلَ الْجَنَابَةِ ثُمَّ رَاحَ فَكَأَنَّمَا قَرَّبَ بَدَنَةً",
-        "text": "Any person who takes a bath on Friday like the bath of Janaba and then goes for the prayer (in the first hour i.e. early), it is as if he had sacrificed a camel (in Allah's cause)",
-        "textType": "Direct quotation of a published translation",
-        "translator": "Muhsin Khan translation, as published in the open hadith dataset (fawazahmed0/hadith-api) mirroring sunnah.com",
-        "grade": "Sahih (Sahih al-Bukhari)",
-        "consulted": "Open hadith dataset via cdn.jsdelivr.net, Arabic and English, 30 Dec 2026. sunnah.com itself blocks automated access and was NOT consulted directly.",
-        "urls": [
-          "https://sunnah.com/bukhari:881"
-        ],
-        "note": "Narrated by Abu Hurairah. Excerpt: the first part of a longer hadith. Scholars differ on how the 'hours' are counted; the post does not specify."
-      },
-      "sourceVerified": true,
+      "source": null,
+      "sourceVerified": false,
       "status": "draft"
     },
     {
@@ -409,27 +299,14 @@
       "time": "19:00",
       "type": "reminder",
       "title": "Tomorrow is Jumu'ah",
-      "message": "Tomorrow is Jumu'ah.\n\nBefore you sleep: clothes ready, alarm set, and a plan for when you leave. When you arrive, turn your phone to silent.\n\nThe Prophet ﷺ said: \"Anyone of you attending the Friday (prayers) should take a bath.\" (Sahih al-Bukhari 877)",
+      "message": "Tomorrow is Jumu'ah.\n\nA small preparation: charge your phone tonight, so you can leave it on silent in your pocket and give the khutbah your attention tomorrow. Check your mosque's time.\n\n(Practical suggestion from us, not a religious ruling.)",
       "cta": null,
-      "source": {
-        "kind": "hadith",
-        "ref": "Sahih al-Bukhari 877",
-        "arabic": "إِذَا جَاءَ أَحَدُكُمُ الْجُمُعَةَ فَلْيَغْتَسِلْ",
-        "text": "Anyone of you attending the Friday (prayers) should take a bath",
-        "textType": "Direct quotation of a published translation",
-        "translator": "Muhsin Khan translation, as published in the open hadith dataset (fawazahmed0/hadith-api) mirroring sunnah.com",
-        "grade": "Sahih (Sahih al-Bukhari)",
-        "consulted": "Open hadith dataset via cdn.jsdelivr.net, Arabic and English, 30 Dec 2026. sunnah.com itself blocks automated access and was NOT consulted directly.",
-        "urls": [
-          "https://sunnah.com/bukhari:877"
-        ],
-        "note": "Narrated by Abdullah ibn Umar. Scholars differ on whether the ghusl is wajib or mustahabb; the post says so and issues no ruling."
-      },
-      "sourceVerified": true,
+      "source": null,
+      "sourceVerified": false,
       "status": "draft"
     },
     {
-      "date": "2027-01-15",
+      "date": "2027-01-08",
       "time": "11:45",
       "type": "reminder",
       "title": "Jumu'ah: phone on silent",
@@ -457,23 +334,10 @@
       "time": "19:00",
       "type": "reminder",
       "title": "Tomorrow is Jumu'ah",
-      "message": "Tomorrow is Jumu'ah.\n\nClothes ready, alarm set, work finished or handed over so you can go when you are called. Check your mosque's time.\n\nThe Prophet ﷺ said: \"Anyone of you attending the Friday (prayers) should take a bath.\" (Sahih al-Bukhari 877)",
+      "message": "Tomorrow is Jumu'ah.\n\nIf you work on Fridays, tell the people you work with tonight what time you will step away, so you can leave without rushing. Check your mosque's time.\n\n(Practical suggestion from us, not a religious ruling.)",
       "cta": null,
-      "source": {
-        "kind": "hadith",
-        "ref": "Sahih al-Bukhari 877",
-        "arabic": "إِذَا جَاءَ أَحَدُكُمُ الْجُمُعَةَ فَلْيَغْتَسِلْ",
-        "text": "Anyone of you attending the Friday (prayers) should take a bath",
-        "textType": "Direct quotation of a published translation",
-        "translator": "Muhsin Khan translation, as published in the open hadith dataset (fawazahmed0/hadith-api) mirroring sunnah.com",
-        "grade": "Sahih (Sahih al-Bukhari)",
-        "consulted": "Open hadith dataset via cdn.jsdelivr.net, Arabic and English, 30 Dec 2026. sunnah.com itself blocks automated access and was NOT consulted directly.",
-        "urls": [
-          "https://sunnah.com/bukhari:877"
-        ],
-        "note": "Narrated by Abdullah ibn Umar. Scholars differ on whether the ghusl is wajib or mustahabb; the post says so and issues no ruling."
-      },
-      "sourceVerified": true,
+      "source": null,
+      "sourceVerified": false,
       "status": "draft"
     },
     {
@@ -539,22 +403,85 @@
       "date": "2026-12-30",
       "time": "12:00",
       "type": "reminder",
-      "title": "First reminder: with hardship comes ease",
-      "message": "A first reminder, for the start of the year.\n\n\"For indeed, with hardship [will be] ease [i.e., relief].\" (Surah Ash-Sharh, Qur'an 94:5, Sahih International)\n\nفَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا\n\nThe next verse repeats it: \"Indeed, with hardship [will be] ease.\" (94:6)\n\nإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا\n\nWhatever you are carrying into 2027, it comes with ease alongside it.",
+      "title": "First reminder: I am near",
+      "message": "A first reminder.\n\n\"And when My servants ask you, [O Muhammad], concerning Me - indeed I am near. I respond to the invocation of the supplicant when he calls upon Me.\" (Surah Al-Baqarah, Qur'an 2:186, Sahih International)\n\nوَإِذَا سَأَلَكَ عِبَادِى عَنِّى فَإِنِّى قَرِيبٌ ۖ أُجِيبُ دَعْوَةَ ٱلدَّاعِ إِذَا دَعَانِ ۖ فَلْيَسْتَجِيبُوا۟ لِى وَلْيُؤْمِنُوا۟ بِى لَعَلَّهُمْ يَرْشُدُونَ\n\nAllah tells us He is near and that He responds to the one who calls upon Him. Whatever you are carrying into 2027, you can bring it to Him.\n\n(The last sentence is our reflection, not a ruling.)",
       "cta": "React with a 🤍 if this reached you",
       "source": {
         "kind": "quran",
-        "ref": "Qur'an 94:5-6",
-        "arabic": "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
-        "text": "For indeed, with hardship [will be] ease [i.e., relief]. Indeed, with hardship [will be] ease.",
+        "ref": "Qur'an 2:186",
+        "arabic": "وَإِذَا سَأَلَكَ عِبَادِى عَنِّى فَإِنِّى قَرِيبٌ ۖ أُجِيبُ دَعْوَةَ ٱلدَّاعِ إِذَا دَعَانِ ۖ فَلْيَسْتَجِيبُوا۟ لِى وَلْيُؤْمِنُوا۟ بِى لَعَلَّهُمْ يَرْشُدُونَ",
+        "text": "And when My servants ask you, [O Muḥammad], concerning Me - indeed I am near. I respond to the invocation of the supplicant when he calls upon Me. So let them respond to Me [by obedience] and believe in Me that they may be [rightly] guided.",
+        "textType": "Direct quotation (part of the verse) of a published translation",
+        "translator": "Sahih International",
+        "grade": "Qur'an",
+        "consulted": "quran.com API (api.quran.com), Arabic text_uthmani and translation; tafsir: Ibn Kathir (Abridged) via quran.com tafsir 169, 30 Dec 2026",
+        "urls": [
+          "https://quran.com/2/186",
+          "https://quran.com/2/186/tafsirs/en-tafisr-ibn-kathir"
+        ],
+        "note": "The quoted English is part of the verse; the Arabic given is the full verse. Replaces the earlier 94:5-6 draft (a default verse under the founder's variety standard)."
+      },
+      "sourceVerified": true,
+      "status": "draft"
+    },
+    {
+      "date": "2027-01-15",
+      "time": "09:30",
+      "type": "reminder",
+      "title": "Jumu'ah: a lesson from Surah Al-Kahf",
+      "message": "Jumu'ah mubarak.\n\nA lesson from Surah Al-Kahf (سورة الكهف).\n\nThe young men who took refuge in the cave made this du'a:\n\n\"When the youths retreated to the cave and said, \"Our Lord, grant us from Yourself mercy and prepare for us from our affair right guidance.\"\" (Surah Al-Kahf, Qur'an 18:10, Sahih International)\n\nإِذْ أَوَى ٱلْفِتْيَةُ إِلَى ٱلْكَهْفِ فَقَالُوا۟ رَبَّنَآ ءَاتِنَا مِن لَّدُنكَ رَحْمَةً وَهَيِّئْ لَنَا مِنْ أَمْرِنَا رَشَدًا\n\nIbn Kathir (Abridged) explains that Allah tells the story of the people of the Cave first in brief and general terms, then in more detail.\n\nA reflection: when the way ahead was unclear, they asked for mercy and for guidance in the same breath. We can do the same today.",
+      "cta": "React with 🤲 once you have made it your du'a",
+      "source": {
+        "kind": "quran",
+        "ref": "Qur'an 18:10",
+        "arabic": "إِذْ أَوَى ٱلْفِتْيَةُ إِلَى ٱلْكَهْفِ فَقَالُوا۟ رَبَّنَآ ءَاتِنَا مِن لَّدُنكَ رَحْمَةً وَهَيِّئْ لَنَا مِنْ أَمْرِنَا رَشَدًا",
+        "text": "[Mention] when the youths retreated to the cave and said, \"Our Lord, grant us from Yourself mercy and prepare for us from our affair right guidance.\"",
         "textType": "Direct quotation of a published translation",
         "translator": "Sahih International",
         "grade": "Qur'an",
-        "consulted": "quran.com API (api.quran.com), Arabic text_uthmani and translation, 30 Dec 2026",
+        "consulted": "quran.com API (api.quran.com), Arabic text_uthmani and translation; tafsir: Ibn Kathir (Abridged) via quran.com tafsir 169, 30 Dec 2026",
         "urls": [
-          "https://quran.com/94/5-6"
+          "https://quran.com/18/10",
+          "https://quran.com/18/10/tafsirs/en-tafisr-ibn-kathir"
         ],
-        "note": "The Arabic is in the post text, not set in an image."
+        "note": "Claim types: the du'a is a direct quotation and translation; the tafsir sentence is a paraphrase of Ibn Kathir (Abridged); the last line is our practical reflection, not a ruling. The Friday recitation of Surah al-Kahf is NOT mentioned: its supporting hadith and grading are pending verification.",
+        "tafsir": {
+          "work": "Tafsir Ibn Kathir (Abridged), English, via quran.com (resource 169)",
+          "scholar": "Hafiz Ibn Kathir",
+          "url": "https://quran.com/18/10/tafsirs/en-tafisr-ibn-kathir",
+          "excerpt": "The Story of the People of Al-Kahf Here Allah tells us about the story of the people of Al-Kahf in brief and general terms, then Heexplains it in more detail. He says أَمْ حَسِبْتَ (Do you think) -- O Muhammad -- أَنَّ أَصْحَـبَ الْكَهْفِ وَالرَّقِيمِ كَانُواْ مِنْ ءَايَـتِنَا عَجَبًا (that the people of Al-Kahf and Ar-Raqim were a wonder among Our signs) meaning, their case was not something amazing compared to Our power and ability, for the creation of the heavens and earth, the alternation of night and day and the subjugation of the sun, moon and heavenly bodies, and other mighty signs indicate the great power of Allah and show that He is able to do whatever He wills. He is not incapable "
+        }
+      },
+      "sourceVerified": true,
+      "status": "draft"
+    },
+    {
+      "date": "2027-01-15",
+      "time": "11:45",
+      "type": "reminder",
+      "title": "Jumu'ah: a du'a to take with you",
+      "message": "On your way to the masjid today:\n\n\"Our Lord, grant us from Yourself mercy and prepare for us from our affair right guidance.\" (Surah Al-Kahf, Qur'an 18:10, quoted this morning)\n\nJumu'ah mubarak.",
+      "cta": null,
+      "source": {
+        "kind": "quran",
+        "ref": "Qur'an 18:10",
+        "arabic": "إِذْ أَوَى ٱلْفِتْيَةُ إِلَى ٱلْكَهْفِ فَقَالُوا۟ رَبَّنَآ ءَاتِنَا مِن لَّدُنكَ رَحْمَةً وَهَيِّئْ لَنَا مِنْ أَمْرِنَا رَشَدًا",
+        "text": "[Mention] when the youths retreated to the cave and said, \"Our Lord, grant us from Yourself mercy and prepare for us from our affair right guidance.\"",
+        "textType": "Direct quotation of a published translation",
+        "translator": "Sahih International",
+        "grade": "Qur'an",
+        "consulted": "quran.com API (api.quran.com), Arabic text_uthmani and translation; tafsir: Ibn Kathir (Abridged) via quran.com tafsir 169, 30 Dec 2026",
+        "urls": [
+          "https://quran.com/18/10",
+          "https://quran.com/18/10/tafsirs/en-tafisr-ibn-kathir"
+        ],
+        "note": "Claim types: the du'a is a direct quotation and translation; the tafsir sentence is a paraphrase of Ibn Kathir (Abridged); the last line is our practical reflection, not a ruling. The Friday recitation of Surah al-Kahf is NOT mentioned: its supporting hadith and grading are pending verification.",
+        "tafsir": {
+          "work": "Tafsir Ibn Kathir (Abridged), English, via quran.com (resource 169)",
+          "scholar": "Hafiz Ibn Kathir",
+          "url": "https://quran.com/18/10/tafsirs/en-tafisr-ibn-kathir",
+          "excerpt": "The Story of the People of Al-Kahf Here Allah tells us about the story of the people of Al-Kahf in brief and general terms, then Heexplains it in more detail. He says أَمْ حَسِبْتَ (Do you think) -- O Muhammad -- أَنَّ أَصْحَـبَ الْكَهْفِ وَالرَّقِيمِ كَانُواْ مِنْ ءَايَـتِنَا عَجَبًا (that the people of Al-Kahf and Ar-Raqim were a wonder among Our signs) meaning, their case was not something amazing compared to Our power and ability, for the creation of the heavens and earth, the alternation of night and day and the subjugation of the sun, moon and heavenly bodies, and other mighty signs indicate the great power of Allah and show that He is able to do whatever He wills. He is not incapable "
+        }
       },
       "sourceVerified": true,
       "status": "draft"
@@ -744,5 +671,22 @@
       "sub": "Early access. Member offers. Giveaways.",
       "cta": "yaqeencollective.com/community"
     }
-  }
+  },
+  "evidence": [
+    {
+      "kind": "hadith",
+      "ref": "Sahih al-Bukhari 881",
+      "arabic": "مَنِ اغْتَسَلَ يَوْمَ الْجُمُعَةِ غُسْلَ الْجَنَابَةِ ثُمَّ رَاحَ فَكَأَنَّمَا قَرَّبَ بَدَنَةً",
+      "text": "Any person who takes a bath on Friday like the bath of Janaba and then goes for the prayer (in the first hour i.e. early), it is as if he had sacrificed a camel (in Allah's cause)",
+      "textType": "Direct quotation of a published translation",
+      "translator": "Muhsin Khan translation, as published in the open hadith dataset (fawazahmed0/hadith-api) mirroring sunnah.com",
+      "grade": "Sahih (Sahih al-Bukhari)",
+      "consulted": "Open hadith dataset via cdn.jsdelivr.net, Arabic and English, 30 Dec 2026. sunnah.com itself blocks automated access and was NOT consulted directly.",
+      "urls": [
+        "https://sunnah.com/bukhari:881"
+      ],
+      "note": "Narrated by Abu Hurairah. Excerpt of a longer hadith. Scholars differ on how the 'hours' are counted. Not a weekly Friday post (rotation): cited only in the Friday ritual set.",
+      "verified": true
+    }
+  ]
 }

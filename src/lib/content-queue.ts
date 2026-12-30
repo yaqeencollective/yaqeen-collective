@@ -3,6 +3,7 @@ import winter from "../../data/content-winter.json";
 import join from "../../data/content-join.json";
 import jumuahMail from "../../data/jumuah-emails.json";
 import daily from "../../data/daily-reminders.json";
+import carousels from "../../data/carousels.json";
 import surahs from "../../data/surahs.json";
 const cite = (ref: string) => ref.replace(/Qur'an (\d+):/, (_m, c: string) => `Surah ${(surahs as Record<string, { name: string; ar: string }>)[c]?.name ?? ""} (سورة ${(surahs as Record<string, { ar: string }>)[c]?.ar ?? ""}), Qur'an ${c}:`);
 
@@ -14,19 +15,19 @@ export type Platform = "whatsapp" | "instagram" | "tiktok" | "youtube" | "email"
 export type Status = "draft" | "ready" | "published" | "skipped";
 export type Item = {
   id: string; platform: Platform; kind: string; date: string; time: string; title: string; hook: string | null; caption: string; hashtags: string[]; cta: string | null;
-  assets: { src: string; label: string }[]; refs: { ref: string; arabic?: string; verified: boolean; grade?: string; urls: string[]; translator?: string; consulted?: string; note?: string }[]; link: string | null; objective: string | null;
+  assets: { src: string; label: string }[]; refs: { ref: string; arabic?: string; verified: boolean; grade?: string; urls: string[]; translator?: string; consulted?: string; note?: string; surahAr?: string; tafsir?: { work: string; scholar: string; url: string; excerpt: string }; claims?: string[]; checkStatus?: string }[]; link: string | null; objective: string | null;
   defaultStatus: Status; needsReligiousCheck: boolean;
 };
 const PLATFORM_LABEL: Record<Platform, string> = { whatsapp: "WhatsApp", instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube Shorts", email: "Email" };
 export const platformLabel = (p: Platform) => PLATFORM_LABEL[p];
 const WINTER_DIR = "/media/community/winter-ig";
 
-type PlanPost = { date: string; time?: string; type: string; title: string; message: string; cta?: string; asset?: string; source?: { ref?: string; arabic?: string; grade?: string; urls?: string[]; translator?: string; consulted?: string; note?: string } | null; sourceVerified?: boolean; status?: string };
+type PlanPost = { date: string; time?: string; type: string; title: string; message: string; cta?: string; asset?: string; source?: { ref?: string; arabic?: string; grade?: string; urls?: string[]; translator?: string; consulted?: string; note?: string; tafsir?: { work: string; scholar: string; url: string; excerpt: string } } | null; sourceVerified?: boolean; status?: string };
 export function buildManifest(): Item[] {
   const wa: Item[] = (plan.posts as PlanPost[]).map((p, i) => ({
     id: `wa-${p.date}-${i}`, platform: "whatsapp", kind: p.type, date: p.date, time: p.time ?? "08:00", title: p.title, hook: p.message.split("\n").find((l) => l.trim())?.slice(0, 120) ?? null,
     caption: p.message, hashtags: [], cta: p.cta || null, assets: p.asset ? [{ src: p.asset, label: "Card" }] : [], link: null, objective: p.type,
-    refs: p.source?.ref ? [{ ref: p.source.ref, arabic: p.source.arabic, verified: p.sourceVerified === true, grade: p.source.grade, urls: p.source.urls ?? [], translator: p.source.translator, consulted: p.source.consulted, note: p.source.note }] : [],
+    refs: p.source?.ref ? [{ ref: p.source.ref, arabic: p.source.arabic, verified: p.sourceVerified === true, grade: p.source.grade, urls: p.source.urls ?? [], translator: p.source.translator, consulted: p.source.consulted, note: p.source.note, tafsir: p.source.tafsir }] : [],
     defaultStatus: "draft", needsReligiousCheck: Boolean(p.source?.ref),
   }));
   const ig: Item[] = (winter.items as { id: string; date: string; time: string; platform: Platform; kind: string; title: string; hook: string; objective: string; caption: string; cta: string; assets: string[] }[]).map((w) => ({
@@ -47,11 +48,15 @@ export function buildManifest(): Item[] {
   }));
   const dl: Item[] = daily.items.map((d) => ({
     id: d.id, platform: "whatsapp", kind: "Daily reminder", date: d.date, time: d.time, title: d.title, hook: d.quote,
-    caption: `Daily reminder.\n\n"${d.quote.replace(/\.$/, "")}." (${cite(d.ref)}${d.kind === "hadith" ? ", as translated by Muhsin Khan" : ", Sahih International"})\n\nThe Arabic: ${d.arabic}\n\n${d.note ? `${d.note}\n\n` : ""}React with a 🤍 if this reached you today.`,
+    caption: `Daily reminder.\n\n"${d.quote.replace(/\.$/, "")}."\n\n${d.arabic}\n\n${d.note ? `${d.note}\n\n` : ""}React with a 🤍 if this reached you today.\n\nSource\n${cite(d.ref)} · ${d.kind === "hadith" ? "Muhsin Khan" : "Sahih International"}\n${d.url.replace(/^https?:\/\//, "")}${(d as { tafsir?: { work: string; url: string } }).tafsir ? `\nTafsir: ${(d as { tafsir: { work: string } }).tafsir.work.replace(/, English, via quran.com.*$/, "")}\n${(d as { tafsir: { url: string } }).tafsir.url.replace(/^https?:\/\//, "")}` : ""}`,
     hashtags: [], cta: null, assets: [{ src: d.asset, label: d.title }], link: null, objective: "Daily Deen reminder",
-    refs: [{ ref: d.ref, arabic: d.arabic ?? undefined, verified: true, grade: d.grade, urls: [d.url], translator: d.translator, consulted: d.consulted, note: d.note || undefined }], defaultStatus: "draft", needsReligiousCheck: true,
+    refs: [{ ref: d.ref, arabic: d.arabic ?? undefined, verified: true, grade: d.grade, urls: [d.url, ...(d.tafsir ? [d.tafsir.url] : [])], translator: d.translator, consulted: d.consulted, note: d.note || undefined, surahAr: (d as { surahAr?: string }).surahAr, tafsir: (d as { tafsir?: { work: string; scholar: string; url: string; excerpt: string } }).tafsir, claims: (d as { claims?: string[] }).claims, checkStatus: (d as { status?: string }).status }], defaultStatus: "draft", needsReligiousCheck: true,
   }));
-  return attachEvidence([...wa, ...ig, ...jn, ...em, ...dl]).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  const cr: Item[] = carousels.carousels.map((c) => ({
+    id: c.id, platform: "instagram", kind: `Carousel (${c.slides.length} slides), format ${c.format}`, date: c.date, time: c.time, title: c.title, hook: c.slides[0].head.replace(/<br>/g, " "), caption: c.caption, hashtags: [], cta: "Link in bio",
+    assets: c.slides.map((_, i) => ({ src: `/media/community/carousels/${c.id}-${i + 1}.png`, label: `Slide ${i + 1}` })), refs: [], link: null, objective: "Educational carousel: Qur'an, tafsir and Sunnah", defaultStatus: "draft", needsReligiousCheck: true,
+  }));
+  return attachEvidence([...wa, ...ig, ...jn, ...em, ...dl, ...cr]).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
 }
 
 /**
@@ -62,6 +67,7 @@ export function buildManifest(): Item[] {
 const CITE = /(Sahih al-Bukhari (\d+))|(Qur'an (\d+:\d+)(?:-\d+)?)|(Surah [A-Za-z' -]+ (\d+:\d+))/g;
 function attachEvidence(items: Item[]): Item[] {
   const registry = new Map<string, Item["refs"][number]>();
+  for (const e of (plan as { evidence?: { ref: string; arabic?: string; grade?: string; urls: string[]; translator?: string; consulted?: string; note?: string }[] }).evidence ?? []) { const m = /Sahih al-Bukhari (\d+)|Qur'an (\d+:\d+)/.exec(e.ref); if (m) registry.set(m[1] ?? m[2], { ref: e.ref, arabic: e.arabic, verified: true, grade: e.grade, urls: e.urls, translator: e.translator, consulted: e.consulted, note: e.note }); }
   for (const i of items) for (const r of i.refs) { const m = /Sahih al-Bukhari (\d+)/.exec(r.ref) ?? /Qur'an (\d+:\d+)/.exec(r.ref); if (m && r.verified && r.urls.length && !registry.has(m[1])) registry.set(m[1], r); }
   return items.map((i) => {
     const text = `${i.caption} ${i.hook ?? ""}`; const keys = new Set<string>(); let m: RegExpExecArray | null; CITE.lastIndex = 0;
@@ -74,7 +80,8 @@ function attachEvidence(items: Item[]): Item[] {
 }
 
 export type StatusRow = { item_id: string; status: Status; published_url: string | null };
-export type View = Item & { status: Status; publishedUrl: string | null; overdue: boolean; today: boolean; blocked: string | null };
+export type Workflow = { verification: string; creative: string; approval: string; publishing: string; revision: number; note: string | null; religious: boolean; verificationLabel: string; brief: { visualDirection: string; productionInstructions: string; productPlacement: string; graphicText: string; permissions: string; dependencies: string; relevance: string } };
+export type View = Item & { workflow?: Workflow; status: Status; publishedUrl: string | null; overdue: boolean; today: boolean; blocked: string | null };
 export const ukDate = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London" }).format(d);
 export const ukHour = (d: Date) => Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "2-digit", hour12: false }).format(d));
 

@@ -1,0 +1,9 @@
+/* Educational carousels (data/carousels.json): flat black, ivory and charcoal. Arabic only when it has no Quranic annotation marks. Run: node scripts/render-carousels.cjs */
+const { fs, chromium, top, foot, row, shot, surahCite } = require("./lib/cream.cjs");
+const data = JSON.parse(fs.readFileSync("data/carousels.json", "utf8")).carousels;
+const risky = /[\u06D6-\u06ED\u08D3-\u08FF\u06DD]/;
+const dots = (n, N) => `<div class=dots style="bottom:128px">${Array.from({ length: N }, (_, i) => `<i class="${i + 1 === n ? "on" : ""}"></i>`).join("")}</div>`;
+const slide = (s, n, N, theme, c) => `${theme}${top(`<span class=no>0${n} / 0${N}</span>`)}<div style="position:absolute;left:96px;right:96px;top:${s.rows ? 300 : 330}px"><div class=k>${s.kick}</div>${s.ar && !risky.test(s.ar) ? `<div class=ar style="font-size:66px;line-height:1.8;margin-top:40px;text-align:right">${s.ar}</div>` : ""}<div class=h style="font-size:${s.small ? 64 : s.rows ? 100 : 118}px;line-height:${s.small ? 1.08 : .96};margin-top:44px;letter-spacing:-.045em">${s.head}</div>${s.sub ? `<div class=s>${s.sub}</div>` : ""}${s.src ? `<div class=s style="font-size:28px;margin-top:36px;color:#8f8468">${s.src}</div>` : ""}${s.rows ? `<div class=rc style="margin-top:44px">${s.rows.map(([a, b]) => row(a, b)).join("")}<div class=rule></div></div>` : ""}</div>${dots(n, N)}${foot(70, c.ref ? surahCite(c.ref) : "Yaqeen Collective", "Follow the WhatsApp Channel")}`;
+(async () => { const b = await chromium.launch(); const out = "public/media/community/carousels"; fs.mkdirSync(out, { recursive: true });
+  for (const c of data) for (const [i, s] of c.slides.entries()) await shot(b, out, `${c.id}-${i + 1}`, 1350, slide(s, i + 1, c.slides.length, i % 3 === 1 ? "<!--light-->" : i % 3 === 2 ? "<!--stone-->" : "", c));
+  await b.close(); console.log("done"); })();

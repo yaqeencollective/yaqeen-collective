@@ -1,0 +1,546 @@
+{
+ "generated": "2026-12-30",
+ "note": "Every Qur'an and hadith reference in the queue with its scheduled dates. Statuses are 'scheduled' until the founder marks an item published.",
+ "references": [
+  {
+   "ref": "Qur'an 102:5",
+   "uses": [
+    {
+     "date": "2027-01-03",
+     "item": "yq-ig-carousel",
+     "status": "scheduled"
+    },
+    {
+     "date": "2027-01-06",
+     "item": "yq-wa-2",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Qur'an 102:7",
+   "uses": [
+    {
+     "date": "2027-01-03",
+     "item": "yq-ig-carousel",
+     "status": "scheduled"
+    },
+    {
+     "date": "2027-01-06",
+     "item": "yq-wa-2",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Qur'an 103:1",
+   "uses": [
+    {
+     "date": "2027-01-03",
+     "item": "daily-2027-01-03",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Qur'an 12:86",
+   "uses": [
+    {
+     "date": "2027-01-13",
+     "item": "daily-2027-01-13",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Qur'an 14:7",
+   "uses": [
+    {
+     "date": "2027-01-17",
+     "item": "daily-2027-01-17",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Qur'an 17:23",
+   "uses": [
+    {
+     "date": "2027-01-02",
+     "item": "daily-2027-01-02",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Qur'an 18:10",
+   "uses": [
+    {
+     "date": "2027-01-15",
+     "item": "jumuah-email-2027-01-15",
+     "status": "scheduled"
+    },
+    {
+     "date": "2027-01-15",
+     "item": "wa-2027-01-15-29",
+     "status": "scheduled"
+    },
+    {
+     "date": "2027-01-15",
+     "item": "wa-2027-01-15-30",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Qur'an 2:152",
+   "uses": [
+    {
+     "date": "2027-01-27",
+     "item": "daily-2027-01-27",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Qur'an 2:286",
+   "uses": [
+    {
+     "date": "2027-01-20",
+     "item": "wa-2027-01-20-12",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Qur'an 20:14",
+   "uses": [
+    {
+     "date": "2027-01-12",
+     "item": "daily-2027-01-12",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Qur'an 21:87",
+   "uses": [
+    {
+     "date": "2027-01-06",
+     "item": "daily-2027-01-06",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Qur'an 25:63",
+   "uses": [
+    {
+     "date": "2027-01-05",
+     "item": "daily-2027-01-05",
+     "status": "scheduled"
+    },
+    {
+     "date": "2027-01-05",
+     "item": "car-quran-25-63",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Qur'an 29:45",
+   "uses": [
+    {
+     "date": "2027-01-26",
+     "item": "daily-2027-01-26",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Qur'an 3:139",
+   "uses": [
+    {
+     "date": "2027-01-24",
+     "item": "daily-2027-01-24",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Qur'an 32:24",
+   "uses": [
+    {
+     "date": "2026-12-31",
+     "item": "join-wa-meaning",
+     "status": "scheduled"
+    },
+    {
+     "date": "2027-01-03",
+     "item": "yq-ig-carousel",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Qur'an 40:60",
+   "uses": [
+    {
+     "date": "2027-01-19",
+     "item": "daily-2027-01-19",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Qur'an 49:13",
+   "uses": [
+    {
+     "date": "2027-01-31",
+     "item": "daily-2027-01-31",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Qur'an 62:9",
+   "uses": [
+    {
+     "date": "2027-01-02",
+     "item": "fri-wa-wallpapers",
+     "status": "scheduled"
+    },
+    {
+     "date": "2027-01-22",
+     "item": "jumuah-email-2027-01-22",
+     "status": "scheduled"
+    },
+    {
+     "date": "2027-01-22",
+     "item": "wa-2027-01-22-13",
+     "status": "scheduled"
+    },
+    {
+     "date": "2027-01-22",
+     "item": "wa-2027-01-22-25",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Qur'an 65:3",
+   "uses": [
+    {
+     "date": "2027-01-23",
+     "item": "daily-2027-01-23",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Qur'an 69:51",
+   "uses": [
+    {
+     "date": "2027-01-03",
+     "item": "yq-ig-carousel",
+     "status": "scheduled"
+    },
+    {
+     "date": "2027-01-06",
+     "item": "yq-wa-2",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Qur'an 93:3",
+   "uses": [
+    {
+     "date": "2027-01-10",
+     "item": "daily-2027-01-10",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Qur'an 94:5",
+   "uses": [
+    {
+     "date": "2026-12-30",
+     "item": "wa-2026-12-30-28",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Sahih al-Bukhari 1",
+   "uses": [
+    {
+     "date": "2027-01-06",
+     "item": "wa-2027-01-06-4",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Sahih al-Bukhari 13",
+   "uses": [
+    {
+     "date": "2027-01-30",
+     "item": "daily-2027-01-30",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Sahih al-Bukhari 1417",
+   "uses": [
+    {
+     "date": "2027-01-21",
+     "item": "daily-2027-01-21",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Sahih al-Bukhari 3211",
+   "uses": [
+    {
+     "date": "2026-12-31",
+     "item": "fri-ig-ritual",
+     "status": "scheduled"
+    },
+    {
+     "date": "2026-12-31",
+     "item": "fri-wa-ritual",
+     "status": "scheduled"
+    },
+    {
+     "date": "2026-12-31",
+     "item": "eb-wa-announce",
+     "status": "scheduled"
+    },
+    {
+     "date": "2027-01-01",
+     "item": "jumuah-email-2027-01-01",
+     "status": "scheduled"
+    },
+    {
+     "date": "2027-01-01",
+     "item": "fri-tiktok-angels",
+     "status": "scheduled"
+    },
+    {
+     "date": "2027-01-01",
+     "item": "wa-2027-01-01-19",
+     "status": "scheduled"
+    },
+    {
+     "date": "2027-01-01",
+     "item": "wa-2027-01-01-20",
+     "status": "scheduled"
+    },
+    {
+     "date": "2027-01-02",
+     "item": "fri-wa-wallpapers",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Sahih al-Bukhari 38",
+   "uses": [
+    {
+     "date": "2027-01-20",
+     "item": "daily-2027-01-20",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Sahih al-Bukhari 5027",
+   "uses": [
+    {
+     "date": "2027-01-25",
+     "item": "daily-2027-01-25",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Sahih al-Bukhari 5641",
+   "uses": [
+    {
+     "date": "2027-01-16",
+     "item": "daily-2027-01-16",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Sahih al-Bukhari 6013",
+   "uses": [
+    {
+     "date": "2027-01-14",
+     "item": "daily-2027-01-14",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Sahih al-Bukhari 6018",
+   "uses": [
+    {
+     "date": "2027-01-07",
+     "item": "daily-2027-01-07",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Sahih al-Bukhari 6064",
+   "uses": [
+    {
+     "date": "2027-01-28",
+     "item": "daily-2027-01-28",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Sahih al-Bukhari 6114",
+   "uses": [
+    {
+     "date": "2027-01-09",
+     "item": "daily-2027-01-09",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Sahih al-Bukhari 6307",
+   "uses": [
+    {
+     "date": "2027-01-18",
+     "item": "daily-2027-01-18",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Sahih al-Bukhari 6406",
+   "uses": [
+    {
+     "date": "2027-01-04",
+     "item": "daily-2027-01-04",
+     "status": "scheduled"
+    },
+    {
+     "date": "2027-01-04",
+     "item": "car-sunnah-6406",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Sahih al-Bukhari 6412",
+   "uses": [
+    {
+     "date": "2027-02-01",
+     "item": "daily-2027-02-01",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Sahih al-Bukhari 69",
+   "uses": [
+    {
+     "date": "2027-01-11",
+     "item": "daily-2027-01-11",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Sahih al-Bukhari 877",
+   "uses": [
+    {
+     "date": "2026-12-31",
+     "item": "fri-ig-ritual",
+     "status": "scheduled"
+    },
+    {
+     "date": "2026-12-31",
+     "item": "fri-wa-ritual",
+     "status": "scheduled"
+    },
+    {
+     "date": "2026-12-31",
+     "item": "wa-2026-12-31-1",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Sahih al-Bukhari 881",
+   "uses": [
+    {
+     "date": "2026-12-31",
+     "item": "fri-ig-ritual",
+     "status": "scheduled"
+    },
+    {
+     "date": "2026-12-31",
+     "item": "fri-wa-ritual",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Sahih al-Bukhari 934",
+   "uses": [
+    {
+     "date": "2026-12-31",
+     "item": "fri-ig-ritual",
+     "status": "scheduled"
+    },
+    {
+     "date": "2026-12-31",
+     "item": "fri-wa-ritual",
+     "status": "scheduled"
+    },
+    {
+     "date": "2027-01-08",
+     "item": "jumuah-email-2027-01-08",
+     "status": "scheduled"
+    },
+    {
+     "date": "2027-01-08",
+     "item": "wa-2027-01-08-9",
+     "status": "scheduled"
+    },
+    {
+     "date": "2027-01-08",
+     "item": "wa-2027-01-08-23",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "ref": "Sahih al-Bukhari 935",
+   "uses": [
+    {
+     "date": "2027-01-29",
+     "item": "jumuah-email-2027-01-29",
+     "status": "scheduled"
+    },
+    {
+     "date": "2027-01-29",
+     "item": "wa-2027-01-29-26",
+     "status": "scheduled"
+    }
+   ]
+  }
+ ]
+}

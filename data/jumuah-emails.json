@@ -19,21 +19,6 @@
     },
     {
       "date": "2027-01-08",
-      "subject": "Which hour will you arrive in today?",
-      "preheader": "A short Jumu'ah reminder.",
-      "headline": "Which hour will you arrive in?",
-      "paragraphs": [
-        "Jumu'ah mubarak.",
-        "The Prophet ﷺ described a greater reward for the one who goes earlier. Scholars differ on how the hours are counted, so we do not name a time: plan to be early, and plan backwards from there.",
-        "A good Friday starts the night before: clothes ready, alarm set."
-      ],
-      "quote": {
-        "ref": "Sahih al-Bukhari 881 (the first part of a longer hadith), as translated by Muhsin Khan",
-        "text": "Any person who takes a bath on Friday like the bath of Janaba and then goes for the prayer (in the first hour i.e. early), it is as if he had sacrificed a camel (in Allah's cause)."
-      }
-    },
-    {
-      "date": "2027-01-15",
       "subject": "Before you sit: phone on silent",
       "preheader": "A Jumu'ah reminder for today.",
       "headline": "Before you sit, phone on silent.",
@@ -44,6 +29,20 @@
       "quote": {
         "ref": "Sahih al-Bukhari 934, as translated by Muhsin Khan",
         "text": "When the Imam is delivering the Khutba, and you ask your companion to keep quiet and listen, then no doubt you have done an evil act."
+      }
+    },
+    {
+      "date": "2027-01-15",
+      "subject": "A du'a from the cave",
+      "preheader": "A lesson from Surah Al-Kahf.",
+      "headline": "A du'a worth carrying.",
+      "paragraphs": [
+        "Jumu'ah mubarak.",
+        "The young men who took refuge in the cave asked Allah for mercy and for guidance together. Ibn Kathir (Abridged) notes that Allah tells their story first in brief, then in more detail. Take their du'a with you today."
+      ],
+      "quote": {
+        "ref": "Surah Al-Kahf, Qur'an 18:10, as translated by Sahih International",
+        "text": "When the youths retreated to the cave and said, \"Our Lord, grant us from Yourself mercy and prepare for us from our affair right guidance.\""
       }
     },
     {

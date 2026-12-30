@@ -11,6 +11,6 @@ const nice = (k, c) => (k.startsWith("card-jumuah") ? "Jumu'ah" : /JUMU'AH REMIN
     const ar = c.arabic && c.arabic.length < 120 && !risky.test(c.arabic) ? c.arabic : "";
     const theme = ["", "<!--light-->", "<!--stone-->"][n++ % 3]; const kick = nice(k, c);
     const size = c.headline.length > 90 ? 66 : c.headline.length > 60 ? 78 : c.headline.length > 30 ? 92 : 112;
-    const html = `${theme}${top()}<div style="position:absolute;left:96px;right:96px;top:300px"><div class=k>${k.startsWith("card-jumuah") ? "Every Friday" : kick}</div>${ar ? `<div class=ar style="font-size:74px;line-height:1.8;margin-top:52px;text-align:right">${esc(ar)}</div>` : ""}<div class=h style="font-size:${size}px;margin-top:${ar ? 46 : 60}px">${esc(c.headline)}</div></div>${foot(70, esc(surahCite(c.source || "Yaqeen Collective")), "Follow the Channel")}`;
+    const html = `${theme}${top()}<div style="position:absolute;left:96px;right:96px;top:300px"><div class=k>${k.startsWith("card-jumuah") ? "Every Friday" : kick}</div>${ar ? `<div class=ar style="font-size:74px;line-height:1.8;margin-top:52px;text-align:right">${esc(ar)}</div>` : ""}<div class=h style="font-size:${size}px;margin-top:${ar ? 46 : 60}px">${esc(c.headline)}</div></div>${foot(70, esc(surahCite(c.source || "Yaqeen Collective")), "")}`;
     await shot(b, out, k, 1350, html); }
   await b.close(); console.log("rendered", n); })();
