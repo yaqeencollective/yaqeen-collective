@@ -125,7 +125,7 @@ export const COMMUNITY_DRAW_TERMS = `1. Promoter. This free prize draw is run by
 10. General. We may amend these terms only to fix errors or comply with law, and will say so publicly. Nothing here affects your statutory rights.`;
 export const COMMUNITY_DRAW_RECORD = {
   key: "community-draw-1", name: "Yaqeen Community Draw: first giveaway", prize: "First prize: one premium Yaqeen shemagh. Second prize: one Yaqeen kufi. Two winners.", prize_confirmed: false,
-  eligibility: "UK residents aged 18 or over.", instructions: "Follow the Yaqeen WhatsApp Channel, then send us the word community on Instagram with your username and an email address. Free to enter. Joining the email community is optional.",
+  eligibility: "UK residents aged 18 or over.", instructions: "Follow the Yaqeen WhatsApp Channel, join the email community (optional), then send us the word community on Instagram with your username and email address. Free to enter.",
   terms: COMMUNITY_DRAW_TERMS, opens_at: "2026-12-30T09:00:00Z", closes_at: COMMUNITY_DRAW_RULE.primaryClose, entry_limit: 1, keyword: "community", entry_mode: "admin" as const,
   prizes: PRIZES.map((p) => ({ key: p.key, label: p.label })), close_rule: COMMUNITY_DRAW_RULE,
 };

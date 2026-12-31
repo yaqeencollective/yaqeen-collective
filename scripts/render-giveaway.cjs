@@ -92,11 +92,19 @@ const entryOf = (t) => (h) => { const s = h > 1500; const c = THEMES[t]; const w
 const proofSet = { "proof-1": proofOf("light"), "proof-2": proofOf("dark"), "proof-3": proofOf("stone"), "proof-4": proofOf("white"), "proof-5": proofOf("gold"), "proof-6": proofOf("umber"), "proof-7": proofOf("crimson"), "proof-8": proofOf("forest"), "proof-9": proofOf("navy"), "proof-10": proofOf("plum") };
 const ORDER = ["light","dark","stone","white","gold","umber","crimson","forest","navy","plum"];
 ORDER.forEach((t, k) => { proofSet[`entry-${k + 1}`] = entryOf(t); });
+// "Comments do not count" reminder (two real steps, optional email community) in several colourways. Run: node scripts/render-giveaway.cjs --steps
+const stepsOf = (t) => (h) => { const s = h > 1500; const c = THEMES[t];
+  const step = (n, a, b) => `<div style="display:flex;gap:${s ? 36 : 28}px;align-items:flex-start;margin-top:${s ? 44 : 26}px"><div class=h style="font-weight:700;font-size:${s ? 110 : 84}px;line-height:.9;color:${c.num};letter-spacing:-.05em;min-width:${s ? 70 : 54}px">${n}</div><div><div style="font-size:${s ? 52 : 40}px;font-weight:650;letter-spacing:-.035em;color:${c.ink};line-height:1.08">${a}</div><div style="font-size:${s ? 34 : 27}px;color:${c.sub};letter-spacing:-.02em;margin-top:10px;line-height:1.25">${b}</div></div></div>`;
+  return `${c.tag}<style>body{background:${c.bg}!important}</style>${top("The Yaqeen community giveaway")}<div style="position:absolute;left:84px;right:84px;top:${s ? 290 : 235}px"><div class=h style="font-weight:700;letter-spacing:-.06em;font-size:${s ? 128 : 100}px;line-height:.95;color:${c.ink}">A comment<br>is not an entry.</div><div style="font-size:${s ? 44 : 34}px;font-weight:600;letter-spacing:-.03em;color:${c.num};margin-top:${s ? 36 : 22}px">Three steps are.</div>
+${step(1, "Follow the Channel", "WhatsApp. Link in bio.")}${step(2, "Join the email community", "Early access and offers. Optional, and never needed to enter.")}${step(3, "DM us the word community", "On Instagram, with your email and a screenshot showing you follow the Channel.")}</div>
+<div style="position:absolute;left:84px;right:84px;bottom:${s ? 110 : 52}px"><div style="font-size:${s ? 30 : 24}px;color:${c.ink};font-weight:600;letter-spacing:-.02em">Two winners. A shemagh and a kufi. Closes Sunday 17 January, 9pm UK (24 January if under 100 followers).</div><div style="font-size:${s ? 28 : 23}px;color:${c.sub};margin-top:14px">${URLTXT}</div></div>`; };
+const stepsSet = { "steps-1": stepsOf("light"), "steps-2": stepsOf("crimson"), "steps-3": stepsOf("forest"), "steps-4": stepsOf("plum"), "steps-5": stepsOf("dark") };
 const winArg = process.argv.indexOf("--winners") > -1 ? String(process.argv[process.argv.indexOf("--winners") + 1] || "").split("|").map((x) => x.trim()).filter(Boolean) : null;
 
 (async () => { const b = await chromium.launch();
   for (const [tag, h] of [["feed", 1350], ["story", 1920]]) {
     if (process.argv.includes("--proof")) { for (const [k, f] of Object.entries(proofSet)) await shot(b, out, `${tag}-${k}`, h, f(h)); continue; }
+    if (process.argv.includes("--steps")) { for (const [k, f] of Object.entries(stepsSet)) await shot(b, out, `${tag}-${k}`, h, f(h)); continue; }
     if (winArg) { if (winArg.length !== 2) throw new Error('Give exactly two names: --winners "First winner|Second winner"'); await shot(b, out, `${tag}-winners`, h, winnersPoster(winArg)(h)); continue; }
     await shot(b, out, `${tag}-100`, h, hook(h)); await shot(b, out, `${tag}-100-how`, h, how(h)); await shot(b, out, `${tag}-100-rules`, h, rules(h));
     for (const [k, f] of Object.entries(NOTICES)) await shot(b, out, `${tag}-${k}`, h, f(h));

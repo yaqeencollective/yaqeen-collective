@@ -370,14 +370,18 @@
    "time": "12:30",
    "platform": "instagram",
    "kind": "Story",
-   "title": "Story: three steps to enter",
-   "hook": "Two steps. One minute.",
+   "title": "Story: a comment is not an entry",
+   "hook": "A comment is not an entry. Three steps are.",
    "objective": "Draw conversions",
    "tags": false,
-   "caption": "Add a Link sticker to yaqeencollective.com/community?source=draw-steps.",
+   "caption": "Add a Link sticker, wording \"Enter for free\", to yaqeencollective.com/links?source=story-steps. Not sponsored by Instagram.\n\nFive colourways (warm ivory, crimson, forest green, plum, black): pick one. Step 2 (email community) is shown as optional, matching the published rules.",
    "cta": "Link sticker",
    "assets": [
-    "/media/community/giveaway/story-100-how.png"
+    "/media/community/giveaway/story-steps-1.png",
+    "/media/community/giveaway/story-steps-2.png",
+    "/media/community/giveaway/story-steps-3.png",
+    "/media/community/giveaway/story-steps-4.png",
+    "/media/community/giveaway/story-steps-5.png"
    ],
    "link": null
   },
