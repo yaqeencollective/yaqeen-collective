@@ -64,14 +64,19 @@ const noun = entries === 1 ? "entry" : "entries";
 const URLTXT = "yaqeencollective.com/links";
 const dm = (w, label, dark = true) => `<div style="width:${w}px"><div style="font-size:26px;letter-spacing:-.005em;color:${dark ? "#8f8468" : "#5b5240"};margin-bottom:14px">${label}</div><img src="${proofImg}" style="width:${w}px;display:block;border-radius:0"></div>`;
 const cta = (dark, h) => `<div style="display:flex;align-items:center;gap:22px;flex-wrap:wrap"><span style="display:inline-flex;align-items:center;height:${h}px;padding:0 44px;border-radius:999px;background:${dark ? "#EFE6D2" : "#0B0A09"};color:${dark ? "#0B0A09" : "#EFE6D2"};font-size:32px;font-weight:650;letter-spacing:-.02em">Fancy your chances? Enter for free.</span></div>`;
-// One ivory poster, type only. The founder posts a real entry screenshot as the next slide, so no DM image is shown here.
-const proof1 = (h) => { const s = h > 1500; return `<!--light-->${top("The Yaqeen community giveaway")}<div style="position:absolute;left:84px;right:84px;top:${s ? 330 : 250}px"><div class=h style="font-weight:700;letter-spacing:-.06em;font-size:${s ? 150 : 112}px;line-height:.95;color:#0B0A09">Two prizes.</div>
-<div class=h style="font-weight:700;letter-spacing:-.08em;font-size:${s ? 640 : 430}px;line-height:.82;color:#0B0A09;margin-top:${s ? 40 : 20}px">${entries}</div>
-<div class=h style="font-weight:700;letter-spacing:-.05em;font-size:${s ? 120 : 92}px;line-height:1;color:#0B0A09;margin-top:${s ? 30 : 16}px">${noun} so far.</div>
-<div style="width:72px;height:2px;background:#7a5c22;margin:${s ? 56 : 34}px 0"></div>
-<div style="font-size:${s ? 44 : 34}px;font-weight:600;letter-spacing:-.03em;color:#5b5240;line-height:1.2">A premium shemagh. A Masri kufi.<br>Two winners. Free to enter.</div></div>
-<div style="position:absolute;left:84px;right:84px;bottom:${s ? 96 : 52}px">${cta(false, s ? 100 : 88)}<div style="font-size:${s ? 30 : 25}px;color:#5b5240;margin-top:26px">${URLTXT}</div></div>`; };
-const proofSet = { "proof-1": proof1 };
+// Type-only poster in three colourways (ivory, black, charcoal). The founder posts a real entry screenshot as the next slide, so no DM image is shown.
+const THEMES = {
+  light: { tag: "<!--light-->", bg: "#F0E3B8", ink: "#0B0A09", num: "#0B0A09", sub: "#5b5240", rule: "#7a5c22", pill: "#0B0A09", pillInk: "#F0E3B8" },
+  dark: { tag: "", bg: "#0B0A09", ink: "#F1E8D3", num: "#C2A15B", sub: "#b3a88f", rule: "#C2A15B", pill: "#EFE6D2", pillInk: "#0B0A09" },
+  stone: { tag: "<!--stone-->", bg: "#242320", ink: "#F1E8D3", num: "#D3B56D", sub: "#b3a88f", rule: "#D3B56D", pill: "#EFE6D2", pillInk: "#0B0A09" },
+};
+const proofOf = (t) => (h) => { const s = h > 1500; const c = THEMES[t]; return `${c.tag}<style>body{background:${c.bg}!important}</style>${top("The Yaqeen community giveaway")}<div style="position:absolute;left:84px;right:84px;top:${s ? 330 : 250}px"><div class=h style="font-weight:700;letter-spacing:-.06em;font-size:${s ? 150 : 112}px;line-height:.95;color:${c.ink}">Two prizes.</div>
+<div class=h style="font-weight:700;letter-spacing:-.08em;font-size:${s ? 680 : 430}px;line-height:.82;color:${c.num};margin-top:${s ? 50 : 20}px">${entries}</div>
+<div class=h style="font-weight:700;letter-spacing:-.05em;font-size:${s ? 120 : 92}px;line-height:1;color:${c.ink};margin-top:${s ? 40 : 16}px">${noun} so far.</div>
+<div style="width:72px;height:2px;background:${c.rule};margin:${s ? 64 : 34}px 0"></div>
+<div style="font-size:${s ? 46 : 34}px;font-weight:600;letter-spacing:-.03em;color:${c.sub};line-height:1.2">A premium shemagh. A Masri kufi.<br>Two winners. Free to enter.</div></div>
+<div style="position:absolute;left:84px;right:84px;bottom:${s ? 120 : 52}px"><span style="display:inline-flex;align-items:center;height:${s ? 100 : 88}px;padding:0 44px;border-radius:999px;background:${c.pill};color:${c.pillInk};font-size:32px;font-weight:650;letter-spacing:-.02em">Fancy your chances? Enter for free.</span><div style="font-size:${s ? 30 : 25}px;color:${c.sub};margin-top:26px">${URLTXT}</div></div>`; };
+const proofSet = { "proof-1": proofOf("light"), "proof-2": proofOf("dark"), "proof-3": proofOf("stone") };
 const winArg = process.argv.indexOf("--winners") > -1 ? String(process.argv[process.argv.indexOf("--winners") + 1] || "").split("|").map((x) => x.trim()).filter(Boolean) : null;
 
 (async () => { const b = await chromium.launch();
