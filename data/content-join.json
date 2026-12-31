@@ -484,12 +484,12 @@
    "date": "2026-12-31",
    "time": "17:00",
    "platform": "instagram",
-   "kind": "Carousel (9 slides)",
+   "kind": "Carousel (10 slides)",
    "title": "The Friday ritual, with sources",
-   "hook": "Seven things to do on Jumu'ah.",
+   "hook": "Eight things to do on Jumu'ah.",
    "objective": "Shareable education that leads to the Channel and email list",
    "tags": true,
-   "caption": "Tomorrow is Jumu'ah. Seven things to do, each with its hadith and source:\n\n1. Prepare on Thursday night\n2. Take a bath (Sahih al-Bukhari 877)\n3. Be clean and wear your best scent (Sahih al-Bukhari 883)\n4. Go early (Sahih al-Bukhari 881)\n5. The angels write who arrives first (Sahih al-Bukhari 3211)\n6. Listen in silence (Sahih al-Bukhari 934)\n7. An hour of answered du'a (Sahih al-Bukhari 935)\n\nSave this for tomorrow morning, and send it to someone you go with.\n\nA short, sourced Jumu'ah reminder every Friday on WhatsApp and by email. Free. Link in bio.\n\nSource\nSahih al-Bukhari, via sunnah.com (wording from the open hadith dataset)\n\nStill to add, once verified: reciting Surah al-Kahf and sending salawat on the Prophet ﷺ on Friday.",
+   "caption": "Tomorrow is Jumu'ah. Eight things to do, each with its hadith and source:\n\n1. Prepare on Thursday night\n2. Take a bath (Sahih al-Bukhari 877)\n3. Be clean and wear your best scent (Sahih al-Bukhari 883)\n4. Go early (Sahih al-Bukhari 881)\n5. The angels write who arrives first (Sahih al-Bukhari 3211)\n6. Listen in silence (Sahih al-Bukhari 934)\n7. Read Surah Al-Kahf (Sahih Muslim 809 on its virtue)\n8. An hour of answered du'a (Sahih al-Bukhari 935)\n\nSave this for tomorrow morning, and send it to someone you go with.\n\nA short, sourced Jumu'ah reminder every Friday on WhatsApp and by email. Free. Link in bio.\n\nSource\nSahih al-Bukhari and Sahih Muslim, via sunnah.com (wording from the open hadith dataset)\n\nStill to add, once verified: sending salawat on the Prophet ﷺ on Friday.",
    "cta": "Link in bio",
    "assets": [
     "/media/community/friday/ritual-1.png",
@@ -500,7 +500,8 @@
     "/media/community/friday/ritual-6.png",
     "/media/community/friday/ritual-7.png",
     "/media/community/friday/ritual-8.png",
-    "/media/community/friday/ritual-9.png"
+    "/media/community/friday/ritual-9.png",
+    "/media/community/friday/ritual-10.png"
    ],
    "link": null,
    "ref": [
@@ -511,9 +512,9 @@
      "urls": [
       "https://sunnah.com/bukhari:877"
      ],
-     "translator": "Muhsin Khan (open hadith dataset eng-bukhari)",
+     "translator": "Open hadith dataset (English)",
      "consulted": "2026-12-31",
-     "note": "Wording copied from the dataset; the closing quotation mark is added for display only."
+     "note": "Wording copied from the dataset; closing quotation mark added for display only."
     },
     {
      "ref": "Sahih al-Bukhari 883 (narrated by Salman-Al-Farsi)",
@@ -522,9 +523,9 @@
      "urls": [
       "https://sunnah.com/bukhari:883"
      ],
-     "translator": "Muhsin Khan (open hadith dataset eng-bukhari)",
+     "translator": "Open hadith dataset (English)",
      "consulted": "2026-12-31",
-     "note": "Wording copied from the dataset; the closing quotation mark is added for display only."
+     "note": "Wording copied from the dataset; closing quotation mark added for display only."
     },
     {
      "ref": "Sahih al-Bukhari 881 (narrated by Abu Huraira)",
@@ -533,9 +534,9 @@
      "urls": [
       "https://sunnah.com/bukhari:881"
      ],
-     "translator": "Muhsin Khan (open hadith dataset eng-bukhari)",
+     "translator": "Open hadith dataset (English)",
      "consulted": "2026-12-31",
-     "note": "Wording copied from the dataset; the closing quotation mark is added for display only."
+     "note": "Wording copied from the dataset; closing quotation mark added for display only."
     },
     {
      "ref": "Sahih al-Bukhari 3211 (narrated by Abu Huraira)",
@@ -544,9 +545,9 @@
      "urls": [
       "https://sunnah.com/bukhari:3211"
      ],
-     "translator": "Muhsin Khan (open hadith dataset eng-bukhari)",
+     "translator": "Open hadith dataset (English)",
      "consulted": "2026-12-31",
-     "note": "Wording copied from the dataset; the closing quotation mark is added for display only."
+     "note": "Wording copied from the dataset; closing quotation mark added for display only."
     },
     {
      "ref": "Sahih al-Bukhari 934 (narrated by Abu Huraira)",
@@ -555,9 +556,20 @@
      "urls": [
       "https://sunnah.com/bukhari:934"
      ],
-     "translator": "Muhsin Khan (open hadith dataset eng-bukhari)",
+     "translator": "Open hadith dataset (English)",
      "consulted": "2026-12-31",
-     "note": "Wording copied from the dataset; the closing quotation mark is added for display only."
+     "note": "Wording copied from the dataset; closing quotation mark added for display only."
+    },
+    {
+     "ref": "Sahih Muslim 809 (narrated by Abu Darda')",
+     "verified": true,
+     "grade": "Sahih (Sahih Muslim)",
+     "urls": [
+      "https://sunnah.com/muslim:809a"
+     ],
+     "translator": "Open hadith dataset (English)",
+     "consulted": "2026-12-31",
+     "note": "Wording copied from the dataset; closing quotation mark added for display only."
     },
     {
      "ref": "Sahih al-Bukhari 935 (narrated by Abu Huraira)",
@@ -566,9 +578,9 @@
      "urls": [
       "https://sunnah.com/bukhari:935"
      ],
-     "translator": "Muhsin Khan (open hadith dataset eng-bukhari)",
+     "translator": "Open hadith dataset (English)",
      "consulted": "2026-12-31",
-     "note": "Wording copied from the dataset; the closing quotation mark is added for display only."
+     "note": "Wording copied from the dataset; closing quotation mark added for display only."
     }
    ]
   },
@@ -648,7 +660,7 @@
    "hook": "Save this for tomorrow morning.",
    "objective": "Useful content that gets forwarded WhatsApp shows one poster per post; the rest of the set goes to Instagram.",
    "tags": false,
-   "caption": "Tomorrow is Jumu'ah. Seven things to do, each with its source:\n\n1. Prepare tonight\n2. Take a bath (Bukhari 877)\n3. Be clean, wear your best scent (Bukhari 883)\n4. Go early (Bukhari 881)\n5. The angels write who arrives first (Bukhari 3211)\n6. Listen in silence (Bukhari 934)\n7. An hour of answered du'a (Bukhari 935)\n\nSave this, and forward it to someone you go with.",
+   "caption": "Tomorrow is Jumu'ah. Eight things to do, each with its source:\n\n1. Prepare tonight\n2. Take a bath (Bukhari 877)\n3. Be clean, wear your best scent (Bukhari 883)\n4. Go early (Bukhari 881)\n5. The angels write who arrives first (Bukhari 3211)\n6. Listen in silence (Bukhari 934)\n7. Read Surah Al-Kahf (Muslim 809)\n8. An hour of answered du'a (Bukhari 935)\n\nSave this, and forward it to someone you go with.",
    "cta": null,
    "assets": [
     "/media/community/friday/ritual-1.png"

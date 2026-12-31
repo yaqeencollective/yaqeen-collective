@@ -36,4 +36,4 @@ Everything lives in Founder OS (`/admin/growth`), with a destination, status and
 
 ## Carousel depth (founder, 31 Dec 2026, permanent)
 - Education carousels are informative, not slogans: every practice slide shows the hadith or verse wording (fetched, never typed), the narrator, the exact source and one clear note (differences of opinion named, never hidden). The Friday ritual (`scripts/render-friday.cjs`) is the model; it writes `data/friday-ritual-sources.json`.
-- Friday practices still to add once a grading source is available: reciting Surah al-Kahf (narration outside Bukhari and Muslim; grading to be confirmed) and sending salawat on the Prophet (Abu Dawud 1047: graders differ, al-Albani Sahih, Zubair Ali Zai Da'if, so it needs scholarly review before use).
+- Friday practices still to add once a grading source is available: the Friday-specific recitation of Surah al-Kahf (shown now with its Sahih Muslim 809 virtue; the Friday narration is outside Bukhari and Muslim and its grading is to be confirmed) and sending salawat on the Prophet (Abu Dawud 1047: graders differ, al-Albani Sahih, Zubair Ali Zai Da'if, so it needs scholarly review before use).
