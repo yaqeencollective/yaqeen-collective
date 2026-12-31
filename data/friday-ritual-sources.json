@@ -1,0 +1,59 @@
+{
+ "note": "Fetched programmatically from the open hadith dataset on the consulted date. Bukhari is Sahih by the collection's standard.",
+ "items": [
+  {
+   "ref": "Sahih al-Bukhari 877",
+   "narrator": "'Abdullah bin 'Umar",
+   "text": "Allah's Messenger (ﷺ) said, \"Anyone of you attending the Friday (prayers) should take a bath\"",
+   "grade": "Sahih (Sahih al-Bukhari)",
+   "url": "https://sunnah.com/bukhari:877",
+   "dataset": "eng-bukhari/877",
+   "consulted": "2026-12-31"
+  },
+  {
+   "ref": "Sahih al-Bukhari 883",
+   "narrator": "Salman-Al-Farsi",
+   "text": "The Prophet (ﷺ) said, \"Whoever takes a bath on Friday, purifies himself as much as he can, then uses his (hair) oil or perfumes himself with the scent of his house, then proceeds (for the Jumua prayer) and does not separate two persons sitting together (in the mosque), then prays as much as (Allah has) written for him and then remains silent while the Imam is delivering the Khutba, his sins in-between the present and the last Friday would be forgiven\"",
+   "grade": "Sahih (Sahih al-Bukhari)",
+   "url": "https://sunnah.com/bukhari:883",
+   "dataset": "eng-bukhari/883",
+   "consulted": "2026-12-31"
+  },
+  {
+   "ref": "Sahih al-Bukhari 881",
+   "narrator": "Abu Huraira",
+   "text": "Allah's Messenger (ﷺ) said, \"Any person who takes a bath on Friday like the bath of Janaba and then goes for the prayer (in the first hour i.e. early), it is as if he had sacrificed a camel (in Allah's cause); and whoever goes in the second hour it is as if he had sacrificed a cow; and whoever goes in the third hour, then it is as if he had sacrificed a horned ram; and if one goes in the fourth hour, then it is as if he had sacrificed a hen; and whoever goes in the fifth hour then it is as if he had offered an egg. When the Imam comes out (i.e. starts delivering the Khutba), the angels present themselves to listen to the Khutba\"",
+   "grade": "Sahih (Sahih al-Bukhari)",
+   "url": "https://sunnah.com/bukhari:881",
+   "dataset": "eng-bukhari/881",
+   "consulted": "2026-12-31"
+  },
+  {
+   "ref": "Sahih al-Bukhari 3211",
+   "narrator": "Abu Huraira",
+   "text": "The Prophet (ﷺ) said, \"On every Friday the angels take their stand at every gate of the mosque to write the names of the people chronologically (i.e. according to the time of their arrival for the Friday prayer) and when the Imam sits (on the pulpit) they fold up their scrolls and get ready to listen to the sermon\"",
+   "grade": "Sahih (Sahih al-Bukhari)",
+   "url": "https://sunnah.com/bukhari:3211",
+   "dataset": "eng-bukhari/3211",
+   "consulted": "2026-12-31"
+  },
+  {
+   "ref": "Sahih al-Bukhari 934",
+   "narrator": "Abu Huraira",
+   "text": "Allah's Messenger (ﷺ) said, \"When the Imam is delivering the Khutba, and you ask your companion to keep quiet and listen, then no doubt you have done an evil act\"",
+   "grade": "Sahih (Sahih al-Bukhari)",
+   "url": "https://sunnah.com/bukhari:934",
+   "dataset": "eng-bukhari/934",
+   "consulted": "2026-12-31"
+  },
+  {
+   "ref": "Sahih al-Bukhari 935",
+   "narrator": "Abu Huraira",
+   "text": "Allah's Messenger (ﷺ) talked about Friday and said, \"There is an hour (opportune time) on Friday and if a Muslim gets it while praying and asks something from Allah, then Allah will definitely meet his demand.\" And he (the Prophet) pointed out the shortness of that time with his hands",
+   "grade": "Sahih (Sahih al-Bukhari)",
+   "url": "https://sunnah.com/bukhari:935",
+   "dataset": "eng-bukhari/935",
+   "consulted": "2026-12-31"
+  }
+ ]
+}

@@ -33,3 +33,7 @@ Everything lives in Founder OS (`/admin/growth`), with a destination, status and
 - One poster per WhatsApp post. Several images stack badly in the Channel and look unprofessional. Multi-image ideas become one Instagram carousel, or are split across days. `tests/whatsapp-format.test.ts` enforces it.
 - Short captions: daily reminders and giveaway posts keep the body under about 450 characters, then a "Source" block. The English quote lives on the poster, not repeated in the caption.
 - Qur'an posters carry the Arabic on the image where it fits, set in Amiri (it renders the annotation marks; the system Naskh font shows empty boxes), fetched from quran.com, with the key word in gold and bold (`scripts/render-join.cjs`, `feed-verse`).
+
+## Carousel depth (founder, 31 Dec 2026, permanent)
+- Education carousels are informative, not slogans: every practice slide shows the hadith or verse wording (fetched, never typed), the narrator, the exact source and one clear note (differences of opinion named, never hidden). The Friday ritual (`scripts/render-friday.cjs`) is the model; it writes `data/friday-ritual-sources.json`.
+- Friday practices still to add once a grading source is available: reciting Surah al-Kahf (narration outside Bukhari and Muslim; grading to be confirmed) and sending salawat on the Prophet (Abu Dawud 1047: graders differ, al-Albani Sahih, Zubair Ali Zai Da'if, so it needs scholarly review before use).
