@@ -104,7 +104,15 @@ const commentOf = (t) => (h) => { const s = h > 1500; const c = THEMES[t];
   return `${c.tag}<style>body{background:${c.bg}!important}</style>${top("The Yaqeen community giveaway")}<div style="position:absolute;left:84px;right:84px;top:${s ? 330 : 290}px"><div class=h style="font-weight:700;letter-spacing:-.06em;font-size:${s ? 140 : 112}px;line-height:.95;color:${c.ink}">A comment<br><span style="color:${c.num}">is not an entry.</span></div>
 <img src="${commentImg}" style="width:${s ? 912 : 912}px;display:block;margin-top:${s ? 100 : 70}px;border-radius:26px"><div style="font-size:${s ? 50 : 40}px;font-weight:600;letter-spacing:-.03em;color:${c.ink};margin-top:${s ? 64 : 48}px;line-height:1.15">Lovely to see the support. To be in the draw, there are three steps.</div></div>
 <div style="position:absolute;left:84px;right:84px;bottom:${s ? 110 : 52}px;font-size:${s ? 34 : 28}px;font-weight:650;color:${c.num};letter-spacing:-.02em">Swipe for the steps &rarr;</div>`; };
-const stepsSet = { "comment-1": commentOf("crimson"), "comment-2": commentOf("light"), "steps-1": stepsOf("light"), "steps-2": stepsOf("crimson"), "steps-3": stepsOf("forest"), "steps-4": stepsOf("plum"), "steps-5": stepsOf("dark") };
+const eImg = (n) => "data:image/png;base64," + fs.readFileSync(`public/media/community/giveaway/entry-${n}.png`).toString("base64");
+// Slide 3: how many people have entered (real DMs, names, photos and emails blurred or cropped out). Count comes from data/giveaway-proof.json.
+const tallyOf = (t) => (h) => { const s = h > 1500; const c = THEMES[t]; const k = s ? 1.45 : 1.3; const dims = { a: 457, b: 594, c: 605 };
+  const bub = (n, lab) => `<div style="margin-top:${s ? 34 : 22}px"><div style="font-size:${s ? 28 : 23}px;color:${c.sub};margin:0 0 8px 8px;letter-spacing:-.01em">${lab}</div><img src="${eImg(n)}" style="width:${dims[n] * k}px;display:block;border-radius:${s ? 40 : 34}px"></div>`;
+  const word = entries < 10 ? NUM[entries] : String(entries);
+  return `${c.tag}<style>body{background:${c.bg}!important}</style>${top("The Yaqeen community giveaway")}<div style="position:absolute;left:84px;right:84px;top:${s ? 280 : 232}px"><div class=h style="font-weight:700;letter-spacing:-.06em;font-size:${s ? 130 : 100}px;line-height:.95;color:${c.ink}">${word} people<br><span style="color:${c.num}">have entered.</span></div>
+${bub("a", "Entry 1")}${bub("b", "Entry 2")}${bub("c", "Entry 3")}</div>
+<div style="position:absolute;left:84px;right:84px;bottom:${s ? 110 : 48}px"><div class=h style="font-weight:700;letter-spacing:-.05em;font-size:${s ? 70 : 52}px;line-height:1;color:${c.num};margin-bottom:${s ? 30 : 18}px">Yours could be next.</div><div style="font-size:${s ? 28 : 23}px;color:${c.sub}">DM us the word community. Steps on the next slide. ${URLTXT}</div></div>`; };
+const stepsSet = { "tally-1": tallyOf("crimson"), "comment-1": commentOf("crimson"), "comment-2": commentOf("light"), "steps-1": stepsOf("light"), "steps-2": stepsOf("crimson"), "steps-3": stepsOf("forest"), "steps-4": stepsOf("plum"), "steps-5": stepsOf("dark") };
 const winArg = process.argv.indexOf("--winners") > -1 ? String(process.argv[process.argv.indexOf("--winners") + 1] || "").split("|").map((x) => x.trim()).filter(Boolean) : null;
 
 (async () => { const b = await chromium.launch();
