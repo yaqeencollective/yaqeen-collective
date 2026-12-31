@@ -484,12 +484,12 @@
    "date": "2026-12-31",
    "time": "17:00",
    "platform": "instagram",
-   "kind": "Carousel (10 slides)",
+   "kind": "Carousel (11 slides)",
    "title": "The Friday ritual, with sources",
-   "hook": "Eight things to do on Jumu'ah.",
-   "objective": "Shareable education that leads to the Channel and email list",
+   "hook": "Nine things to do on Jumu'ah.",
+   "objective": "Shareable education that leads to the Channel and email list EDITORIAL EXCEPTION: slide 8 uses a Hasan narration (Mishkat 2175, al-Albani) for Friday recitation of Surah Al-Kahf. It needs the founder's approval before posting.",
    "tags": true,
-   "caption": "Tomorrow is Jumu'ah. Eight things to do, each with its hadith and source:\n\n1. Prepare on Thursday night\n2. Take a bath (Sahih al-Bukhari 877)\n3. Be clean and wear your best scent (Sahih al-Bukhari 883)\n4. Go early (Sahih al-Bukhari 881)\n5. The angels write who arrives first (Sahih al-Bukhari 3211)\n6. Listen in silence (Sahih al-Bukhari 934)\n7. Read Surah Al-Kahf (Sahih Muslim 809 on its virtue)\n8. An hour of answered du'a (Sahih al-Bukhari 935)\n\nSave this for tomorrow morning, and send it to someone you go with.\n\nA short, sourced Jumu'ah reminder every Friday on WhatsApp and by email. Free. Link in bio.\n\nSource\nSahih al-Bukhari and Sahih Muslim, via sunnah.com (wording from the open hadith dataset)\n\nStill to add, once verified: sending salawat on the Prophet ﷺ on Friday.",
+   "caption": "Tomorrow is Jumu'ah. Nine things to do, each with its source:\n\n1. Prepare on Thursday night\n2. Take a bath (Sahih al-Bukhari 877)\n3. Be clean and wear your best scent (Sahih al-Bukhari 883)\n4. Go early (Sahih al-Bukhari 881)\n5. The angels write who arrives first (Sahih al-Bukhari 3211)\n6. Listen in silence (Sahih al-Bukhari 934)\n7. Read Surah Al-Kahf (Mishkat 2175, Hasan per al-Albani)\n8. Send more blessings on the Prophet ﷺ (Abu Dawud 1047, Sahih per al-Albani)\n9. An hour of answered du'a (Sahih al-Bukhari 935)\n\nSave this for tomorrow morning, and send it to someone you go with.\n\nA short, sourced Jumu'ah reminder every Friday on WhatsApp and by email. Free. Link in bio.\n\nSource\nCollection, grading and grader are shown on each slide. Bukhari and Muslim via the open hadith dataset; Mishkat 2175 and Abu Dawud 1047 as listed on sunnah.com; Qur'an 33:56 via quran.com/33/56",
    "cta": "Link in bio",
    "assets": [
     "/media/community/friday/ritual-1.png",
@@ -501,86 +501,121 @@
     "/media/community/friday/ritual-7.png",
     "/media/community/friday/ritual-8.png",
     "/media/community/friday/ritual-9.png",
-    "/media/community/friday/ritual-10.png"
+    "/media/community/friday/ritual-10.png",
+    "/media/community/friday/ritual-11.png"
    ],
    "link": null,
    "ref": [
     {
      "ref": "Sahih al-Bukhari 877 (narrated by 'Abdullah bin 'Umar)",
      "verified": true,
-     "grade": "Sahih (Sahih al-Bukhari)",
+     "grade": "Sahih (the collection's standard (Imam al-Bukhari))",
      "urls": [
       "https://sunnah.com/bukhari:877"
      ],
      "translator": "Open hadith dataset (English)",
      "consulted": "2026-12-31",
-     "note": "Wording copied from the dataset; closing quotation mark added for display only."
+     "note": "Collection: Sahih al-Bukhari. Grade: Sahih. Grader: the collection's standard (Imam al-Bukhari)."
     },
     {
      "ref": "Sahih al-Bukhari 883 (narrated by Salman-Al-Farsi)",
      "verified": true,
-     "grade": "Sahih (Sahih al-Bukhari)",
+     "grade": "Sahih (the collection's standard (Imam al-Bukhari))",
      "urls": [
       "https://sunnah.com/bukhari:883"
      ],
      "translator": "Open hadith dataset (English)",
      "consulted": "2026-12-31",
-     "note": "Wording copied from the dataset; closing quotation mark added for display only."
+     "note": "Collection: Sahih al-Bukhari. Grade: Sahih. Grader: the collection's standard (Imam al-Bukhari)."
     },
     {
      "ref": "Sahih al-Bukhari 881 (narrated by Abu Huraira)",
      "verified": true,
-     "grade": "Sahih (Sahih al-Bukhari)",
+     "grade": "Sahih (the collection's standard (Imam al-Bukhari))",
      "urls": [
       "https://sunnah.com/bukhari:881"
      ],
      "translator": "Open hadith dataset (English)",
      "consulted": "2026-12-31",
-     "note": "Wording copied from the dataset; closing quotation mark added for display only."
+     "note": "Collection: Sahih al-Bukhari. Grade: Sahih. Grader: the collection's standard (Imam al-Bukhari)."
     },
     {
      "ref": "Sahih al-Bukhari 3211 (narrated by Abu Huraira)",
      "verified": true,
-     "grade": "Sahih (Sahih al-Bukhari)",
+     "grade": "Sahih (the collection's standard (Imam al-Bukhari))",
      "urls": [
       "https://sunnah.com/bukhari:3211"
      ],
      "translator": "Open hadith dataset (English)",
      "consulted": "2026-12-31",
-     "note": "Wording copied from the dataset; closing quotation mark added for display only."
+     "note": "Collection: Sahih al-Bukhari. Grade: Sahih. Grader: the collection's standard (Imam al-Bukhari)."
     },
     {
      "ref": "Sahih al-Bukhari 934 (narrated by Abu Huraira)",
      "verified": true,
-     "grade": "Sahih (Sahih al-Bukhari)",
+     "grade": "Sahih (the collection's standard (Imam al-Bukhari))",
      "urls": [
       "https://sunnah.com/bukhari:934"
      ],
      "translator": "Open hadith dataset (English)",
      "consulted": "2026-12-31",
-     "note": "Wording copied from the dataset; closing quotation mark added for display only."
+     "note": "Collection: Sahih al-Bukhari. Grade: Sahih. Grader: the collection's standard (Imam al-Bukhari)."
     },
     {
-     "ref": "Sahih Muslim 809 (narrated by Abu Darda')",
+     "ref": "Sahih Muslim 809a (narrated by Abu Darda')",
      "verified": true,
-     "grade": "Sahih (Sahih Muslim)",
+     "grade": "Sahih (the collection's standard (Imam Muslim))",
      "urls": [
       "https://sunnah.com/muslim:809a"
      ],
      "translator": "Open hadith dataset (English)",
      "consulted": "2026-12-31",
-     "note": "Wording copied from the dataset; closing quotation mark added for display only."
+     "note": "Collection: Sahih Muslim. Grade: Sahih. Grader: the collection's standard (Imam Muslim)."
+    },
+    {
+     "ref": "Sunan Abu Dawud 1047 (narrated by Aws ibn Aws)",
+     "verified": true,
+     "grade": "Sahih (al-Albani (as listed on sunnah.com))",
+     "urls": [
+      "https://sunnah.com/abudawud:1047"
+     ],
+     "translator": "Open hadith dataset (English)",
+     "consulted": "2026-12-31",
+     "note": "Other graders recorded in the dataset: Muhammad Muhyi Al-Din Abdul Hamid: Sahih; Shuaib Al Arnaut: Sahih Lighairihi; Zubair Ali Zai: Daif. The grader is named on the slide. Collection: Sunan Abu Dawud. Grade: Sahih. Grader: al-Albani (as listed on sunnah.com)."
     },
     {
      "ref": "Sahih al-Bukhari 935 (narrated by Abu Huraira)",
      "verified": true,
-     "grade": "Sahih (Sahih al-Bukhari)",
+     "grade": "Sahih (the collection's standard (Imam al-Bukhari))",
      "urls": [
       "https://sunnah.com/bukhari:935"
      ],
      "translator": "Open hadith dataset (English)",
      "consulted": "2026-12-31",
-     "note": "Wording copied from the dataset; closing quotation mark added for display only."
+     "note": "Collection: Sahih al-Bukhari. Grade: Sahih. Grader: the collection's standard (Imam al-Bukhari)."
+    },
+    {
+     "ref": "Mishkat al-Masabih 2175 (Friday recitation of Surah Al-Kahf: light between the two Fridays)",
+     "verified": true,
+     "grade": "Hasan (al-Albani (as listed on sunnah.com))",
+     "urls": [
+      "https://sunnah.com/mishkat:2175",
+      "https://sunnah.com/virtues:36"
+     ],
+     "translator": "n/a",
+     "consulted": "2026-12-31",
+     "note": "Source and Hasan grading (al-Albani) supplied by the founder from sunnah.com, which cannot be fetched automatically. Claim type: paraphrase (wording not fetched: sunnah.com blocks automation; the founder consulted the pages). EDITORIAL EXCEPTION: Hasan narration shown as an identified exception to the Sahih-first standard; requires founder approval before publishing. Collection: Mishkat al-Masabih. Grade: Hasan. Grader: al-Albani (as listed on sunnah.com)."
+    },
+    {
+     "ref": "Surah Al-Ahzab 33:56",
+     "verified": true,
+     "grade": "Qur'an (n/a)",
+     "urls": [
+      "https://quran.com/33/56"
+     ],
+     "translator": "Sahih International",
+     "consulted": "2026-12-31",
+     "note": "Collection: Qur'an. Grade: Qur'an. Grader: n/a."
     }
    ]
   },
@@ -660,7 +695,7 @@
    "hook": "Save this for tomorrow morning.",
    "objective": "Useful content that gets forwarded WhatsApp shows one poster per post; the rest of the set goes to Instagram.",
    "tags": false,
-   "caption": "Tomorrow is Jumu'ah. Eight things to do, each with its source:\n\n1. Prepare tonight\n2. Take a bath (Bukhari 877)\n3. Be clean, wear your best scent (Bukhari 883)\n4. Go early (Bukhari 881)\n5. The angels write who arrives first (Bukhari 3211)\n6. Listen in silence (Bukhari 934)\n7. Read Surah Al-Kahf (Muslim 809)\n8. An hour of answered du'a (Bukhari 935)\n\nSave this, and forward it to someone you go with.",
+   "caption": "Tomorrow is Jumu'ah. Nine things to do, each with its source:\n\n1. Prepare tonight\n2. Take a bath (Bukhari 877)\n3. Be clean, wear your best scent (Bukhari 883)\n4. Go early (Bukhari 881)\n5. The angels write who arrives first (Bukhari 3211)\n6. Listen in silence (Bukhari 934)\n7. Read Surah Al-Kahf (Mishkat 2175, Hasan)\n8. Send more blessings on the Prophet ﷺ (Abu Dawud 1047, Sahih)\n9. An hour of answered du'a (Bukhari 935)\n\nSave this, and forward it to someone you go with.",
    "cta": null,
    "assets": [
     "/media/community/friday/ritual-1.png"
