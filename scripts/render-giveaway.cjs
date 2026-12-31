@@ -54,10 +54,37 @@ const NOTICES = {
 const winnersPoster = (names) => (h) => { const s = h > 1500; const [a, b] = names; const row = (n, prize, who) => `<div style="border-top:2px solid rgba(239,230,210,.24);padding:${s ? 44 : 30}px 0"><div style="font-size:${s ? 34 : 28}px;color:#C2A15B;font-weight:650">${n}</div><div class=h style="font-weight:700;letter-spacing:-.05em;font-size:${s ? 120 : 92}px;line-height:1;margin-top:10px">${who}</div><div style="font-size:${s ? 36 : 30}px;color:#b3a88f;margin-top:8px;letter-spacing:-.01em">${prize}</div></div>`;
   return `<!--stone-->${top("The first giveaway")}<div style="position:absolute;left:84px;right:84px;top:${s ? 300 : 215}px"><div class=h style="font-weight:700;letter-spacing:-.06em;font-size:${s ? 170 : 126}px;line-height:.94;margin-bottom:${s ? 70 : 44}px">Our two<br><em>winners.</em></div>${row("First prize", "A premium Yaqeen shemagh", a)}${row("Second prize", "A Yaqeen kufi", b)}<div style="border-top:2px solid rgba(239,230,210,.24)"></div></div>
 <div style="position:absolute;left:84px;right:84px;bottom:${s ? 96 : 56}px;font-size:${s ? 30 : 25}px;color:#b3a88f;letter-spacing:-.01em">Chosen at random. Thank you to everyone who entered.</div>`; };
+// 5. Social-proof set (three versions). Uses the genuine, anonymised DM crop (public/media/community/giveaway/proof-dm.png: the entry word only, email hidden, no name, photo or reply)
+//    and an editable entry count (data/giveaway-proof.json). Never invent entries: change the number only when it is true. Run: node scripts/render-giveaway.cjs --proof
+const NUM = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
+const entries = JSON.parse(fs.readFileSync("data/giveaway-proof.json", "utf8")).entries;
+const proofImg = "data:image/png;base64," + fs.readFileSync("public/media/community/giveaway/proof-dm.png").toString("base64");
+const sofar = entries === 0 ? "Be the first to enter" : entries === 1 ? "One entry so far" : `${entries < 10 ? NUM[entries] : entries} entries so far`;
+const noun = entries === 1 ? "entry" : "entries";
+const URLTXT = "yaqeencollective.com/links";
+const dm = (w, label, dark = true) => `<div style="width:${w}px"><div style="font-size:26px;letter-spacing:-.005em;color:${dark ? "#8f8468" : "#5b5240"};margin-bottom:14px">${label}</div><img src="${proofImg}" style="width:${w}px;display:block;border-radius:0"></div>`;
+const cta = (dark, h) => `<div style="display:flex;align-items:center;gap:22px;flex-wrap:wrap"><span style="display:inline-flex;align-items:center;height:${h}px;padding:0 44px;border-radius:999px;background:${dark ? "#EFE6D2" : "#0B0A09"};color:${dark ? "#0B0A09" : "#EFE6D2"};font-size:32px;font-weight:650;letter-spacing:-.02em">Fancy your chances? Enter for free.</span></div>`;
+const proof1 = (h) => { const s = h > 1500; return `${top("The Yaqeen community giveaway")}<div style="position:absolute;left:84px;right:84px;top:${s ? 290 : 235}px"><div class=h style="font-weight:700;letter-spacing:-.06em;font-size:${s ? 150 : 132}px;line-height:.94">Two prizes.<br><em>${sofar}.</em></div>
+<div style="font-size:${s ? 44 : 36}px;font-weight:600;letter-spacing:-.035em;color:#b3a88f;margin-top:${s ? 56 : 36}px;line-height:1.15">A premium shemagh. A Masri kufi.<br>Two winners.</div>
+<div style="margin-top:${s ? 90 : 52}px">${dm(s ? 860 : 700, "A real entry")}</div></div>
+<div style="position:absolute;left:84px;right:84px;bottom:${s ? 96 : 52}px">${cta(true, s ? 100 : 88)}<div style="font-size:${s ? 30 : 25}px;color:#8f8468;margin-top:26px;letter-spacing:-.01em">${URLTXT}</div></div>`; };
+const proof2 = (h) => { const s = h > 1500; return `<!--light-->${top("The Yaqeen community giveaway")}<div style="position:absolute;left:84px;right:84px;top:${s ? 290 : 235}px"><div class=h style="font-weight:700;letter-spacing:-.06em;font-size:${s ? 140 : 108}px;line-height:.95;color:#0B0A09">Two prizes.</div>
+<div class=h style="font-weight:700;letter-spacing:-.08em;font-size:${s ? 600 : 360}px;line-height:.8;color:#0B0A09;margin-top:${s ? 30 : 10}px">${entries}</div>
+<div class=h style="font-weight:700;letter-spacing:-.05em;font-size:${s ? 110 : 86}px;line-height:1;color:#0B0A09;margin-top:${s ? 28 : 14}px">${noun} so far.</div>
+<div style="font-size:${s ? 38 : 31}px;font-weight:600;letter-spacing:-.03em;color:#5b5240;margin-top:${s ? 36 : 20}px">A premium shemagh. A Masri kufi. Two winners.</div></div>
+<div style="position:absolute;left:84px;bottom:${s ? 330 : 275}px">${dm(s ? 600 : 420, "A real entry", false)}</div>
+<div style="position:absolute;left:84px;right:84px;bottom:${s ? 96 : 52}px">${cta(false, s ? 100 : 88)}<div style="font-size:${s ? 30 : 25}px;color:#5b5240;margin-top:26px">${URLTXT}</div></div>`; };
+const proof3 = (h) => { const s = h > 1500; return `<!--stone-->${top("The Yaqeen community giveaway")}<div style="position:absolute;left:84px;right:84px;top:${s ? 290 : 235}px"><div class=h style="font-weight:700;letter-spacing:-.065em;font-size:${s ? 200 : 150}px;line-height:.92;color:#C2A15B">Fancy your<br>chances?</div>
+<div class=h style="font-weight:700;letter-spacing:-.05em;font-size:${s ? 84 : 64}px;line-height:1;margin-top:${s ? 56 : 32}px">Two prizes.<br>${sofar}.</div>
+<div style="font-size:${s ? 40 : 33}px;font-weight:600;letter-spacing:-.03em;color:#b3a88f;margin-top:${s ? 34 : 22}px">A premium shemagh. A Masri kufi. Two winners.</div>
+<div style="margin-top:${s ? 80 : 44}px">${dm(s ? 640 : 520, "A real entry")}</div></div>
+<div style="position:absolute;left:84px;right:84px;bottom:${s ? 96 : 52}px"><span style="display:inline-flex;align-items:center;height:${s ? 100 : 88}px;padding:0 44px;border-radius:999px;background:#EFE6D2;color:#0B0A09;font-size:32px;font-weight:650;letter-spacing:-.02em">Enter for free</span><div style="font-size:${s ? 30 : 25}px;color:#8f8468;margin-top:26px">${URLTXT}</div></div>`; };
+const proofSet = { "proof-1": proof1, "proof-2": proof2, "proof-3": proof3 };
 const winArg = process.argv.indexOf("--winners") > -1 ? String(process.argv[process.argv.indexOf("--winners") + 1] || "").split("|").map((x) => x.trim()).filter(Boolean) : null;
 
 (async () => { const b = await chromium.launch();
   for (const [tag, h] of [["feed", 1350], ["story", 1920]]) {
+    if (process.argv.includes("--proof")) { for (const [k, f] of Object.entries(proofSet)) await shot(b, out, `${tag}-${k}`, h, f(h)); continue; }
     if (winArg) { if (winArg.length !== 2) throw new Error('Give exactly two names: --winners "First winner|Second winner"'); await shot(b, out, `${tag}-winners`, h, winnersPoster(winArg)(h)); continue; }
     await shot(b, out, `${tag}-100`, h, hook(h)); await shot(b, out, `${tag}-100-how`, h, how(h)); await shot(b, out, `${tag}-100-rules`, h, rules(h));
     for (const [k, f] of Object.entries(NOTICES)) await shot(b, out, `${tag}-${k}`, h, f(h));

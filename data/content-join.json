@@ -1150,6 +1150,59 @@
    "cta": "Link in bio",
    "assets": [],
    "link": null
+  },
+  {
+   "id": "draw-ig-story-proof",
+   "date": "2027-01-03",
+   "time": "12:30",
+   "platform": "instagram",
+   "kind": "Story: pick ONE of the three versions",
+   "title": "Story: a real entry (social proof)",
+   "hook": "Two prizes. One entry so far.",
+   "objective": "Social proof: a real, anonymised entry converts viewers into followers and entrants",
+   "tags": false,
+   "caption": "Add a Link sticker, wording \"Enter for free\", to yaqeencollective.com/links?source=story-proof. Not sponsored by Instagram. Version 1 is the one to lead with.\n\nBefore posting: the poster says how many entries there are. It must be true on the day. To change the number, ask Claude to re-render the social-proof set (it reads data/giveaway-proof.json). The image shows only the word COMMUNITY from a real entry: the email is hidden and there is no name, photo or reply.",
+   "cta": "Link in bio",
+   "assets": [
+    "/media/community/giveaway/story-proof-1.png",
+    "/media/community/giveaway/story-proof-2.png",
+    "/media/community/giveaway/story-proof-3.png"
+   ],
+   "link": null
+  },
+  {
+   "id": "draw-tiktok-proof",
+   "date": "2027-01-02",
+   "time": "18:00",
+   "platform": "tiktok",
+   "kind": "Photo post (one image, no music needed)",
+   "title": "Giveaway: a real entry",
+   "hook": "Two prizes. One entry so far.",
+   "objective": "Social proof: a real, anonymised entry converts viewers into followers and entrants",
+   "tags": false,
+   "caption": "Post version 1 as a photo post.\n\nCaption: Two prizes. One entry so far. A premium shemagh and a Masri kufi, two winners. Free to enter, link in bio. Not sponsored or endorsed by TikTok.\n\nBefore posting: the poster says how many entries there are. It must be true on the day. To change the number, ask Claude to re-render the social-proof set (it reads data/giveaway-proof.json). The image shows only the word COMMUNITY from a real entry: the email is hidden and there is no name, photo or reply.",
+   "cta": "Link in bio",
+   "assets": [
+    "/media/community/giveaway/story-proof-1.png"
+   ],
+   "link": null
+  },
+  {
+   "id": "draw-ig-feed-proof",
+   "date": "2027-01-15",
+   "time": "18:00",
+   "platform": "instagram",
+   "kind": "Post (versions 2 and 3 are alternatives)",
+   "title": "Giveaway: a real entry",
+   "hook": "Two prizes. One entry so far.",
+   "objective": "Social proof: a real, anonymised entry converts viewers into followers and entrants",
+   "tags": false,
+   "caption": "Two prizes. One entry so far.\n\nA premium shemagh and a Masri kufi. Two winners. Free to enter: follow the Channel, then message us the word community and your email. Link in bio.\n\nEntries close Sunday 17 January at 21:00 UK if the Channel has reached 100 followers, otherwise Sunday 24 January. Not sponsored or endorsed by Instagram.\n\nBefore posting: the poster says how many entries there are. It must be true on the day. To change the number, ask Claude to re-render the social-proof set (it reads data/giveaway-proof.json). The image shows only the word COMMUNITY from a real entry: the email is hidden and there is no name, photo or reply.",
+   "cta": "Link in bio",
+   "assets": [
+    "/media/community/giveaway/feed-proof-1.png"
+   ],
+   "link": null
   }
  ]
 }
