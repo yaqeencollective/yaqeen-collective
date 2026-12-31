@@ -58,7 +58,7 @@ const winnersPoster = (names) => (h) => { const s = h > 1500; const [a, b] = nam
 //    and an editable entry count (data/giveaway-proof.json). Never invent entries: change the number only when it is true. Run: node scripts/render-giveaway.cjs --proof
 const NUM = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
 const entries = JSON.parse(fs.readFileSync("data/giveaway-proof.json", "utf8")).entries;
-const proofImg = "data:image/png;base64," + fs.readFileSync("public/media/community/giveaway/proof-dm.png").toString("base64");
+
 const sofar = entries === 0 ? "Be the first to enter" : entries === 1 ? "One entry so far" : `${entries < 10 ? NUM[entries] : entries} entries so far`;
 const noun = entries === 1 ? "entry" : "entries";
 const URLTXT = "yaqeencollective.com/links";
@@ -83,7 +83,15 @@ const proofOf = (t) => (h) => { const s = h > 1500; const c = THEMES[t]; return 
 <div style="width:72px;height:2px;background:${c.rule};margin:${s ? 64 : 34}px 0"></div>
 <div style="font-size:${s ? 46 : 34}px;font-weight:600;letter-spacing:-.03em;color:${c.sub};line-height:1.2">A premium shemagh. A Masri kufi.<br>Two winners. Free to enter.</div></div>
 <div style="position:absolute;left:84px;right:84px;bottom:${s ? 120 : 52}px"><span style="display:inline-flex;align-items:center;height:${s ? 100 : 88}px;padding:0 44px;border-radius:999px;background:${c.pill};color:${c.pillInk};font-size:32px;font-weight:650;letter-spacing:-.02em">Fancy your chances? Enter for free.</span><div style="font-size:${s ? 30 : 25}px;color:${c.sub};margin-top:26px">${URLTXT}</div></div>`; };
+const entryImg = "data:image/png;base64," + fs.readFileSync("public/media/community/giveaway/proof-entry-full.png").toString("base64");
+// Slide 2: the genuine first entry as a full Instagram DM screenshot (entrant name and photo blurred, email blurred, old rules text blurred), on the same colourway.
+const entryOf = (t) => (h) => { const s = h > 1500; const c = THEMES[t]; const w = s ? 620 : 560;
+  return `${c.tag}<style>body{background:${c.bg}!important}</style>${top("The Yaqeen community giveaway")}` + (s
+  ? `<div style="position:absolute;left:84px;right:84px;top:250px"><div class=h style="font-weight:700;letter-spacing:-.06em;font-size:120px;line-height:.95;color:${c.ink}">The first entry.</div><div style="font-size:44px;font-weight:600;letter-spacing:-.03em;color:${c.num};margin-top:28px">Yours could be next.</div></div><img src="${entryImg}" style="position:absolute;left:230px;top:470px;width:${w}px;border-radius:56px"><div style="position:absolute;left:84px;right:84px;bottom:110px"><span style="display:inline-flex;align-items:center;height:96px;padding:0 40px;border-radius:999px;background:${c.pill};color:${c.pillInk};font-size:30px;font-weight:650">Enter for free</span><span style="font-size:28px;color:${c.sub};margin-left:28px">${URLTXT}</span></div>`
+  : `<div style="position:absolute;left:84px;top:260px;width:380px"><div class=h style="font-weight:700;letter-spacing:-.06em;font-size:104px;line-height:.95;color:${c.ink}">The first<br>entry.</div><div style="font-size:42px;font-weight:600;letter-spacing:-.03em;color:${c.num};margin-top:30px;line-height:1.1">Yours<br>could be<br>next.</div></div><img src="${entryImg}" style="position:absolute;right:84px;top:236px;width:${w * 0.93}px;border-radius:48px"><div style="position:absolute;left:84px;bottom:52px"><span style="display:inline-flex;align-items:center;height:80px;padding:0 36px;border-radius:999px;background:${c.pill};color:${c.pillInk};font-size:28px;font-weight:650">Enter for free</span><div style="font-size:24px;color:${c.sub};margin-top:16px">${URLTXT}</div></div>`); };
 const proofSet = { "proof-1": proofOf("light"), "proof-2": proofOf("dark"), "proof-3": proofOf("stone"), "proof-4": proofOf("white"), "proof-5": proofOf("gold"), "proof-6": proofOf("umber"), "proof-7": proofOf("crimson"), "proof-8": proofOf("forest"), "proof-9": proofOf("navy"), "proof-10": proofOf("plum") };
+const ORDER = ["light","dark","stone","white","gold","umber","crimson","forest","navy","plum"];
+ORDER.forEach((t, k) => { proofSet[`entry-${k + 1}`] = entryOf(t); });
 const winArg = process.argv.indexOf("--winners") > -1 ? String(process.argv[process.argv.indexOf("--winners") + 1] || "").split("|").map((x) => x.trim()).filter(Boolean) : null;
 
 (async () => { const b = await chromium.launch();

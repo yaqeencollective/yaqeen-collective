@@ -1145,19 +1145,29 @@
    "hook": "Two prizes. One entry so far.",
    "objective": "Social proof: a real, anonymised entry converts viewers into followers and entrants",
    "tags": false,
-   "caption": "Add a Link sticker, wording \"Enter for free\", to yaqeencollective.com/links?source=story-proof. Not sponsored by Instagram. Ten colourways (warm ivory, black, charcoal, white, gold, umber, crimson, forest green, navy, plum): pick one, or rotate across Stories. Lead with the warm ivory.\n\nBefore posting: the poster says how many entries there are. It must be true on the day. To change the number, ask Claude to re-render the social-proof set (it reads data/giveaway-proof.json). The poster is type only. Post your own screenshot of the first entry as the next slide, after hiding the email and name.",
+   "caption": "Add a Link sticker, wording \"Enter for free\", to yaqeencollective.com/links?source=story-proof. Not sponsored by Instagram. Ten colourways (warm ivory, black, charcoal, white, gold, umber, crimson, forest green, navy, plum): pick one colourway and post its two slides together (entry count, then the first entry), or rotate colourways across Stories. Lead with the warm ivory.\n\nBefore posting: the poster says how many entries there are. It must be true on the day. To change the number, ask Claude to re-render the social-proof set (it reads data/giveaway-proof.json). Slide 2 shows the genuine first entry, with name, photo and email already blurred.",
    "cta": "Link in bio",
    "assets": [
     "/media/community/giveaway/story-proof-1.png",
+    "/media/community/giveaway/story-entry-1.png",
     "/media/community/giveaway/story-proof-2.png",
+    "/media/community/giveaway/story-entry-2.png",
     "/media/community/giveaway/story-proof-3.png",
+    "/media/community/giveaway/story-entry-3.png",
     "/media/community/giveaway/story-proof-4.png",
+    "/media/community/giveaway/story-entry-4.png",
     "/media/community/giveaway/story-proof-5.png",
+    "/media/community/giveaway/story-entry-5.png",
     "/media/community/giveaway/story-proof-6.png",
+    "/media/community/giveaway/story-entry-6.png",
     "/media/community/giveaway/story-proof-7.png",
+    "/media/community/giveaway/story-entry-7.png",
     "/media/community/giveaway/story-proof-8.png",
+    "/media/community/giveaway/story-entry-8.png",
     "/media/community/giveaway/story-proof-9.png",
-    "/media/community/giveaway/story-proof-10.png"
+    "/media/community/giveaway/story-entry-9.png",
+    "/media/community/giveaway/story-proof-10.png",
+    "/media/community/giveaway/story-entry-10.png"
    ],
    "link": null
   },
@@ -1171,10 +1181,11 @@
    "hook": "Two prizes. One entry so far.",
    "objective": "Social proof: a real, anonymised entry converts viewers into followers and entrants",
    "tags": false,
-   "caption": "Post this poster first, then your entry screenshot as the next slide.\n\nCaption: Two prizes. One entry so far. A premium shemagh and a Masri kufi, two winners. Free to enter, link in bio. Not sponsored or endorsed by TikTok.\n\nBefore posting: the poster says how many entries there are. It must be true on the day. To change the number, ask Claude to re-render the social-proof set (it reads data/giveaway-proof.json). The poster is type only. Post your own screenshot of the first entry as the next slide, after hiding the email and name.",
+   "caption": "Post slide 1 then slide 2 (the first entry).\n\nCaption: Two prizes. One entry so far. A premium shemagh and a Masri kufi, two winners. Free to enter, link in bio. Not sponsored or endorsed by TikTok.\n\nBefore posting: the poster says how many entries there are. It must be true on the day. To change the number, ask Claude to re-render the social-proof set (it reads data/giveaway-proof.json). Slide 2 shows the genuine first entry, with name, photo and email already blurred.",
    "cta": "Link in bio",
    "assets": [
-    "/media/community/giveaway/story-proof-1.png"
+    "/media/community/giveaway/story-proof-1.png",
+    "/media/community/giveaway/story-entry-1.png"
    ],
    "link": null
   },
@@ -1188,10 +1199,11 @@
    "hook": "Two prizes. One entry so far.",
    "objective": "Social proof: a real, anonymised entry converts viewers into followers and entrants",
    "tags": false,
-   "caption": "Two prizes. One entry so far.\n\nA premium shemagh and a Masri kufi. Two winners. Free to enter: follow the Channel, then message us the word community and your email. Link in bio.\n\nEntries close Sunday 17 January at 21:00 UK if the Channel has reached 100 followers, otherwise Sunday 24 January. Not sponsored or endorsed by Instagram.\n\nBefore posting: the poster says how many entries there are. It must be true on the day. To change the number, ask Claude to re-render the social-proof set (it reads data/giveaway-proof.json). The poster is type only. Post your own screenshot of the first entry as the next slide, after hiding the email and name.",
+   "caption": "Two prizes. One entry so far.\n\nA premium shemagh and a Masri kufi. Two winners. Free to enter: follow the Channel, then message us the word community and your email. Link in bio.\n\nEntries close Sunday 17 January at 21:00 UK if the Channel has reached 100 followers, otherwise Sunday 24 January. Not sponsored or endorsed by Instagram.\n\nBefore posting: the poster says how many entries there are. It must be true on the day. To change the number, ask Claude to re-render the social-proof set (it reads data/giveaway-proof.json). Slide 2 shows the genuine first entry, with name, photo and email already blurred.",
    "cta": "Link in bio",
    "assets": [
-    "/media/community/giveaway/feed-proof-1.png"
+    "/media/community/giveaway/feed-proof-1.png",
+    "/media/community/giveaway/feed-entry-1.png"
    ],
    "link": null
   }
