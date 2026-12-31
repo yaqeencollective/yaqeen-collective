@@ -159,7 +159,7 @@
    "hook": "Welcome to the Yaqeen Channel.",
    "objective": "Set expectations",
    "tags": false,
-   "caption": "Assalamu alaykum, and welcome to the Yaqeen Channel.\n\nHere is what you will find here:\n• New collections before they are public, where we can offer it\n• A message when a favourite is back in stock\n• Short, beneficial reminders, always with their source\n• Our first giveaway is open: two winners, a shemagh and a kufi. Free to enter. Entries close 17 January (24 January if we are under 100)\n\nNo spam. We post only when it is worth your time. You can mute or leave whenever you like.\n\nTip: pin this post if your WhatsApp offers it.",
+   "caption": "Assalamu alaykum, and welcome to the Yaqeen Channel.\n\nHere you will find:\n• New collections before they are public, where we can\n• A message when a favourite is back\n• Short reminders, always with their source\n• Our first giveaway: a shemagh and a kufi, free to enter\n\nNo spam. Mute or leave whenever you like.",
    "cta": null,
    "assets": [
     "feed-0-start"
@@ -263,10 +263,9 @@
    "hook": "Yaqeen means certainty.",
    "objective": "Brand story and trust",
    "tags": false,
-   "caption": "Why are we called Yaqeen?\n\nيقين means certainty: firm, settled conviction. It is the standard we try to hold everything to, from how we choose what we sell to how we speak to you.\n\nThe Qur'an pairs it with patience:\n\nوَجَعَلْنَا مِنْهُمْ أَئِمَّةً يَهْدُونَ بِأَمْرِنَا لَمَّا صَبَرُوا۟ ۖ وَكَانُوا۟ بِـَٔايَـٰتِنَا يُوقِنُونَ\n\n\"And We made from among them leaders guiding by Our command when they were patient and [when] they were certain of Our signs.\" (Surah As-Sajdah, Qur'an 32:24, Sahih International)\n\nA small reminder that certainty and patience go together.",
+   "caption": "Why are we called Yaqeen?\n\nيقين means certainty: firm, settled conviction. It is the standard we hold everything to, and the Qur'an pairs it with patience.\n\nوَجَعَلْنَا مِنْهُمْ أَئِمَّةً يَهْدُونَ بِأَمْرِنَا لَمَّا صَبَرُوا۟ ۖ وَكَانُوا۟ بِـَٔايَـٰتِنَا يُوقِنُونَ\n\nSource\nSurah As-Sajdah 32:24 · سورة السجدة, Sahih International\nquran.com/32/24",
    "cta": null,
    "assets": [
-    "feed-meaning",
     "feed-verse"
    ],
    "link": null,
@@ -288,15 +287,12 @@
    "kind": "Channel-first preview",
    "title": "Winter first look, for the Channel",
    "hook": "A first look, before it goes everywhere else.",
-   "objective": "Pre-orders and Channel value",
+   "objective": "Pre-orders and Channel value WhatsApp shows one poster per post; the rest of the set goes to Instagram.",
    "tags": false,
    "caption": "A first look for Channel followers.\n\nThe Winter Collection: Moroccan hooded djellabas in Black, Navy Blue and Grey. Pre-order is open for our first, very limited batch, £54.99.\n\nSwipe through every angle. Pre-order: https://yaqeencollective.com/winter-drop?source=channel\n\nImages are design visualisations. Final photography to follow.",
    "cta": null,
    "assets": [
-    "/media/community/winter-ig/feed-1-hood.png",
-    "/media/community/winter-ig/feed-2-panel.png",
-    "/media/community/winter-ig/feed-5-colours.png",
-    "/media/community/winter-ig/feed-6-preorder.png"
+    "/media/community/winter-ig/feed-1-hood.png"
    ],
    "link": null
   },
@@ -442,7 +438,7 @@
    "hook": "Have you entered yet?",
    "objective": "Draw conversions",
    "tags": false,
-   "caption": "Have you entered the Community Draw yet?\n\n1. You are already following this Channel\n2. DM us community on Instagram with your email and a screenshot showing you follow this Channel\n\nEntries close Sunday 17 January at 21:00 UK time if the Channel has reached 100 followers by then. If not, entries stay open until Sunday 24 January at 21:00, which is the final date. Two winners: a shemagh and a kufi. Know someone who would want to enter? Forward this.\n\nOptional: join the Yaqeen community for early access and offers. It is never needed to enter.",
+   "caption": "Have you entered the Community Draw?\n\n1. Follow this Channel\n2. DM us community on Instagram with your email and a screenshot showing you follow\n\nCloses Sunday 17 January, 9pm UK, if we reach 100 followers. Otherwise Sunday 24 January, the final date.\n\nKnow someone who would enter? Forward this.",
    "cta": null,
    "assets": [
     "/media/community/giveaway/feed-100-how.png"
@@ -544,14 +540,12 @@
    "kind": "Member gift",
    "title": "Your free Friday wallpapers",
    "hook": "A small gift for Channel followers.",
-   "objective": "A free, easy reward for being in the Channel",
+   "objective": "A free, easy reward for being in the Channel WhatsApp shows one poster per post; the rest of the set goes to Instagram.",
    "tags": false,
    "caption": "A small gift for everyone in the Channel.\n\nThree phone wallpapers, free to keep: the angels at the gate (Sahih al-Bukhari 3211), the meaning of Yaqeen, and our line, \"Closer to what matters.\"\n\nPress and hold each image, then save it, and set it as your wallpaper. Send this to someone who would like one.",
    "cta": null,
    "assets": [
-    "/media/community/friday/wallpaper-angels.png",
-    "/media/community/friday/wallpaper-yaqeen.png",
-    "/media/community/friday/wallpaper-call.png"
+    "/media/community/friday/wallpaper-angels.png"
    ],
    "link": null
   },
@@ -580,18 +574,12 @@
    "kind": "Shareable guide",
    "title": "The Friday ritual",
    "hook": "Save this for tomorrow morning.",
-   "objective": "Useful content that gets forwarded",
+   "objective": "Useful content that gets forwarded WhatsApp shows one poster per post; the rest of the set goes to Instagram.",
    "tags": false,
    "caption": "Tomorrow is Jumu'ah. Five things to do, each with its source:\n\n1. Plan your morning tonight\n2. Take a bath (Sahih al-Bukhari 877)\n3. Go early (Sahih al-Bukhari 881)\n4. The angels write who arrives first (Sahih al-Bukhari 3211)\n5. Listen in silence (Sahih al-Bukhari 934)\n\nSave this, and forward it to someone you go with.",
    "cta": null,
    "assets": [
-    "/media/community/friday/ritual-1.png",
-    "/media/community/friday/ritual-2.png",
-    "/media/community/friday/ritual-3.png",
-    "/media/community/friday/ritual-4.png",
-    "/media/community/friday/ritual-5.png",
-    "/media/community/friday/ritual-6.png",
-    "/media/community/friday/ritual-7.png"
+    "/media/community/friday/ritual-1.png"
    ],
    "link": null
   },
@@ -665,13 +653,12 @@
    "kind": "Series (1 of 2)",
    "title": "Yaqeen, part 1: what it means",
    "hook": "The word behind our name.",
-   "objective": "Brand story",
+   "objective": "Brand story WhatsApp shows one poster per post; the rest of the set goes to Instagram.",
    "tags": false,
    "caption": "Yaqeen. The word behind our name.\n\nIt means certainty: conviction so firm that doubt cannot move it. We try to hold everything we make, and everything we say, to that standard.\n\nTomorrow's series post: the three levels of certainty the Qur'an names.",
    "cta": null,
    "assets": [
-    "/media/community/series/yaqeen-1.png",
-    "/media/community/series/yaqeen-2.png"
+    "/media/community/series/yaqeen-1.png"
    ],
    "link": null
   },
@@ -683,7 +670,7 @@
    "kind": "Series (2 of 2)",
    "title": "Yaqeen, part 2: three levels of certainty",
    "hook": "The Qur'an names three levels of certainty.",
-   "objective": "Education",
+   "objective": "Education WhatsApp shows one poster per post; the rest of the set goes to Instagram.",
    "tags": false,
    "ref": [
     {
@@ -714,12 +701,10 @@
      ]
     }
    ],
-   "caption": "The Qur'an names three levels of certainty.\n\n1. Knowledge of certainty: \"No! If you only knew with knowledge of certainty...\" (Surah At-Takathur, Qur'an 102:5)\nكَلَّا لَوْ تَعْلَمُونَ عِلْمَ ٱلْيَقِينِ\n\n2. The eye of certainty: \"Then you will surely see it with the eye of certainty.\" (Surah At-Takathur, Qur'an 102:7)\nثُمَّ لَتَرَوُنَّهَا عَيْنَ ٱلْيَقِينِ\n\n3. The truth of certainty: \"And indeed, it is the truth of certainty.\" (Surah Al-Haqqah, Qur'an 69:51)\nوَإِنَّهُۥ لَحَقُّ ٱلْيَقِينِ\n\n(Sahih International, via quran.com.) Which level are you working towards?",
+   "caption": "The Qur'an names three levels of certainty:\n\n1. Knowledge of certainty (علم اليقين), 102:5\n2. The eye of certainty (عين اليقين), 102:7\n3. The truth of certainty (حق اليقين), 69:51\n\nWhich level are you working towards?\n\nSource\nSurah At-Takathur 102:5, 102:7 · Surah Al-Haqqah 69:51, Sahih International\nquran.com/102/5 · quran.com/69/51",
    "cta": null,
    "assets": [
-    "/media/community/series/yaqeen-4.png",
-    "/media/community/series/yaqeen-5.png",
-    "/media/community/series/yaqeen-6.png"
+    "/media/community/series/yaqeen-4.png"
    ],
    "link": null
   },
@@ -761,13 +746,12 @@
    "kind": "Challenge",
    "title": "The Early Bird challenge",
    "hook": "Arrive early, four Fridays in a row.",
-   "objective": "Engagement, habit, shares",
+   "objective": "Engagement, habit, shares WhatsApp shows one poster per post; the rest of the set goes to Instagram.",
    "tags": false,
    "caption": "The Early Bird challenge starts tomorrow.\n\nArrive at Jumu'ah early on four Fridays in a row: 1, 8, 15 and 22 January. No prize, just the habit, and a place at the front of the angels' list (Sahih al-Bukhari 3211).\n\nEach Friday afternoon we will ask you to react if you made it. Screenshot the tracker and share it with the friend you are doing it with.",
    "cta": null,
    "assets": [
-    "/media/community/series/challenge-announce.png",
-    "/media/community/series/challenge-tracker.png"
+    "/media/community/series/challenge-announce.png"
    ],
    "link": null
   },
@@ -1012,7 +996,7 @@
    "hook": "Entries close tomorrow at 21:00.",
    "objective": "Last entries before the draw",
    "tags": false,
-   "caption": "Last chance to enter our first giveaway.\n\nTwo winners: a Yaqeen shemagh and a Yaqeen kufi. Free to enter.\n\n1. Follow this Channel\n2. Message us on Instagram with the word community and the email you used\n\nEntries close tomorrow, Sunday 17 January, at 21:00 UK time if we have reached 100 followers by then. If not, they stay open until Sunday 24 January at 21:00, the final date.\n\nOptional: join the Yaqeen community for early access and offers. It is never needed to enter.",
+   "caption": "Last chance to enter our first giveaway.\n\nTwo winners: a shemagh and a kufi. Free to enter.\n\n1. Follow this Channel\n2. DM us community on Instagram with your email\n\nCloses tomorrow, 9pm UK, if we have reached 100 followers. Otherwise Sunday 24 January, the final date.",
    "cta": null,
    "assets": [
     "/media/community/giveaway/feed-100.png"

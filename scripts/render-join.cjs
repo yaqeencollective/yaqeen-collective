@@ -1,5 +1,14 @@
 /* Community growth artwork (why join). Shared style: scripts/lib/cream.cjs. Run: node scripts/render-join.cjs */
 const { fs, chromium, top, foot, row, shot } = require("./lib/cream.cjs");
+/* Qur'an 32:24: Arabic is fetched from quran.com (never typed) and set in Amiri, which renders the Quranic annotation marks; the system Naskh font shows them as empty boxes. The last word (yuqinun, "they are certain") is the highlighted word. */
+const AMIRI = (w) => fs.readFileSync(`node_modules/@fontsource/amiri/files/amiri-arabic-${w}-normal.woff2`).toString("base64");
+let VERSE_AR_HTML = "";
+async function loadVerse() {
+  const j = await (await fetch("https://api.quran.com/api/v4/quran/verses/uthmani?verse_key=32:24")).json();
+  const t = j.verses[0].text_uthmani.trim(); const w = t.split(" "); const last = w.pop();
+  if (!/\u064A\u064F\u0648\u0642\u0650\u0646\u064F\u0648\u0646\u064E/.test(last)) throw new Error("unexpected last word: " + last);
+  VERSE_AR_HTML = `${w.join(" ")} <span class=ayq>${last}</span>`;
+}
 const slides = [
   { k: "1-closer", n: 1, kick: "The Yaqeen community", head: "Closer to<br>what<br>matters.", sub: "Free to join. You choose how you hear from us." },
   { k: "2-first", n: 2, kick: "Early access", head: "First to<br>know.", sub: "New collections reach members before the public, wherever we can." },
@@ -15,7 +24,7 @@ const progress = (n) => `${top()}<div style="position:absolute;left:96px;right:9
 const cards = {
   "feed-0-start": `${top()}<div style="position:absolute;left:96px;right:96px;top:270px"><div class=k>Start here</div><div class=h style="font-size:112px;margin-top:30px">Welcome to the<br>Yaqeen Channel.</div><div class=rc style="margin-top:44px">${row("First to know", "New collections before the public, where we can")}${row("Restocks", "A message when a favourite returns")}${row("Beneficial reminders", "Short, sourced and worth your time")}${row("First giveaway at 100", "Opens when this Channel reaches 100 followers")}<div class=rule></div></div></div>${foot(70, "No spam. Leave any time.", "yaqeencollective.com")}`,
   "feed-meaning": `${top()}<div style="position:absolute;left:96px;right:96px;top:300px;text-align:center"><div class=k style="justify-content:center">The name</div><div class=ar style="font-size:330px;line-height:1.25;margin-top:34px">يقين</div><div class=h style="font-size:128px;margin-top:6px">Yaqeen.<br>Certainty.</div><div class=s style="margin:40px auto 0;max-width:760px">Firm, settled conviction. The standard we hold the brand to, and the reason for the name.</div></div>${foot(70, "Yaqeen Collective", "yaqeencollective.com")}`,
-  "feed-verse": `${top("Qur'an 32:24")}<div style="position:absolute;left:96px;right:96px;top:300px"><div class=k>Patience and certainty</div><div class=h style="font-size:80px;line-height:1.05;letter-spacing:-.045em;margin-top:56px">And We made from among them leaders guiding by Our command when they were patient and [when] they were certain of Our signs.</div><div class=s style="font-size:30px;margin-top:50px">The Arabic is in the caption, copied from quran.com.</div></div>${foot(70, "Surah As-Sajdah 32:24, Sahih International", "quran.com")}`,
+  get "feed-verse"() { return `<style>@font-face{font-family:AmiriQ;src:url(data:font/woff2;base64,${AMIRI("400")});font-weight:400}@font-face{font-family:AmiriQ;src:url(data:font/woff2;base64,${AMIRI("700")});font-weight:700}.vq{font-family:AmiriQ,serif;font-size:84px;line-height:1.95;direction:rtl;text-align:right;color:#F1E8D3}.ayq{font-weight:700;color:#C2A15B}.hl{font-weight:800;color:#C2A15B}</style>${top("Qur'an 32:24")}<div style="position:absolute;left:96px;right:96px;top:250px"><div class=k>Patience and certainty</div><div class=vq style="margin-top:60px">${VERSE_AR_HTML}</div><div style="height:1px;background:rgba(239,230,210,.18);margin:56px 0 52px"></div><div class=h style="font-size:56px;line-height:1.1;letter-spacing:-.04em;font-weight:500">And We made from among them leaders guiding by Our command when they were patient and [when] they were <b class=hl>certain</b> of Our signs.</div></div>${foot(70, "Surah As-Sajdah 32:24, Sahih International", "quran.com")}`; },
   "feed-shemagh": `${top()}<div style="position:absolute;left:96px;right:96px;top:280px"><div class=k>Style guide</div><div class=h style="font-size:112px;margin-top:30px">Three ways to<br>wear a shemagh.</div><div class=rc style="margin-top:44px">${row("01  The drape", "Folded into a triangle, over the head, ends hanging free")}${row("02  The neck wrap", "Worn like a scarf when it is cold")}${row("03  The head wrap", "Wound around the head and tucked in place")}<div class=rule></div></div></div>${foot(70, "Yaqeen Collective", "yaqeencollective.com")}`,
 };
 const stories = {
@@ -27,7 +36,7 @@ const stories = {
   missed: `${top()}<div style="position:absolute;left:96px;right:96px;top:250px"><div class=k>Inside the Channel</div><div class=h style="font-size:136px;margin-top:30px">What you<br>missed.</div></div><div style="position:absolute;left:96px;right:96px;top:660px;height:860px;border-radius:44px;background:#0D0D0D;display:flex;align-items:center;justify-content:center;color:#7a7160;font-size:28px;letter-spacing:.24em;text-transform:uppercase">Place your screenshot here</div><div style="position:absolute;left:96px;right:96px;bottom:130px"><div class=r style="padding:0;font-size:42px">Follow the Yaqeen Channel<small>Link sticker below. Free, leave any time.</small></div></div>`,
   friend: story("Pass it on", "Know someone<br>who would<br>want this?", "Send them the Yaqeen community. Free to join.", "Share this story"),
 };
-(async () => { const b = await chromium.launch(); const out = "public/media/community/join"; fs.mkdirSync(out, { recursive: true });
+(async () => { await loadVerse(); const b = await chromium.launch(); const out = "public/media/community/join"; fs.mkdirSync(out, { recursive: true });
   const shoot = (name, h, html) => shot(b, out, name, h, html);
   for (const x of slides) await shoot(`feed-${x.k}`, 1350, feed(x));
   for (const [k, html] of Object.entries(cards)) await shoot(k, 1350, html);
