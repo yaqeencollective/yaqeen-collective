@@ -1202,7 +1202,7 @@
    "hook": "A comment is not an entry. Three steps are.",
    "objective": "Turn comments into real entries",
    "tags": false,
-   "caption": "A comment is not an entry.\n\nThank you for the support. To be in the draw there are three steps:\n\n1. Follow the Yaqeen WhatsApp Channel\n2. Join the email community (optional, never needed to enter)\n3. DM us the word community on Instagram with your email and a screenshot showing you follow the Channel\n\nTwo winners: a premium shemagh and a kufi. Free to enter. Link in bio.\n\nEntries close Sunday 17 January at 21:00 UK if the Channel has reached 100 followers, otherwise Sunday 24 January. Not sponsored or endorsed by Instagram.\n\nBefore posting: slide 1 uses a genuine comment, slide 2 shows three real entries (names, photos and emails hidden), with the name and photo blurred. Swap it for a fresh comment screenshot any time (ask Claude).",
+   "caption": "A comment is not an entry.\n\nThank you for the support. Three people have entered so far. To join them:\n\n1. Follow the Yaqeen WhatsApp Channel\n2. Join the email community (optional, never needed to enter)\n3. DM us the word community with your email and a screenshot showing you follow the Channel\n\nTwo winners: a premium shemagh and a kufi. Free to enter. Link in bio.\n\nCloses Sunday 17 January, 9pm UK, if the Channel reaches 100 followers. Otherwise Sunday 24 January. Not sponsored or endorsed by Instagram.\n\nBefore posting: the count says three. Change it only when it is true (ask Claude to re-render). Slides 1 and 2 show real comments and entries with names, photos and emails hidden.",
    "cta": "Link in bio",
    "assets": [
     "/media/community/giveaway/feed-comment-1.png",
