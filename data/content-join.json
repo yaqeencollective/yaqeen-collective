@@ -1181,33 +1181,33 @@
    "time": "18:00",
    "platform": "tiktok",
    "kind": "Photo post (one image, no music needed)",
-   "title": "Giveaway: a real entry",
-   "hook": "Two prizes. One entry so far.",
+   "title": "TikTok: a comment is not an entry",
+   "hook": "A comment is not an entry.",
    "objective": "Social proof: a real, anonymised entry converts viewers into followers and entrants",
    "tags": false,
-   "caption": "Post slide 1 then slide 2 (the first entry).\n\nCaption: Two prizes. One entry so far. A premium shemagh and a Masri kufi, two winners. Free to enter, link in bio. Not sponsored or endorsed by TikTok.\n\nBefore posting: the poster says how many entries there are. It must be true on the day. To change the number, ask Claude to re-render the social-proof set (it reads data/giveaway-proof.json). Slide 2 shows the genuine first entry, with name, photo and email already blurred.",
+   "caption": "Post slide 1 then slide 2 as a photo post.\n\nCaption: A comment is not an entry. Three steps are: follow the Channel, join the email community (optional), then DM us the word community on Instagram with your email. Two winners, a shemagh and a kufi. Free to enter, link in bio. Not sponsored or endorsed by TikTok.",
    "cta": "Link in bio",
    "assets": [
-    "/media/community/giveaway/story-proof-1.png",
-    "/media/community/giveaway/story-entry-1.png"
+    "/media/community/giveaway/story-comment-1.png",
+    "/media/community/giveaway/story-steps-2.png"
    ],
    "link": null
   },
   {
    "id": "draw-ig-feed-proof",
-   "date": "2027-01-15",
+   "date": "2027-01-02",
    "time": "18:00",
    "platform": "instagram",
    "kind": "Post (versions 2 and 3 are alternatives)",
-   "title": "Giveaway: a real entry",
-   "hook": "Two prizes. One entry so far.",
-   "objective": "Social proof: a real, anonymised entry converts viewers into followers and entrants",
+   "title": "Post: a comment is not an entry",
+   "hook": "A comment is not an entry. Three steps are.",
+   "objective": "Turn comments into real entries",
    "tags": false,
-   "caption": "Two prizes. One entry so far.\n\nA premium shemagh and a Masri kufi. Two winners. Free to enter: follow the Channel, then message us the word community and your email. Link in bio.\n\nEntries close Sunday 17 January at 21:00 UK if the Channel has reached 100 followers, otherwise Sunday 24 January. Not sponsored or endorsed by Instagram.\n\nBefore posting: the poster says how many entries there are. It must be true on the day. To change the number, ask Claude to re-render the social-proof set (it reads data/giveaway-proof.json). Slide 2 shows the genuine first entry, with name, photo and email already blurred.",
+   "caption": "A comment is not an entry.\n\nThank you for the support. To be in the draw there are three steps:\n\n1. Follow the Yaqeen WhatsApp Channel\n2. Join the email community (optional, never needed to enter)\n3. DM us the word community on Instagram with your email and a screenshot showing you follow the Channel\n\nTwo winners: a premium shemagh and a kufi. Free to enter. Link in bio.\n\nEntries close Sunday 17 January at 21:00 UK if the Channel has reached 100 followers, otherwise Sunday 24 January. Not sponsored or endorsed by Instagram.\n\nBefore posting: slide 1 uses a genuine comment with the name and photo blurred. Swap it for a fresh comment screenshot any time (ask Claude).",
    "cta": "Link in bio",
    "assets": [
-    "/media/community/giveaway/feed-proof-1.png",
-    "/media/community/giveaway/feed-entry-1.png"
+    "/media/community/giveaway/feed-comment-1.png",
+    "/media/community/giveaway/feed-steps-2.png"
    ],
    "link": null
   }
