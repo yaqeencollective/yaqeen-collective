@@ -68,6 +68,9 @@ const cta = (dark, h) => `<div style="display:flex;align-items:center;gap:22px;f
 const THEMES = {
   light: { tag: "<!--light-->", bg: "#F0E3B8", ink: "#0B0A09", num: "#0B0A09", sub: "#5b5240", rule: "#7a5c22", pill: "#0B0A09", pillInk: "#F0E3B8" },
   dark: { tag: "", bg: "#0B0A09", ink: "#F1E8D3", num: "#C2A15B", sub: "#b3a88f", rule: "#C2A15B", pill: "#EFE6D2", pillInk: "#0B0A09" },
+  white: { tag: "<!--light-->", bg: "#F7F4EC", ink: "#0B0A09", num: "#9C7A2E", sub: "#5b5240", rule: "#9C7A2E", pill: "#0B0A09", pillInk: "#F7F4EC" },
+  gold: { tag: "<!--light-->", bg: "#C9A85F", ink: "#0B0A09", num: "#0B0A09", sub: "#2e2610", rule: "#0B0A09", pill: "#0B0A09", pillInk: "#F0E3B8" },
+  umber: { tag: "", bg: "#33291C", ink: "#F1E8D3", num: "#E2C27A", sub: "#c4b690", rule: "#E2C27A", pill: "#F0E3B8", pillInk: "#0B0A09" },
   stone: { tag: "<!--stone-->", bg: "#242320", ink: "#F1E8D3", num: "#D3B56D", sub: "#b3a88f", rule: "#D3B56D", pill: "#EFE6D2", pillInk: "#0B0A09" },
 };
 const proofOf = (t) => (h) => { const s = h > 1500; const c = THEMES[t]; return `${c.tag}<style>body{background:${c.bg}!important}</style>${top("The Yaqeen community giveaway")}<div style="position:absolute;left:84px;right:84px;top:${s ? 330 : 250}px"><div class=h style="font-weight:700;letter-spacing:-.06em;font-size:${s ? 150 : 112}px;line-height:.95;color:${c.ink}">Two prizes.</div>
@@ -76,7 +79,7 @@ const proofOf = (t) => (h) => { const s = h > 1500; const c = THEMES[t]; return 
 <div style="width:72px;height:2px;background:${c.rule};margin:${s ? 64 : 34}px 0"></div>
 <div style="font-size:${s ? 46 : 34}px;font-weight:600;letter-spacing:-.03em;color:${c.sub};line-height:1.2">A premium shemagh. A Masri kufi.<br>Two winners. Free to enter.</div></div>
 <div style="position:absolute;left:84px;right:84px;bottom:${s ? 120 : 52}px"><span style="display:inline-flex;align-items:center;height:${s ? 100 : 88}px;padding:0 44px;border-radius:999px;background:${c.pill};color:${c.pillInk};font-size:32px;font-weight:650;letter-spacing:-.02em">Fancy your chances? Enter for free.</span><div style="font-size:${s ? 30 : 25}px;color:${c.sub};margin-top:26px">${URLTXT}</div></div>`; };
-const proofSet = { "proof-1": proofOf("light"), "proof-2": proofOf("dark"), "proof-3": proofOf("stone") };
+const proofSet = { "proof-1": proofOf("light"), "proof-2": proofOf("dark"), "proof-3": proofOf("stone"), "proof-4": proofOf("white"), "proof-5": proofOf("gold"), "proof-6": proofOf("umber") };
 const winArg = process.argv.indexOf("--winners") > -1 ? String(process.argv[process.argv.indexOf("--winners") + 1] || "").split("|").map((x) => x.trim()).filter(Boolean) : null;
 
 (async () => { const b = await chromium.launch();

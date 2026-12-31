@@ -1145,12 +1145,15 @@
    "hook": "Two prizes. One entry so far.",
    "objective": "Social proof: a real, anonymised entry converts viewers into followers and entrants",
    "tags": false,
-   "caption": "Add a Link sticker, wording \"Enter for free\", to yaqeencollective.com/links?source=story-proof. Not sponsored by Instagram. Three colourways (ivory, black, charcoal): lead with the ivory one.\n\nBefore posting: the poster says how many entries there are. It must be true on the day. To change the number, ask Claude to re-render the social-proof set (it reads data/giveaway-proof.json). The poster is type only. Post your own screenshot of the first entry as the next slide, after hiding the email and name.",
+   "caption": "Add a Link sticker, wording \"Enter for free\", to yaqeencollective.com/links?source=story-proof. Not sponsored by Instagram. Six colourways (warm ivory, black, charcoal, white, gold, umber): pick one, or rotate across Stories. Lead with the warm ivory.\n\nBefore posting: the poster says how many entries there are. It must be true on the day. To change the number, ask Claude to re-render the social-proof set (it reads data/giveaway-proof.json). The poster is type only. Post your own screenshot of the first entry as the next slide, after hiding the email and name.",
    "cta": "Link in bio",
    "assets": [
     "/media/community/giveaway/story-proof-1.png",
     "/media/community/giveaway/story-proof-2.png",
-    "/media/community/giveaway/story-proof-3.png"
+    "/media/community/giveaway/story-proof-3.png",
+    "/media/community/giveaway/story-proof-4.png",
+    "/media/community/giveaway/story-proof-5.png",
+    "/media/community/giveaway/story-proof-6.png"
    ],
    "link": null
   },
