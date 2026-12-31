@@ -34,7 +34,8 @@ const nextConfig: NextConfig = {
   },
   /** Keep every old Shopify URL working (SEO + existing links/ads). The map is generated from the catalogue; see src/lib/redirects.ts. */
   async redirects() {
-    const base = buildRedirects(catalogue, redirectData.redirects);
+    // Short links for the first giveaway (the query string, e.g. ?source=ig, is carried through).
+    const base = [...buildRedirects(catalogue, redirectData.redirects), { source: "/enter", destination: "/giveaway/community-draw-1", permanent: false }, { source: "/win", destination: "/giveaway/community-draw-1", permanent: false }];
     // Contingency (inactive unless data/site.json launch.mode is "enquiries"): every shopping page points at the plain enquiries page.
     if ((site as { launch?: { mode?: string } }).launch?.mode !== "enquiries") return base;
     const to = [{ source: "/", destination: "/enquiries", permanent: false }, ...["/shop", "/cart", "/checkout", "/search", "/gifts", "/winter"].map((s) => ({ source: s, destination: "/enquiries", permanent: false })), ...["/products/:handle", "/collections/:handle"].map((s) => ({ source: s, destination: "/enquiries", permanent: false }))];
