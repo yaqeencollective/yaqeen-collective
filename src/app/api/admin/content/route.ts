@@ -49,7 +49,9 @@ export async function POST(req: Request) {
       const id = typeof b.id === "string" ? b.id : ""; const e = JUMUAH_EMAILS.find((x) => id === `jumuah-email-${x.date}`);
       if (!e) return bad("Unknown email.", 404);
       const to = process.env.FOUNDER_EMAIL || process.env.ADMIN_ALERT_EMAIL; if (!to || !emailConfigured()) return bad("Email is not configured here, so a test cannot be sent.", 409);
-      const em = renderJumuahEmail(e, { firstName: "Friend", unsubscribeUrl: null });
+      // A test shows the email the way a named subscriber sees it: the founder's own first name if their address is on the list, otherwise a sample name.
+      const { data: me } = await db.from("subscribers").select("first_name").eq("email", to.trim().toLowerCase()).maybeSingle();
+      const em = renderJumuahEmail(e, { firstName: (me as { first_name?: string | null } | null)?.first_name || "Amina", unsubscribeUrl: null });
       const r = await deliver(db as never, "jumuah_test", { to, subject: `[Test] ${em.subject}`, text: em.text, html: em.html }, { dedupeKey: `jumuah-test:${e.date}:${Date.now()}` });
       await audit(db, userId, "content.test_email", id); return r.sent ? NextResponse.json({ ok: true }) : bad("The test email could not be sent.", 502);
     }

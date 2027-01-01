@@ -50,9 +50,9 @@ export function CommunityJoin({ whatsappChannel, source = "community" }: { whats
         <span aria-hidden className="mt-[3px] grid h-[1.15rem] w-[1.15rem] shrink-0 place-items-center border border-white/40 text-transparent transition-colors peer-checked:border-white peer-checked:bg-white peer-checked:text-black peer-focus-visible:ring-2 peer-focus-visible:ring-white/50"><svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="2"><path d="m2 6.5 2.5 2.5L10 3.5" /></svg></span>
         <span>{COMMUNITY_CONSENT.text}</span>
       </label>
-      {!more ? <button type="button" onClick={() => setMore(true)} className="mt-5 text-[0.9rem] text-[#7a7a7a] underline decoration-white/20 underline-offset-4 hover:text-white">Add your name and interests</button> : (
+      <div className="mt-6"><div><label className="sr-only" htmlFor={`${id}-n`}>First name</label><input id={`${id}-n`} name="firstName" autoComplete="given-name" placeholder="First name (optional, so we can greet you properly)" className="w-full border-b border-white/20 bg-transparent py-3 text-[1.05rem] text-white placeholder:text-[#6a6a6a] focus:border-white focus:outline-none" /></div></div>
+      {!more ? <button type="button" onClick={() => setMore(true)} className="mt-5 text-[0.9rem] text-[#7a7a7a] underline decoration-white/20 underline-offset-4 hover:text-white">Add your interests</button> : (
         <div className="mt-6 grid gap-5">
-          <div><label className="sr-only" htmlFor={`${id}-n`}>First name</label><input id={`${id}-n`} name="firstName" autoComplete="given-name" placeholder="First name" className="w-full border-b border-white/20 bg-transparent py-3 text-[1.05rem] text-white placeholder:text-[#6a6a6a] focus:border-white focus:outline-none" /></div>
           <fieldset><legend className="text-[0.85rem] text-[#7a7a7a]">Interested in</legend>
             <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2">{INTERESTS.map(([k, label]) => <label key={k} className="cursor-pointer"><input type="checkbox" name="interest" value={k} className="peer sr-only" /><span className="inline-block py-1 text-[0.98rem] text-[#7a7a7a] underline-offset-[6px] transition-colors peer-checked:text-white peer-checked:underline peer-focus-visible:underline">{label}</span></label>)}</div></fieldset>
         </div>
